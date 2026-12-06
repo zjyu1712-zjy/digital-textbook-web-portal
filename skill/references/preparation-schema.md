@@ -1,4 +1,4 @@
-# 备考数据与公共组件（1.6.0）
+# 备考数据与公共组件（1.6.1）
 
 继续使用课程 `schemaVersion:2`。学习目的与资料组织是两条轴：`organization.mode` 仍为 textbook/slides/outline/combined；可选 `course.preparation` 激活备考首页、单元和阅读队列。教材课程不添加该字段即可保留原流程。
 
@@ -44,7 +44,11 @@ python3 /技能目录/scripts/pipeline.py validate /工作区/course.json --inve
 
 新增事件：`type:prep-reading`，字段 `questionId,questionVersion,answerVersion,value`，`value` 为 `unseen|seen|understood|unclear`；ID、courseId、at由现有存储服务添加。UI只统计当前版本匹配的状态；冲突需明确重新选择，不用随机ID猜用户操作先后。显示已看覆盖、看懂和仍不懂；答对仍以提交判断为准。
 
-事件追加，完整备份仍为 `digital-textbook-backup` formatVersion 1，不改数据库版本或旧题快照。“看过并下一题”在同一事务内只把未看状态改为seen，不能覆盖另一个页面刚标的不懂或看懂。所有新状态使用现有备份导入/导出，存储不可用时不显示保存成功。
+题页状态栏是 `main` 的直接子级，滚动题目与长解析时吸附在视窗顶部，按钮触控区域至少44px。单元说明与覆盖统计留在普通文档流，不把整块说明固定在屏幕上。
+
+当前题目渲染、滚动位置恢复后，前台页签中实际进入正文视窗的题目自动记为seen；只看到操作栏、后台打开或在显示前离开不计。自动浏览不代表掌握、答对或完成作答。同次访问显式改回unseen后停止自动标记；再次打开并浏览会重新记录seen。understood、unclear及冲突状态不由自动浏览替换。
+
+事件追加，完整备份仍为 `digital-textbook-backup` formatVersion 1，不改数据库版本或旧题快照。“看过并下一题”在同一事务内只把未看状态改为seen，不能覆盖另一个页面刚标的不懂或看懂。自动浏览另以观察到的最新事件ID作事务条件，保留其他页面刚做的显式重置；自动保存期间仍可点选理解状态，手动操作排队保存。所有写入纳入导航与备份等待，失败保留已持久化状态并允许手动重试。所有新状态使用现有备份导入/导出，存储不可用时不显示保存成功。
 
 读取已导出记录使用 [复盘流程](learning-record-review.md) 的只读提取器。该工具兼容已知旧 `sprint-reading` 事件；其他旧格式先检查真实结构，再做专用适配，不根据字段名字猜语义。
 

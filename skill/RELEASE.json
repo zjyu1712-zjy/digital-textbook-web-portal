@@ -1,15 +1,14 @@
 {
   "name": "digital-textbook-html",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "contentSchemaVersion": 2,
   "backupFormatVersion": 1,
   "personalPreferencesVersion": 2,
   "privateCourseMaterialsIncluded": false,
   "changes": [
-    "Add optional exam-prep and targeted-review learning paths while retaining textbook mode.",
-    "Reuse the common question and backup components for unit learning and explicit reading/understanding states.",
-    "Validate target coverage, prerequisites and estimated time budgets.",
-    "Extract current learning-state selections with version-matched snapshots, including unsubmitted questions."
+    "Keep reading-state controls and question navigation visible while scrolling long questions and answers.",
+    "Record seen after the current question is rendered in the visible viewport; keep understanding marks explicit.",
+    "Preserve manual resets and concurrent understanding marks, queue manual choices during automatic saves, and report save failures without optimistic progress."
   ],
   "supportedContentSchemaVersions": [
     1,

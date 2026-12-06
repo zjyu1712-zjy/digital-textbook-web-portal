@@ -9,9 +9,9 @@
   const sections=new Map(course.chapters.flatMap(c=>c.sections).map(s=>[s.id,s]));
   const units=new Map(prep.units.map(u=>[u.id,u]));
   const owner=new Map(prep.units.flatMap(u=>u.questionIds.map(id=>[id,u])));
-  let pending=Promise.resolve(),writing=false;
+  let pending=Promise.resolve(),writing=0,stopWatching=()=>{},questionReady=()=>{};
   const minutes=u=>Object.values(u.minutes).reduce((a,b)=>a+b,0);
-  async function states(){
+  async function readingEvents(){
    const events=getDB()?await getDB().list('events'):[],latest=new Map();
    for(const event of events){
     const q=questions.get(event.questionId);
@@ -20,8 +20,10 @@
     if(!previous||String(event.at).localeCompare(previous.at)>0)latest.set(q.id,{...event,conflict:false});
     else if(event.at===previous.at&&(previous.conflict||previous.value!==event.value))previous.conflict=true;
    }
-   return new Map([...latest].map(([id,e])=>[id,e.conflict?'conflict':e.value]));
+   return latest;
   }
+  const stateMap=latest=>new Map([...latest].map(([id,e])=>[id,e.conflict?'conflict':e.value]));
+  async function states(){return stateMap(await readingEvents())}
   const value=(map,id)=>map.get(id)||'unseen';
   function counts(map,ids){const count={seen:0,understood:0,unclear:0,unseen:0,conflict:0,total:ids.length};for(const id of ids){const s=value(map,id);if(s==='conflict')count.conflict++;else if(s==='unseen')count.unseen++;else count.seen++;if(s==='understood'||s==='unclear')count[s]++}return count}
   function progress(map,ids){const n=counts(map,ids);return '<div class="prep-progress" aria-label="阅读进度"><p><strong>'+n.seen+' / '+n.total+'</strong> 题已看过</p><div class="prep-progress-track" role="progressbar" aria-label="已看过题目" aria-valuemin="0" aria-valuemax="'+n.total+'" aria-valuenow="'+n.seen+'"><span style="width:'+(n.total?100*n.seen/n.total:0)+'%"></span></div><p class="prep-muted">未看过 '+n.unseen+' · 看懂 '+n.understood+' · 仍不懂 '+n.unclear+(n.conflict?' · 状态待确认 '+n.conflict:'')+'</p></div>'}
@@ -49,40 +51,57 @@
   async function renderQueue(filter,seq){
    if(!['unseen','unclear'].includes(filter))throw Error('阅读筛选不存在');const map=await states();if(!isCurrent(seq))return;
    const ids=prep.targetQuestionIds.filter(id=>value(map,id)===filter);
-   main.innerHTML='<div class="prep-queue">'+link('home','返回学习安排')+head('按阅读状态查看',filter==='unseen'?'还没看过的题':'仍不懂的题',ids.length+' 道题')+'<p class="prep-muted">依据你对当前题目和答案版本的显式标记；不会自动把未提交或做错当作不懂。</p>'+(ids.length?list(ids,map):'<p>当前没有这类题目。</p>')+'</div>';
+   main.innerHTML='<div class="prep-queue">'+link('home','返回学习安排')+head('按阅读状态查看',filter==='unseen'?'还没看过的题':'仍不懂的题',ids.length+' 道题')+'<p class="prep-muted">已看过按实际浏览自动记录，也可手动调整；看懂和仍不懂由你标记，与作答对错分别记录。</p>'+(ids.length?list(ids,map):'<p>当前没有这类题目。</p>')+'</div>';
   }
+  function leaveQuestion(){stopWatching();stopWatching=()=>{};questionReady=()=>{};main.style.removeProperty('--prep-toolbar-height')}
   async function mountQuestion(q,seq){
-   const unit=owner.get(q.id);if(!unit)return;let map=await states();if(!isCurrent(seq))return;
+   const unit=owner.get(q.id);if(!unit)return;const initial=await readingEvents();let map=stateMap(initial);if(!isCurrent(seq))return;
+   const expectedReadingId=initial.get(q.id)?.id||null;
    const index=unit.questionIds.indexOf(q.id),previous=unit.questionIds[index-1],next=unit.questionIds[index+1];
-   main.insertAdjacentHTML('afterbegin','<section id="prep-question-tools" aria-label="题目阅读状态">'+link('prep-unit/'+unit.id,'返回单元：'+unit.title,'id="prep-unit-return"')+'<p class="prep-muted">本单元第 '+(index+1)+' / '+unit.questionIds.length+' 题</p><div id="prep-question-progress">'+progress(map,unit.questionIds)+'</div><div class="prep-state-buttons" role="group" aria-label="我的阅读状态">'+Object.entries(stateLabels).map(([state,label])=>'<button type="button" class="secondary" data-prep-state="'+state+'" aria-pressed="'+(value(map,q.id)===state)+'">'+label+'</button>').join('')+'</div><p class="prep-muted">可在提交前标记；理解状态与作答对错分别记录。</p><p id="prep-save-status" role="status">'+(canWrite()?'当前：'+displayLabels[value(map,q.id)]:'当前不能保存阅读状态')+'</p><div class="prep-question-navigation">'+(previous?link('question/'+previous,'上一题','id="prep-previous"'):'<span>本单元首题</span>')+(next?link('question/'+next,'下一题','id="prep-next"'):link('prep-unit/'+unit.id,'返回本单元','id="prep-next"'))+'<button type="button" id="prep-seen-next">'+(next?'看过并下一题':'看过并返回单元')+'</button></div></section>');
-   const panel=document.getElementById('prep-question-tools');
-   function refresh(){if(!isCurrent(seq)||!panel.isConnected)return;panel.querySelectorAll('[data-prep-state]').forEach(el=>el.setAttribute('aria-pressed',String(value(map,q.id)===el.dataset.prepState)));panel.querySelector('#prep-question-progress').innerHTML=progress(map,unit.questionIds);syncStorageMode()}
-   async function write(state,onlyIfUnseen=false){
-    if(!canWrite())throw Error('当前不能写入，请先备份已有记录');
-    const saved=await getDB().event('prep-reading',{questionId:q.id,questionVersion:q.version,answerVersion:q.answer.version,value:state},{onlyIfUnseen});map.set(q.id,saved.value);
-   }
-   async function act(state,advance){
-    if(writing)return;writing=true;ctx.setPending(1);panel.querySelectorAll('button').forEach(el=>el.disabled=true);const status=panel.querySelector('#prep-save-status');status.textContent='正在保存…';
-    // Track the whole action before navigation can start. A started mark remains an
-    // intentional user action even if the user immediately chooses another route.
-    pending=(async()=>{
-     await ctx.flushDraft();
-     // Display the latest state; the storage transaction also guards seen-next
-     // against a newer understanding mark written from another page.
+   main.insertAdjacentHTML('afterbegin','<section id="prep-question-tools" aria-label="单元进度">'+link('prep-unit/'+unit.id,'返回单元：'+unit.title,'id="prep-unit-return"')+'<p class="prep-muted">本单元第 '+(index+1)+' / '+unit.questionIds.length+' 题</p><div id="prep-question-progress">'+progress(map,unit.questionIds)+'</div></section><section id="prep-reading-bar" aria-label="题目阅读状态"><div class="prep-state-buttons" role="group" aria-label="我的阅读状态">'+Object.entries(stateLabels).map(([state,label])=>'<button type="button" class="secondary" data-prep-state="'+state+'" aria-pressed="'+(value(map,q.id)===state)+'">'+label+'</button>').join('')+'</div><div class="prep-question-navigation">'+(previous?link('question/'+previous,'上一题','id="prep-previous"'):'')+(next?link('question/'+next,'下一题','id="prep-next"'):link('prep-unit/'+unit.id,'返回单元','id="prep-next"'))+'<button type="button" id="prep-seen-next">'+(next?'看过并继续':'看过并返回')+'</button></div><div class="prep-reading-message"><p id="prep-save-status" role="status">'+(canWrite()?'当前：'+displayLabels[value(map,q.id)]:'当前不能保存阅读状态')+'</p><p class="prep-muted">浏览自动记为已看；理解状态由你选择。</p></div></section>');
+   const panel=document.getElementById('prep-reading-bar'),status=panel.querySelector('#prep-save-status');
+   let autoAllowed=true,autoQueued=false,frame=0;
+   function visible(){const content=document.getElementById('question-content');if(!isCurrent(seq)||!panel.isConnected||document.visibilityState!=='visible'||!content)return false;const box=content.getBoundingClientRect(),bar=panel.getBoundingClientRect();return Math.min(box.bottom,innerHeight)>Math.max(box.top,bar.bottom,0)&&Math.min(box.right,innerWidth)>Math.max(box.left,0)}
+   function cancelAuto(){autoAllowed=false;cancelAnimationFrame(frame);frame=0;document.removeEventListener('visibilitychange',schedule);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule)}
+   function refresh(){if(!isCurrent(seq)||!panel.isConnected)return;panel.querySelectorAll('[data-prep-state]').forEach(el=>el.setAttribute('aria-pressed',String(value(map,q.id)===el.dataset.prepState)));document.getElementById('prep-question-progress').innerHTML=progress(map,unit.questionIds);syncStorageMode()}
+   function act(state,advance,automatic=false){
+    if(!automatic)cancelAuto();
+    if(!automatic)writing++;
+    ctx.setPending(1);syncStorageMode();
+    const action=pending.then(async()=>{
+     // Deferred background/old-route reads never count as viewing a question.
+     if(automatic&&(!autoAllowed||!visible()))return null;
+     if(!canWrite())throw Error('当前不能写入，请先备份已有记录');
+     if(isCurrent(seq))status.textContent='正在保存…';
+     if(!automatic)await ctx.flushDraft();
      map=await states();
-     if(advance&&value(map,q.id)==='conflict')throw Error('同时间的阅读记录不一致，请先明确选择当前状态');
-     if(!advance||value(map,q.id)==='unseen')await write(state,advance);
-     if(isCurrent(seq)){refresh();status.textContent='已保存：'+displayLabels[value(map,q.id)]}
-    })();
-    let saved=false;
-    try{await pending;saved=true}catch(error){if(isCurrent(seq)){status.textContent='未保存：'+error.message;refresh()}notice('阅读状态未保存：'+error.message)}finally{pending=Promise.resolve();writing=false;ctx.setPending(-1);syncStorageMode()}
-    if(saved&&advance&&isCurrent(seq))await go(next?'question/'+next:'prep-unit/'+unit.id);
+     if(automatic&&(!autoAllowed||!visible()))return null;
+     if((advance||automatic)&&value(map,q.id)==='conflict'){
+      if(automatic){refresh();status.textContent='当前：状态待确认';return true}
+      throw Error('同时间的阅读记录不一致，请先明确选择当前状态');
+     }
+     if((!advance&&!automatic)||value(map,q.id)==='unseen'){
+      const options={onlyIfUnseen:advance||automatic};if(automatic)options.expectedReadingId=expectedReadingId;
+      const saved=await getDB().event('prep-reading',{questionId:q.id,questionVersion:q.version,answerVersion:q.answer.version,value:state},options);map.set(q.id,saved.value);
+     }
+     if(isCurrent(seq)){refresh();status.textContent=(automatic?(value(map,q.id)==='seen'?'浏览已记录：':'当前：'):'已保存：')+displayLabels[value(map,q.id)]}
+     return true;
+    }).catch(error=>{if(isCurrent(seq)){refresh();status.textContent='未保存：'+error.message;notice('阅读状态未保存：'+error.message)}return false}).finally(()=>{if(!automatic)writing--;ctx.setPending(-1);syncStorageMode()});
+    // The next action waits for this write, including errors and pending counters.
+    // Manual intent is queued even while an automatic write is in progress.
+    pending=action.then(()=>{});
+    return action.then(saved=>{if(saved&&advance&&isCurrent(seq))return go(next?'question/'+next:'prep-unit/'+unit.id);return saved});
    }
+   function schedule(){if(!autoAllowed||frame||autoQueued)return;frame=requestAnimationFrame(()=>{frame=0;if(visible()&&canWrite()){autoQueued=true;act('seen',false,true).then(result=>{autoQueued=false;if(result!==null)cancelAuto();else schedule()})}})}
+   const measure=()=>{if(isCurrent(seq)&&panel.isConnected)main.style.setProperty('--prep-toolbar-height',panel.getBoundingClientRect().height+'px')};
+   const observer=new ResizeObserver(measure);observer.observe(panel);measure();
+   stopWatching=()=>{cancelAuto();observer.disconnect()};
+   questionReady=()=>{if(!isCurrent(seq))return;document.addEventListener('visibilitychange',schedule);window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);schedule()};
    panel.querySelectorAll('[data-prep-state]').forEach(el=>el.onclick=()=>act(el.dataset.prepState,false));
    panel.querySelector('#prep-seen-next').onclick=()=>act('seen',true);syncStorageMode();await remember(unit,q.id,seq);
   }
   function syncStorageMode(){main.querySelectorAll('[data-prep-state],#prep-seen-next').forEach(el=>el.disabled=writing||!canWrite())}
-  return {renderHome,renderUnit,renderQueue,mountQuestion,syncStorageMode,flush:()=>pending};
+  return {renderHome,renderUnit,renderQueue,mountQuestion,syncStorageMode,leaveQuestion,questionReady:()=>questionReady(),flush:()=>pending};
  }
  window.DTHPreparation={create};
 })();

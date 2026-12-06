@@ -2,7 +2,7 @@
 
 将教材、课程组合资料、比赛/考试题库或学习记录，组织成可离线阅读、作答并保存学习记录的交互 HTML。
 
-本地1.6.0加入备考与专题复盘；原教材模式保留。下文公开下载链接仍指已发布的1.5.0，不能据此认为1.6.0已发布。备考制作流程见 [exam-preparation.md](references/exam-preparation.md)，不需要先提供一本教材。
+当前源码版本为1.6.1：备考与专题复盘的题页提供吸附状态栏，浏览题目自动记录“已看过”，理解状态仍由学习者选择。原教材模式保留。下文示例和 ZIP 下载链接仍指1.5.0；安装当前源码可用下方 skills CLI。备考制作流程见 [exam-preparation.md](references/exam-preparation.md)，不需要先提供一本教材。
 
 **这是跨平台 Agent Skill，不限于 Codex。** 同一套规则、构建器与学习组件可安装到支持 [Agent Skills](https://agentskills.io/specification) 的 AI 助手。Claude Code、Cursor、GitHub Copilot CLI、Gemini CLI 和 Codex 的接入方式见下表。`agents/openai.yaml` 只是可选的 Codex 界面信息，不要求使用 OpenAI 模型或 API。
 

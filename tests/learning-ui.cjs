@@ -12,7 +12,7 @@ const report = {status:'running', mode:'local API test doubles; no real model ca
 const payloads = [];
 const pass = name => report.checks.push({name,status:'pass'});
 const files = new Map([['/', ['index.html','text/html']], ['/app.js',['app.js','text/javascript']], ['/style.css',['style.css','text/css']]]);
-const config = {ready:true,providerId:'bailian',provider:'阿里云百炼',skillVersion:'1.6.0',retentionHours:24,accessCodeRequired:false,formats:['pdf','txt','md','docx','pptx'],limits:{maxFiles:8,maxFileBytes:1024*1024,maxTotalBytes:8*1024*1024}};
+const config = {ready:true,providerId:'bailian',provider:'阿里云百炼',skillVersion:'1.6.1',retentionHours:24,accessCodeRequired:false,formats:['pdf','txt','md','docx','pptx'],limits:{maxFiles:8,maxFileBytes:1024*1024,maxTotalBytes:8*1024*1024}};
 const server = http.createServer(async (request,response) => {
   const json = (status,value) => {response.writeHead(status,{'Content-Type':'application/json'});response.end(JSON.stringify(value));};
   if(request.url === '/api/config') return json(200,config);

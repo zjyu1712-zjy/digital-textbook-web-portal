@@ -2,3 +2,17 @@
 
 /* Keep the current question visible beside its reading controls. */
 #prep-question-tools p{margin:6px 0}#prep-question-tools .prep-muted{font-size:12px}#prep-question-tools .prep-question-navigation{margin-top:10px}#prep-question-progress .prep-progress{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center;margin:8px 0}#prep-question-progress .prep-progress-track{display:none}#prep-question-tools .prep-state-buttons{margin:10px 0}
+
+/* A direct child of main: its sticky range includes the entire question/answer. */
+#prep-reading-bar{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:12px 16px;margin:0 0 26px;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 4px 16px #203b3614}
+#prep-reading-bar .prep-state-buttons{gap:6px}
+#prep-reading-bar .prep-state-buttons button{min-height:44px;padding:8px 12px}
+#prep-reading-bar .prep-question-navigation{margin:0 0 0 auto;gap:10px}
+#prep-reading-bar .prep-question-navigation a,#prep-reading-bar .prep-question-navigation button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:0}
+#prep-reading-bar .prep-reading-message{display:flex;flex-wrap:wrap;gap:0 16px;width:100%;font-size:12px;color:var(--muted)}
+#prep-reading-bar .prep-reading-message p{margin:0;font-size:12px}
+#question-content{display:flow-root}
+main[style*="--prep-toolbar-height"] #question-content :is(button,a,input,textarea,select,summary){scroll-margin-top:calc(var(--prep-toolbar-height) + 24px);scroll-margin-bottom:24px}
+@media(max-width:1100px){#prep-reading-bar{padding:10px 12px;gap:6px 12px}#prep-reading-bar .prep-state-buttons button{padding:8px 10px}}
+@media(max-width:520px){#prep-reading-bar .prep-question-navigation{margin-left:0}#prep-reading-bar .prep-state-buttons{gap:5px}#prep-reading-bar .prep-state-buttons button{padding:8px}#prep-reading-bar .prep-reading-message{gap:0 8px}}
+@media print{#prep-reading-bar{position:static;box-shadow:none}}

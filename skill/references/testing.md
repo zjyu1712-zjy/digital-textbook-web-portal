@@ -57,6 +57,8 @@ review-binding只计算指纹，不能创建pass；review-state不能替代完�
 
 1.5.0 另执行 `node tests/mistake-exports.cjs`、真实下载与重开的 `tests/mistake-exports-ui.cjs`，以及估算和学科规则回归。独立复习 HTML 必须在 file:// 断网检查公式、历史图片、持久化、存储失败仍能导出及不改写主教材。成本校准只接受真实测量；合成日志仅验证算法。
 
-## 备考与当前不懂专题（1.6.0）
+## 备考与当前不懂专题（1.6.1）
 
 有preparation时另按 [备考制作的验收](exam-preparation.md#6-先试完整单元再扩展与验收) 走完整学习任务；知识映射、答案暴露和组内连续学习须实测。`test_preparation.py` 检查全题覆盖/先修/时间预算，`preparation-records.cjs` 检查备份阅读状态校验，`test_select_learning_records.py` 检查最新状态与版本快照提取。`preparation-ui.cjs` 使用合成课程检查离线阅读、标记、快导航、解析追踪和备份，报告不替代真实用户体验或iPad实机验证。
+
+阅读组件修改另验收：820/1024/1440宽度的长题中段、底部用视窗坐标直接点击状态按钮（不能让自动滚动掩盖按钮离屏）；实际浏览自动seen，后台/未显示不计，同次访问手动unseen保留，自动写入时手动意图排队，多页面更新保护，失败不显示已保存。可见性模拟与平板视窗分别标明，不代替真实iPad验证。
