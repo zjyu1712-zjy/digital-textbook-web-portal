@@ -11,7 +11,7 @@
 - 真实 Chromium 网页表单 8 项通过，覆盖三种任务切换、schema 1/2 识别与 1440/1024/820/768/390px 布局；原教材网页端到端 18 项通过。已查看本次桌面和平板宽度截图，无水平溢出；未据此宣称真实 iPad/Safari 已测试。
 - 自编题库和合成学习备份通过真实 HTTP 上传、真实 Converter、实际构建、鉴权下载；两条新流程各执行初次和最终 HTML 的真实 file:// 断网检查。备考成品另有 21 项浏览、理解状态、保存失败、并发、版本隔离、备份及预算显示检查通过。
 - 上述模型语义与视觉响应均为明确测试替身，未使用真实付费模型，也未重新制作用户的比赛学习资料。测试材料和运行记录保留在仓库外；可用 `tests/run_learning_browser.py`、`tests/learning-ui.cjs`、`skill/tests/preparation-ui.cjs` 复测。
-- 容器工作流增加两条新任务的真实 HTTP 与离线 Chromium 检查；执行结果以本版本 GitHub Actions 的实际记录为准。以上本机证据不代替目标服务器、公网 HTTPS、真实模型质量或耗时验证。
+- 提交 `c803114` 的 [Linux 容器检查](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/actions/runs/47664510200)全部通过：实际 Dockerfile 构建、两套 Python 回归、两条新任务的真实 HTTP 与离线 Chromium、备考页交互、持久卷、浏览器预检及生产 HTTP 服务。[固定技能一致性检查](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/actions/runs/47664467160)也通过。上述检查未调用模型或部署公网服务，不代替目标服务器、HTTPS、真实模型质量或耗时验证。
 
 ## 2026-11-12 · 网页端 0.5.0 / 固定技能 1.5.0
 
