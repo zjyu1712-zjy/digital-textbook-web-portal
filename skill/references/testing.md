@@ -56,3 +56,7 @@ review-binding只计算指纹，不能创建pass；review-state不能替代完�
 缺章验收用 `tests/make_partial.py 工作目录/partial` 生成七章三缺章的明确合成样本，再运行 `node tests/learning-range-ui.cjs 工作目录/partial/partial.html 工作目录/checks/ranges`。确认前两章连续可用、第三至第五章待补、后两章单独列出，首章待补时不虚构起始可用段。Windows流程与实际范围见[Windows验收](windows-validation.md)。
 
 1.5.0 另执行 `node tests/mistake-exports.cjs`、真实下载与重开的 `tests/mistake-exports-ui.cjs`，以及估算和学科规则回归。独立复习 HTML 必须在 file:// 断网检查公式、历史图片、持久化、存储失败仍能导出及不改写主教材。成本校准只接受真实测量；合成日志仅验证算法。
+
+## 备考与当前不懂专题（1.6.0）
+
+有preparation时另按 [备考制作的验收](exam-preparation.md#6-先试完整单元再扩展与验收) 走完整学习任务；知识映射、答案暴露和组内连续学习须实测。`test_preparation.py` 检查全题覆盖/先修/时间预算，`preparation-records.cjs` 检查备份阅读状态校验，`test_select_learning_records.py` 检查最新状态与版本快照提取。`preparation-ui.cjs` 使用合成课程检查离线阅读、标记、快导航、解析追踪和备份，报告不替代真实用户体验或iPad实机验证。

@@ -1,6 +1,8 @@
-# 数字教材转换 · digital-textbook-html
+# 数字教材与备考 · digital-textbook-html
 
-将教材，或教材与课件、提纲、习题解析、真题的组合，制作成一个可离线阅读、作答并保存学习记录的交互 HTML。
+将教材、课程组合资料、比赛/考试题库或学习记录，组织成可离线阅读、作答并保存学习记录的交互 HTML。
+
+本地1.6.0加入备考与专题复盘；原教材模式保留。下文公开下载链接仍指已发布的1.5.0，不能据此认为1.6.0已发布。备考制作流程见 [exam-preparation.md](references/exam-preparation.md)，不需要先提供一本教材。
 
 **这是跨平台 Agent Skill，不限于 Codex。** 同一套规则、构建器与学习组件可安装到支持 [Agent Skills](https://agentskills.io/specification) 的 AI 助手。Claude Code、Cursor、GitHub Copilot CLI、Gemini CLI 和 Codex 的接入方式见下表。`agents/openai.yaml` 只是可选的 Codex 界面信息，不要求使用 OpenAI 模型或 API。
 

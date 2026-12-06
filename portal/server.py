@@ -23,11 +23,12 @@ import zipfile
 
 from .estimation import public_estimate
 from .config import Config
+from .learning_inputs import LEARNING_TASKS, REVIEW_FORMATS, normalize_learning_request, select_review_inputs, strict_json, validate_review_files
 from .store import QueueFull, Store
 
 
 FORMATS = ("pdf", "txt", "md", "docx", "pptx")
-ROLES = {"textbook", "teacher_slides", "outline", "solution", "exam", "auxiliary"}
+ROLES = {"textbook", "teacher_slides", "outline", "solution", "exam", "auxiliary", "question_bank"}
 MODES = {"auto", "textbook", "slides", "outline", "combined"}
 JOB_ROUTE = re.compile(r"^/api/jobs/([0-9a-f]{32})(?:/(cancel|retry|download))?$")
 LOGGER = logging.getLogger(__name__)
@@ -128,7 +129,7 @@ class Portal:
     def _checks(self, checks):
         if not isinstance(checks, list) or len(checks) > 2000 or any(not isinstance(c, dict) for c in checks):
             return [{"name": "转换报告", "status": "fail", "detail": "检查报告格式无效"}]
-        return [{"name": self._safe_text(c.get("name", "检查"), 200), "status": c.get("status") if c.get("status") in {"pass", "fail", "unverified", "pending", "not_applicable"} else "unverified", "detail": self._safe_text(c.get("detail", ""), 4000)} for c in checks[:2000] if isinstance(c, dict)]
+        return [{"name": self._safe_text(c.get("name", "检查"), 200), "status": c.get("status") if c.get("status") in {"pass", "fail", "warning", "unverified", "pending", "not_applicable"} else "unverified", "detail": self._safe_text(c.get("detail", ""), 4000)} for c in checks[:2000] if isinstance(c, dict)]
 
     def process_one(self):
         if not self._process_lock.acquire(blocking=False):
@@ -157,7 +158,7 @@ class Portal:
                 checks = self._checks(result.get("checks", []))
                 status = result.get("status")
                 artifact = result.get("artifact")
-                allowed = bool(checks) and all(c["status"] in {"pass", "not_applicable"} for c in checks)
+                allowed = bool(checks) and all(c["status"] in {"pass", "warning", "not_applicable"} for c in checks)
                 if status == "ready" and allowed:
                     self._artifact_path(job_dir, artifact)
                 else:
@@ -229,7 +230,7 @@ class Portal:
             raw = env["wsgi.input"].read(length)
             if len(raw) != length:
                 raise ValueError()
-            body = json.loads(raw)
+            body = strict_json(raw, "上传请求")
         except (ValueError, UnicodeDecodeError):
             raise HTTPError(400, "上传请求不完整或格式错误") from None
         if not isinstance(body, dict):
@@ -237,6 +238,11 @@ class Portal:
         return body
 
     def _validate_uploads(self, body):
+        try:
+            learning = normalize_learning_request(body)
+        except ValueError as exc:
+            raise HTTPError(400, str(exc)) from None
+        review = learning["learningTask"] == "targeted-review"
         if body.get("consent") is not True:
             raise HTTPError(400, "请先确认有权上传资料并同意使用模型转换")
         if body.get("consentProvider") != self.config.provider:
@@ -246,14 +252,19 @@ class Portal:
         title = body.get("title", "")
         scope = body.get("scope", "")
         if not isinstance(title, str) or not title.strip() or len(title) > 120:
-            raise HTTPError(400, "请填写不超过120字的教材名称")
+            raise HTTPError(400, "请填写不超过120字的学习项目名称")
         if not isinstance(scope, str) or len(scope) > 4000:
             raise HTTPError(400, "转换范围说明过长")
-        if body.get("mode") not in MODES:
+        if not isinstance(body.get("mode"), str) or body["mode"] not in MODES:
             raise HTTPError(400, "资料组织模式无效")
         files = body.get("files")
         if not isinstance(files, list) or not 1 <= len(files) <= self.config.max_files:
             raise HTTPError(400, "上传文件数量超出服务限额")
+        if review:
+            try:
+                validate_review_files(files)
+            except ValueError as exc:
+                raise HTTPError(400, str(exc)) from None
         validated, total, hashes = [], 0, set()
         for item in files:
             if not isinstance(item, dict):
@@ -263,12 +274,16 @@ class Portal:
                 raise HTTPError(400, "文件名称无效")
             name = unicodedata.normalize("NFC", name)
             suffix = Path(name).suffix.lower().lstrip(".")
-            if suffix not in FORMATS:
-                raise HTTPError(400, "仅支持 PDF、TXT、MD、DOCX 和 PPTX 文件")
-            if item.get("role") not in ROLES or type(item.get("primary")) is not bool:
+            role = item.get("role")
+            if not isinstance(role, str):
+                raise HTTPError(400, "请为每份资料选择有效角色")
+            allowed_formats = REVIEW_FORMATS.get(role, ()) if review else FORMATS
+            if suffix not in allowed_formats:
+                raise HTTPError(400, "记录复盘需上传完整记录 JSON 与课程 JSON/HTML" if review else "仅支持 PDF、TXT、MD、DOCX 和 PPTX 文件")
+            if item.get("role") not in (REVIEW_FORMATS if review else ROLES) or type(item.get("primary")) is not bool:
                 raise HTTPError(400, "请为每份资料选择有效角色及主次")
-            usage = item.get("usage", "primary" if item["primary"] else "explanation")
-            if usage not in {"primary", "explanation", "example", "practice", "reference"} or (usage == "primary") != item["primary"]:
+            usage = item.get("usage", "reference" if review else "primary" if item["primary"] else "explanation")
+            if not isinstance(usage, str) or usage not in {"primary", "explanation", "example", "practice", "reference"} or (usage == "primary") != item["primary"]:
                 raise HTTPError(400, "资料用途与主资料选择不一致")
             purpose = item.get("purpose", "")
             if not isinstance(purpose, str) or len(purpose) > 1000:
@@ -287,12 +302,18 @@ class Portal:
                 raise HTTPError(400, "不能上传空文件")
             if len(content) > self.config.max_file_bytes or total > self.config.max_total_bytes:
                 raise HTTPError(413, "资料大小超过服务限额")
-            self._validate_signature(suffix, content)
+            if not review:
+                self._validate_signature(suffix, content)
             digest = hashlib.sha256(content).hexdigest()
             if digest in hashes:
                 raise HTTPError(400, "同一份资料被重复上传，请保留一份并确定其角色")
             hashes.add(digest)
             validated.append({"id": "src-" + digest[:20], "name": name, "role": item["role"], "primary": item["primary"], "usage": usage, "purpose": purpose.strip(), "sha256": digest, "bytes": len(content), "content": content, "suffix": suffix})
+        if review:
+            try:
+                select_review_inputs(validated, self.config.skill_dir)
+            except ValueError as exc:
+                raise HTTPError(400, str(exc)) from None
         return title.strip(), scope, validated, total
 
     def _validate_signature(self, suffix, content):
@@ -339,7 +360,7 @@ class Portal:
             job_dir = self.jobs_dir / job_id
             job_dir.mkdir(mode=0o700)
             (job_dir / "uploads").mkdir(mode=0o700)
-            manifest = {"id": job_id, "title": title, "mode": body["mode"], "scope": scope, "modelProvider": self.config.provider, "files": []}
+            manifest = {"id": job_id, "title": title, "mode": body["mode"], "scope": scope, "modelProvider": self.config.provider, **normalize_learning_request(body), "files": []}
             try:
                 for item in files:
                     content, suffix = item.pop("content"), item.pop("suffix")
@@ -356,6 +377,8 @@ class Portal:
         return {"id": job_id, "token": token, "status": "queued"}
 
     def _public_job(self, row):
+        task = json.loads(row["manifest"]).get("learningTask", "textbook")
+        task = task if task in LEARNING_TASKS else "textbook"
         available = False
         if row["status"] == "ready" and row["artifact"]:
             try:
@@ -366,7 +389,7 @@ class Portal:
         events = json.loads(row["events"])
         for event in events:
             event["at"] = _date(event["at"])
-        return {"id": row["id"], "title": row["title"], "status": row["status"], "stage": row["stage"], "message": row["message"], "createdAt": _date(row["created"]), "updatedAt": _date(row["updated"]), "events": events, "checks": json.loads(row["checks"]), "downloadAvailable": available, "expiresAt": _date(row["expires"]), "estimate": public_estimate(self.jobs_dir / row["id"] / "work-estimate.json")}
+        return {"id": row["id"], "title": row["title"], "learningTask": task, "status": row["status"], "stage": row["stage"], "message": row["message"], "createdAt": _date(row["created"]), "updatedAt": _date(row["updated"]), "events": events, "checks": json.loads(row["checks"]), "downloadAvailable": available, "expiresAt": _date(row["expires"]), "estimate": public_estimate(self.jobs_dir / row["id"] / "work-estimate.json")}
 
     def _headers(self, content_type):
         return [("Content-Type", content_type), ("Cache-Control", "no-store"), ("X-Content-Type-Options", "nosniff"), ("Referrer-Policy", "no-referrer"), ("X-Frame-Options", "DENY"), ("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"), ("Permissions-Policy", "camera=(), microphone=(), geolocation=()")]
@@ -381,7 +404,7 @@ class Portal:
             self._check_request_origin(env)
             path, method = env.get("PATH_INFO", "/"), env.get("REQUEST_METHOD", "GET")
             if path in {"/api/config", "/healthz"} and method == "GET":
-                body = {"status": "ok"} if path == "/healthz" else {"ready": self.config.ready, "reasons": self.config.readiness(), "limits": {"maxFiles": self.config.max_files, "maxFileBytes": self.config.max_file_bytes, "maxTotalBytes": self.config.max_total_bytes}, "formats": list(FORMATS), "retentionHours": self.config.retention_hours, "provider": self.config.provider_label, "providerId": self.config.provider, "accessCodeRequired": bool(self.config.access_code), "skillVersion": self.config.skill_version}
+                body = {"status": "ok"} if path == "/healthz" else {"ready": self.config.ready, "reasons": self.config.readiness(), "limits": {"maxFiles": self.config.max_files, "maxFileBytes": self.config.max_file_bytes, "maxTotalBytes": self.config.max_total_bytes}, "formats": list(FORMATS), "learningTasks": list(LEARNING_TASKS), "reviewFormats": {role: list(formats) for role, formats in REVIEW_FORMATS.items()}, "retentionHours": self.config.retention_hours, "provider": self.config.provider_label, "providerId": self.config.provider, "accessCodeRequired": bool(self.config.access_code), "skillVersion": self.config.skill_version}
                 return self._response(start, 200, body)
             if path == "/api/jobs" and method == "POST":
                 return self._response(start, 202, self._create_job(env))

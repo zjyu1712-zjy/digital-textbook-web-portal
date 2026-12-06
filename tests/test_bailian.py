@@ -1,5 +1,6 @@
 """Provider boundaries and fail-closed responses; all network calls are simulated."""
 from dataclasses import replace
+import base64
 import io
 import json
 import os
@@ -9,6 +10,8 @@ import unittest
 from unittest.mock import patch
 import urllib.error
 import urllib.request
+
+from PIL import Image
 
 from portal.config import Config
 from portal.model import ModelProblem, NoRedirect, ResponsesModel
@@ -115,7 +118,7 @@ class ModelProviderTests(unittest.TestCase):
 
     def test_bailian_request_uses_official_beijing_host_json_and_local_image(self):
         image = self.root / 'page.png'
-        image.write_bytes(b'PNG fixture')
+        Image.new('RGB', (2, 2), 'white').save(image)
         with self.transport([completion()]):
             result = ResponsesModel(self.config, self.root).ask('page', '教学核查', {'原文': '资料'}, [image])
         self.assertEqual(result, {'ok': True})
@@ -135,11 +138,57 @@ class ModelProviderTests(unittest.TestCase):
         self.assertIn('教学核查', body['messages'][0]['content'])
         self.assertEqual(body['messages'][1], {'role': 'user', 'content': [
             {'type': 'text', 'text': '{"原文": "资料"}'},
-            {'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,UE5HIGZpeHR1cmU='}},
+            {'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,' + base64.b64encode(image.read_bytes()).decode()}},
         ]})
         usage = json.loads((self.root / 'model-usage.json').read_text())
         self.assertEqual(usage['calls'], 1)
         self.assertEqual(usage['usage'][0]['tokens']['total_tokens'], 15)
+
+    def test_both_providers_send_actual_raster_mime_and_bytes(self):
+        images = []
+        for format_name in ('PNG', 'JPEG', 'GIF', 'WEBP'):
+            # Deliberately misleading suffix: the MIME must describe the bytes.
+            image = self.root / (format_name.lower() + '.jpg')
+            Image.new('RGB', (2, 2), 'white').save(image, format=format_name)
+            images.append(image)
+        openai = {'status': 'completed', 'output': [{'type': 'message', 'content': [
+            {'type': 'output_text', 'text': '{"ok":true}'}]}]}
+        for provider, payload in [('bailian', completion()), ('openai', openai)]:
+            with self.subTest(provider=provider), self.transport([payload]):
+                config = replace(self.config, provider=provider)
+                ResponsesModel(config, self.root).ask('images', 'rules', {}, images)
+                body = json.loads(self.requests[-1].data)
+                content = body['messages'][1]['content'] if provider == 'bailian' else body['input'][0]['content']
+                self.assertEqual(len(content), 5)
+                for part, image, mime in zip(content[1:], images, ('image/png', 'image/jpeg', 'image/gif', 'image/webp')):
+                    uri = part['image_url']['url'] if provider == 'bailian' else part['image_url']
+                    header, encoded = uri.split(',', 1)
+                    self.assertEqual(header, 'data:' + mime + ';base64')
+                    self.assertEqual(base64.b64decode(encoded), image.read_bytes())
+
+    def test_corrupt_or_unsupported_images_never_send_or_consume_budget(self):
+        corrupt = self.root / 'corrupt.png'
+        corrupt.write_bytes(b'not an image')
+        bitmap = self.root / 'bitmap.png'
+        Image.new('RGB', (2, 2), 'white').save(bitmap, format='BMP')
+        for image in (corrupt, bitmap, self.root / 'missing.png', self.root):
+            with self.subTest(image=image), self.transport([completion()]):
+                with self.assertRaisesRegex(ModelProblem, '图片'):
+                    ResponsesModel(self.config, self.root).ask('image', 'rules', {}, [image])
+        self.assertEqual(self.requests, [])
+        self.assertFalse((self.root / 'model-usage.json').exists())
+
+    def test_symlink_outside_task_is_rejected_before_image_decode(self):
+        with tempfile.TemporaryDirectory() as outside:
+            external = Path(outside) / 'private.png'
+            Image.new('RGB', (2, 2), 'white').save(external)
+            image = self.root / 'linked.png'
+            image.symlink_to(external)
+            with self.transport([completion()]):
+                with self.assertRaisesRegex(ModelProblem, '不属于本任务'):
+                    ResponsesModel(self.config, self.root).ask('image', 'rules', {}, [image])
+        self.assertEqual(self.requests, [])
+        self.assertFalse((self.root / 'model-usage.json').exists())
 
     def test_missing_workspace_cannot_send_or_consume_budget(self):
         config = replace(self.config, bailian_workspace_id='')

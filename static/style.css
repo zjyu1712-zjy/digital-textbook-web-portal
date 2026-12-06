@@ -14,3 +14,20 @@
 .estimate-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}.estimate-counts div{display:flex;flex-direction:column;gap:4px}.estimate-counts strong{font-size:1.4rem}.estimate-counts span{font-size:.84rem;color:var(--muted,#627169)}
 .work-estimate p{overflow-wrap:anywhere;line-height:1.7}.work-estimate .field-note{margin:8px 0}
 @media(max-width:520px){.work-estimate{padding:16px}.estimate-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.task-section{min-width:0;margin:0;border:0;border-bottom:1px solid var(--line)}
+.task-legend{float:left;width:100%;font-size:15px;font-weight:600;margin-bottom:16px;letter-spacing:.5px}
+.learning-tasks{clear:both;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.task-choice{display:flex;gap:8px;align-items:start;min-width:0;border:1px solid #d7ddcf;border-radius:6px;padding:13px 10px;background:#fffefb;cursor:pointer}
+.task-choice:has(input:checked){border-color:var(--green);background:#edf3e8;box-shadow:inset 0 0 0 1px var(--green)}
+.task-choice:has(input:focus-visible){outline:3px solid var(--gold);outline-offset:3px}
+.task-choice input{margin:3px 0 0;flex:none;accent-color:var(--green)}
+.task-choice strong{display:block;font-size:12px;font-weight:600;line-height:1.7}
+.task-choice small{display:block;font-size:10px;color:var(--muted);line-height:1.8;margin-top:5px}
+.review-upload-guide{padding:15px 17px;margin-bottom:18px;background:#f0f3e9;border:1px solid #dce3d3;border-radius:6px;font-size:11px;line-height:1.9;color:#65745c}
+.review-upload-guide>strong{color:var(--green);font-size:12px}.review-upload-guide ol{padding-left:20px;margin:8px 0}.review-upload-guide p{margin:8px 0 0}
+.study-budget{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.study-budget .field-note{margin-top:5px}
+input[type=number]{width:100%;min-width:0;color:var(--ink);background:#fffefb;border:1px solid #d7ddcf;border-radius:5px;padding:10px 12px;font-size:12px;line-height:1.6}
+.review-job-note{margin:20px 0 0}
+@media(max-width:1000px){.learning-tasks{grid-template-columns:1fr}.task-choice{padding:11px 13px}.task-choice small{margin-top:1px}.study-budget{gap:14px}}
+@media(max-width:420px){.study-budget{grid-template-columns:1fr;gap:0}.task-choice strong{font-size:12px}}

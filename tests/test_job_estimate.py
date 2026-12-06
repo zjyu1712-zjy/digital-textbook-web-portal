@@ -91,6 +91,84 @@ class JobEstimateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '不一致'):
             tracker.refresh()
 
+    def calibrated_preparation_tracker(self, task):
+        calibration = self.root / 'preparation-calibration.json'
+        stages = ('inventory', 'plan', 'generation', 'review', 'global-review',
+                  'independent-source', 'independent-compare', 'visual-review')
+        calibration.write_text(json.dumps({'kind': 'user-supplied', 'basis': 'synthetic test observations',
+            'stages': {stage: [{'inputTokens': 100, 'outputTokens': 10, 'elapsedSeconds': 2}]
+                       for stage in stages}}), encoding='utf-8')
+        prices = self.root / 'preparation-prices.json'
+        prices.write_text(json.dumps({'currency': 'EXAMPLE', 'inputPerMillion': 2, 'outputPerMillion': 4}),
+                          encoding='utf-8')
+        config = replace(self.config, estimation_calibration_file=str(calibration),
+                         estimation_prices_file=str(prices))
+        return JobEstimate(config, self.job, dict(self.extraction, learningTask=task))
+
+    def test_old_stage_calibration_cannot_bound_unfinished_preparation(self):
+        for task in ('exam-prep', 'targeted-review'):
+            with self.subTest(task=task):
+                tracker = self.calibrated_preparation_tracker(task)
+                report = tracker.update(inventory=self.inventory, plan=self.plan,
+                                        sample_plan={'samples': [{'sampleId': 'one'}]})
+                self.assertIsNone(report['calls']['successfulResponses']['high'])
+                self.assertIsNone(report['calls']['networkAttempts']['high'])
+                self.assertEqual(report['calls']['limitAssessment'], 'unknown')
+                for field in ('inputTokens', 'outputTokens', 'elapsedSeconds', 'cost'):
+                    self.assertEqual(report['successfulResponseEstimates'][field]['status'], 'unknown')
+                    self.assertIsNone(report['successfulResponseEstimates'][field]['low'])
+                    self.assertIsNone(report['successfulResponseEstimates'][field]['high'])
+                public = public_estimate(self.job / 'work-estimate.json')
+                self.assertFalse(public['calibrated'])
+                self.assertEqual(public['stageCoverage']['status'], 'incomplete')
+                self.assertEqual(public['stageCoverage']['unestimatedStages'],
+                                 ['preparation-plan', 'preparation-review'])
+                self.assertEqual(public['stageCoverage']['learningTask'], task)
+
+    def test_finishing_legacy_stages_does_not_claim_unfinished_preparation_is_free(self):
+        tracker = self.calibrated_preparation_tracker('exam-prep')
+        report = tracker.update(inventory=self.inventory, plan=self.plan,
+                                sample_plan={'samples': [{'sampleId': 'one'}]},
+                                completed=list(tracker.module.STAGES))
+        self.assertIsNone(report['calls']['successfulResponses']['high'])
+        self.assertEqual(report['successfulResponseEstimates']['elapsedSeconds']['status'], 'unknown')
+        self.assertIsNone(report['successfulResponseEstimates']['cost']['low'])
+
+    def test_completed_preparation_restores_remaining_stage_estimates_and_preserves_usage(self):
+        tracker = self.calibrated_preparation_tracker('targeted-review')
+        tracker.update(inventory=self.inventory, plan=self.plan,
+                       sample_plan={'samples': [{'sampleId': 'one'}]},
+                       completed=['inventory', 'plan', 'generation', 'review', 'global-review'])
+        self.write_usage(2, [
+            {'stage': 'preparation-plan', 'status': 'success', 'elapsedSeconds': 2,
+             'tokens': {'input_tokens': 100, 'output_tokens': 10}},
+            {'stage': 'preparation-review:u1', 'status': 'success', 'elapsedSeconds': 4,
+             'tokens': {'input_tokens': 200, 'output_tokens': 20}},
+        ])
+        report = tracker.update(preparation_completed=True)
+        self.assertEqual(report['calls']['spentModelCalls'], 2)
+        self.assertEqual(report['calls']['availableModelCalls'], 38)
+        self.assertEqual(report['calls']['successfulResponses'], {'low': 3, 'high': 3})
+        self.assertEqual(report['calls']['networkAttempts'], {'low': 3, 'high': 9})
+        self.assertEqual(report['successfulResponseEstimates']['inputTokens']['low'], 300)
+        self.assertEqual(report['successfulResponseEstimates']['outputTokens']['low'], 30)
+        self.assertEqual(report['successfulResponseEstimates']['elapsedSeconds']['low'], 6)
+        self.assertAlmostEqual(report['successfulResponseEstimates']['cost']['low'], 0.00072)
+        self.assertEqual(report['usage']['totals']['totalTokens']['knownTotal'], 330)
+        self.assertTrue(report['usage']['totals']['totalTokens']['complete'])
+        public = public_estimate(self.job / 'work-estimate.json')
+        self.assertTrue(public['calibrated'])
+        self.assertEqual(public['stageCoverage']['status'], 'complete')
+        self.assertEqual(public['stageCoverage']['unestimatedStages'], [])
+        self.assertIn('preparation-review', public['completedStages'])
+        self.assertEqual(tracker.refresh()['calls']['successfulResponses']['high'], 3)
+
+    def test_preparation_completion_requires_explicit_boolean(self):
+        tracker = self.calibrated_preparation_tracker('exam-prep')
+        for invalid in ('true', 1, []):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                tracker.update(preparation_completed=invalid)
+
     def test_legacy_calls_remain_spent_with_unclassified_history(self):
         self.write_usage(12, [{'stage': 'plan', 'tokens': {'total_tokens': 5}}], formatVersion=1)
         report = JobEstimate(self.config, self.job, self.extraction).refresh()

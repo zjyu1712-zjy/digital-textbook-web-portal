@@ -1,0 +1,73 @@
+{
+  "source": "preparation-source.txt 自编原始资料先列提纲A/B与题库1—6，再逐项对应内容。",
+  "items": [
+    {
+      "id": "outline-a",
+      "sourceId": "prep-source",
+      "locator": "提纲A",
+      "kind": "lesson",
+      "expectedParts": []
+    },
+    {
+      "id": "outline-b",
+      "sourceId": "prep-source",
+      "locator": "提纲B",
+      "kind": "lesson",
+      "expectedParts": []
+    },
+    {
+      "id": "bank-1",
+      "sourceId": "prep-source",
+      "locator": "题库1",
+      "kind": "exercise",
+      "expectedParts": [
+        "p"
+      ]
+    },
+    {
+      "id": "bank-2",
+      "sourceId": "prep-source",
+      "locator": "题库2",
+      "kind": "exercise",
+      "expectedParts": [
+        "p"
+      ]
+    },
+    {
+      "id": "bank-3",
+      "sourceId": "prep-source",
+      "locator": "题库3",
+      "kind": "exercise",
+      "expectedParts": [
+        "p"
+      ]
+    },
+    {
+      "id": "bank-4",
+      "sourceId": "prep-source",
+      "locator": "题库4",
+      "kind": "exercise",
+      "expectedParts": [
+        "p"
+      ]
+    },
+    {
+      "id": "bank-5",
+      "sourceId": "prep-source",
+      "locator": "题库5",
+      "kind": "exercise",
+      "expectedParts": [
+        "p"
+      ]
+    },
+    {
+      "id": "bank-6",
+      "sourceId": "prep-source",
+      "locator": "题库6",
+      "kind": "exercise",
+      "expectedParts": [
+        "p"
+      ]
+    }
+  ]
+}

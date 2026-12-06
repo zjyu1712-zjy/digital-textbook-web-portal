@@ -1,5 +1,41 @@
 """Derive estimator inputs from observed extraction/plan data, not subject names."""
 
+PREPARATION_STAGES = ('preparation-plan', 'preparation-review')
+
+
+def _mark_preparation_scope(report, learning_task, completed):
+    """Bound only stages supported by the pinned upstream estimator.
+
+Preparation observations remain in the real usage ledger. They cannot stand in
+for a forecast of unplanned preparation units, even with complete old-stage
+calibration. Once preparation finishes, the remaining old stages are estimable.
+    """
+    required = learning_task != 'textbook'
+    missing = list(PREPARATION_STAGES) if required and not completed else []
+    report['stageCoverage'] = {'status': 'incomplete' if missing else 'complete',
+                              'learningTask': learning_task, 'unestimatedStages': missing}
+    if required and completed:
+        report['completedStages'].extend(PREPARATION_STAGES)
+        report['estimateScope'] = 'remaining-stages'
+    if not missing:
+        return
+    report['status'] = 'partial'
+    report['calls']['successfulResponses']['high'] = None
+    report['calls']['networkAttempts']['high'] = None
+    # The old lower bound is still valid, but cannot certify enough budget for
+    # the whole workflow. In particular, zero known work is not zero prep work.
+    if report['calls']['limitAssessment'] != 'below-minimum':
+        report['calls']['limitAssessment'] = 'unknown'
+    report['stageCoverage']['lowerBoundScope'] = 'known-stages-only'
+    for key in ('inputTokens', 'outputTokens', 'elapsedSeconds', 'cost'):
+        metric = report['successfulResponseEstimates'][key]
+        metric.update(status='unknown', low=None, high=None,
+                      missingStages=list(dict.fromkeys(metric.get('missingStages', []) + missing)))
+    report['successfulResponseEstimates']['cost']['reason'] = (
+        '备考路径规划与逐单元学习流审查尚未完成，现有阶段校准不覆盖这部分费用。')
+    report['notes'].append('备考路径规划与逐单元学习流审查未纳入旧阶段估算；'
+                           '调用下界仅覆盖已知阶段，总上界、时间、tokens 与费用仍未知。')
+
 
 def scope_from_job(extraction, inventory=None, plan=None, sample_plan=None, max_model_calls=None, spent_model_calls=0):
     pages = extraction.get('pages') if isinstance(extraction, dict) else None
@@ -86,6 +122,10 @@ class JobEstimate:
         import importlib.util
         from pathlib import Path
         self.config, self.root, self.extraction = config, Path(root), extraction
+        self.learning_task = extraction.get('learningTask', 'textbook')
+        if self.learning_task not in ('textbook', 'exam-prep', 'targeted-review'):
+            raise ValueError('估算的学习任务类型无效。')
+        self.preparation_completed = False
         self.inventory = self.plan = self.sample_plan = None
         self.completed = set()
         self.phase = '资料读取后'
@@ -102,7 +142,12 @@ class JobEstimate:
                 setattr(self, target, value)
                 self.input_evidence[target] = {'sha256': digest, 'source': 'explicit-server-configuration'}
 
-    def update(self, *, inventory=None, plan=None, sample_plan=None, completed=(), phase=None):
+    def update(self, *, inventory=None, plan=None, sample_plan=None, completed=(), phase=None,
+               preparation_completed=None):
+        if preparation_completed is not None:
+            if type(preparation_completed) is not bool:
+                raise ValueError('备考阶段完成状态必须为布尔值。')
+            self.preparation_completed = preparation_completed
         if inventory is not None:
             self.inventory = inventory
         if plan is not None:
@@ -145,6 +190,7 @@ class JobEstimate:
                                 if c['metadataComplete'] and c['identity'] == identity), None)
         report = self.module.estimate_work(scope, calibration=calibration, prices=self.prices,
                                            completed_stages=sorted(self.completed))
+        _mark_preparation_scope(report, self.learning_task, self.preparation_completed)
         report.update(formatVersion=1, phase=self.phase, updatedAt=time.time(), testDouble=self.test_double,
                       explicitInputs=self.input_evidence, priceSupplied=self.prices is not None,
                       usage=baseline)
@@ -178,6 +224,7 @@ def public_estimate(path):
                     'status': value.get('status') if value.get('status') in ('unknown', 'conditional') else None}
         calls = raw.get('calls', {})
         metrics = raw.get('successfulResponseEstimates', {})
+        coverage = raw.get('stageCoverage', {})
         usage = raw.get('usage') or {}
         outcomes = usage.get('outcomes', {})
         totals = usage.get('totals', {})
@@ -187,8 +234,16 @@ def public_estimate(path):
                       ('pageCount', 'includedPageCount', 'chapterCount', 'unitCount', 'sampleCount')},
             'calls': {key: number(calls.get(key)) for key in ('maxModelCalls', 'spentModelCalls', 'availableModelCalls')},
             'completedStages': [x for x in raw.get('completedStages', []) if x in
-                ('inventory', 'plan', 'generation', 'review', 'global-review', 'independent-source', 'independent-compare', 'visual-review')],
-            'calibrated': raw.get('calibration', {}).get('status') == 'conditional',
+                ('inventory', 'plan', 'generation', 'review', 'global-review', 'independent-source', 'independent-compare', 'visual-review',
+                 *PREPARATION_STAGES)],
+            'stageCoverage': {
+                'status': coverage.get('status') if coverage.get('status') in ('complete', 'incomplete') else 'unknown',
+                'learningTask': coverage.get('learningTask') if coverage.get('learningTask') in
+                    ('textbook', 'exam-prep', 'targeted-review') else None,
+                'unestimatedStages': [stage for stage in coverage.get('unestimatedStages', [])
+                                      if stage in PREPARATION_STAGES]},
+            'calibrated': raw.get('calibration', {}).get('status') == 'conditional'
+                          and coverage.get('status', 'complete') == 'complete',
             'metrics': {key: interval(metrics.get(key)) for key in ('inputTokens', 'outputTokens', 'elapsedSeconds')},
             'usage': {'outcomes': {key: number(outcomes.get(key)) for key in ('success', 'failed', 'cacheHits')},
                       'unclassifiedAttempts': number(usage.get('unclassifiedAttempts')),

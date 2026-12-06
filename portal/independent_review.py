@@ -78,7 +78,8 @@ def _sample_pages(sample, inventory, pages, plan, course):
         for neighbor in pages[max(0, index - 1):index + 2]:
             if neighbor['sourceId'] == page['sourceId']:
                 selected.add(neighbor['id'])
-    result = [copy.deepcopy(page) for page in pages if page['id'] in selected]
+    result = [{key: copy.deepcopy(page[key]) for key in ('id', 'sourceId', 'locator', 'text', 'image', 'images')
+               if key in page} for page in pages if page['id'] in selected]
     if not result or not any(p['sourceId'] == sample['sourceId'] and p['locator'] == sample['locator'] for p in result):
         raise ValueError('抽检样本缺少其实际原页，不能继续。')
     return result
@@ -91,8 +92,10 @@ def run_independent_review(pipeline, course, inventory, model, root, pages, plan
     Model-generated verdicts are never filled in by this helper.
     """
     root = Path(root)
-    original_images = {root / page['image']: hashlib.sha256((root / page['image']).read_bytes()).hexdigest()
-                       for page in pages if page['image']}
+    def images_for(selected_pages):
+        return list(dict.fromkeys(root / image for page in selected_pages
+                    for image in ([page['image']] if page.get('image') else []) + page.get('images', [])))
+    original_images = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in images_for(pages)}
     producer = identity + '/generation-request'
     reviewer = identity + '/source-first-review-request'
     sample_plan = pipeline.create_plan(course, inventory, producer_id=producer)
@@ -119,7 +122,7 @@ def run_independent_review(pipeline, course, inventory, model, root, pages, plan
         save_json(prefix.with_name(prefix.name + '-source-request.json'), request)
         emit('sampling', f'独立抽检先读原页：{index}/{len(sample_plan["samples"])} 个样本。')
         response = model.ask('independent-source:' + sample_id, SOURCE_INSTRUCTIONS, request,
-                             [root / p['image'] for p in original_pages if p['image']])
+                             images_for(original_pages))
         save_json(prefix.with_name(prefix.name + '-source-response.json'), response)
         if not isinstance(response, dict) or response.get('problem') or not isinstance(response.get('observation'), dict):
             raise ValueError('抽检原页无法独立读明：' + str(response.get('problem', '缺少逐样本原文观察') if isinstance(response, dict) else '无效响应'))
@@ -147,7 +150,7 @@ def run_independent_review(pipeline, course, inventory, model, root, pages, plan
         save_json(prefix.with_name(prefix.name + '-compare-request.json'), request)
         emit('sampling', f'正在独立对读讲解、总结和重点：{index}/{len(sample_plan["samples"])} 个样本。')
         response = model.ask('independent-compare:' + sample_id, COMPARE_INSTRUCTIONS, request,
-                             [root / p['image'] for p in original_pages if p['image']])
+                             images_for(original_pages))
         save_json(prefix.with_name(prefix.name + '-compare-response.json'), response)
         if not isinstance(response, dict) or not isinstance(response.get('record'), dict):
             raise ValueError('独立抽检未返回逐样本核查记录。')

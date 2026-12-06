@@ -1,4 +1,4 @@
-# 数字教材转换网页入口
+# 数字教材与备考网页入口
 
 2026-10-24：用户明确要求面向无需安装 Codex 的使用者开发上传转换入口，并确认尚无服务器或模型 API，先完成可部署版本。
 
@@ -13,6 +13,10 @@
 5. 容器部署文件、配置说明、实际验收记录。公网和真实模型联调在配置可用前保持未验证。
 
 ## 统一接口（开发分工契约）
+
+0.6.0 新增独立于资料组织方式的 `learningTask`：`textbook`（缺省，兼容旧任务）、`exam-prep`、`targeted-review`。请求与 manifest 另存 `learner`、`studyDays`（1–60）、`minutesPerDay`（10–1440）；备考／复盘缺省为 5 天、每日 150 分钟。普通资料新增 `question_bank` 角色，备考必须包含题库；复盘只接收 `learning_record` JSON 与 `course_snapshot` JSON/HTML/HTM 各一份，均为 reference，不要求主资料。配置接口另含 learningTasks/reviewFormats，任务接口另含 learningTask。
+
+复盘在模型调用前进行课程、快照与记录版本校验，只把选中题的必要内容作为来源。原题、原作答与原参考答案由程序保留，再审查模型新增解析。备考单元在题目 ID 固定后建立，逐题检查全覆盖、先修顺序、对应讲解与时间预算，并将题图传入学习流审查。时间预算 warning 可随成品展示；failed/unverified 继续阻断下载。新增阶段尚未估算时，估算面板显示范围不完整，不把缺失阶段当作零成本。
 
 - GET /api/config → {ready, reasons:[], limits:{maxFiles,maxFileBytes,maxTotalBytes}, formats:[], retentionHours, provider, providerId:openai|bailian, accessCodeRequired}
 - POST /api/jobs，JSON {title,mode:auto|textbook|slides|outline|combined,scope,consent:true,consentProvider:openai|bailian,accessCode?,files:[{name,role:textbook|teacher_slides|outline|solution|exam|auxiliary,primary:boolean,data:base64}]} → 202 {id,token,status}。无凭据返回 503；授权服务商缺失或与当前配置不同返回 409，保存资料前拒绝；绝不伪造已完成。资料类型必须逐文件可编辑。

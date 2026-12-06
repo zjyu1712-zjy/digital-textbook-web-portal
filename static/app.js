@@ -13,24 +13,30 @@
   const stageLabels = {
     estimating: '估算处理量',
     queued: '等待处理', running: '正在处理', extracting: '读取资料', inventory: '核对资料清单',
-    planning: '确定学习结构', generating: '构建教材内容', reviewing: '核查内容与来源', sampling: '独立抽样对读',
+    planning: '确定学习结构', generating: '构建学习内容', reviewing: '核查内容与来源', sampling: '独立抽样对读',
     validating: '检查与打包', testing: '检验学习页面', ready: '可以下载',
     needs_attention: '需要补充核对', failed: '转换未完成', cancelled: '已取消', interrupted: '处理中断'
   };
   const progress = [
     ['queued', '任务已提交', '等待服务安排处理'],
     ['extracting', '读取与核对资料', '识别页面、结构及资料关系'],
-    ['planning', '确定学习结构', '依据主资料建立范围与章节'],
-    ['generating', '逐章构建内容', '保留实质讲解、原题与答案出处'],
+    ['planning', '确定学习结构', '依据学习任务与资料建立范围'],
+    ['generating', '构建学习内容', '保留实质讲解、原题与答案出处'],
     ['reviewing', '核查内容与来源', '独立核对覆盖情况和解答'],
     ['sampling', '独立抽样对读', '先读原页，再核对知识点、总结与重点'],
     ['validating', '打包与功能检查', '检查结构、公式与离线学习功能'],
-    ['ready', '下载交互教材', '交付一个可以离线打开的 HTML']
+    ['ready', '下载学习页面', '交付一个可以离线打开的 HTML']
   ];
   const roles = [
     ['textbook', '教材'], ['teacher_slides', '教师课件'], ['outline', '提纲'],
-    ['solution', '配套答案与解析'], ['exam', '真题试卷'], ['auxiliary', '其他辅助资料']
+    ['solution', '配套答案与解析'], ['exam', '真题试卷'], ['question_bank', '题库'], ['auxiliary', '其他辅助资料']
   ];
+  const reviewRoles = [['learning_record', '学习记录（完整备份 JSON）'], ['course_snapshot', '原课程快照（HTML / JSON）']];
+  const documentFormats = ['pdf', 'txt', 'md', 'docx', 'pptx'];
+  const taskNames = { textbook: '数字教材', 'exam-prep': '比赛 / 考试备考', 'targeted-review': '学习记录复盘' };
+  const learningTask = () => document.querySelector('input[name="learningTask"]:checked').value;
+  const isReview = () => learningTask() === 'targeted-review';
+  const extension = file => file.name.split('.').pop().toLowerCase();
   const state = {
     config: null, files: [], submitting: false, task: null, job: null,
     tasks: [], selectedId: null, pollTimer: null, requestVersion: 0, pollVersion: 0, storageWarning: false
@@ -143,12 +149,10 @@
       byId('service-title').textContent = ready ? '转换服务已就绪' : '转换服务尚未启用';
       const reasons = Array.isArray(config.reasons) ? config.reasons.filter(reason => typeof reason === 'string') : [];
       byId('service-detail').textContent = ready
-        ? '选择资料后即可提交。教材将逐章处理，通过检查后提供下载。'
+        ? '选择学习任务与资料后即可提交。服务会分批处理内容，通过检查后提供下载。'
         : (reasons.join(' ') || '管理员尚未完成转换服务配置。') + ' 你仍可先选择文件、设置资料关系。';
       byId('refresh-service').hidden = ready;
-      const formats = supportedFormats();
-      byId('file-input').accept = formats.map(type => `.${type}`).join(',');
-      byId('upload-limits').textContent = `${formats.join(' / ').toUpperCase()} · 最多 ${config.limits.maxFiles} 份 · 单份 ${formatSize(config.limits.maxFileBytes)} · 共 ${formatSize(config.limits.maxTotalBytes)}`;
+      updateTaskView();
       const hours = Number(config.retentionHours);
       const retention = Number.isFinite(hours) && hours > 0 ? `${hours} 小时` : '服务规定的期限';
       byId('retention-note').textContent = `资料和成品自提交起保留 ${retention}，随后自动清理。你也可以在任务页面主动删除，请及时下载成品。`;
@@ -171,21 +175,73 @@
     }
   }
   function supportedFormats() {
+    if (isReview()) return ['json', 'html', 'htm'];
     const formats = state.config?.formats;
-    return Array.isArray(formats) && formats.length ? formats.map(value => String(value).toLowerCase().replace(/^\./, '')) : ['pdf', 'txt', 'md', 'docx', 'pptx'];
+    return Array.isArray(formats) && formats.length ? formats.map(value => String(value).toLowerCase().replace(/^\./, '')).filter(value => documentFormats.includes(value)) : documentFormats;
+  }
+  function updateTaskView() {
+    const task = learningTask(), review = isReview();
+    const descriptions = {
+      textbook: '上传教材与配套资料，保留完整内容、原题和答案出处。',
+      'exam-prep': '以题库为起点，结合学习基础、天数和每天可用时间，安排备考内容与练习。',
+      'targeted-review': '根据完整学习备份，找出当前仍不懂的题，结合对应原课程生成独立复盘专题。'
+    };
+    byId('task-description').textContent = descriptions[task];
+    byId('materials-description').textContent = review ? '需要完整学习备份与对应原课程，不能只上传错题导出或未保存草稿。' : task === 'exam-prep' ? '至少上传一份题库并选为“题库”；可同时上传教材、提纲、真题或解析，也可以只用题库开始。' : '一本教材就可以开始，也可以加入课件、提纲、解析或真题。';
+    byId('preparation-fields').hidden = task === 'textbook';
+    byId('review-upload-guide').hidden = !review;
+    byId('title-hint').textContent = review ? '选填，默认命名为学习记录复盘专题' : '选填，默认使用主资料文件名';
+    byId('format-note').textContent = review ? '完整备份仅接受 JSON；原课程接受 HTML 或课程 JSON。JSON 会在本机只读辨别类型，无法辨别时请在文件行选择正确类型；不会运行上传 HTML。' : 'Word、PPT 简单文稿可尝试直接上传；含复杂图形或公式时，请先在原应用导出为 PDF。扫描件的清晰度会影响识别结果。';
+    byId('scope').placeholder = review ? '选填：补充当前困惑、想重点理解的内容。复盘对象以备份中当前仍不懂的题为准。' : task === 'exam-prep' ? '例如：准备比赛初赛；重点练习计算题，结合提纲安排学习。' : '默认完整处理所上传的资料。也可说明：只转换第 1–3 章；以教师课件为主，教材补充推导。';
+    const formats = supportedFormats(), limits = state.config?.limits;
+    byId('file-input').accept = formats.map(type => `.${type}`).join(',');
+    byId('file-input').setAttribute('aria-label', review ? '选择完整学习备份 JSON 与对应原学习 HTML 或课程 JSON' : '选择教材、题库和配套资料');
+    byId('upload-limits').textContent = `${formats.join(' / ').toUpperCase()}${limits ? ` · 最多 ${limits.maxFiles} 份 · 单份 ${formatSize(limits.maxFileBytes)} · 共 ${formatSize(limits.maxTotalBytes)}` : ' · 可一次选择多份资料'}`;
+    updateModeHint();
+    renderFiles();
+  }
+  function updateModeHint() {
+    const hints = {
+      auto: isReview() ? '根据当前仍不懂的题组织复盘内容，结合原课程核对。' : learningTask() === 'exam-prep' ? '根据题库与配套资料安排学习结构。' : '只上传一本教材时，默认按教材目录组织。',
+      textbook: '完整展开教材，配套资料用于解释、解析与补充。',
+      slides: '以标记的教师主课件组织学习内容，教材补充解释。',
+      outline: '覆盖提纲各条目，结合教材展开实质讲解。',
+      combined: isReview() ? '结合原课程与学习记录组织复盘，两份文件都仅用于对照。' : '请标记主资料，并在补充要求中说明重要的主次关系。'
+    };
+    byId('mode-hint').textContent = hints[byId('material-mode').value];
+  }
+  function learningIssue() {
+    if (learningTask() === 'textbook') return '';
+    if (byId('learner').value.length > 1000) return '学习基础与使用设备说明不能超过 1000 字。';
+    const days = Number(byId('study-days').value), minutes = Number(byId('minutes-per-day').value);
+    if (!Number.isInteger(days) || days < 1 || days > 60) return '计划学习天数请输入 1–60 之间的整数。';
+    if (!Number.isInteger(minutes) || minutes < 10 || minutes > 1440) return '每天可用时间请输入 10–1440 之间的整数分钟数。';
+    return '';
   }
   function fileIssue() {
-    if (!state.config || !state.files.length) return '';
-    const limits = state.config.limits;
+    if (!state.files.length) return '';
+    const limits = state.config?.limits;
     const total = state.files.reduce((sum, entry) => sum + entry.file.size, 0);
-    if (state.files.length > limits.maxFiles) return `一次最多上传 ${limits.maxFiles} 份资料，请移除多余文件。`;
-    const unsupported = state.files.find(entry => !supportedFormats().includes(entry.file.name.split('.').pop().toLowerCase()));
-    if (unsupported) return `暂不支持“${unsupported.file.name}”的文件格式。`;
+    if (limits && state.files.length > limits.maxFiles) return `一次最多上传 ${limits.maxFiles} 份资料，请移除多余文件。`;
+    const unsupported = state.files.find(entry => !supportedFormats().includes(extension(entry.file)));
+    if (unsupported) return `当前“${taskNames[learningTask()]}”暂不支持“${unsupported.file.name}”的文件格式，请移除该文件或切换到对应学习任务。`;
     const empty = state.files.find(entry => entry.file.size === 0);
     if (empty) return `“${empty.file.name}”为空文件，请重新选择有效资料。`;
-    const oversize = state.files.find(entry => entry.file.size > limits.maxFileBytes);
+    const oversize = limits && state.files.find(entry => entry.file.size > limits.maxFileBytes);
     if (oversize) return `“${oversize.file.name}”超过单份 ${formatSize(limits.maxFileBytes)} 的限制。`;
-    if (total > limits.maxTotalBytes) return `资料总体积超过 ${formatSize(limits.maxTotalBytes)}，请减少文件后再提交。`;
+    if (limits && total > limits.maxTotalBytes) return `资料总体积超过 ${formatSize(limits.maxTotalBytes)}，请减少文件后再提交。`;
+    if (state.files.some(entry => entry.identifying)) return '正在本机辨别 JSON 文件类型，请稍候。';
+    const allowedRoles = (isReview() ? reviewRoles : roles).map(([role]) => role);
+    const wrongRole = state.files.find(entry => !allowedRoles.includes(entry.role));
+    if (wrongRole) return `请为“${wrongRole.file.name}”选择当前学习任务对应的资料类型；不适用的文件请移除。`;
+    if (isReview()) {
+      const wrongFormat = state.files.find(entry => entry.role === 'learning_record' && extension(entry.file) !== 'json');
+      if (wrongFormat) return `“${wrongFormat.file.name}”不能作为完整学习备份：学习记录必须是 JSON，请选择正确类型或移除。`;
+      if (state.files.length !== 2 || state.files.filter(entry => entry.role === 'learning_record').length !== 1 || state.files.filter(entry => entry.role === 'course_snapshot').length !== 1) return '学习记录复盘需要恰好一份完整学习备份 JSON 和一份对应原学习 HTML 或课程 JSON，请检查资料类型并移除多余文件。';
+      if (state.files.some(entry => entry.primary || entry.usage !== 'reference')) return '复盘的两份文件都应仅用于对照，无需主资料。请重新选择对应的复盘资料类型。';
+      return '';
+    }
+    if (learningTask() === 'exam-prep' && !state.files.some(entry => entry.role === 'question_bank')) return '比赛 / 考试备考至少需要一份题库，请上传题库并将资料类型选为“题库”。';
     if (!state.files.some(entry => entry.primary)) return '请至少标记一份主资料，明确学习内容以什么为准。';
     return '';
   }
@@ -195,13 +251,16 @@
     const consent = byId('consent').checked;
     const access = !state.config?.accessCodeRequired || byId('access-code').value.trim().length > 0;
     const issue = fileIssue();
-    byId('submit-job').disabled = state.submitting || !state.config?.ready || !hasFiles || !consent || !access || Boolean(issue);
-    byId('submit-label').textContent = state.submitting ? '正在安全提交资料…' : '开始转换';
-    let hint = '转换会逐章处理并检查，较长教材需要更多时间。';
+    const formIssue = learningIssue();
+    showMessage('learning-error', formIssue);
+    byId('submit-job').disabled = state.submitting || !state.config?.ready || !hasFiles || !consent || !access || Boolean(issue || formIssue);
+    byId('submit-label').textContent = state.submitting ? '正在安全提交资料…' : ({ textbook: '开始转换', 'exam-prep': '生成备考学习页', 'targeted-review': '生成复盘专题' }[learningTask()]);
+    let hint = '资料会分批处理并检查，内容较多或题目较复杂时需要更多时间。';
     if (state.submitting) hint = '请保持本页打开，收到任务确认后可稍后返回查看。';
     else if (!state.config?.ready) hint = '服务尚未就绪，当前不能提交转换。';
-    else if (!hasFiles) hint = '先选择需要转换的教材或配套资料。';
+    else if (!hasFiles) hint = isReview() ? '先选择完整学习备份与对应的原课程文件。' : '先选择本次学习使用的资料。';
     else if (issue) hint = '请先处理上方资料提示。';
+    else if (formIssue) hint = '请先检查学习天数、每天可用时间和基础说明。';
     else if (!access) hint = '请输入服务管理员提供的访问码。';
     else if (!consent) hint = '请先阅读并确认资料处理授权。';
     byId('submit-hint').textContent = hint;
@@ -213,13 +272,29 @@
       if (state.files.some(entry => entry.file.name === file.name && entry.file.size === file.size && entry.file.lastModified === file.lastModified)) { duplicates += 1; continue; }
       const isFirst = !state.files.length;
       const id = globalThis.crypto?.randomUUID ? crypto.randomUUID() : `file-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-      state.files.push({ id, file, role: 'textbook', primary: isFirst, usage: 'explanation', purpose: '' });
+      const review = isReview(), json = review && extension(file) === 'json';
+      const entry = { id, file, role: review ? (['html', 'htm'].includes(extension(file)) ? 'course_snapshot' : '') : learningTask() === 'exam-prep' ? 'question_bank' : 'textbook', primary: !review && isFirst, usage: review ? 'reference' : 'explanation', purpose: '', identifying: json };
+      state.files.push(entry);
+      if (json) identifyReviewJSON(entry);
     }
     showMessage('submit-error', duplicates ? `已跳过 ${duplicates} 份名称、大小和修改时间均相同的重复选择；内容不同的文件请使用不同名称。` : '');
     renderFiles();
   }
+  async function identifyReviewJSON(entry) {
+    try {
+      if (entry.file.size > (state.config?.limits.maxFileBytes || 25 * 1024 * 1024)) return;
+      const data = JSON.parse(await entry.file.text());
+      if (data && data.format === 'digital-textbook-backup') entry.role = 'learning_record';
+      else if (data && [1, 2].includes(data.schemaVersion) && typeof data.id === 'string' && Array.isArray(data.chapters) && Array.isArray(data.questions)) entry.role = 'course_snapshot';
+    } catch (_) { /* An unrecognized JSON stays visible and requires an explicit role choice. */ }
+    finally {
+      entry.identifying = false;
+      if (state.files.includes(entry)) renderFiles();
+    }
+  }
   function renderFiles() {
     const list = byId('file-list');
+    const review = isReview();
     list.replaceChildren();
     state.files.forEach((entry, index) => {
       const row = el('div', 'file-row');
@@ -240,26 +315,40 @@
       const select = el('select');
       select.id = `file-role-${index}`;
       select.setAttribute('aria-label', `${entry.file.name} 的资料类型`);
-      roles.forEach(([value, title]) => { const option = el('option', '', title); option.value = value; select.append(option); });
+      const availableRoles = review ? reviewRoles : roles;
+      if (!availableRoles.some(([role]) => role === entry.role)) {
+        const currentTitle = [...roles, ...reviewRoles].find(([role]) => role === entry.role)?.[1];
+        const option = el('option', '', entry.identifying ? '正在辨别文件类型…' : currentTitle ? `${currentTitle}（请重新选择类型）` : '请选择资料类型');
+        option.value = entry.role;
+        option.disabled = true;
+        select.append(option);
+      }
+      availableRoles.forEach(([value, title]) => { const option = el('option', '', title); option.value = value; select.append(option); });
       select.value = entry.role;
-      select.addEventListener('change', () => { entry.role = select.value; updateSubmit(); });
+      select.disabled = entry.identifying;
+      select.addEventListener('change', () => {
+        entry.role = select.value;
+        if (review) { entry.primary = false; entry.usage = 'reference'; }
+        renderFiles();
+      });
       label.append(select);
       const primaryLabel = el('label', 'primary-checkbox');
       const primary = el('input');
       primary.type = 'checkbox';
       primary.id = `file-primary-${index}`;
       primary.checked = entry.primary;
+      primary.disabled = review;
       primary.setAttribute('aria-label', `将 ${entry.file.name} 设为主资料`);
       primary.addEventListener('change', () => { entry.primary = primary.checked; usage.disabled = entry.primary; usage.value = entry.primary ? 'primary' : entry.usage; updateFileSummary(); validateChosenFiles(); updateSubmit(); });
-      primaryLabel.append(primary, el('span', '', '主资料'));
+      primaryLabel.append(primary, el('span', '', review ? '无需主资料' : '主资料'));
       const usageLabel = el('label', '', '资料用途');
       const usage = el('select');
       usage.id = `file-usage-${index}`;
       usage.setAttribute('aria-label', `${entry.file.name} 的资料用途`);
       [['primary','学习主线'],['explanation','补充解释'],['example','补充例证'],['practice','题目与解析'],['reference','仅作对照或存档']].forEach(([value,title]) => { const option=el('option','',title); option.value=value; option.disabled=value==='primary'; usage.append(option); });
       usage.value = entry.primary ? 'primary' : entry.usage;
-      usage.disabled = entry.primary;
-      usage.addEventListener('change', () => { entry.usage = usage.value; });
+      usage.disabled = entry.primary || review;
+      usage.addEventListener('change', () => { entry.usage = usage.value; validateChosenFiles(); updateSubmit(); });
       usageLabel.append(usage);
       const purposeLabel = el('label', '', '具体要求（选填）');
       const purpose = el('input');
@@ -279,7 +368,7 @@
     updateSubmit();
   }
   function updateFileSummary() {
-    byId('file-summary').textContent = `${state.files.length} 份资料 · 合计 ${formatSize(state.files.reduce((sum, entry) => sum + entry.file.size, 0))} · 主资料 ${state.files.filter(entry => entry.primary).length} 份`;
+    byId('file-summary').textContent = `${state.files.length} 份资料 · 合计 ${formatSize(state.files.reduce((sum, entry) => sum + entry.file.size, 0))} · ${isReview() ? '复盘文件仅用于对照' : `主资料 ${state.files.filter(entry => entry.primary).length} 份`}`;
     byId('file-summary').hidden = !state.files.length;
   }
   function fileBase64(file) {
@@ -297,7 +386,10 @@
   }
   async function submit(event) {
     event.preventDefault();
+    validateChosenFiles();
+    updateSubmit();
     if (byId('submit-job').disabled) return;
+    const task = learningTask();
     state.submitting = true;
     showMessage('submit-error', '');
     const fields = [...byId('conversion-form').querySelectorAll('input,select,textarea,button')];
@@ -307,29 +399,31 @@
       const files = [];
       for (const entry of state.files) files.push({ name: entry.file.name, role: entry.role, primary: entry.primary, usage: entry.primary ? 'primary' : entry.usage, purpose: entry.purpose.trim(), data: await fileBase64(entry.file) });
       const body = {
-        title: byId('book-title').value.trim() || (state.files.find(entry => entry.primary)?.file.name || '交互学习教材').replace(/\.[^.]+$/, '').slice(0, 120), mode: byId('material-mode').value,
+        title: byId('book-title').value.trim() || (state.files.find(entry => entry.primary)?.file.name || (task === 'targeted-review' ? '学习记录复盘专题' : '交互学习教材')).replace(/\.[^.]+$/, '').slice(0, 120), mode: byId('material-mode').value,
+        learningTask: task, learner: task === 'textbook' ? '' : byId('learner').value.trim(),
+        studyDays: task === 'textbook' ? 5 : Number(byId('study-days').value), minutesPerDay: task === 'textbook' ? 150 : Number(byId('minutes-per-day').value),
         scope: byId('scope').value.trim(), consent: byId('consent').checked, consentProvider: state.config.providerId, files
       };
       if (state.config.accessCodeRequired) body.accessCode = byId('access-code').value;
       const response = await api('/api/jobs', { method: 'POST', body: JSON.stringify(body) }, null, 120000);
       const raw = await response.json();
-      const task = safeTask(raw);
-      if (!task) throw new Error('Missing task receipt');
-      state.tasks.push(task);
-      state.selectedId = task.id;
+      const receipt = safeTask(raw);
+      if (!receipt) throw new Error('Missing task receipt');
+      state.tasks.push(receipt);
+      state.selectedId = receipt.id;
       saveTasks();
       state.files = [];
       byId('conversion-form').reset();
-      renderFiles();
-      await openTask(task, true);
+      updateTaskView();
+      await openTask(receipt, true);
     } catch (error) {
-      showMessage('submit-error', cleanError(error, '资料未能确认提交，请检查连接后重试。若请求已到达服务，任务可能已经建立，请勿连续重复提交。'));
+      const reviewHint = task === 'targeted-review' ? ' 请确认完整备份与原课程的版本相互对应；原文件和原学习记录保持不变，复盘将生成独立专题。' : '';
+      showMessage('submit-error', cleanError(error, '资料未能确认提交，请检查连接后重试。若请求已到达服务，任务可能已经建立，请勿连续重复提交。') + reviewHint);
       if (error.httpStatus === 503) await loadConfig();
     } finally {
       state.submitting = false;
       fields.forEach(node => { node.disabled = false; });
-      state.files.forEach((entry,index) => { const use=byId(`file-usage-${index}`); if(use)use.disabled=entry.primary; });
-      updateSubmit();
+      renderFiles();
     }
   }
   function cancelPolling() { clearTimeout(state.pollTimer); state.pollTimer = null; }
@@ -349,6 +443,7 @@
     byId('event-list').replaceChildren();
     byId('job-checks').hidden = true;
     byId('work-estimate').hidden = true;
+    byId('review-job-note').hidden = true;
     byId('no-events').hidden = false;
     byId('job-expiry').textContent = '';
     ['download-job', 'retry-job', 'cancel-job'].forEach(id => { byId(id).hidden = true; });
@@ -416,7 +511,7 @@
     const total = usage.totals?.totalTokens;
     const measured = total && known(total.knownTotal) ? `${integer(total.knownTotal)}${total.complete ? '' : '（只含已知部分）'}` : '未知';
     byId('estimate-history').textContent = `已记录成功 ${integer(outcomes.success)} 次、失败 ${integer(outcomes.failed)} 次、缓存命中 ${integer(outcomes.cacheHits)} 次；已知 tokens ${measured}。${known(usage.unclassifiedAttempts) && usage.unclassifiedAttempts > 0 ? `另有 ${integer(usage.unclassifiedAttempts)} 次请求结果未完整记录。` : ''}`;
-    byId('estimate-note').textContent = '按真实页数、单元和样本更新；每单元最多涉及 8 个原页。调用估算不会发起模型请求。用时不含排队、本地构建、浏览器检查和失败重试，不是完成倒计时。重试会重新校验资料与页面，仍匹配的模型回复可复用。';
+    byId('estimate-note').textContent = (estimate.stageCoverage?.status === 'incomplete' ? '备考规划与逐单元学习流审查尚未纳入完整估算，因此总调用上限与用时、费用暂时未知。' : '') + '按真实页数、单元和样本更新；每单元最多涉及 8 个原页。调用估算不会发起模型请求。用时不含排队、本地构建、浏览器检查和失败重试，不是完成倒计时。重试会重新校验资料与页面，仍匹配的模型回复可复用。';
     const warning = calls.limitAssessment === 'below-minimum' ? '当前剩余额度低于本阶段完成流程的最低调用量；达到限额时会保留检查点并暂停。'
       : calls.limitAssessment === 'may-stop-before-worst-case' ? '章节或样本尚未确定，或修复重试较多时，可能达到本任务调用限额。' : '';
     showMessage('estimate-warning', warning);
@@ -430,6 +525,7 @@
     byId('job-status').classList.toggle('is-error', stopped && job.status !== 'cancelled');
     byId('job-message').textContent = job.message || (job.status === 'queued' ? '资料已收到，等待处理。' : '正在按资料范围处理。');
     byId('job-kicker').textContent = job.status === 'ready' ? '制作完成' : '转换进度';
+    showMessage('review-job-note', job.learningTask === 'targeted-review' ? (stopped ? '复盘未完成。请根据上方原因核对完整学习备份与原课程、题目和答案版本是否匹配；不要用无关版本替代。原文件与原学习记录保留，后续复盘仍会生成独立专题。' : '本次将围绕当前仍不懂的题生成独立复盘专题。原文件与原学习记录保留；新专题中的练习记录独立保存。') : '');
     byId('delete-job').textContent = '删除资料与成品';
     const stageIndex = progressIndex(stage);
     const events = Array.isArray(job.events) ? job.events : [];
@@ -461,8 +557,8 @@
     const checks = Array.isArray(job.checks) ? job.checks : [];
     checks.forEach(check => {
       const item = el('li');
-      const status = check.status === 'pass' ? 'pass' : check.status === 'fail' ? 'fail' : 'unverified';
-      item.append(el('span', `check-label ${status}`, { pass: '通过', fail: '未通过', unverified: '未验证' }[status]));
+      const status = ['pass', 'fail', 'warning'].includes(check.status) ? check.status : 'unverified';
+      item.append(el('span', `check-label ${status === 'warning' ? 'unverified' : status}`, { pass: '通过', fail: '未通过', warning: '提示', unverified: '未验证' }[status]));
       const info = el('div', '', check.name || '质量检查');
       if (check.detail) info.append(el('span', 'check-detail', check.detail));
       item.append(info);
@@ -576,17 +672,12 @@
   byId('file-input').addEventListener('focus', () => dropZone.classList.add('has-input-focus'));
   byId('file-input').addEventListener('blur', () => dropZone.classList.remove('has-input-focus'));
   byId('consent').addEventListener('change', updateSubmit);
+  document.querySelectorAll('input[name="learningTask"]').forEach(input => input.addEventListener('change', updateTaskView));
+  ['learner', 'study-days', 'minutes-per-day'].forEach(id => byId(id).addEventListener('input', updateSubmit));
   byId('access-code').addEventListener('input', updateSubmit);
   byId('conversion-form').addEventListener('submit', submit);
   byId('refresh-service').addEventListener('click', loadConfig);
-  byId('material-mode').addEventListener('change', event => {
-    const hints = {
-      auto: '只上传一本教材时，默认按教材目录组织。', textbook: '完整展开教材，配套资料用于解释、解析与补充。',
-      slides: '以标记的教师主课件组织学习内容，教材补充解释。', outline: '覆盖提纲各条目，结合教材展开实质讲解。',
-      combined: '请标记主资料，并在补充要求中说明重要的主次关系。'
-    };
-    byId('mode-hint').textContent = hints[event.target.value];
-  });
+  byId('material-mode').addEventListener('change', updateModeHint);
   byId('history-toggle').addEventListener('click', () => {
     const hidden = !byId('saved-tasks').hidden;
     byId('saved-tasks').hidden = hidden;
@@ -606,6 +697,7 @@
   window.addEventListener('online', () => { loadConfig(); if (state.task) { cancelPolling(); refreshTask(); } });
   loadTasks();
   renderSavedTasks();
+  updateTaskView();
   loadConfig().then(() => {
     const selected = state.tasks.find(task => task.id === state.selectedId);
     if (selected) openTask(selected);

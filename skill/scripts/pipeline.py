@@ -4,6 +4,7 @@ import argparse,base64,copy,hashlib,html,json,mimetypes,os,re,shutil,subprocess,
 from html.parser import HTMLParser
 from task_contract import classify,validate_contract
 from review_audit import validate_learning_map,review_fingerprint,audit_reviews
+from preparation import validate_preparation
 from grading import validate_grading
 from independent_audit import create_plan,review_packet,audit_independent
 from chapter_status import chapter_binding,chapter_status,validate_chapter_checks,validate_learning_scope
@@ -136,6 +137,7 @@ def validate(d,inv):
  e.extend(validate_chapter_checks(d,inv))
  e.extend(validate_learning_scope(d))
  e.extend(validate_discipline_checks(d))
+ e.extend(validate_preparation(d))
  independent=d.get('independentReview')
  required=isinstance(independent,dict)and independent.get('required')is True
  if isinstance(independent,dict)and 'required'in independent and type(independent['required'])is not bool:e.append('independentReview.required must be boolean')
@@ -144,7 +146,7 @@ def validate(d,inv):
  if sampled['status']in ('failed','invalid','stale')or(required and sampled['status']!='sampled-pass'):e.append('independent review: '+sampled['status'])
  return list(dict.fromkeys(e))
 def checkpoint(d):
- shared={k:d.get(k)for k in ['organization','taskContract','disciplines','disciplineChecks','sources','edition','preferencesVersion']}
+ shared={k:d.get(k)for k in ['organization','taskContract','preparation','disciplines','disciplineChecks','sources','edition','preferencesVersion']}
  return {c['id']:hashlib.sha256(stable({'shared':shared,'chapter':c,'questions':[q for q in d.get('questions',[])if c['id']in q['chapterIds']]}).encode()).hexdigest()for c in d['chapters']}
 def changed(a,b):return sorted(k for k in a.keys()|b.keys()if a.get(k)!=b.get(k))
 def math_expressions(d):
@@ -185,6 +187,8 @@ def embedded_math_css():
 def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warning_bytes=60*1024**2,limit_bytes=100*1024**2,size_report=None):
  if size_report is not None and Path(size_report).resolve()==Path(dest).resolve():raise ValueError('体积报告不能与HTML使用同一路径')
  d=copy.deepcopy(data);errors=validate(d,inventory)
+ prep_errors=validate_preparation(d)
+ if prep_errors:raise ValueError("invalid preparation configuration: " + "; ".join(prep_errors))
  if errors and not allow_incomplete:raise ValueError('\n'.join(errors))
  shape_errors=[block_shape_error(b)for b in all_blocks(d)if block_shape_error(b)]
  if shape_errors:raise ValueError('内容块无法显示，请先修复行列结构：'+', '.join(dict.fromkeys(shape_errors)))
@@ -209,7 +213,7 @@ def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warn
    if d.get('schemaVersion')==2 and sha(p)!=b.get('sha256'):raise ValueError('image content changed: update image sha256 and re-review '+str(b['path']))
    b['data']='data:'+mime+';base64,'+base64.b64encode(p.read_bytes()).decode()
  payload=json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
- values={'TITLE':html.escape(d['title']),'MATH_CSS':embedded_math_css(),'MATH_JS':(SKILL/'assets/vendor/katex.min.js').read_text(encoding='utf-8'),'CSS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['style.css','mistakes.css','quality.css']),'DATA':payload,'JS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['storage.js','grading.js','mistakes.js','mistake_review.js','mistake_exports.js','quality.js','app.js'])}
+ values={'TITLE':html.escape(d['title']),'MATH_CSS':embedded_math_css(),'MATH_JS':(SKILL/'assets/vendor/katex.min.js').read_text(encoding='utf-8'),'CSS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['style.css','mistakes.css','quality.css','preparation.css']),'DATA':payload,'JS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['storage.js','grading.js','mistakes.js','mistake_review.js','mistake_exports.js','quality.js','preparation.js','app.js'])}
  shell=(SKILL/'assets/shell.html').read_text(encoding="utf-8")
  for k,v in values.items():shell=shell.replace('@@'+k+'@@',v)
  resources=analyze_html(shell,warning_bytes=warning_bytes,limit_bytes=limit_bytes)

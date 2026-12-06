@@ -1,6 +1,7 @@
 """Server-only OpenAI/Beijing Bailian client. No tools or arbitrary endpoints."""
 import base64
 import hashlib
+import io
 import json
 from pathlib import Path
 import time
@@ -112,8 +113,25 @@ class ResponsesModel:
         for image in images:
             if not image.is_relative_to(self.root.resolve()):
                 raise ModelProblem('核查图片不属于本任务。')
+        image_payloads = []
+        if images:
+            from PIL import Image
+            mime_types = {'PNG': 'image/png', 'JPEG': 'image/jpeg',
+                          'GIF': 'image/gif', 'WEBP': 'image/webp'}
+            for image in images:
+                try:
+                    raw = image.read_bytes()
+                    with Image.open(io.BytesIO(raw)) as decoded:
+                        mime = mime_types.get(decoded.format)
+                        if mime is None:
+                            raise ValueError('unsupported raster format')
+                        decoded.verify()
+                except (OSError, ValueError, Image.DecompressionBombError) as exc:
+                    raise ModelProblem('核查图片无法读取或格式不受支持，未发送模型请求。') from exc
+                image_payloads.append((mime, raw))
         fingerprint = {'conversionRevision': 'schema-v2-resource-ranges-3', 'skillFingerprint': self.skill_identity, 'model': self.config.model, 'stage': stage, 'instructions': instructions,
-                       'data': data, 'images': [hashlib.sha256(Path(p).read_bytes()).hexdigest() for p in images]}
+                       'data': data, 'images': [{'mime': mime, 'sha256': hashlib.sha256(raw).hexdigest()}
+                                               for mime, raw in image_payloads]}
         # OpenAI keeps its legacy namespace; Bailian never reads or writes it.
         if bailian:
             fingerprint.update(provider='bailian', workspace=self.config.bailian_workspace_id)
@@ -137,9 +155,8 @@ class ResponsesModel:
             save_json(budget_path, usage)
             return parsed
         content = [{'type': 'text' if bailian else 'input_text', 'text': text}]
-        for image in images:
-            mime = 'image/png' if image.suffix.lower() == '.png' else 'image/jpeg'
-            uri = f'data:{mime};base64,' + base64.b64encode(image.read_bytes()).decode()
+        for mime, raw in image_payloads:
+            uri = f'data:{mime};base64,' + base64.b64encode(raw).decode()
             if bailian:
                 content.append({'type': 'image_url', 'image_url': {'url': uri}})
             else:

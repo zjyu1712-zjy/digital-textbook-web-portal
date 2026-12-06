@@ -279,6 +279,44 @@ class PortalTests(unittest.TestCase):
         self.assertFalse(self.call(self.path(job), token=job["token"])["body"]["downloadAvailable"])
         self.assertEqual(self.call(self.path(job, "/download"), token=job["token"])["status"], 409)
 
+    def test_over_budget_preparation_stays_ready_through_worker_and_download(self):
+        from portal.runner import Converter
+        from test_learning_conversion import LearningModel
+        from test_conversion import browser_double
+
+        class UploadedSourceModel(LearningModel):
+            def ask(self, stage, instructions, data, images=()):
+                result = super().ask(stage, instructions, data, images)
+                if stage.startswith('unit:'):
+                    # The fixture uses s1; HTTP uploads derive IDs from bytes.
+                    def rebind(value):
+                        if isinstance(value, dict):
+                            if value.get('sourceId') == 's1':
+                                value['sourceId'] = data['pages'][0]['sourceId']
+                            for item in value.values():
+                                rebind(item)
+                        elif isinstance(value, list):
+                            for item in value:
+                                rebind(item)
+                    rebind(result)
+                return result
+
+        self.app.converter_factory = lambda config: Converter(config, UploadedSourceModel, browser_double)
+        raw = (self.config.skill_dir / 'tests/fixtures/general-source.txt').read_bytes()
+        job = self.submit(learningTask='exam-prep', studyDays=1, minutesPerDay=10,
+                          files=[{'name': 'bank.txt', 'role': 'question_bank', 'primary': True,
+                                  'data': base64.b64encode(raw).decode()}])
+        self.assertTrue(self.app.process_one())
+        directory = self.app.jobs_dir / job['id']
+        report = json.loads((directory / 'checks/preparation.json').read_text())
+        self.assertFalse(report['budgetFeasible'])
+        result = self.call(self.path(job), token=job['token'])['body']
+        self.assertEqual(result['status'], 'ready', result)
+        self.assertTrue(result['downloadAvailable'])
+        self.assertTrue(any(check['status'] == 'warning' and check['name'] == '学习时间预算'
+                            for check in result['checks']))
+        self.assertEqual(self.call(self.path(job, '/download'), token=job['token'])['status'], 200)
+
     def test_artifact_must_stay_inside_job(self):
         class Escape(GoodConverter):
             def run(self, *args):

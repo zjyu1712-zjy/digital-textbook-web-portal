@@ -1,13 +1,19 @@
 """Source-first orchestration tests use self-authored material and explicit doubles."""
+import base64
 import copy
+from dataclasses import replace
+import hashlib
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
 from portal.independent_review import run_independent_review, _sample_pages
-from portal.runner import load_pipeline
-from test_conversion import FixtureModel
+from portal.config import Config
+from portal.runner import Converter, load_pipeline
+from test_conversion import FixtureModel, browser_double
+from test_learning_conversion import LearningModel, review_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -137,6 +143,28 @@ class IndependentRequestTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '原页图片'):
             self.run_review(Changed(None, self.root, lambda:False))
 
+    def test_each_restored_review_image_is_guarded_against_mid_review_changes(self):
+        question_image = self.root / 'question.png'
+        handwriting = self.root / 'handwriting.png'
+        original_course = copy.deepcopy(self.course)
+        self.pages[0]['image'] = None
+        self.pages[0]['images'] = [question_image.name, handwriting.name]
+        for changed_image in (question_image, handwriting):
+            with self.subTest(image=changed_image.name):
+                self.course = copy.deepcopy(original_course)
+                question_image.write_bytes(b'synthetic-question-image')
+                handwriting.write_bytes(b'synthetic-handwritten-answer')
+
+                class Changed(FixtureModel):
+                    def ask(self, stage, *args, **kwargs):
+                        result = super().ask(stage, *args, **kwargs)
+                        if stage.startswith('independent-compare:'):
+                            changed_image.write_bytes(b'changed-after-source-reading')
+                        return result
+
+                with self.assertRaisesRegex(ValueError, '原页图片.*改变'):
+                    self.run_review(Changed(None, self.root, lambda:False))
+
     def test_distant_exam_conditions_are_read_without_generated_instructions(self):
         pages = [{'id':'p'+str(n),'sourceId':'s1','locator':'PDF 物理页 '+str(n),
                   'text':'真实共用条件' if n == 1 else '原题正文','image':''} for n in range(1,11)]
@@ -159,6 +187,83 @@ class IndependentRequestTests(unittest.TestCase):
         self.inventory['items'][1]['kind'] = 'exam_conditions'
         original = _sample_pages(sample, self.inventory, self.pages, self.plan, self.course)
         self.assertIn(self.inventory['items'][1]['pageId'], [p['id'] for p in original])
+
+
+class ReviewImageFlowTests(unittest.TestCase):
+    def test_original_figures_and_handwriting_reach_every_review_without_internal_records(self):
+        """Run real extraction, generation restoration, sampling and HTML building."""
+        from PIL import Image
+
+        def raster(color):
+            buffer = io.BytesIO()
+            Image.new('RGB', (3, 3), color).save(buffer, format='PNG')
+            return buffer.getvalue()
+
+        question_bytes, answer_bytes, handwriting_bytes = map(raster, ('red', 'green', 'blue'))
+        expected_images = {question_bytes, answer_bytes, handwriting_bytes}
+
+        def block(raw, label):
+            return {'type': 'image', 'path': label + '.png', 'alt': label,
+                    'sha256': hashlib.sha256(raw).hexdigest(),
+                    'data': 'data:image/png;base64,' + base64.b64encode(raw).decode()}
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            course = json.loads((ROOT / 'skill/tests/fixtures/general.json').read_text())
+            course['questions'][0]['prompt'].append(block(question_bytes, 'synthetic-question-figure'))
+            course['questions'][0]['answer']['blocks'].append(block(answer_bytes, 'synthetic-answer-figure'))
+            _, backup, manifest = review_inputs(root, course)
+            sentinel = 'PRIVATE_INTERNAL_ATTEMPT_METADATA_NOT_FOR_MODEL'
+            backup['tables']['attempts'][0].update(attachments=['handwriting'], localOnlyComment=sentinel)
+            backup['tables']['notes'].append({'id': 'private-note', 'text': sentinel})
+            backup['tables']['attachments'] = [
+                {'id': 'handwriting', 'name': 'synthetic-handwriting.png',
+                 'contentHash': hashlib.sha256(handwriting_bytes).hexdigest(),
+                 'blob': {'__studyBlob': True, 'type': 'image/png',
+                          'data': base64.b64encode(handwriting_bytes).decode()}},
+                {'id': 'unselected-attachment', 'name': sentinel, 'blob': sentinel}]
+            uploaded = next(item for item in manifest['files'] if item['role'] == 'learning_record')
+            path = root / uploaded['path']
+            path.write_text(json.dumps(backup, ensure_ascii=False), encoding='utf-8')
+            uploaded['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+            uploaded['id'] = 'src-' + uploaded['sha256'][:20]
+
+            seen = []
+            outer = self
+
+            class Inspect(LearningModel):
+                def ask(self, stage, instructions, data, images=()):
+                    outer.assertNotIn(sentinel, json.dumps(data))
+                    seen.append((stage, copy.deepcopy(data), [Path(image).read_bytes() for image in images]))
+                    return super().ask(stage, instructions, data, images)
+
+            config = replace(Config(), api_key='synthetic-only', model='explicit-test-double')
+            result = Converter(config, Inspect, browser_double).run(
+                root, manifest, lambda *args, **kwargs: None, lambda: False)
+            self.assertEqual(result['status'], 'ready', result)
+            selected = json.loads((root / 'extraction.json').read_text())
+            self.assertIn(sentinel, json.dumps(selected['pages'][0]['reviewEntry']))
+            self.assertIsNone(selected['pages'][0]['image'])
+            self.assertEqual(len(selected['pages'][0]['images']), 3)
+            prefixes = ('unit:', 'review:', 'preparation-review:', 'independent-source:', 'independent-compare:')
+            allowed_page_fields = {'id', 'sourceId', 'locator', 'text', 'image', 'images'}
+            for prefix in prefixes:
+                requests = [(stage, data, images) for stage, data, images in seen if stage.startswith(prefix)]
+                self.assertTrue(requests, prefix)
+                for stage, data, images in requests:
+                    with self.subTest(stage=stage):
+                        self.assertEqual(set(images), expected_images)
+                        self.assertEqual(len(images), 3, 'shared question/answer images should not be sent twice')
+                        pages = data.get('originalPages', data.get('context', data).get('pages', []))
+                        for page in pages:
+                            self.assertLessEqual(set(page), allowed_page_fields)
+                            self.assertNotIn('reviewEntry', page)
+            for request_file in (root / 'checks/independent-review').glob('*-request.json'):
+                request = json.loads(request_file.read_text())
+                self.assertNotIn(sentinel, json.dumps(request))
+                self.assertTrue(request['originalPages'])
+                for page in request['originalPages']:
+                    self.assertLessEqual(set(page), allowed_page_fields)
 
 
 if __name__ == '__main__':

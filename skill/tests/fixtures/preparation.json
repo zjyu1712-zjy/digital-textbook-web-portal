@@ -1,0 +1,1017 @@
+{
+  "schemaVersion": 2,
+  "id": "synthetic-competition-preparation",
+  "version": "1",
+  "title": "数据计算 · 备考单元示例",
+  "edition": "合成测试版，非官方资料",
+  "scope": {
+    "description": "两个知识单元与6道自编题，用于验证完整学习流程。",
+    "completeness": "excerpt",
+    "excluded": []
+  },
+  "organization": {
+    "mode": "outline",
+    "primarySourceIds": [
+      "prep-source"
+    ],
+    "reason": "自编提纲提供知识范围，六题对应同一份合成资料。"
+  },
+  "disciplines": [
+    "general"
+  ],
+  "sources": [
+    {
+      "id": "prep-source",
+      "title": "数据计算合成资料",
+      "role": "question_bank",
+      "identity": "技能作者自编，用于开发验证",
+      "sha256": "138ff48566a00577def47958611fc27a54a0446a69c33fec6d72eda0c11530cc",
+      "locator": "preparation-source.txt"
+    }
+  ],
+  "chapters": [
+    {
+      "id": "c1",
+      "title": "比例与分组数据",
+      "sections": [
+        {
+          "id": "ratio",
+          "title": "把百分数还原成份数",
+          "sourceRefs": [
+            {
+              "sourceId": "prep-source",
+              "locator": "提纲A"
+            }
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "这一节解决两个问题：按比例求数量，以及区分百分点和相对增长。先把“百分之”读成“每一百份中的”。25%就是每100件中有25件，写成小数是0.25。"
+            },
+            {
+              "type": "heading",
+              "text": "先做一个小例子"
+            },
+            {
+              "type": "paragraph",
+              "text": "80件物品中25%为红色：先将25%写成0.25，再用80×0.25=20件。百分数不能直接把25代进乘法，否则会多算100倍。"
+            },
+            {
+              "type": "math",
+              "tex": "\\text{部分量}=\\text{总量}\\times\\text{比例}",
+              "display": true
+            },
+            {
+              "type": "table",
+              "columns": [
+                "要回答的问题",
+                "做法",
+                "20%到25%的例子"
+              ],
+              "rows": [
+                [
+                  "增加了多少个百分点",
+                  "两个百分数直接相减",
+                  "25−20=5个百分点"
+                ],
+                [
+                  "相对原来增加多少",
+                  "增加量除以原值",
+                  "(25−20)÷20=25%"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "检查：结果若是物品数量，要带“件”；百分点是两个比例相差的刻度；相对增长率以原来的20%为基数。最后合格率25%不是这段变化的增长率。"
+            },
+            {
+              "type": "details",
+              "title": "回顾：先说出题目在求什么",
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "text": "求部分量→总量乘比例；求百分点差→作差；求相对增长→差值除以原值。先选方法再代数。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "weighted",
+          "title": "不同大小的组怎样合并平均数",
+          "sourceRefs": [
+            {
+              "sourceId": "prep-source",
+              "locator": "提纲B"
+            }
+          ],
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "平均数表示“总量分给每一份”的结果。要合并两组平均分，先还原各组总分，再把总分相加，最后除以总人数。只平均两组的均分，会把大组和小组当得一样重要。"
+            },
+            {
+              "type": "heading",
+              "text": "先还原总量"
+            },
+            {
+              "type": "paragraph",
+              "text": "甲组1人平均10分，总分10；乙组3人平均20分，总分60。合计4人70分，所以总体平均为70÷4=17.5分。乙组人多，结果更接近20。"
+            },
+            {
+              "type": "math",
+              "tex": "\\bar x=\\frac{n_1x_1+n_2x_2}{n_1+n_2}=w_1x_1+w_2x_2",
+              "display": true
+            },
+            {
+              "type": "table",
+              "columns": [
+                "符号",
+                "含义与单位"
+              ],
+              "rows": [
+                [
+                  "n",
+                  "人数（人），不同组分别用下标"
+                ],
+                [
+                  "x",
+                  "各组平均分（分）"
+                ],
+                [
+                  "w",
+                  "该组人数÷总人数，无单位；各组权重之和为1"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "只有两组人数相等，权重才各为0.5，才可以直接(均分1+均分2)÷2。结果应位于两组平均分之间；这是计算后的快速检查。"
+            },
+            {
+              "type": "details",
+              "title": "回顾：一套方法处理所有分组均值",
+              "blocks": [
+                {
+                  "type": "paragraph",
+                  "text": "人数×组平均→各组总分→加总→除以总人数。同类题改变的是人数和组平均，解题顺序不变。"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "number": "Q1",
+      "title": "120件物品中25%为红色，红色有多少件？",
+      "kind": "choice",
+      "origin": "auxiliary_exercise",
+      "version": "1",
+      "chapterIds": [
+        "c1"
+      ],
+      "knowledgeIds": [
+        "ratio"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "prep-source",
+          "locator": "题库1"
+        }
+      ],
+      "prompt": [
+        {
+          "type": "paragraph",
+          "text": "120件物品中25%为红色，红色有多少件？"
+        }
+      ],
+      "parts": [
+        {
+          "id": "p",
+          "label": "单选",
+          "fields": [
+            {
+              "id": "choice",
+              "kind": "choice",
+              "label": "选择一项",
+              "options": [
+                {
+                  "value": "A",
+                  "label": "30件"
+                },
+                {
+                  "value": "B",
+                  "label": "25件"
+                },
+                {
+                  "value": "C",
+                  "label": "480件"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "answer": {
+        "version": "1",
+        "provenance": "original",
+        "status": "ready",
+        "sourceRefs": [
+          {
+            "sourceId": "prep-source",
+            "locator": "题库1答案"
+          }
+        ],
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "答案：A"
+          },
+          {
+            "type": "paragraph",
+            "text": "120×0.25=30件。题目求的是部分数量，不能把比例25%直接写成25件。"
+          },
+          {
+            "type": "details",
+            "title": "再想一步",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "先不看答案，说出这题的分母或基数是什么，再用同一方法检查其他选项。"
+              }
+            ]
+          }
+        ]
+      },
+      "grading": {
+        "kind": "choice",
+        "rules": [
+          {
+            "fieldId": "choice",
+            "expected": "A"
+          }
+        ],
+        "rationale": "本合成资料提供明确选项答案，逐项复算后用于组件测试。"
+      }
+    },
+    {
+      "id": "q2",
+      "number": "Q2",
+      "title": "合格率从20%升到25%，增加多少个百分点？",
+      "kind": "choice",
+      "origin": "auxiliary_exercise",
+      "version": "1",
+      "chapterIds": [
+        "c1"
+      ],
+      "knowledgeIds": [
+        "ratio"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "prep-source",
+          "locator": "题库2"
+        }
+      ],
+      "prompt": [
+        {
+          "type": "paragraph",
+          "text": "合格率从20%升到25%，增加多少个百分点？"
+        }
+      ],
+      "parts": [
+        {
+          "id": "p",
+          "label": "单选",
+          "fields": [
+            {
+              "id": "choice",
+              "kind": "choice",
+              "label": "选择一项",
+              "options": [
+                {
+                  "value": "A",
+                  "label": "5个百分点"
+                },
+                {
+                  "value": "B",
+                  "label": "25个百分点"
+                },
+                {
+                  "value": "C",
+                  "label": "0.05个百分点"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "answer": {
+        "version": "1",
+        "provenance": "original",
+        "status": "ready",
+        "sourceRefs": [
+          {
+            "sourceId": "prep-source",
+            "locator": "题库2答案"
+          }
+        ],
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "答案：A"
+          },
+          {
+            "type": "paragraph",
+            "text": "25−20=5个百分点。0.05是用小数表示的差，改成百分点应乘100。"
+          },
+          {
+            "type": "details",
+            "title": "再想一步",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "先不看答案，说出这题的分母或基数是什么，再用同一方法检查其他选项。"
+              }
+            ]
+          }
+        ]
+      },
+      "grading": {
+        "kind": "choice",
+        "rules": [
+          {
+            "fieldId": "choice",
+            "expected": "A"
+          }
+        ],
+        "rationale": "本合成资料提供明确选项答案，逐项复算后用于组件测试。"
+      }
+    },
+    {
+      "id": "q3",
+      "number": "Q3",
+      "title": "合格率从20%升到25%，相对原值增长率是多少？",
+      "kind": "choice",
+      "origin": "auxiliary_exercise",
+      "version": "1",
+      "chapterIds": [
+        "c1"
+      ],
+      "knowledgeIds": [
+        "ratio"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "prep-source",
+          "locator": "题库3"
+        }
+      ],
+      "prompt": [
+        {
+          "type": "paragraph",
+          "text": "合格率从20%升到25%，相对原值增长率是多少？"
+        }
+      ],
+      "parts": [
+        {
+          "id": "p",
+          "label": "单选",
+          "fields": [
+            {
+              "id": "choice",
+              "kind": "choice",
+              "label": "选择一项",
+              "options": [
+                {
+                  "value": "A",
+                  "label": "5%"
+                },
+                {
+                  "value": "B",
+                  "label": "25%"
+                },
+                {
+                  "value": "C",
+                  "label": "125%"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "answer": {
+        "version": "1",
+        "provenance": "original",
+        "status": "ready",
+        "sourceRefs": [
+          {
+            "sourceId": "prep-source",
+            "locator": "题库3答案"
+          }
+        ],
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "答案：B"
+          },
+          {
+            "type": "paragraph",
+            "text": "先求差0.25−0.20=0.05；再以原值0.20为基数：0.05÷0.20=0.25=25%。125%是新旧值之比，不是增长率。"
+          },
+          {
+            "type": "details",
+            "title": "再想一步",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "先不看答案，说出这题的分母或基数是什么，再用同一方法检查其他选项。"
+              }
+            ]
+          }
+        ]
+      },
+      "grading": {
+        "kind": "choice",
+        "rules": [
+          {
+            "fieldId": "choice",
+            "expected": "B"
+          }
+        ],
+        "rationale": "本合成资料提供明确选项答案，逐项复算后用于组件测试。"
+      }
+    },
+    {
+      "id": "q4",
+      "number": "Q4",
+      "title": "两组各10人，平均分分别10分和20分，总平均是多少？",
+      "kind": "choice",
+      "origin": "auxiliary_exercise",
+      "version": "1",
+      "chapterIds": [
+        "c1"
+      ],
+      "knowledgeIds": [
+        "weighted"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "prep-source",
+          "locator": "题库4"
+        }
+      ],
+      "prompt": [
+        {
+          "type": "paragraph",
+          "text": "两组各10人，平均分分别10分和20分，总平均是多少？"
+        }
+      ],
+      "parts": [
+        {
+          "id": "p",
+          "label": "单选",
+          "fields": [
+            {
+              "id": "choice",
+              "kind": "choice",
+              "label": "选择一项",
+              "options": [
+                {
+                  "value": "A",
+                  "label": "15分"
+                },
+                {
+                  "value": "B",
+                  "label": "30分"
+                },
+                {
+                  "value": "C",
+                  "label": "10分"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "answer": {
+        "version": "1",
+        "provenance": "original",
+        "status": "ready",
+        "sourceRefs": [
+          {
+            "sourceId": "prep-source",
+            "locator": "题库4答案"
+          }
+        ],
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "答案：A"
+          },
+          {
+            "type": "paragraph",
+            "text": "两组总分分别100和200，总人数20，总平均300÷20=15分。本题人数相同，也可(10+20)÷2。"
+          },
+          {
+            "type": "details",
+            "title": "再想一步",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "先不看答案，说出这题的分母或基数是什么，再用同一方法检查其他选项。"
+              }
+            ]
+          }
+        ]
+      },
+      "grading": {
+        "kind": "choice",
+        "rules": [
+          {
+            "fieldId": "choice",
+            "expected": "A"
+          }
+        ],
+        "rationale": "本合成资料提供明确选项答案，逐项复算后用于组件测试。"
+      }
+    },
+    {
+      "id": "q5",
+      "number": "Q5",
+      "title": "甲组2人平均10分，乙组8人平均20分，总平均是多少？",
+      "kind": "choice",
+      "origin": "auxiliary_exercise",
+      "version": "1",
+      "chapterIds": [
+        "c1"
+      ],
+      "knowledgeIds": [
+        "weighted"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "prep-source",
+          "locator": "题库5"
+        }
+      ],
+      "prompt": [
+        {
+          "type": "paragraph",
+          "text": "甲组2人平均10分，乙组8人平均20分，总平均是多少？"
+        }
+      ],
+      "parts": [
+        {
+          "id": "p",
+          "label": "单选",
+          "fields": [
+            {
+              "id": "choice",
+              "kind": "choice",
+              "label": "选择一项",
+              "options": [
+                {
+                  "value": "A",
+                  "label": "15分"
+                },
+                {
+                  "value": "B",
+                  "label": "18分"
+                },
+                {
+                  "value": "C",
+                  "label": "20分"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "answer": {
+        "version": "1",
+        "provenance": "original",
+        "status": "ready",
+        "sourceRefs": [
+          {
+            "sourceId": "prep-source",
+            "locator": "题库5答案"
+          }
+        ],
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "答案：B"
+          },
+          {
+            "type": "paragraph",
+            "text": "甲总分2×10=20，乙总分8×20=160。总平均(20+160)÷10=18分。人数较多的乙组应占80%的权重。"
+          },
+          {
+            "type": "details",
+            "title": "再想一步",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "先不看答案，说出这题的分母或基数是什么，再用同一方法检查其他选项。"
+              }
+            ]
+          }
+        ]
+      },
+      "grading": {
+        "kind": "choice",
+        "rules": [
+          {
+            "fieldId": "choice",
+            "expected": "B"
+          }
+        ],
+        "rationale": "本合成资料提供明确选项答案，逐项复算后用于组件测试。"
+      }
+    },
+    {
+      "id": "q6",
+      "number": "Q6",
+      "title": "甲组2人平均10分，乙组8人平均20分，能直接用(10+20)/2计算总平均吗？",
+      "kind": "choice",
+      "origin": "auxiliary_exercise",
+      "version": "1",
+      "chapterIds": [
+        "c1"
+      ],
+      "knowledgeIds": [
+        "weighted"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "prep-source",
+          "locator": "题库6"
+        }
+      ],
+      "prompt": [
+        {
+          "type": "paragraph",
+          "text": "甲组2人平均10分，乙组8人平均20分，能直接用(10+20)/2计算总平均吗？"
+        }
+      ],
+      "parts": [
+        {
+          "id": "p",
+          "label": "单选",
+          "fields": [
+            {
+              "id": "choice",
+              "kind": "choice",
+              "label": "选择一项",
+              "options": [
+                {
+                  "value": "A",
+                  "label": "能"
+                },
+                {
+                  "value": "B",
+                  "label": "不能"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "answer": {
+        "version": "1",
+        "provenance": "original",
+        "status": "ready",
+        "sourceRefs": [
+          {
+            "sourceId": "prep-source",
+            "locator": "题库6答案"
+          }
+        ],
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "答案：B"
+          },
+          {
+            "type": "paragraph",
+            "text": "不能。两组人数不同，权重分别0.2和0.8；直接算术平均会误设为各0.5。应计算0.2×10+0.8×20=18分。"
+          },
+          {
+            "type": "details",
+            "title": "再想一步",
+            "blocks": [
+              {
+                "type": "paragraph",
+                "text": "先不看答案，说出这题的分母或基数是什么，再用同一方法检查其他选项。"
+              }
+            ]
+          }
+        ]
+      },
+      "grading": {
+        "kind": "choice",
+        "rules": [
+          {
+            "fieldId": "choice",
+            "expected": "B"
+          }
+        ],
+        "rationale": "本合成资料提供明确选项答案，逐项复算后用于组件测试。"
+      }
+    }
+  ],
+  "exams": [],
+  "issues": [],
+  "migrations": {
+    "questionAliases": {}
+  },
+  "taskContract": {
+    "version": 1,
+    "goal": "零基础理解基本方法，并逐题覆盖全部6题。",
+    "basis": "合成开发场景，不代表真实学习者通过验收。",
+    "sourceUses": [
+      {
+        "sourceId": "prep-source",
+        "usage": "primary",
+        "chapterIds": [
+          "c1"
+        ],
+        "purpose": "提纲和题目共同决定两个单元，讲解解释各题所需方法。"
+      }
+    ],
+    "chapterPlans": [
+      {
+        "chapterId": "c1",
+        "mode": "outline",
+        "primarySourceIds": [
+          "prep-source"
+        ],
+        "emphasis": "区别比例问题的基数与加权平均中的权重。"
+      }
+    ],
+    "pendingMaterials": []
+  },
+  "coverage": [
+    {
+      "sourceItemId": "outline-a",
+      "targets": [
+        "ratio"
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceItemId": "outline-b",
+      "targets": [
+        "weighted"
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceItemId": "bank-1",
+      "targets": [
+        "q1"
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceItemId": "bank-2",
+      "targets": [
+        "q2"
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceItemId": "bank-3",
+      "targets": [
+        "q3"
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceItemId": "bank-4",
+      "targets": [
+        "q4"
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceItemId": "bank-5",
+      "targets": [
+        "q5"
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceItemId": "bank-6",
+      "targets": [
+        "q6"
+      ],
+      "status": "covered"
+    }
+  ],
+  "learningMap": [
+    {
+      "sourceItemId": "outline-a",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "ratio"
+      ],
+      "summaryTargets": [],
+      "emphasisTargets": [],
+      "summaryNote": "知识单元回顾归纳方法；逐题解析用于对应具体条件。",
+      "emphasisNote": "本例只说明给定提纲和题目，不推测真实考试权重。",
+      "evidence": "逐项核对自编原资料和该目标中的题设、算式、单位及选项。"
+    },
+    {
+      "sourceItemId": "outline-b",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "weighted"
+      ],
+      "summaryTargets": [],
+      "emphasisTargets": [],
+      "summaryNote": "知识单元回顾归纳方法；逐题解析用于对应具体条件。",
+      "emphasisNote": "本例只说明给定提纲和题目，不推测真实考试权重。",
+      "evidence": "逐项核对自编原资料和该目标中的题设、算式、单位及选项。"
+    },
+    {
+      "sourceItemId": "bank-1",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "q1"
+      ],
+      "summaryTargets": [],
+      "emphasisTargets": [],
+      "summaryNote": "知识单元回顾归纳方法；逐题解析用于对应具体条件。",
+      "emphasisNote": "本例只说明给定提纲和题目，不推测真实考试权重。",
+      "evidence": "逐项核对自编原资料和该目标中的题设、算式、单位及选项。"
+    },
+    {
+      "sourceItemId": "bank-2",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "q2"
+      ],
+      "summaryTargets": [],
+      "emphasisTargets": [],
+      "summaryNote": "知识单元回顾归纳方法；逐题解析用于对应具体条件。",
+      "emphasisNote": "本例只说明给定提纲和题目，不推测真实考试权重。",
+      "evidence": "逐项核对自编原资料和该目标中的题设、算式、单位及选项。"
+    },
+    {
+      "sourceItemId": "bank-3",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "q3"
+      ],
+      "summaryTargets": [],
+      "emphasisTargets": [],
+      "summaryNote": "知识单元回顾归纳方法；逐题解析用于对应具体条件。",
+      "emphasisNote": "本例只说明给定提纲和题目，不推测真实考试权重。",
+      "evidence": "逐项核对自编原资料和该目标中的题设、算式、单位及选项。"
+    },
+    {
+      "sourceItemId": "bank-4",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "q4"
+      ],
+      "summaryTargets": [],
+      "emphasisTargets": [],
+      "summaryNote": "知识单元回顾归纳方法；逐题解析用于对应具体条件。",
+      "emphasisNote": "本例只说明给定提纲和题目，不推测真实考试权重。",
+      "evidence": "逐项核对自编原资料和该目标中的题设、算式、单位及选项。"
+    },
+    {
+      "sourceItemId": "bank-5",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "q5"
+      ],
+      "summaryTargets": [],
+      "emphasisTargets": [],
+      "summaryNote": "知识单元回顾归纳方法；逐题解析用于对应具体条件。",
+      "emphasisNote": "本例只说明给定提纲和题目，不推测真实考试权重。",
+      "evidence": "逐项核对自编原资料和该目标中的题设、算式、单位及选项。"
+    },
+    {
+      "sourceItemId": "bank-6",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "q6"
+      ],
+      "summaryTargets": [],
+      "emphasisTargets": [],
+      "summaryNote": "知识单元回顾归纳方法；逐题解析用于对应具体条件。",
+      "emphasisNote": "本例只说明给定提纲和题目，不推测真实考试权重。",
+      "evidence": "逐项核对自编原资料和该目标中的题设、算式、单位及选项。"
+    }
+  ],
+  "preparation": {
+    "version": 1,
+    "mode": "exam-prep",
+    "learner": "零基础；电脑与平板；先看懂方法，再覆盖六题。",
+    "coverageGoal": "all-provided",
+    "bankSourceIds": [
+      "prep-source"
+    ],
+    "targetQuestionIds": [
+      "q1",
+      "q2",
+      "q3",
+      "q4",
+      "q5",
+      "q6"
+    ],
+    "units": [
+      {
+        "id": "u1",
+        "title": "比例变化：先找基数",
+        "goal": "辨别部分量、百分点和相对增长率。",
+        "sectionIds": [
+          "ratio"
+        ],
+        "prerequisiteIds": [],
+        "representativeQuestionIds": [
+          "q1"
+        ],
+        "questionIds": [
+          "q1",
+          "q2",
+          "q3"
+        ],
+        "minutes": {
+          "learn": 8,
+          "scan": 4,
+          "practice": 4,
+          "review": 2
+        }
+      },
+      {
+        "id": "u2",
+        "title": "分组合并：先还原总量",
+        "goal": "按人数正确合并平均数，并说明何时可直接平均。",
+        "sectionIds": [
+          "weighted"
+        ],
+        "prerequisiteIds": [
+          "u1"
+        ],
+        "representativeQuestionIds": [
+          "q4"
+        ],
+        "questionIds": [
+          "q4",
+          "q5",
+          "q6"
+        ],
+        "minutes": {
+          "learn": 8,
+          "scan": 4,
+          "practice": 4,
+          "review": 2
+        }
+      }
+    ],
+    "schedule": [
+      {
+        "id": "day1",
+        "title": "第1次学习",
+        "unitIds": [
+          "u1",
+          "u2"
+        ],
+        "availableMinutes": 45,
+        "extraMinutes": 5
+      }
+    ]
+  },
+  "semanticReviews": [
+    {
+      "targetIds": [
+        "ratio",
+        "weighted",
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6"
+      ],
+      "reviewer": "synthetic-example-author",
+      "method": "人工对照本次自编源并逐题复算：30、5个百分点、25%、15、18；人数不等不能直接平均。",
+      "result": "pass",
+      "evidence": "检查提纲A/B的定义、各题原始选项、基数、权重和单位；不代表真实竞赛内容审校。",
+      "binding": {
+        "version": 1,
+        "fingerprint": "afbe6632b697b01080fa77b7d10ed8bf4bc9db2ac245600153f873b677ba7c53"
+      }
+    }
+  ]
+}

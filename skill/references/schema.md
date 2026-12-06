@@ -61,3 +61,7 @@ IndexedDB `digital-textbook:<book.id>`，结构版本独立于书的内容versio
 `validation.chapterStatus.learningRange` 给出本次收录章节的总数、可学习数、首段连续范围和其他可用段。它依据当前资料映射、题设/答案、审校及本次必需抽检，不表示所有浏览器与视觉验收已通过。详细字段与规则见[章级状态](chapter-status.md)。构建后返回的 `resources` 和 `.size.json` 单独记录最终文件实际体积，见[资源体积管理](resource-budget.md)。
 
 1.5.0 增加可选 `validation.disciplineChecks` 及章级 `disciplineChecks` 报告，课程 schemaVersion 仍为 2。实际学科内容错误影响关联章节；配置或定位无效时不能生成全局可学习结论。无规则的章节显示未配置，不能继承其他章节的通过状态。
+
+## 备考与专题扩展（1.6.0）
+
+可选 `preparation` 配置题库目标集合、知识单元、先修关系和时间安排，见 [备考数据](preparation-schema.md)。不改变原课程schema、题目、答案与备份版本。新增 `prep-reading` 事件独立于提交和错题事件；当前不懂提取见 [学习记录复盘](learning-record-review.md)。

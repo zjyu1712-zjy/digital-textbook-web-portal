@@ -1,8 +1,8 @@
-# 数字教材 · 网页转换入口
+# 书页 · 数字教材与备考
 
-使用者打开网站，上传教材（或教材与课件、提纲、解析、真题），选择资料主次，等待处理和检查，下载一个可离线学习的 HTML。无需安装 Codex、配置模型密钥或启动本机服务器。
+使用者打开网站，选择数字教材、比赛／考试备考或学习记录复盘，上传对应资料，下载可离线学习的 HTML。无需安装 Codex、配置模型密钥或启动本机服务器。
 
-**当前版本：网页端 0.5.0，随包技能 1.5.0。交付为可部署工程，尚未上线公共网站。** 本轮已测试网页交互、实际打包、离线浏览器与故障门禁；模型调用使用测试替身。此前版本的 Linux 容器构建、持久卷、Chromium 与 HTTP 服务有实测记录，不能据此认定新版容器已通过。付费模型的完整转换、目标服务器与公网 HTTPS 尚未实测，详见 [验收记录](ACCEPTANCE.md)。模型测试替身只在 `tests/`，生产服务没有假转换开关。
+**当前版本：网页端 0.6.0，随包技能 1.6.0。交付为可部署工程，尚未上线公共网站。** 网页交互、真实 HTTP 上传与下载、实际构建、离线 Chromium 和故障门禁均有测试；模型调用使用明确的测试替身。真实模型、目标服务器与公网 HTTPS 尚未实测，容器测试范围见 [验收记录](ACCEPTANCE.md)。模型测试替身只在 `tests/`，生产服务没有假转换开关。
 
 本仓库包含网页、任务后台、转换流程、检查工具与 Docker Compose 部署配置。仅需在 Codex 中使用 Skill 时，可使用独立的 [digital-textbook-html 仓库](https://github.com/zjyu1712-zjy/digital-textbook-html)。本工程随附 `skill/`，部署时不需要安装 Codex，也不需要从另一仓库临时下载组件。
 
@@ -17,6 +17,18 @@ cp .env.example .env
 ```
 
 也可以在 GitHub 仓库页面选择 **Code → Download ZIP** 后解压。填写 `.env` 后，按照下面的步骤部署；将代码上传到 GitHub 本身不会启动转换服务，GitHub Pages 也不能运行本工程的后台。
+
+## 三种学习任务
+
+| 任务 | 上传内容 | 生成结果 |
+|---|---|---|
+| 数字教材 | 教材、课件、提纲、解析和真题，可指定主次 | 按资料范围展开的讲解与练习 |
+| 比赛／考试备考 | 至少一份标为“题库”的资料，可另配大纲、样卷和教材 | 按知识单元连接基础讲解、代表题、全部题库与复习日程 |
+| 学习记录复盘 | 一份完整学习备份 JSON，以及对应的课程 JSON 或学习 HTML/HTM | 提取当前标为“仍不懂”的题，保留原题与原作答，生成独立复盘专题 |
+
+备考和复盘可填写学习基础、设备、天数与每天时间。题库允许单独输入，不强制附教材。学习日程保留全部目标题；超出时间预算时明确提示，不删题凑进度，也不把“看过”算作“掌握”。
+
+复盘目前接收本技能的 `digital-textbook-backup` v1 完整备份与 schema 1/2 课程。按题目和答案版本选取“仍不懂”，同时区分已提交与未提交；后续已标为懂的题不再选入。缺失快照、版本冲突、无法还原的题图或附件会说明原因，不能用当前题替换旧题。上传的 HTML 只解析内嵌课程数据，不执行其中脚本。原文件与原记录不改写；专题有独立课程身份，原答案与新增 AI 解析分开标明。旧系统的任意 JSON、截图或错题 CSV 不能替代完整备份。
 
 ## 网站管理者上线
 
@@ -64,7 +76,7 @@ python3 -m portal --port 8000
 - 单元结构/公式或语义错误至多自动修复三轮，失败保留问题。来源缺失、全局映射冲突、公共组件或视觉失败不会凭猜测发布；需要补资料或维护后重试。原页、用户输入、修复记录和各阶段结果在当前任务目录保存，最终只下载一个 HTML。
 - 成品记录实际资源体积；默认超过60MiB提醒、100MiB停止交付，体积分项报告与最大图片列表留在任务检查目录。学习首页显示按当前内容与审校证据计算的可用范围。
 - 打包后实际以 `file://` 断网打开，检查真实章节、题型、默认隐藏答案、三次提交、草稿/附件恢复、备份重复导入与冲突、记录隔离、版本追溯及宽窄屏。截图另送模型审查可见区域。验收说明写入 HTML 后再次测试最终文件并记录 SHA-256。
-- 同一主资料、相同范围和模式使用稳定教材命名空间，内容与答案版本由内容摘要确定。当前网页是新教材转换入口，尚未提供旧系统 HTML 或更换教材版本的迁移入口；不要直接用新文件覆盖已有学习系统并期待旧记录自动迁移。
+- 同一主资料、相同范围和模式使用稳定教材命名空间，内容与答案版本由内容摘要确定。复盘以原课程和所选题目版本生成独立专题；上传旧 HTML 用于读取原课程数据，不会迁移或覆盖原学习系统的存储。
 
 ## 数据与边界
 
@@ -82,6 +94,8 @@ node tests/runtime-check.cjs /absolute/path/to/generated.html /absolute/path/to/
 ```
 
 网页端到端测试说明见 `tests/portal.e2e.cjs`，使用固定自编来源、依赖注入和临时隔离目录，明确不算真实模型联调。`tests/serve_ui_fixture.py` 不会打进生产容器。
+
+新增任务可运行 `node tests/learning-ui.cjs /absolute/evidence/ui` 检查网页表单，或 `python3 tests/run_learning_browser.py /absolute/evidence/flows` 检查两条新流程的真实 HTTP、构建、下载与离线浏览器。后者只使用自编测试输入和模型替身，需 Node、Playwright、Chromium，并占用本机 8027 端口；结果保存在指定目录，不放入仓库。
 
 用户偏好位于 `skill/references/preferences.md`；质量策略位于 `skill/references/quality.md`，页面样式位于 `static/`，成品样式位于 `skill/assets/style.css`。调整偏好不要修改记录存储或稳定 ID。网页副本现在由主技能的固定版本生成，版本与全部文件摘要记录在 `skill-lock.json`；勿直接修改 `skill/`。旧网页补丁记录保留在 `evidence/quality/repair-record.json`，对应修复已包含在新版公共组件。
 
@@ -101,7 +115,7 @@ OpenAI API 实现依据：[Responses JSON 模式](https://developers.openai.com/
 先取得经过核对的固定上游版本，在门户目录执行：
 
 ```sh
-python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref v1.5.0
+python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref 7c9863c2333ddb72dc89db4e99041f0ecdf2ac91
 python3 scripts/sync_skill.py
 python3 scripts/sync_skill.py --check-source /absolute/path/digital-textbook-html
 ```

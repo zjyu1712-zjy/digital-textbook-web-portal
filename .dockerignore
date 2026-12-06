@@ -9,6 +9,6 @@ __pycache__
 **/*.pyc
 evidence
 docs
-tests/test_*.py
+tests/*.py
 tests/serve_ui_fixture.py
 tests/portal.e2e.cjs

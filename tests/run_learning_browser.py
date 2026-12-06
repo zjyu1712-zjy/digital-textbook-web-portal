@@ -1,0 +1,100 @@
+"""Synthetic inputs through real HTTP, Converter, builder and offline Chromium.
+
+Only the model is an explicit test double. Never imported by the product.
+Usage: python tests/run_learning_browser.py /absolute/evidence/directory
+"""
+import base64
+from dataclasses import replace
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tempfile
+import threading
+import time
+from urllib.request import Request, urlopen
+from wsgiref.simple_server import make_server, WSGIRequestHandler
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from portal.config import Config
+from portal.runner import Converter
+from portal.server import create_app
+from portal.__main__ import ThreadedServer
+from test_learning_conversion import LearningModel, review_inputs
+
+
+class QuietHandler(WSGIRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def main():
+    destination = Path(sys.argv[1]).resolve()
+    destination.mkdir(parents=True, exist_ok=True)
+    summary = {"realModelCalled": False, "model": "explicit synthetic test double",
+               "http": "real localhost", "browser": "real offline file://", "tasks": []}
+    with tempfile.TemporaryDirectory(prefix="learning-browser-inputs-") as temp:
+        inputs = Path(temp)
+        _, _, review = review_inputs(inputs)
+        raw = (ROOT / "skill/tests/fixtures/general-source.txt").read_bytes()
+        exam = {"learningTask": "exam-prep", "files": [
+            {"name": "synthetic-question-bank.txt", "role": "question_bank", "primary": True,
+             "usage": "primary", "data": base64.b64encode(raw).decode()}]}
+        review["files"] = [{key: value for key, value in item.items() if key in
+                           ("name", "role", "primary", "usage")} |
+                          {"data": base64.b64encode((inputs / item["path"]).read_bytes()).decode()}
+                          for item in review["files"]]
+        config = replace(Config(), data_dir=destination / "jobs", min_free_bytes=0,
+                         api_key="synthetic-not-a-key", model="explicit-test-double",
+                         public_origin="http://127.0.0.1:8027", browser_timeout=240)
+        app = create_app(config, converter_factory=lambda cfg: Converter(cfg, LearningModel))
+        with make_server("127.0.0.1", 8027, app, server_class=ThreadedServer,
+                         handler_class=QuietHandler) as server:
+            base = "http://127.0.0.1:" + str(server.server_port)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            def request(path, payload=None, token=None):
+                headers = {"Origin": base}
+                if token:
+                    headers["Authorization"] = "Bearer " + token
+                if payload is not None:
+                    headers["Content-Type"] = "application/json"
+                with urlopen(Request(base + path,
+                    data=None if payload is None else json.dumps(payload).encode(),
+                    headers=headers), timeout=30) as response:
+                    return response.read()
+            try:
+                for payload in (exam, review):
+                    payload.update(title="合成流程检查", mode="auto", scope="", learner="零基础",
+                                   studyDays=1, minutesPerDay=10, consent=True, consentProvider="openai")
+                    created = json.loads(request("/api/jobs", payload))
+                    path = "/api/jobs/" + created["id"]
+                    last = None
+                    for _ in range(600):
+                        job = json.loads(request(path, token=created["token"]))
+                        if job["stage"] != last:
+                            print(payload["learningTask"], job["stage"], flush=True)
+                            last = job["stage"]
+                        if job["status"] in ("ready", "needs_attention", "failed", "cancelled"):
+                            break
+                        time.sleep(0.5)
+                    assert job["status"] == "ready", job
+                    assert job["downloadAvailable"]
+                    assert any(c["status"] == "warning" for c in job["checks"]), job["checks"]
+                    html = request(path + "/download", token=created["token"])
+                    artifact = destination / (payload["learningTask"] + ".html")
+                    artifact.write_bytes(html)
+                    summary["tasks"].append({"learningTask": payload["learningTask"],
+                        "status": job["status"], "checks": job["checks"], "artifact": artifact.name,
+                        "sha256": hashlib.sha256(html).hexdigest()})
+                    (destination / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2))
+            finally:
+                server.shutdown()
+                thread.join(timeout=5)
+                app.close()
+    print(json.dumps({"status": "pass", "tasks": len(summary["tasks"]), "realModelCalled": False}))
+
+
+if __name__ == "__main__":
+    main()
