@@ -1,8 +1,9 @@
-"""Packaging regressions use only synthetic temporary files."""
+"""Check the published examples and exercise packaging in temporary directories."""
 import hashlib
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -14,6 +15,25 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts/package_skill.py"
 spec = importlib.util.spec_from_file_location("package_skill", SCRIPT)
 package_skill = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(package_skill)
+
+
+class ReleaseConsistencyTests(unittest.TestCase):
+    def test_skill_examples_and_downloads_match_release(self):
+        root = SCRIPT.parents[1]
+        version = json.loads((root / "RELEASE.json").read_text(encoding="utf-8"))["version"]
+        frontmatter = (root / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[1]
+        self.assertIn(f'version: "{version}"', frontmatter)
+        listed = json.loads((root / "PACKAGE_FILES.json").read_text(encoding="utf-8"))
+        for sample in ["examples/demo-course.json", "tests/fixtures/preparation.json"]:
+            self.assertIn(sample, listed)
+            self.assertEqual(json.loads((root / sample).read_text(encoding="utf-8"))["version"], version)
+        for doc in ["README.md", "examples/README.md"]:
+            markdown = (root / doc).read_text(encoding="utf-8")
+            downloads = set(re.findall(r"/releases/download/([^\s)]+)", markdown))
+            assets = {"demo-general.html", "demo-preparation.html"}
+            if doc == "README.md":
+                assets.add(f"digital-textbook-html-{version}.zip")
+            self.assertEqual(downloads, {f"v{version}/{asset}" for asset in assets}, doc)
 
 
 class PackageTests(unittest.TestCase):

@@ -37,6 +37,10 @@ test('Empty selection is valid, duplicate groups and unknown attempts are not',(
 test('Snapshots differing only in object key order remain one version',()=>{
  const f=fixture(),a=structuredClone(f.backup.tables.attempts[0]);a.id='try-2';a.questionSnapshot=Object.fromEntries(Object.entries(a.questionSnapshot).reverse());f.backup.tables.attempts.push(a);f.groups[0].attempts.push(a);assert.equal(E.prepare(f.course,f.backup,f.groups).items[0].attempts.length,2);
 });
+test('Original answer does not imply that an additional explanation came from the same source',()=>{
+ const f=fixture(),text=E.toMarkdown(E.prepare(f.course,f.backup,f.groups));
+ assert.match(text,/原资料答案/);assert.doesNotMatch(text,/原资料答案与解析/);
+});
 test('Markdown escapes untrusted HTML, keeps options and embeds original notebook with attachments',()=>{
  const f=fixture(),b=E.prepare(f.course,f.backup,f.groups),text=E.toMarkdown(b);assert.ok(text.includes('data:image/png;base64,'+image));assert.ok(text.includes('&lt;/script&gt;'));assert.ok(text.includes('哪个值'));assert.ok(text.includes('```tex\nx=-100'));
  const jsonFence=text.match(/(`{4,})json\n([\s\S]*)\n\1\n$/);assert.ok(jsonFence,'Backtick-bearing JSON uses a longer fence');assert.deepEqual(JSON.parse(jsonFence[2]),b.notebook);

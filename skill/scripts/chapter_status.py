@@ -248,7 +248,8 @@ def renderer_fingerprint():
     paths = list((root / 'assets').rglob('*'))
     paths += [root / 'scripts' / name for name in
               ('pipeline.py', 'chapter_status.py', 'independent_audit.py',
-               'grading.py', 'review_audit.py', 'task_contract.py', 'resource_budget.py', 'discipline_checks.py')]
+               'grading.py', 'review_audit.py', 'task_contract.py', 'resource_budget.py',
+               'discipline_checks.py', 'preparation.py')]
     return _digest({p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in sorted(paths) if p.is_file()})
 
@@ -272,7 +273,7 @@ def chapter_binding(course, inventory, chapter_id):
                # excluding evidence added by the checks themselves.
                'sharedLearningInputs': {k: course.get(k) for k in
                    ('schemaVersion', 'id', 'title', 'edition', 'version', 'scope',
-                    'organization', 'taskContract', 'sources', 'disciplines', 'disciplineChecks',
+                    'organization', 'taskContract', 'preparation', 'sources', 'disciplines', 'disciplineChecks',
                     'chapters', 'questions', 'exams', 'coverage', 'learningMap',
                     'semanticReviews', 'independentReview', 'issues', 'migrations')}}
     return {'version': 1, 'fingerprint': _digest(payload),

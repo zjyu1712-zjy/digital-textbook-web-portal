@@ -61,10 +61,17 @@ def verify_skill(skill_dir, lock_path, upstream_dir=None):
     lock = _read(lock_path)
     if not isinstance(lock, dict):
         raise ValueError('技能锁定记录无效')
-    if (lock.get('formatVersion') != 1 or lock.get('repository') != REPOSITORY
-            or not re.fullmatch(r'[0-9a-f]{40}|v\d+\.\d+\.\d+', str(lock.get('upstreamRef', '')))):
+    ref = lock.get('upstreamRef')
+    if (type(lock.get('formatVersion')) is not int or lock.get('formatVersion') != 1
+            or lock.get('repository') != REPOSITORY or not isinstance(ref, str)
+            or not re.fullmatch(r'[0-9a-f]{40}|v\d+\.\d+\.\d+', ref)):
         raise ValueError('技能锁定来源无效')
     actual = skill_metadata(root)
+    if ref.startswith('v') and ref != 'v' + actual['version']:
+        raise ValueError('锁定的版本标签与技能 RELEASE.json 不一致')
+    if (type(lock.get('contentSchemaVersion')) is not int
+            or lock['contentSchemaVersion'] != actual['contentSchemaVersion']):
+        raise ValueError('锁定的内容结构版本与技能 RELEASE.json 不一致')
     expected = lock.get('files')
     if not isinstance(expected, dict):
         raise ValueError('技能锁定清单无效')

@@ -26,6 +26,22 @@ class QualityProblem(ValueError):
     pass
 
 
+def _require_ready_chapters(validation, course):
+    """Only deliver the agreed scope when the Skill marks each included chapter ready."""
+    report = validation.get('chapterStatus', {})
+    rows = report.get('chapters', [])
+    expected = [c['id'] for c in course['chapters']]
+    if (report.get('status') != 'reported' or not expected or report.get('errors')
+            or [r.get('chapterId') for r in rows] != expected):
+        raise QualityProblem('章节检查缺失或与制作范围不符，暂不开放下载。')
+    for chapter, row in zip(course['chapters'], rows):
+        availability = row.get('availability', {})
+        if availability.get('status') != 'ready':
+            reasons = [str(item.get('message', '待核查')) for item in availability.get('blockingItems', [])]
+            raise QualityProblem(f"《{chapter['title']}》尚未通过章节检查，暂不开放下载。"
+                                 + '；'.join(reasons[:5]))
+
+
 _IMPORT_LOCK = threading.RLock()
 
 
@@ -397,6 +413,7 @@ studyDays和minutesPerDay是学习时间预算，不是转换运行时间，不�
 所有section/question IDs以给定unitId加下划线前缀；题号保留原资料编号，不擅改数据或条件。
 需要的讲解、条件、推导、例题及每小问完整呈现；不要只复述目录/整页图片。图表可引用给定相对image路径并配完整可读说明；能准确结构化的转为表格/矩阵/diagram。
 每个 inventory 项恰好有一条 coverage 和 learningMap，记录实际讲解、总结与重点处理。目标必须来自本单元、可追溯到该来源且在coverage中。
+每节讲解与每道题的 ID 都要关联实际来源条目，写入对应 coverage.targets 和 learningMap 的相关目标列表；题目的 knowledgeIds 不能代替讲解的来源映射。
 只有任务明确reference的资料可reference-only；只有原页图片不算融入讲解。原题expectedParts必须全部出现。
 答案出处必须由真实原页支持；缺答案时可靠推导并标provenance=ai，无法确定写issues，不能冒充原书。
 无真题不能生成exams；有真题保留整卷入口和共同材料，跨单元同卷用稳定exam id。共同题设的exam.sourceRefs必须定位到实际原页的sourceId和locator，不能仅引用生成的说明；找不到原条件写issues。所有题默认self评分，除非有可靠确定性规则。
@@ -553,6 +570,7 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
         output = root / 'output' / '学习教材.html'
         resource_report = root / 'checks/resources-preliminary.json'
         built = self.pipeline.build(course, selected_inv, output, root, size_report=resource_report)
+        _require_ready_chapters(built, course)
         size = built['resources']
         passed('资源体积检查', f"文件 {size['totalBytes'] / 1024**2:.2f} MiB；分项和最大图片已记录，未超过当前体积上限。")
         emit('testing', '正在真实浏览器中检查离线打开、章节、作答记录和宽窄屏布局。')
@@ -587,7 +605,8 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
                 {'type': 'list', 'items': [str(c.get('name', c)) + '：' + str(c.get('status', '')) for c in browser.get('checks', [])]}]},
             {'type': 'paragraph', 'text': '学习记录保存在当前浏览器，不会自动写回 HTML。换设备、清理浏览器或更换文件入口前，请导出完整备份。网站上的资料会按保留期删除，请及时下载成品。'}]
         save_json(root / 'course.json', course)
-        self.pipeline.build(course, selected_inv, output, root, size_report=root / 'checks/resources-final.json')
+        final_validation = self.pipeline.build(course, selected_inv, output, root, size_report=root / 'checks/resources-final.json')
+        _require_ready_chapters(final_validation, course)
         # Check the exact final bytes after embedding the acceptance record.
         final = self.browser_check(output, root / 'checks/browser-final', self.config.browser_timeout)
         save_json(root / 'checks/browser-final.json', final)
@@ -656,6 +675,14 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
                                               'method': '结构预检占位，不持久化也不作为语义通过', 'evidence': 'precheck', 'result': 'pass'}]})
             errors.extend(self.pipeline.validate(temp, {'items': items}))
             errors.extend(self.pipeline.validate_learning_map(temp, {'items': items}))
+            covered = {tid for row in result['coverage'] for tid in row['targets']}
+            mapped = {tid for row in result['learningMap']
+                      for field in ('explanationTargets', 'summaryTargets', 'emphasisTargets')
+                      for tid in row.get(field, [])}
+            missing = [str(t['id']) for t in targets if t['id'] not in covered or t['id'] not in mapped]
+            if missing:
+                errors.append('讲解或题目缺少来源映射，请核对原文并补齐 coverage 和 learningMap：'
+                              + '、'.join(missing))
             if {r.get('sourceItemId') for r in result['coverage']} != {i['id'] for i in items}:
                 errors.append('单元来源覆盖不一致')
             # Model-supplied image paths must match actual extraction assets.

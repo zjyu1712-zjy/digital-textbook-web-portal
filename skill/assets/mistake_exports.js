@@ -43,7 +43,7 @@
   }
  }).join('\n\n')}
  function references(bundle,refs){return(refs||[]).map(r=>(bundle.sources.find(s=>s.id===r.sourceId)?.title||r.sourceId)+' · '+plain(r.locator)).join('\n')}
- const provenance={original:'原资料答案与解析',teacher:'教师提供答案',unconfirmed:'来源未确认参考答案',ai:'AI生成参考答案，非官方答案'};
+ const provenance={original:'原资料答案',teacher:'教师提供答案',unconfirmed:'来源未确认参考答案',ai:'AI生成参考答案，非官方答案'};
  const mdText=x=>esc(plain(x)).replace(/([\\`*_{}\[\]()#+.!|~-])/g,'\\$1');
  function fence(text,language=''){
   const value=plain(text),matches=value.match(/`+/g)||[],marker='`'.repeat(Math.max(3,...matches.map(m=>m.length+1)));

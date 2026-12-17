@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "digital-textbook-public-demo",
-  "version": "1.3.0",
+  "version": "1.6.1",
   "title": "记录与测量 · 交互教材示例",
   "edition": "项目自编演示节选",
   "scope": {
@@ -1758,6 +1758,124 @@
         "version": 1,
         "fingerprint": "f72f2a58010acc62b9915fb585e932b20f60741727eb23662bd2ada2d57faa57",
         "rendererFingerprint": "7a3aedf95245195e03f484a41fd11f8ad651d9112215d59150322fb78df7a0f8"
+      }
+    },
+    {
+      "chapterId": "ch1",
+      "kind": "offline",
+      "result": "pass",
+      "reviewer": "Playwright / Edge",
+      "checkedAt": "2026-12-17T20:42:11+08:00",
+      "targetIds": [
+        "k1",
+        "k-recap",
+        "k-ref",
+        "ex1",
+        "q1"
+      ],
+      "checks": [
+        "chapter-sections",
+        "question-fields",
+        "reveal-hidden-answer",
+        "no-remote-requests",
+        "formula-render",
+        "document-overflow"
+      ],
+      "method": "macOS，Edge 159.0.4402.55，以 file:// 断网打开 1.6.1 候选文件，在 1440 和 390 像素宽度下逐页检查章节和题目。",
+      "evidence": "本章所列小节与题页均可打开，存在作答控件，答案初始隐藏且可展开。未发现外部请求、脚本错误、公式渲染报错或整页横向溢出。本项不计入逐题提交。",
+      "artifactSHA256": "7c252cfc383f3acbe0593068a038cd41c82f5cdd66cd395a27eeddab8efd5618",
+      "binding": {
+        "version": 1,
+        "fingerprint": "34069038cebe4d79395fceb37158d9c553210a9e2e8e8c0a0e7180929cefe3fc",
+        "rendererFingerprint": "3f7e58378d29b349b89b55dc6716b0478316aa20b4b6c7d345fb122bdc01bfe0"
+      }
+    },
+    {
+      "chapterId": "ch1",
+      "kind": "visual",
+      "result": "pass",
+      "reviewer": "AI 截图复核",
+      "checkedAt": "2026-12-17T20:42:11+08:00",
+      "targetIds": [
+        "k1",
+        "k-recap",
+        "k-ref",
+        "ex1",
+        "q1"
+      ],
+      "checks": [
+        "chapter-reading",
+        "question-and-answer",
+        "text-and-layout",
+        "answer-attribution"
+      ],
+      "method": "macOS，Edge 159.0.4402.55，以 file:// 断网打开 1.6.1 候选文件，在 1440 和 390 像素宽度下逐张查看整页截图。",
+      "evidence": "核对本章正文、题干、输入区、展开的主答案及来源标记，所见文字、公式与表格可读。未发现遮挡或裁切。范围不含折叠详情与动态交互。",
+      "artifactSHA256": "7c252cfc383f3acbe0593068a038cd41c82f5cdd66cd395a27eeddab8efd5618",
+      "binding": {
+        "version": 1,
+        "fingerprint": "34069038cebe4d79395fceb37158d9c553210a9e2e8e8c0a0e7180929cefe3fc",
+        "rendererFingerprint": "3f7e58378d29b349b89b55dc6716b0478316aa20b4b6c7d345fb122bdc01bfe0"
+      }
+    },
+    {
+      "chapterId": "ch2",
+      "kind": "offline",
+      "result": "pass",
+      "reviewer": "Playwright / Edge",
+      "checkedAt": "2026-12-17T20:42:11+08:00",
+      "targetIds": [
+        "k-mean",
+        "k-mean-recap",
+        "q-mean",
+        "q-count",
+        "q-formula",
+        "q-table"
+      ],
+      "checks": [
+        "chapter-sections",
+        "question-fields",
+        "reveal-hidden-answer",
+        "no-remote-requests",
+        "formula-render",
+        "document-overflow"
+      ],
+      "method": "macOS，Edge 159.0.4402.55，以 file:// 断网打开 1.6.1 候选文件，在 1440 和 390 像素宽度下逐页检查章节和题目。",
+      "evidence": "本章所列小节与题页均可打开，存在作答控件，答案初始隐藏且可展开。未发现外部请求、脚本错误、公式渲染报错或整页横向溢出。本项不计入逐题提交。",
+      "artifactSHA256": "7c252cfc383f3acbe0593068a038cd41c82f5cdd66cd395a27eeddab8efd5618",
+      "binding": {
+        "version": 1,
+        "fingerprint": "9b4da4647c638c2f9fe610d66462769e694db2b868e6e1b340781a4ba21af641",
+        "rendererFingerprint": "3f7e58378d29b349b89b55dc6716b0478316aa20b4b6c7d345fb122bdc01bfe0"
+      }
+    },
+    {
+      "chapterId": "ch2",
+      "kind": "visual",
+      "result": "pass",
+      "reviewer": "AI 截图复核",
+      "checkedAt": "2026-12-17T20:42:11+08:00",
+      "targetIds": [
+        "k-mean",
+        "k-mean-recap",
+        "q-mean",
+        "q-count",
+        "q-formula",
+        "q-table"
+      ],
+      "checks": [
+        "chapter-reading",
+        "question-and-answer",
+        "text-and-layout",
+        "answer-attribution"
+      ],
+      "method": "macOS，Edge 159.0.4402.55，以 file:// 断网打开 1.6.1 候选文件，在 1440 和 390 像素宽度下逐张查看整页截图。",
+      "evidence": "核对本章正文、题干、输入区、展开的主答案及来源标记，所见文字、公式与表格可读。未发现遮挡或裁切。范围不含折叠详情与动态交互。",
+      "artifactSHA256": "7c252cfc383f3acbe0593068a038cd41c82f5cdd66cd395a27eeddab8efd5618",
+      "binding": {
+        "version": 1,
+        "fingerprint": "9b4da4647c638c2f9fe610d66462769e694db2b868e6e1b340781a4ba21af641",
+        "rendererFingerprint": "3f7e58378d29b349b89b55dc6716b0478316aa20b4b6c7d345fb122bdc01bfe0"
       }
     }
   ],

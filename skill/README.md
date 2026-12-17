@@ -2,7 +2,9 @@
 
 将教材、课程组合资料、比赛/考试题库或学习记录，组织成可离线阅读、作答并保存学习记录的交互 HTML。
 
-当前源码版本为1.6.1：备考与专题复盘的题页提供吸附状态栏，浏览题目自动记录“已看过”，理解状态仍由学习者选择。原教材模式保留。下文示例和 ZIP 下载链接仍指1.5.0；安装当前源码可用下方 skills CLI。备考制作流程见 [exam-preparation.md](references/exam-preparation.md)，不需要先提供一本教材。
+**[1.6.1 发布页](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v1.6.1)** · [下载 Skill ZIP](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v1.6.1/digital-textbook-html-1.6.1.zip)
+
+教材模式按章节学习。只有题库或考试提纲时，也可以直接[制作备考单元](references/exam-preparation.md)。在备考与专题复盘页面，滚动长题时仍可切换题目、标记理解状态。打开题目后会自动记录“已看过”，“看懂”和“仍不懂”由你选择。
 
 **这是跨平台 Agent Skill，不限于 Codex。** 同一套规则、构建器与学习组件可安装到支持 [Agent Skills](https://agentskills.io/specification) 的 AI 助手。Claude Code、Cursor、GitHub Copilot CLI、Gemini CLI 和 Codex 的接入方式见下表。`agents/openai.yaml` 只是可选的 Codex 界面信息，不要求使用 OpenAI 模型或 API。
 
@@ -10,7 +12,10 @@
 
 ## 先看成品
 
-[下载可离线试用的自编示例 HTML](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v1.5.0/demo-general.html)，保存后用浏览器打开。示例包含两章、六道题，可体验资料讲解与融合、数值和公式等输入、历次作答、错题复习、章级状态、备份下载与恢复；没有预置用户学习记录。
+下载任一 HTML，用浏览器直接打开即可离线体验。两个示例均为自编内容，不含预置作答记录。
+
+- [教材示例 · 记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v1.6.1/demo-general.html) 包含两章六题，可试用公式与表格作答、错题复习、章级状态和备份恢复。
+- [备考示例 · 数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v1.6.1/demo-preparation.html) 包含两个单元六题，可从讲解进入练习，标记“仍不懂”后集中复习。
 
 | 章节阅读（宽屏） | 公式作答（宽屏） | 备份与恢复（390px） |
 | --- | --- | --- |
@@ -22,7 +27,7 @@
 
 两种方式任选其一。使用生成后的 HTML 不需要 Python、Node 或安装技能。
 
-**方式一：直接下载技能包。** 从 [GitHub Releases](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v1.5.0) 下载 `digital-textbook-html-1.5.0.zip`，保留解压后的完整目录，放入自己的 AI 助手技能目录。此安装方式不需要 Node。各平台目录见 [跨平台说明](references/platform-compatibility.md)。已有同名技能先备份个人修改。
+**方式一　手动安装。** 下载 [digital-textbook-html-1.6.1.zip](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v1.6.1/digital-textbook-html-1.6.1.zip)，将解压后的完整目录放入自己的 AI 助手技能目录。手动安装不需要 Node。各平台目录见[跨平台说明](references/platform-compatibility.md)。已有同名技能时，先备份个人修改。
 
 **方式二：使用安装工具。** 先查看 Node 版本，达到安装器要求后，在希望使用技能的项目目录运行：
 

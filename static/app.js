@@ -196,7 +196,11 @@
     const formats = supportedFormats(), limits = state.config?.limits;
     byId('file-input').accept = formats.map(type => `.${type}`).join(',');
     byId('file-input').setAttribute('aria-label', review ? '选择完整学习备份 JSON 与对应原学习 HTML 或课程 JSON' : '选择教材、题库和配套资料');
-    byId('upload-limits').textContent = `${formats.join(' / ').toUpperCase()}${limits ? ` · 最多 ${limits.maxFiles} 份 · 单份 ${formatSize(limits.maxFileBytes)} · 共 ${formatSize(limits.maxTotalBytes)}` : ' · 可一次选择多份资料'}`;
+    const fileCount = review
+      ? (limits && limits.maxFiles < 2 ? '复盘暂不可用，需 2 份文件，当前仅允许 1 份' : '需 2 份文件')
+      : (limits ? `最多 ${limits.maxFiles} 份` : '可一次选择多份资料');
+    const sizes = limits ? ` · 单份 ${formatSize(limits.maxFileBytes)} · 共 ${formatSize(limits.maxTotalBytes)}` : '';
+    byId('upload-limits').textContent = `${formats.join(' / ').toUpperCase()} · ${fileCount}${sizes}`;
     updateModeHint();
     renderFiles();
   }
@@ -219,8 +223,9 @@
     return '';
   }
   function fileIssue() {
-    if (!state.files.length) return '';
     const limits = state.config?.limits;
+    if (isReview() && limits && limits.maxFiles < 2) return '复盘需要 2 份文件，请联系管理员调高单次上传数量上限。';
+    if (!state.files.length) return '';
     const total = state.files.reduce((sum, entry) => sum + entry.file.size, 0);
     if (limits && state.files.length > limits.maxFiles) return `一次最多上传 ${limits.maxFiles} 份资料，请移除多余文件。`;
     const unsupported = state.files.find(entry => !supportedFormats().includes(extension(entry.file)));
@@ -429,6 +434,7 @@
   function cancelPolling() { clearTimeout(state.pollTimer); state.pollTimer = null; }
   async function openTask(task, focus = false) {
     cancelPolling();
+    showMessage('deletion-message', '');
     state.requestVersion += 1;
     state.task = task;
     state.job = null;
@@ -621,9 +627,11 @@
       try { await api(taskPath(task), { method: 'DELETE' }, task); }
       catch (error) { if (![401, 403, 404, 410].includes(error.httpStatus)) throw error; }
       state.tasks = state.tasks.filter(item => item.id !== task.id);
-      if (state.task?.id === task.id) showPreparation();
+      if (state.task?.id === task.id) {
+        showPreparation();
+        showMessage('deletion-message', '本次转换已删除，或已不再可访问。本机任务入口已移除。你下载的文件不受影响。');
+      }
       saveTasks();
-      showMessage('global-message', '本次转换已删除，或已不再可访问。本机任务入口已移除。你下载的文件不受影响。');
     } catch (error) { showMessage('job-error', cleanError(error)); }
     finally { byId('delete-job').disabled = false; }
   }

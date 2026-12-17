@@ -12,7 +12,8 @@ const report = {status:'running', mode:'local API test doubles; no real model ca
 const payloads = [];
 const pass = name => report.checks.push({name,status:'pass'});
 const files = new Map([['/', ['index.html','text/html']], ['/app.js',['app.js','text/javascript']], ['/style.css',['style.css','text/css']]]);
-const config = {ready:true,providerId:'bailian',provider:'阿里云百炼',skillVersion:'1.6.1',retentionHours:24,accessCodeRequired:false,formats:['pdf','txt','md','docx','pptx'],limits:{maxFiles:8,maxFileBytes:1024*1024,maxTotalBytes:8*1024*1024}};
+const {version:skillVersion} = require('../skill/RELEASE.json');
+const config = {ready:true,providerId:'bailian',provider:'阿里云百炼',skillVersion,retentionHours:24,accessCodeRequired:false,formats:['pdf','txt','md','docx','pptx'],limits:{maxFiles:8,maxFileBytes:1024*1024,maxTotalBytes:8*1024*1024}};
 const server = http.createServer(async (request,response) => {
   const json = (status,value) => {response.writeHead(status,{'Content-Type':'application/json'});response.end(JSON.stringify(value));};
   if(request.url === '/api/config') return json(200,config);
@@ -72,7 +73,7 @@ async function screenshot(page,name) {
   assert.equal(await page.locator('input[name="learningTask"]').count(),3);
   assert(await page.locator('input[name="learningTask"][value="textbook"]').isChecked());
   assert(await page.locator('#preparation-fields').isHidden());
-  assert.match(await page.locator('#skill-version').innerText(),/1\.6\.0/);
+  assert.equal(await page.locator('#skill-version').innerText(),`转换组件 ${require('../skill-lock.json').version}`);
   pass('三入口、默认数字教材和动态组件版本');
   await page.locator('#file-input').setInputFiles(sample('教材.txt'));
   await page.locator('#consent').check();
@@ -132,7 +133,9 @@ async function screenshot(page,name) {
   assert.equal(await page.locator('#file-usage-0').inputValue(),'reference');
   assert.equal(await page.evaluate(()=>window.__uploadedHTMLExecuted),undefined);
   assert.match(await page.locator('#review-upload-guide').innerText(),/当前仍不懂的题/);
+  assert.match(await page.locator('#upload-limits').innerText(),/需 2 份/);
   await changeTask(page,'textbook');
+  assert.match(await page.locator('#upload-limits').innerText(),/最多 8 份/);
   assert(await page.locator('#submit-job').isDisabled());
   assert.match(await page.locator('#file-error').innerText(),/暂不支持.*移除/);
   await changeTask(page,'targeted-review');
@@ -182,6 +185,16 @@ async function screenshot(page,name) {
   assert(await page.locator('#submit-job').isDisabled());
   assert.match(await page.locator('#file-error').innerText(),/恰好一份/);
   pass('未知 JSON 要求显式选择角色，多余复盘文件阻止提交；完整内容交由服务校验');
+  config.limits.maxFiles=1;
+  await page.reload();
+  await page.getByText('转换服务已就绪',{exact:true}).waitFor();
+  await changeTask(page,'targeted-review');
+  assert.match(await page.locator('#upload-limits').innerText(),/复盘暂不可用/);
+  await page.locator('#file-input').setInputFiles([backup,snapshot]);
+  await page.locator('#consent').check();
+  assert.match(await page.locator('#file-error').innerText(),/复盘需要 2 份/);
+  assert(await page.locator('#submit-job').isDisabled());
+  pass('复盘明确要求两份文件，服务上限不足时说明原因并阻止提交');
   assert.deepEqual(report.pageErrors,[]);
   report.status='pass';
 })().catch(error=>{report.status='fail';report.error=error.stack;process.exitCode=1;}).finally(async()=>{

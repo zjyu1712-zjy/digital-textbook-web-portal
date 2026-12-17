@@ -68,6 +68,15 @@ class ChapterStatusTests(unittest.TestCase):
                 self.setUp(); self.record(); mutate(self.course, self.inventory)
                 self.assertEqual(self.rows()['ch1']['verification']['offline']['status'], 'stale')
 
+    def test_preparation_plan_change_expires_both_page_checks(self):
+        self.course['preparation'] = {'learner': '基础练习'}
+        self.record()
+        self.record(kind='visual')
+        self.course['preparation']['learner'] = '新增专题与学习安排'
+        states = self.rows()['ch1']['verification']
+        for kind in ('offline', 'visual'):
+            self.assertEqual(states[kind]['status'], 'stale')
+
     def test_renderer_changes_expire_old_verification(self):
         self.record()
         with patch.object(status, 'renderer_fingerprint', return_value='f' * 64):

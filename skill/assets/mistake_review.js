@@ -7,7 +7,7 @@
   const plain=x=>typeof x==='string'?x:x==null?'':typeof x==='object'?JSON.stringify(x,null,2):String(x);
   const object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
   const imageURI=x=>/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(x||'')?x:null;
-  const labels={original:'原资料答案与解析',teacher:'教师提供答案',unconfirmed:'来源未确认参考答案',ai:'AI生成参考答案，非官方答案'};
+  const labels={original:'原资料答案',teacher:'教师提供答案',unconfirmed:'来源未确认参考答案',ai:'AI生成参考答案，非官方答案'};
   const storageKey='digital-textbook-mistake-review:'+bundle.exportId,state=Object.create(null);
   let persistent=true,storageReason='';
   function math(tex,display=true){

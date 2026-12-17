@@ -8,7 +8,10 @@
   "changes": [
     "Keep reading-state controls and question navigation visible while scrolling long questions and answers.",
     "Record seen after the current question is rendered in the visible viewport; keep understanding marks explicit.",
-    "Preserve manual resets and concurrent understanding marks, queue manual choices during automatic saves, and report save failures without optimistic progress."
+    "Preserve manual resets and concurrent understanding marks, queue manual choices during automatic saves, and report save failures without optimistic progress.",
+    "Expire chapter checks when preparation plans or their renderer change.",
+    "Keep submission feedback on its question and distinguish supplied answers from supplementary explanations.",
+    "Publish reproducible textbook and preparation examples alongside the skill archive."
   ],
   "supportedContentSchemaVersions": [
     1,

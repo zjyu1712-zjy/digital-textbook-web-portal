@@ -15,7 +15,16 @@ const opts={headless:true,...(process.env.BROWSER_EXECUTABLE?{executablePath:pro
  await p.evaluate(()=>DTH.go('question/components'));assert.equal(await p.locator('[data-field="fill"]').inputValue(),'');ok('new content version does not overwrite or silently reuse old draft');
  await p.evaluate(()=>DTH.go('chapter/ch2'));assert.ok((await p.locator('.katex').count())>=2);assert.match(await p.locator('#main').innerText(),/x < 3/);assert.equal(await p.evaluate(()=>window.injected),undefined);assert.equal(await p.locator('#main script').count(),0);ok('matrices, inequalities and script-shaped data render safely');
  const shot=async(n)=>{const dest=path.join(path.dirname(out),n+'.png');await p.screenshot({path:dest});report.screenshots.push(dest)};await shot('components-desktop');await p.setViewportSize({width:390,height:844});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await shot('components-narrow');ok('long table scrolls internally at 390px');
- const unavailable=await c.newPage();await unavailable.addInitScript(()=>Object.defineProperty(window,'indexedDB',{value:undefined}));await unavailable.goto(pathToFileURL(file).href+'#question/components');await unavailable.waitForFunction(()=>DTH.ready);assert.match(await unavailable.locator('#storage-state').innerText(),/不可用/);await unavailable.locator('[data-field="fill"]').fill('不能保存');await unavailable.locator('#question-status').filter({hasText:'保存失败'}).waitFor();ok('unavailable IndexedDB clearly reported');
+ const unavailable=await c.newPage();await unavailable.addInitScript(()=>Object.defineProperty(window,'indexedDB',{value:undefined}));await unavailable.goto(pathToFileURL(file).href+'#question/components');await unavailable.waitForFunction(()=>DTH.ready);
+ assert.match(await unavailable.locator('#storage-state').innerText(),/不可用.*未保存/);
+ assert.match(await unavailable.locator('#question-status').innerText(),/暂停保存与提交/);
+ assert.ok(await unavailable.locator('[data-field="fill"]').isDisabled());
+ assert.ok(await unavailable.locator('#answer-form button[type=submit]').isDisabled());
+ await unavailable.locator('[data-field="fill"]').dispatchEvent('input');
+ await unavailable.locator('#question-status').filter({hasText:'保存失败'}).waitFor();
+ assert.doesNotMatch(await unavailable.locator('#question-status').innerText(),/已保存/);
+ await unavailable.locator('#show-answer').click();await unavailable.locator('.answer-content').waitFor();
+ ok('unavailable IndexedDB blocks writes, reports failed saves, and still allows answer review');
  // Corrupt backup must fail preflight rather than break the history renderer later.
  const malformed=await p.evaluate(async()=>{const b=await DTH.db.exportBackup({id:DTH.course.id,version:DTH.course.version});b.tables.attempts[0].questionSnapshot={id:'bad'};b.tables.attempts[0].id='new-bad';try{await DTH.db.inspectBackup(b);return false}catch{return true}});assert.equal(malformed,true);ok('malformed snapshot rejected before import');
  assert.deepEqual(errors,[]);report.status='passed';

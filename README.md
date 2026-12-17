@@ -10,10 +10,12 @@
 
 中国大陆、月预算 200 元以内的试用部署，先看 [国内上线步骤](docs/mainland-deployment.md)：阿里云账号、百炼北京模型 API、轻量服务器与域名备案。对应配置为 `.env.bailian.example`；无需使用者安装 Codex。
 
-下载工程：
+[下载网页端 0.6.1 部署包](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/download/v0.6.1/digital-textbook-web-portal-0.6.1.zip) · [发布说明与校验值](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.6.1)
+
+解压后进入工程根目录，按所选模型服务复制配置示例为 `.env`。也可以使用 Git 获取同一版本。
 
 ```sh
-git clone https://github.com/zjyu1712-zjy/digital-textbook-web-portal.git
+git clone --branch v0.6.1 https://github.com/zjyu1712-zjy/digital-textbook-web-portal.git
 cd digital-textbook-web-portal
 cp .env.example .env
 ```
@@ -92,6 +94,10 @@ python3 -m portal --port 8000
 
 ```sh
 python3 -m unittest discover -s tests -p 'test_*.py' -v
+python3 -m unittest discover -s skill/tests -p 'test_*.py' -v
+node tests/portal.e2e.cjs /absolute/evidence/portal
+node tests/learning-ui.cjs /absolute/evidence/learning
+node tests/estimation.e2e.cjs /absolute/evidence/estimation
 node tests/runtime-check.cjs /absolute/path/to/generated.html /absolute/path/to/report.json
 ```
 
@@ -117,7 +123,7 @@ OpenAI API 实现依据：[Responses JSON 模式](https://developers.openai.com/
 先取得经过核对的固定上游版本，在门户目录执行：
 
 ```sh
-python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref 7c9863c2333ddb72dc89db4e99041f0ecdf2ac91
+python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref eac7937d999b762ad52eaddec8535435a2001453
 python3 scripts/sync_skill.py
 python3 scripts/sync_skill.py --check-source /absolute/path/digital-textbook-html
 ```
@@ -126,7 +132,7 @@ python3 scripts/sync_skill.py --check-source /absolute/path/digital-textbook-htm
 
 升级先备份部署数据并停止正在处理的工作，再更新工程及技能。已下载 HTML 和学习备份不会因升级网站而被重写；服务端旧成品仍保留原版本记录。重试未完成旧任务时重新走 v2 流程，模型缓存以转换修订号和实际技能摘要隔离，旧 v1 缓存不会被当作当前已审内容，调用预算继续累计。题目和书的稳定标识算法保持兼容。界面用途说明会进入新任务；旧任务缺少用途说明时仍保留原主资料选择，辅料按学习补充处理，不能自动降为仅存档。
 
-本次同步验收使用合成资料、显式测试模型替身及实际浏览器；不等于付费模型已完成真实教材转换。Windows 实机、目标服务器和公网部署仍按各自实际验收记录判断。
+本次同步验收使用自编资料、模型测试替身和实际浏览器。每节讲解和每道题都必须关联来源。初次打包和写入验收说明后，后台分别检查本次范围内的章节状态。缺少必要材料或有效审校时暂停交付，注明理由的可选补充材料不影响已完成章节。真实模型、目标服务器和公网部署需另行验证。
 
 ## 估算与恢复
 

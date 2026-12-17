@@ -69,4 +69,4 @@ node "$dthSkill\tests\runtime-check.cjs" "$dthWork\output\学习教材.html" "$d
 
 `package_skill.py --out 工作区/digital-textbook-html.zip` 按PACKAGE_FILES.json的精确清单打包，不打入未列出的教材、缓存或`.env`。可按RELEASE.json中的版本给输出命名。目标必须在安装目录外且不存在，避免覆盖。包内PACKAGE-MANIFEST.json记录文件SHA-256，用于完整性核对，不是签名或教学质量证书。
 
-安装成功、宿主识别、实际模型调用、内容核查与浏览器通过分别记录。没有安装某 AI 或登录其模型，就不能宣称已经在该 AI 中端到端验证；当前实测见 release-1.1.0.md。
+安装成功、宿主识别、实际模型调用、内容核查与浏览器通过分别记录。没有安装某 AI 或登录其模型，就不能宣称已经在该 AI 中端到端验证。参见[早期宿主测试](release-1.1.0.md)、[本版示例验收](../examples/README.md)和 [Windows 离线验收](windows-validation.md)。

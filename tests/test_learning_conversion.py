@@ -45,9 +45,9 @@ class LearningModel(FixtureModel):
                 q['answer'] = {'version': 'new', 'provenance': 'ai', 'status': 'ready', 'sourceRefs': [],
                     'blocks': [{'type': 'paragraph', 'text': '本次补充解析（测试替身）：由原始字段核查缺失信息，保留未知项并回查。'}]}
                 questions.append(q)
-                coverage.append({'sourceItemId': item['id'], 'targets': [q['id']], 'status': 'covered'})
+                coverage.append({'sourceItemId': item['id'], 'targets': [sid, q['id']], 'status': 'covered'})
                 maps.append({'sourceItemId': item['id'], 'disposition': 'integrated',
-                    'explanationTargets': [q['id']], 'summaryTargets': [], 'emphasisTargets': [],
+                    'explanationTargets': [sid, q['id']], 'summaryTargets': [], 'emphasisTargets': [],
                     'summaryNote': '对应题目已有完整解释', 'emphasisNote': '合成资料不推测比赛考点', 'evidence': '原题与补充解析已进入学习内容'})
             return {'sections': [section], 'questions': questions, 'coverage': coverage,
                 'learningMap': maps, 'exams': [], 'issues': []}
@@ -140,6 +140,61 @@ class LearningConversionTests(unittest.TestCase):
             self.assertEqual(q['answer']['provenance'], 'ai')
             self.assertEqual(q['answer']['blocks'][-1]['blocks'][1:], old['answer']['blocks'])
         self.assertEqual(before, [(self.root / f['path']).read_bytes() for f in manifest['files']])
+
+    def test_orphan_review_section_is_repaired_before_review_or_blocks_download(self):
+        attempts = []
+        class MissingMapping(LearningModel):
+            def ask(self, stage, instructions, data, images=()):
+                result = super().ask(stage, instructions, data, images)
+                if stage.startswith('unit:'):
+                    attempts.append(data['repairErrors'])
+                    sid = result['sections'][0]['id']
+                    for rows, field in [('coverage', 'targets'), ('learningMap', 'explanationTargets')]:
+                        for row in result[rows]:
+                            row[field] = [t for t in row[field] if t != sid]
+                return result
+        _, _, manifest = review_inputs(self.root)
+        result = self.run_conversion(manifest, MissingMapping)
+        self.assertEqual(result['status'], 'needs_attention')
+        self.assertNotIn('artifact', result)
+        self.assertEqual(len(attempts), 3)
+        self.assertIn('来源映射', str(attempts[1]))
+        self.assertIn('_knowledge', result['message'])
+
+    def test_required_missing_material_blocks_an_otherwise_valid_excerpt(self):
+        class Pending(LearningModel):
+            def ask(self, stage, instructions, data, images=()):
+                result = super().ask(stage, instructions, data, images)
+                if stage == 'plan':
+                    result['taskContract']['pendingMaterials'] = [
+                        {'chapterId': 'ch1', 'description': '待补原题图表', 'required': True}]
+                return result
+        result = self.run_conversion(self.exam_manifest(), Pending)
+        self.assertEqual(result['status'], 'needs_attention')
+        self.assertIn('待补原题图表', result['message'])
+        self.assertNotIn('artifact', result)
+
+    def test_optional_supplement_and_repaired_mapping_can_be_delivered(self):
+        repairs = []
+        class Repaired(LearningModel):
+            def ask(self, stage, instructions, data, images=()):
+                result = super().ask(stage, instructions, data, images)
+                if stage == 'plan':
+                    result['taskContract']['pendingMaterials'] = [
+                        {'chapterId': 'ch1', 'description': '选读讲义', 'required': False,
+                         'optionalReason': '额外阅读，不属于本次复盘范围'}]
+                if stage.startswith('unit:'):
+                    repairs.append(data['repairErrors'])
+                    if len(repairs) == 1:
+                        for row in result['learningMap']:
+                            row['explanationTargets'].remove(result['sections'][0]['id'])
+                return result
+        _, _, manifest = review_inputs(self.root)
+        result = self.run_conversion(manifest, Repaired)
+        self.assertEqual(len(repairs), 2)
+        self.assertIn('来源映射', str(repairs[1]))
+        self.assertEqual(result['status'], 'ready', result)
+        self.assertTrue((self.root / result['artifact']).is_file())
 
     def test_scope_text_cannot_authorize_silently_dropping_bank_items(self):
         class Drop(LearningModel):

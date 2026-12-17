@@ -1,11 +1,11 @@
 {
   "schemaVersion": 2,
   "id": "synthetic-competition-preparation",
-  "version": "1",
+  "version": "1.6.1",
   "title": "数据计算 · 备考单元示例",
-  "edition": "合成测试版，非官方资料",
+  "edition": "1.6.1 自编演示版，非官方资料",
   "scope": {
-    "description": "两个知识单元与6道自编题，用于验证完整学习流程。",
+    "description": "两个知识单元，六道自编题。可练习计算、标记理解状态，再回到仍不懂的题。",
     "completeness": "excerpt",
     "excluded": []
   },
@@ -14,7 +14,7 @@
     "primarySourceIds": [
       "prep-source"
     ],
-    "reason": "自编提纲提供知识范围，六题对应同一份合成资料。"
+    "reason": "按提纲先学比例变化，再用比例作权重合并两组的平均分。"
   },
   "disciplines": [
     "general"
@@ -22,10 +22,10 @@
   "sources": [
     {
       "id": "prep-source",
-      "title": "数据计算合成资料",
+      "title": "数据计算 · 自编提纲、六道练习与配套讲解",
       "role": "question_bank",
-      "identity": "技能作者自编，用于开发验证",
-      "sha256": "138ff48566a00577def47958611fc27a54a0446a69c33fec6d72eda0c11530cc",
+      "identity": "自编演示资料。原题库提供选项答案，配套讲解为本示例另编，非赛事官方材料。",
+      "sha256": "2632105534554695b618c1a0e80f305a30f3192c912a8fca80315e4f5757d8ef",
       "locator": "preparation-source.txt"
     }
   ],
@@ -50,11 +50,11 @@
             },
             {
               "type": "heading",
-              "text": "先做一个小例子"
+              "text": "自编示例 · 按比例求数量"
             },
             {
               "type": "paragraph",
-              "text": "80件物品中25%为红色：先将25%写成0.25，再用80×0.25=20件。百分数不能直接把25代进乘法，否则会多算100倍。"
+              "text": "80 件物品中有 25% 为红色。25% 是四分之一，先把它写成 0.25，再算 80 × 0.25 = 20 件。直接乘 25 会得到 2,000 件，已经超过物品总数。"
             },
             {
               "type": "math",
@@ -83,7 +83,7 @@
             },
             {
               "type": "paragraph",
-              "text": "检查：结果若是物品数量，要带“件”；百分点是两个比例相差的刻度；相对增长率以原来的20%为基数。最后合格率25%不是这段变化的增长率。"
+              "text": "合格率从 20% 升到 25%，最后的合格率和相对增长率碰巧都是 25%。换成从 20% 升到 30%，最后的合格率是 30%，相对增长率却是 (30 − 20) ÷ 20 = 50%。原值为零时，不能用它作分母计算相对增长率。"
             },
             {
               "type": "details",
@@ -91,7 +91,7 @@
               "blocks": [
                 {
                   "type": "paragraph",
-                  "text": "求部分量→总量乘比例；求百分点差→作差；求相对增长→差值除以原值。先选方法再代数。"
+                  "text": "求件数就用总量乘比例，比较百分点就作差，求相对增长率还要用差值除以原值。第二题和第三题的数据相同，为什么算法不同？"
                 }
               ]
             }
@@ -113,7 +113,7 @@
             },
             {
               "type": "heading",
-              "text": "先还原总量"
+              "text": "自编示例 · 先还原总分"
             },
             {
               "type": "paragraph",
@@ -147,7 +147,7 @@
             },
             {
               "type": "paragraph",
-              "text": "只有两组人数相等，权重才各为0.5，才可以直接(均分1+均分2)÷2。结果应位于两组平均分之间；这是计算后的快速检查。"
+              "text": "两组人数相等时，权重都为 0.5，可以把两组均分相加再除以 2。人数不等时应按人数加权。若两组均分恰好相同，两种算法会碰巧得到同一结果。只要两组都有人，总平均就不会超出两组均分的范围。"
             },
             {
               "type": "details",
@@ -155,7 +155,7 @@
               "blocks": [
                 {
                   "type": "paragraph",
-                  "text": "人数×组平均→各组总分→加总→除以总人数。同类题改变的是人数和组平均，解题顺序不变。"
+                  "text": "先用人数乘组平均分，还原每组总分。再把各组总分相加，除以总人数。第四题和第五题中，哪一组对总平均的影响更大？"
                 }
               ]
             }
@@ -168,7 +168,7 @@
     {
       "id": "q1",
       "number": "Q1",
-      "title": "120件物品中25%为红色，红色有多少件？",
+      "title": "红色物品有多少件",
       "kind": "choice",
       "origin": "auxiliary_exercise",
       "version": "1",
@@ -202,15 +202,15 @@
               "options": [
                 {
                   "value": "A",
-                  "label": "30件"
+                  "label": "A．30件"
                 },
                 {
                   "value": "B",
-                  "label": "25件"
+                  "label": "B．25件"
                 },
                 {
                   "value": "C",
-                  "label": "480件"
+                  "label": "C．480件"
                 }
               ]
             }
@@ -225,24 +225,32 @@
           {
             "sourceId": "prep-source",
             "locator": "题库1答案"
+          },
+          {
+            "sourceId": "prep-source",
+            "locator": "1.6.1 自编演示补充 · 题库1配套讲解及变式"
           }
         ],
         "blocks": [
           {
             "type": "paragraph",
-            "text": "答案：A"
+            "text": "自编题库给出的答案为 A。"
           },
           {
             "type": "paragraph",
-            "text": "120×0.25=30件。题目求的是部分数量，不能把比例25%直接写成25件。"
+            "text": "以下讲解与变式由 AI 为本示例另编，非官方解析。"
+          },
+          {
+            "type": "paragraph",
+            "text": "120 件是全部物品，红色物品占其中的 25%，即四分之一。120 × 0.25 = 30 件。B 把百分数当成件数，C 用了除法，结果超过总件数。"
           },
           {
             "type": "details",
-            "title": "再想一步",
+            "title": "换个条件再想一想",
             "blocks": [
               {
                 "type": "paragraph",
-                "text": "先不看答案，说出这题的分母或基数是什么，再用同一方法检查其他选项。"
+                "text": "如果红色物品仍为 30 件，总数改为 150 件，红色占比是多少？用 30 ÷ 150 = 20% 检查。"
               }
             ]
           }
@@ -256,13 +264,13 @@
             "expected": "A"
           }
         ],
-        "rationale": "本合成资料提供明确选项答案，逐项复算后用于组件测试。"
+        "rationale": "自编题库提供唯一选项答案，已按题设复算。"
       }
     },
     {
       "id": "q2",
       "number": "Q2",
-      "title": "合格率从20%升到25%，增加多少个百分点？",
+      "title": "合格率相差几个百分点",
       "kind": "choice",
       "origin": "auxiliary_exercise",
       "version": "1",
@@ -296,15 +304,15 @@
               "options": [
                 {
                   "value": "A",
-                  "label": "5个百分点"
+                  "label": "A．5个百分点"
                 },
                 {
                   "value": "B",
-                  "label": "25个百分点"
+                  "label": "B．25个百分点"
                 },
                 {
                   "value": "C",
-                  "label": "0.05个百分点"
+                  "label": "C．0.05个百分点"
                 }
               ]
             }
@@ -319,24 +327,32 @@
           {
             "sourceId": "prep-source",
             "locator": "题库2答案"
+          },
+          {
+            "sourceId": "prep-source",
+            "locator": "1.6.1 自编演示补充 · 题库2配套讲解及变式"
           }
         ],
         "blocks": [
           {
             "type": "paragraph",
-            "text": "答案：A"
+            "text": "自编题库给出的答案为 A。"
           },
           {
             "type": "paragraph",
-            "text": "25−20=5个百分点。0.05是用小数表示的差，改成百分点应乘100。"
+            "text": "以下讲解与变式由 AI 为本示例另编，非官方解析。"
+          },
+          {
+            "type": "paragraph",
+            "text": "题目问的是两个百分数相差多少。用 25 − 20 = 5，单位为百分点。用小数相减得到的 0.05 表示同一差距，换成百分点要乘 100。"
           },
           {
             "type": "details",
-            "title": "再想一步",
+            "title": "换个条件再想一想",
             "blocks": [
               {
                 "type": "paragraph",
-                "text": "先不看答案，说出这题的分母或基数是什么，再用同一方法检查其他选项。"
+                "text": "若从 25% 降到 20%，下降了 5 个百分点。相对降幅则是 5 ÷ 25 = 20%，分母取变化前的值。"
               }
             ]
           }
@@ -350,13 +366,13 @@
             "expected": "A"
           }
         ],
-        "rationale": "本合成资料提供明确选项答案，逐项复算后用于组件测试。"
+        "rationale": "自编题库提供唯一选项答案，已按题设复算。"
       }
     },
     {
       "id": "q3",
       "number": "Q3",
-      "title": "合格率从20%升到25%，相对原值增长率是多少？",
+      "title": "合格率相对增长了多少",
       "kind": "choice",
       "origin": "auxiliary_exercise",
       "version": "1",
@@ -390,15 +406,15 @@
               "options": [
                 {
                   "value": "A",
-                  "label": "5%"
+                  "label": "A．5%"
                 },
                 {
                   "value": "B",
-                  "label": "25%"
+                  "label": "B．25%"
                 },
                 {
                   "value": "C",
-                  "label": "125%"
+                  "label": "C．125%"
                 }
               ]
             }
@@ -413,24 +429,32 @@
           {
             "sourceId": "prep-source",
             "locator": "题库3答案"
+          },
+          {
+            "sourceId": "prep-source",
+            "locator": "1.6.1 自编演示补充 · 题库3配套讲解及变式"
           }
         ],
         "blocks": [
           {
             "type": "paragraph",
-            "text": "答案：B"
+            "text": "自编题库给出的答案为 B。"
           },
           {
             "type": "paragraph",
-            "text": "先求差0.25−0.20=0.05；再以原值0.20为基数：0.05÷0.20=0.25=25%。125%是新旧值之比，不是增长率。"
+            "text": "以下讲解与变式由 AI 为本示例另编，非官方解析。"
+          },
+          {
+            "type": "paragraph",
+            "text": "题目问相对原值的增幅。先算差值 0.25 − 0.20 = 0.05，再除以原值 0.20，得到 0.25，即 25%。C 的 125% 是新值与原值之比，还需减去 100% 才是增长率。"
           },
           {
             "type": "details",
-            "title": "再想一步",
+            "title": "换个条件再想一想",
             "blocks": [
               {
                 "type": "paragraph",
-                "text": "先不看答案，说出这题的分母或基数是什么，再用同一方法检查其他选项。"
+                "text": "如果原值改成 10%，仍然增加 5 个百分点，相对增长率变成 5 ÷ 10 = 50%。"
               }
             ]
           }
@@ -444,13 +468,13 @@
             "expected": "B"
           }
         ],
-        "rationale": "本合成资料提供明确选项答案，逐项复算后用于组件测试。"
+        "rationale": "自编题库提供唯一选项答案，已按题设复算。"
       }
     },
     {
       "id": "q4",
       "number": "Q4",
-      "title": "两组各10人，平均分分别10分和20分，总平均是多少？",
+      "title": "合并人数相同的两组",
       "kind": "choice",
       "origin": "auxiliary_exercise",
       "version": "1",
@@ -484,15 +508,15 @@
               "options": [
                 {
                   "value": "A",
-                  "label": "15分"
+                  "label": "A．15分"
                 },
                 {
                   "value": "B",
-                  "label": "30分"
+                  "label": "B．30分"
                 },
                 {
                   "value": "C",
-                  "label": "10分"
+                  "label": "C．10分"
                 }
               ]
             }
@@ -507,24 +531,32 @@
           {
             "sourceId": "prep-source",
             "locator": "题库4答案"
+          },
+          {
+            "sourceId": "prep-source",
+            "locator": "1.6.1 自编演示补充 · 题库4配套讲解及变式"
           }
         ],
         "blocks": [
           {
             "type": "paragraph",
-            "text": "答案：A"
+            "text": "自编题库给出的答案为 A。"
           },
           {
             "type": "paragraph",
-            "text": "两组总分分别100和200，总人数20，总平均300÷20=15分。本题人数相同，也可(10+20)÷2。"
+            "text": "以下讲解与变式由 AI 为本示例另编，非官方解析。"
+          },
+          {
+            "type": "paragraph",
+            "text": "每组各有 10 人，两组总分分别是 10 × 10 = 100 分和 10 × 20 = 200 分。合计 20 人，总平均为 300 ÷ 20 = 15 分。两组人数相等，也可把两组均分相加再除以 2。"
           },
           {
             "type": "details",
-            "title": "再想一步",
+            "title": "换个条件再想一想",
             "blocks": [
               {
                 "type": "paragraph",
-                "text": "先不看答案，说出这题的分母或基数是什么，再用同一方法检查其他选项。"
+                "text": "若两组都增至 20 人，均分不变，总平均仍是 15 分。两组人数之比没有改变。"
               }
             ]
           }
@@ -538,13 +570,13 @@
             "expected": "A"
           }
         ],
-        "rationale": "本合成资料提供明确选项答案，逐项复算后用于组件测试。"
+        "rationale": "自编题库提供唯一选项答案，已按题设复算。"
       }
     },
     {
       "id": "q5",
       "number": "Q5",
-      "title": "甲组2人平均10分，乙组8人平均20分，总平均是多少？",
+      "title": "合并人数不同的两组",
       "kind": "choice",
       "origin": "auxiliary_exercise",
       "version": "1",
@@ -578,15 +610,15 @@
               "options": [
                 {
                   "value": "A",
-                  "label": "15分"
+                  "label": "A．15分"
                 },
                 {
                   "value": "B",
-                  "label": "18分"
+                  "label": "B．18分"
                 },
                 {
                   "value": "C",
-                  "label": "20分"
+                  "label": "C．20分"
                 }
               ]
             }
@@ -601,24 +633,32 @@
           {
             "sourceId": "prep-source",
             "locator": "题库5答案"
+          },
+          {
+            "sourceId": "prep-source",
+            "locator": "1.6.1 自编演示补充 · 题库5配套讲解及变式"
           }
         ],
         "blocks": [
           {
             "type": "paragraph",
-            "text": "答案：B"
+            "text": "自编题库给出的答案为 B。"
           },
           {
             "type": "paragraph",
-            "text": "甲总分2×10=20，乙总分8×20=160。总平均(20+160)÷10=18分。人数较多的乙组应占80%的权重。"
+            "text": "以下讲解与变式由 AI 为本示例另编，非官方解析。"
+          },
+          {
+            "type": "paragraph",
+            "text": "甲组总分为 2 × 10 = 20 分，乙组总分为 8 × 20 = 160 分。共 10 人，总平均为 (20 + 160) ÷ 10 = 18 分。乙组占 80%，所以总平均更接近乙组的 20 分。"
           },
           {
             "type": "details",
-            "title": "再想一步",
+            "title": "换个条件再想一想",
             "blocks": [
               {
                 "type": "paragraph",
-                "text": "先不看答案，说出这题的分母或基数是什么，再用同一方法检查其他选项。"
+                "text": "若把两组人数互换，总平均为 (8 × 10 + 2 × 20) ÷ 10 = 12 分。结果会更接近甲组的 10 分。"
               }
             ]
           }
@@ -632,13 +672,13 @@
             "expected": "B"
           }
         ],
-        "rationale": "本合成资料提供明确选项答案，逐项复算后用于组件测试。"
+        "rationale": "自编题库提供唯一选项答案，已按题设复算。"
       }
     },
     {
       "id": "q6",
       "number": "Q6",
-      "title": "甲组2人平均10分，乙组8人平均20分，能直接用(10+20)/2计算总平均吗？",
+      "title": "两组均分能直接平均吗",
       "kind": "choice",
       "origin": "auxiliary_exercise",
       "version": "1",
@@ -672,11 +712,11 @@
               "options": [
                 {
                   "value": "A",
-                  "label": "能"
+                  "label": "A．能"
                 },
                 {
                   "value": "B",
-                  "label": "不能"
+                  "label": "B．不能"
                 }
               ]
             }
@@ -691,24 +731,32 @@
           {
             "sourceId": "prep-source",
             "locator": "题库6答案"
+          },
+          {
+            "sourceId": "prep-source",
+            "locator": "1.6.1 自编演示补充 · 题库6配套讲解及变式"
           }
         ],
         "blocks": [
           {
             "type": "paragraph",
-            "text": "答案：B"
+            "text": "自编题库给出的答案为 B。"
           },
           {
             "type": "paragraph",
-            "text": "不能。两组人数不同，权重分别0.2和0.8；直接算术平均会误设为各0.5。应计算0.2×10+0.8×20=18分。"
+            "text": "以下讲解与变式由 AI 为本示例另编，非官方解析。"
+          },
+          {
+            "type": "paragraph",
+            "text": "直接把两组均分相加再除以 2，会给每组一半的权重，算出 15 分。实际权重分别是 2 ÷ 10 = 0.2 和 8 ÷ 10 = 0.8，按人数加权得到 0.2 × 10 + 0.8 × 20 = 18 分。"
           },
           {
             "type": "details",
-            "title": "再想一步",
+            "title": "换个条件再想一想",
             "blocks": [
               {
                 "type": "paragraph",
-                "text": "先不看答案，说出这题的分母或基数是什么，再用同一方法检查其他选项。"
+                "text": "如果两组均分都为 15 分，即使人数不同，总平均也恰好是 15 分。判断算法能否普遍成立，要看它是否正确体现了人数占比。"
               }
             ]
           }
@@ -722,7 +770,7 @@
             "expected": "B"
           }
         ],
-        "rationale": "本合成资料提供明确选项答案，逐项复算后用于组件测试。"
+        "rationale": "自编题库提供唯一选项答案，已按题设复算。"
       }
     }
   ],
@@ -734,7 +782,7 @@
   "taskContract": {
     "version": 1,
     "goal": "零基础理解基本方法，并逐题覆盖全部6题。",
-    "basis": "合成开发场景，不代表真实学习者通过验收。",
+    "basis": "自编演示，时间安排为估算，含 5 分钟回顾。",
     "sourceUses": [
       {
         "sourceId": "prep-source",
@@ -916,7 +964,7 @@
   "preparation": {
     "version": 1,
     "mode": "exam-prep",
-    "learner": "零基础；电脑与平板；先看懂方法，再覆盖六题。",
+    "learner": "从百分数开始，学会合并两组的平均分。完成六道自编题，再用 5 分钟回顾仍不懂的题。",
     "coverageGoal": "all-provided",
     "bankSourceIds": [
       "prep-source"
@@ -1004,13 +1052,79 @@
         "q5",
         "q6"
       ],
-      "reviewer": "synthetic-example-author",
-      "method": "人工对照本次自编源并逐题复算：30、5个百分点、25%、15、18；人数不等不能直接平均。",
+      "reviewer": "备考示例内容复核（AI）",
+      "method": "对读自编提纲、六道题的题设、全部选项、答案及补充讲解，逐题复算，并检查六个变式。",
       "result": "pass",
-      "evidence": "检查提纲A/B的定义、各题原始选项、基数、权重和单位；不代表真实竞赛内容审校。",
+      "evidence": "原题依次为 30 件、5 个百分点、25%、15 分、18 分、不能。核清期末比例和相对增幅在本例恰好同值，按人数加权时另列两组均分一致的情况。保留原题库选项答案并单独标明 AI 补充讲解。",
       "binding": {
         "version": 1,
-        "fingerprint": "afbe6632b697b01080fa77b7d10ed8bf4bc9db2ac245600153f873b677ba7c53"
+        "fingerprint": "03ec51c771f8fc971fbade815c13c934a9167454ffd61e31b2fefb9653a9d7c2"
+      }
+    }
+  ],
+  "chapterChecks": [
+    {
+      "chapterId": "c1",
+      "kind": "offline",
+      "result": "pass",
+      "reviewer": "Playwright / Edge",
+      "checkedAt": "2026-12-17T20:42:11+08:00",
+      "targetIds": [
+        "ratio",
+        "weighted",
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6"
+      ],
+      "checks": [
+        "chapter-sections",
+        "question-fields",
+        "reveal-hidden-answer",
+        "no-remote-requests",
+        "formula-render",
+        "document-overflow"
+      ],
+      "method": "macOS，Edge 159.0.4402.55，以 file:// 断网打开 1.6.1 候选文件，在 1440 和 390 像素宽度下逐页检查章节和题目。",
+      "evidence": "本章所列小节与题页均可打开，存在作答控件，答案初始隐藏且可展开。未发现外部请求、脚本错误、公式渲染报错或整页横向溢出。本项不计入逐题提交。",
+      "artifactSHA256": "12c0f9945f7606166429eef665be1c914581d9969806ace5de26136944559b6f",
+      "binding": {
+        "version": 1,
+        "fingerprint": "e9379f14dea88dba3f0385d076890323dc290703db9b7a1fb53d6e17bdc05918",
+        "rendererFingerprint": "3f7e58378d29b349b89b55dc6716b0478316aa20b4b6c7d345fb122bdc01bfe0"
+      }
+    },
+    {
+      "chapterId": "c1",
+      "kind": "visual",
+      "result": "pass",
+      "reviewer": "AI 截图复核",
+      "checkedAt": "2026-12-17T20:42:11+08:00",
+      "targetIds": [
+        "ratio",
+        "weighted",
+        "q1",
+        "q2",
+        "q3",
+        "q4",
+        "q5",
+        "q6"
+      ],
+      "checks": [
+        "chapter-reading",
+        "question-and-answer",
+        "text-and-layout",
+        "answer-attribution"
+      ],
+      "method": "macOS，Edge 159.0.4402.55，以 file:// 断网打开 1.6.1 候选文件，在 1440 和 390 像素宽度下逐张查看整页截图。",
+      "evidence": "核对本章正文、题干、输入区、展开的主答案及来源标记，所见文字、公式与表格可读。未发现遮挡或裁切。范围不含折叠详情与动态交互。",
+      "artifactSHA256": "12c0f9945f7606166429eef665be1c914581d9969806ace5de26136944559b6f",
+      "binding": {
+        "version": 1,
+        "fingerprint": "e9379f14dea88dba3f0385d076890323dc290703db9b7a1fb53d6e17bdc05918",
+        "rendererFingerprint": "3f7e58378d29b349b89b55dc6716b0478316aa20b4b6c7d345fb122bdc01bfe0"
       }
     }
   ]

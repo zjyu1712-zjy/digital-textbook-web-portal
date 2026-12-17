@@ -42,6 +42,19 @@ class SkillSyncTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'assets/app.js'):
                 verify_skill(target, lock)
 
+    def test_lock_metadata_must_match_release_and_use_exact_types(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            lock = Path(tmp) / 'skill-lock.json'
+            skill = ROOT / 'skill'
+            original = json.loads((ROOT / 'skill-lock.json').read_text(encoding='utf-8'))
+            for field, value in [('formatVersion', True), ('upstreamRef', 'v0.0.0'),
+                                 ('upstreamRef', 10 ** 39), ('contentSchemaVersion', 999),
+                                 ('contentSchemaVersion', float(original['contentSchemaVersion']))]:
+                with self.subTest(field=field, value=value):
+                    lock.write_text(json.dumps({**original, field: value}), encoding='utf-8')
+                    with self.assertRaises(ValueError):
+                        verify_skill(skill, lock, skill)
+
     def test_unlisted_file_blocks_verification_and_is_not_silently_deleted(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / 'skill'; lock = Path(tmp) / 'skill-lock.json'

@@ -7,6 +7,7 @@ import base64
 from dataclasses import replace
 import hashlib
 import json
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -83,10 +84,16 @@ def main():
                     assert job["downloadAvailable"]
                     assert any(c["status"] == "warning" for c in job["checks"]), job["checks"]
                     html = request(path + "/download", token=created["token"])
+                    match = re.search(rb'<script id="course-data"[^>]*>(.*?)</script>', html, re.S)
+                    assert match, 'Missing course data'
+                    chapters = json.loads(match.group(1))['validation']['chapterStatus']['chapters']
+                    assert chapters and all(c['availability']['status'] == 'ready' for c in chapters), [
+                        c['availability'] for c in chapters]
                     artifact = destination / (payload["learningTask"] + ".html")
                     artifact.write_bytes(html)
                     summary["tasks"].append({"learningTask": payload["learningTask"],
-                        "status": job["status"], "checks": job["checks"], "artifact": artifact.name,
+                        "status": job["status"], "readyChapters": len(chapters),
+                        "checks": job["checks"], "artifact": artifact.name,
                         "sha256": hashlib.sha256(html).hexdigest()})
                     (destination / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2))
             finally:

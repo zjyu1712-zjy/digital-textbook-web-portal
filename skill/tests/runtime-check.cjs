@@ -151,7 +151,7 @@ async function main() {
       for(const f of fields(q))assert.equal(await fieldLocator(page,f.id).count(),expectedCount(f),`${q.id}/${f.id}`);
       assert.equal(await page.locator('.answer-content').count(),0,'答案初始必须隐藏');
       await page.getByRole('button',{name:'查看解析',exact:true}).click();await settle(page);
-      const badges={ai:'AI生成参考答案，非官方答案，请结合教材与课程要求核对。',original:'原资料答案与解析',teacher:'教师提供答案',unconfirmed:'来源未确认参考答案'};
+      const badges={ai:'AI生成参考答案，非官方答案，请结合教材与课程要求核对。',original:'原资料答案',teacher:'教师提供答案',unconfirmed:'来源未确认参考答案'};
       assert.equal(await page.locator('.answer-content .badge').innerText(),badges[q.answer.provenance]);
       await layout(page,`question ${q.id} ${width}`);
       if(width===1440)report.scope.questions.push(q.id);

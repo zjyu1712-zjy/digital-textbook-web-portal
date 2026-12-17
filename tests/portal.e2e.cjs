@@ -108,7 +108,7 @@ async function finish(page) {
   assert(await page.locator('#submit-job').isDisabled());
   await selectFixture(page, '<img src=x onerror=window.__portalInjected=1>.txt');
   assert.equal(await page.locator('#file-primary-0').isChecked(),true);
-  assert.match(await page.locator('#skill-version').innerText(),/转换组件 \d+\.\d+\.\d+/);
+  assert.equal(await page.locator('#skill-version').innerText(),`转换组件 ${require('../skill-lock.json').version}`);
   assert.equal(await page.locator('#file-usage-0').isDisabled(),true);
   assert.equal(await page.locator('#file-usage-0').inputValue(),'primary');
   await page.locator('#file-role-0').selectOption('teacher_slides');
@@ -202,6 +202,7 @@ async function finish(page) {
   await page.locator('#confirm-yes').click();
   await page.locator('#prepare-view').waitFor();
   assert.equal(await page.locator('#task-count').innerText(),'0');
+  assert.equal(await page.getByText(/本次转换已删除/).isVisible(),true);
   const deleted=await c.request.get(`${readyBase}/api/jobs/${tokens.tasks[0].id}`,{headers:{Authorization:`Bearer ${tokens.tasks[0].token}`}});
   assert.equal(deleted.status(),404);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('shuye-conversion-tasks-v1')).tasks.length),0);
@@ -215,11 +216,15 @@ async function finish(page) {
   await page.waitForFunction(()=>document.querySelector('#job-status').textContent==='转换未完成',null,{timeout:30000});
   assert(await page.locator('#download-job').isHidden());
   assert.match(await page.locator('#job-message').innerText(),/指定测试源文件|未完成|失败/);
+  assert.equal(await page.getByText(/本次转换已删除/).isVisible(),false,'previous task notice leaked into the next job');
+  pass('切换任务后清除上一任务的删除通知');
   pass('测试依赖注入拒绝任何非固定源，失败时无下载入口');
   const retried=page.waitForResponse(response=>response.url().endsWith('/retry')&&response.request().method()==='POST');
   await page.locator('#retry-job').click();
   assert.equal((await retried).status(),202);
-  await page.waitForFunction(()=>document.querySelector('#job-status').textContent==='转换未完成',null,{timeout:30000});
+  await page.waitForFunction(()=>document.querySelector('#event-list').textContent.includes('已重新排队') &&
+    document.querySelector('#job-status').textContent==='转换未完成',null,{timeout:30000});
+  assert.match(await page.locator('#job-message').innerText(),/指定测试源文件|未完成|失败/);
   assert(await page.locator('#download-job').isHidden());
   pass('失败任务可发起真实重试，来源仍不符合时继续报告失败、不伪造成功');
   await screenshot(page,'narrow-failed.png');
