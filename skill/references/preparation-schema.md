@@ -1,4 +1,4 @@
-# 备考数据与公共组件（1.6.1）
+# 备考数据与公共组件（2.0.0）
 
 继续使用课程 `schemaVersion:2`。学习目的与资料组织是两条轴：`organization.mode` 仍为 textbook/slides/outline/combined；可选 `course.preparation` 激活备考首页、单元和阅读队列。教材课程不添加该字段即可保留原流程。
 

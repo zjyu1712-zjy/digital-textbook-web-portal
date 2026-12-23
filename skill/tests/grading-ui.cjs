@@ -21,14 +21,14 @@ function variant(course,name){const data=JSON.stringify(course).replace(/</g,'\\
  const count=()=>p.evaluate(async()=>(await DTH.db.list('attempts')).length);
  const fill=async value=>{for(const f of fields)await p.locator('[data-field="'+f.id+'"]').fill(value);await ready(p)};
  for(const value of ['1000',' 1000 ','1,000','１０００','1e3']){
-  await fill(value);const before=await count();await p.locator('button[type=submit]').click();await p.waitForFunction(()=>document.getElementById('question-status').textContent.startsWith('已提交'));assert.equal(await count(),before+1);
+  await fill(value);const before=await count();await p.locator('button[type=submit]').click();await p.waitForFunction(()=>document.getElementById('question-status').textContent.startsWith('已提交'));assert.equal(await count(),before+1);assert.equal(await p.textContent('#attempt-history'),'历次记录（'+(before+1)+'）');
   assert.equal(await p.evaluate(async()=>(await DTH.db.list('attempts')).sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt))[0].judgment.status),'correct');
   await p.locator('#retry').click();await ready(p);
  }pass('normalized-inputs-produce-real-correct-submissions');
  for(const value of ['1000元','10,00','2000/2','9007199254740993','0.100000000000000001']){
-  await fill(value);const before=await count();await p.locator('button[type=submit]').click();await p.waitForFunction(()=>document.getElementById('question-status').textContent.includes('输入格式需调整'));assert.equal(await count(),before);assert.equal(await p.locator('[data-field]').first().inputValue(),value);
+  await fill(value);const before=await count();await p.locator('button[type=submit]').click();await p.waitForFunction(()=>document.getElementById('question-status').textContent.includes('输入格式需调整'));assert.equal(await count(),before);assert.equal(await p.isVisible('#notice'),false);assert.equal(await p.locator('[data-field]').first().inputValue(),value);
  }pass('invalid-input-preserves-draft-without-recording-wrong-attempt');
- await fill('999');const before=await count();await p.locator('button[type=submit]').click();await p.waitForFunction(()=>document.getElementById('question-status').textContent.startsWith('已提交'));assert.equal(await count(),before+1);
+ await fill('999');const before=await count();await p.locator('button[type=submit]').click();await p.waitForFunction(()=>document.getElementById('question-status').textContent.startsWith('已提交'));assert.equal(await count(),before+1);assert.equal(await p.textContent('#attempt-history'),'历次记录（'+(before+1)+'）');
  assert.equal(await p.evaluate(async()=>(await DTH.db.list('attempts')).sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt))[0].judgment.status),'incorrect');pass('valid-incorrect-answer-remains-a-real-attempt');
  const bad=structuredClone(course);delete bad.questions.find(x=>x.id===q.id).grading.rules[0].expected;
  await p.goto(pathToFileURL(variant(bad,'invalid-rule')).href+'#question/'+q.id);await ready(p);await fill('1000');const beforeBad=await count();await p.locator('button[type=submit]').click();await p.waitForFunction(()=>document.getElementById('question-status').textContent.includes('判分规则待修复'));assert.equal(await count(),beforeBad);pass('malformed-reference-cannot-create-successful-attempt');

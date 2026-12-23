@@ -8,7 +8,7 @@
 - `scope:{description,completeness:complete|excerpt|incomplete,excluded:[]}`。
 - `organization:{mode:textbook|slides|outline|combined,primarySourceIds:[],reason}`；`disciplines:[math|theory|models|accounting|statistics|general]`。
 - `sources:[{id,title,role,identity,sha256,locator}]`：role 如 textbook/teacher_slides/outline/solution/exam/auxiliary；定位注明PDF物理页、印刷页或PPT页，不相互混用。
-- `chapters:[{id,title,sections:[{id,title,sourceRefs,blocks}]}]`。小节ID兼作知识点跳转；细粒度知识点可拆成有实质讲解的小节。
+- `chapters:[{id,title,sections:[{id,title,sourceRefs,blocks,teaching?}]}]`。可选教学补充和段落 tone 见 [阅读与图解契约](reading.md)，不替代 blocks。小节ID兼作知识点跳转；细粒度知识点可拆成有实质讲解的小节。
 - `questions:[{id,number,title,kind,origin,version,chapterIds,knowledgeIds,sourceRefs,prompt,parts,answer,grading}]`。
 - `origin`: textbook_example / textbook_exercise / teacher_exercise / exam / auxiliary_exercise / ai_supplement，分别统计。
 - `parts:[{id,label,fields:[{id,kind,label,...}]}]`。字段 ID 在题内唯一，小问 ID 稳定，不能用数量代替完整字段。

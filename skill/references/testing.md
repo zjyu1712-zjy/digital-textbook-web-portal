@@ -57,6 +57,13 @@ review-binding只计算指纹，不能创建pass；review-state不能替代完�
 
 1.5.0 另执行 `node tests/mistake-exports.cjs`、真实下载与重开的 `tests/mistake-exports-ui.cjs`，以及估算和学科规则回归。独立复习 HTML 必须在 file:// 断网检查公式、历史图片、持久化、存储失败仍能导出及不改写主教材。成本校准只接受真实测量；合成日志仅验证算法。
 
+## 2.0 讲解与交互
+
+- 每本新书运行 tests/runtime-check.cjs，检查它实际配置的图解、术语、反思与正文。结合源材料对读图示的轴、量纲、分母、有效区间、边界和条件。单独核算图形随参数变化的结果。自动检查不承担这部分工作。
+- 改动公共组件后，按 examples/README.md 重建两个自编示例并运行 tests/reading-ui.cjs。可在命令最后追加 1.6.1 的 demo-preparation.html，验证同一文件位置的旧版历史、草稿和理解标记。缺少旧文件时单列升级未验证。
+- 桌面与窄屏分别试用键盘、预设、复位、字号、导航、回到习题和从头读完正文。查看截图中的分栏、公式、表格数字、图例、题目反馈与答案，确认未因折叠、重排或增加图解而丢失内容。另核查未配置新组件的旧结构。
+- 新增讲解的边界和非法输入见 test_reading.py、test_story.py 与 test_labs.py。更改渲染器后，按新文件复测再更新章节证据。
+
 ## 备考与当前不懂专题（1.6.1）
 
 有preparation时另按 [备考制作的验收](exam-preparation.md#6-先试完整单元再扩展与验收) 走完整学习任务；知识映射、答案暴露和组内连续学习须实测。`test_preparation.py` 检查全题覆盖/先修/时间预算，`preparation-records.cjs` 检查备份阅读状态校验，`test_select_learning_records.py` 检查最新状态与版本快照提取。`preparation-ui.cjs` 使用合成课程检查离线阅读、标记、快导航、解析追踪和备份，报告不替代真实用户体验或iPad实机验证。

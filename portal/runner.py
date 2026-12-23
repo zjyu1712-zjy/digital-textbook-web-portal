@@ -16,7 +16,7 @@ from .extract import extract_sources, InputProblem
 from .model import ResponsesModel, ModelProblem, save_json
 from .quality import run_browser
 from .independent_review import run_independent_review
-from .chapter_checks import browser_chapter_records
+from .chapter_checks import browser_chapter_records, missing_teaching_checks
 from .estimation import JobEstimate
 from .learning_inputs import normalize_learning_request, prepare_review_sources
 from .preparation import build_preparation
@@ -390,6 +390,10 @@ studyDays和minutesPerDay是学习时间预算，不是转换运行时间，不�
                   'migrations': {'questionAliases': {}},
                   'generator': {'name':'digital-textbook-web-portal', 'skillVersion':self.skill_info['version'], 'skillFingerprint':self.skill_info['fingerprint']}}
         discipline = self.rules([f'disciplines/{d}.md' for d in plan['disciplines']])
+        # Model requests cannot follow the local Markdown links in schema.md.
+        # Supply the pinned authoring rules only when producing a unit, never
+        # on every inventory page or source-first review sample.
+        teaching = self.rules(['reading.md', 'story.md', 'labs.md'])
         reviewed_units = []
         units = [(chapter, unit) for chapter in plan['chapters'] for unit in chapter['units']]
         for n, (chapter, unit) in enumerate(units, 1):
@@ -407,9 +411,12 @@ studyDays和minutesPerDay是学习时间预算，不是转换运行时间，不�
                        'inventory': items, 'pages': [{k: v for k, v in page.items()
                            if k in ('id', 'sourceId', 'locator', 'text', 'image', 'images')} for page in selected_pages],
                        'allChapterIds': [c['id'] for c in plan['chapters']]}
-            instructions = common + '\n' + schema + '\n' + discipline + '''
+            instructions = common + '\n' + schema + '\n' + discipline + '\n' + teaching + '''
 将当前处理单元制作成完整学习内容。返回 JSON {sections:[],questions:[],coverage:[],learningMap:[],exams:[],issues:[]}。
 遵循数据契约；当前单元仅 sections 数组（后续合并到真实章），题目chapterIds只关联当前章。
+根据当前难点，在关键小节写 section.teaching，引导读者先判断再验证。按需选一个可核验的 story 或 lab。
+示例只说明字段格式，不能照搬示例数字、情境或题目。范围不匹配时保留真实精度和条件，用原图或逐步说明。
+可用 paragraph.tone 提示定义、方法、条件与易错点。完整讲解须留在 blocks。纯对照或简短小节无需强加交互。
 所有section/question IDs以给定unitId加下划线前缀；题号保留原资料编号，不擅改数据或条件。
 需要的讲解、条件、推导、例题及每小问完整呈现；不要只复述目录/整页图片。图表可引用给定相对image路径并配完整可读说明；能准确结构化的转为表格/矩阵/diagram。
 每个 inventory 项恰好有一条 coverage 和 learningMap，记录实际讲解、总结与重点处理。目标必须来自本单元、可追溯到该来源且在coverage中。
@@ -433,19 +440,29 @@ page.text中的userAnswer为历史作答或草稿，空值表示未作答，不�
                                         {**context, 'repairErrors': errors, 'previous': unit_result}, images)
                 errors = _restore_review_questions(unit_result, selected_pages) if review_mode else []
                 errors.extend(self.check_unit(unit_result, course, chapter, unit, items, root))
+                if not errors:
+                    try:
+                        reading = self.pipeline.reading_report({'chapters': [unit_result]})
+                    except (KeyError, TypeError, AttributeError):
+                        errors.append('讲解字段无法读取，请检查段落文字、公式和教学补充的格式。')
                 if errors:
                     emit('validating', f"{chapter['title']} 发现结构或公式问题，正在做第 {attempt+1} 轮修复。")
                     continue
                 emit('reviewing', f"正在独立对照原页核查 {chapter['title']} 的条件、题目与答案。")
-                review = model.ask(f"review:{unit['id']}:{attempt}", common + '\n' + discipline + '''
+                hints = {s['sectionId']: s['reviewHints'] for s in reading['sections'] if s['reviewHints']}
+                lab_rules = self.rules(['labs.md']) if any(s['lab'] for s in reading['sections']) else ''
+                review = model.ask(f"review:{unit['id']}:{attempt}", common + '\n' + discipline + '\n' + lab_rules + '''
 你是独立核查者。对照原文、原页及先前独立清单审查已生成内容，不根据其自称完整判通过。
 逐条检查所有实质正文、条件/例外、推导、原例题、原练习所有小问、数据/符号、图表、答案来源及完整解答。
+另核对 teaching 中导入、术语、反思、节点关系和逐步推理的依据。逐项复算图解的参数、单位与变化边界。
+若辅助内容冒充原文、替代正文、提前泄露习题答案或图文矛盾，列出可定位的问题。无适用组件时可省略。
+readingHints 只提示排版复查，结合实际内容检查长段落与连续公式的过渡，不能单凭字数判错或删减。
 同时核对taskContract是否遵守本次用户要求，每项learningMap是否真实进入讲解/总结/重点，明确仅对照资料是否保留正确用途。
 再检查原页是否存在清单漏项；有标题无正文、题号无题干或原题仅摘要均不通过。
 返回 JSON {pass:boolean,reviewedItemIds:[string],evidence:string,issues:[{message:string,sourceProblem:boolean}]}。
 sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能编造修复；其余是可修复内容错误。
 证据必须具体指出实际核查的来源和内容，不输出泛泛的全部正确。通过需要覆盖每项且issues为空。''',
-                    {'context': context, 'candidate': unit_result}, images)
+                    {'context': context, 'candidate': unit_result, 'readingHints': hints}, images)
                 _require(isinstance(review.get('issues'), list), '独立核查没有返回问题清单。')
                 if any(i.get('sourceProblem') for i in review['issues']):
                     raise QualityProblem('原资料存在不能自动修复的缺项：' + '; '.join(str(i.get('message')) for i in review['issues']))
@@ -571,17 +588,21 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
         resource_report = root / 'checks/resources-preliminary.json'
         built = self.pipeline.build(course, selected_inv, output, root, size_report=resource_report)
         _require_ready_chapters(built, course)
+        save_json(root / 'checks/reading.json', built['reading'])
         size = built['resources']
         passed('资源体积检查', f"文件 {size['totalBytes'] / 1024**2:.2f} MiB；分项和最大图片已记录，未超过当前体积上限。")
         emit('testing', '正在真实浏览器中检查离线打开、章节、作答记录和宽窄屏布局。')
         browser = self.browser_check(output, root / 'checks/browser-preliminary', self.config.browser_timeout)
         save_json(root / 'checks/browser-preliminary.json', browser)
         _require(browser.get('status') == 'pass', '浏览器检查未通过或工具不可用：' + str(browser.get('detail', '请查看检查报告。')))
+        missing = missing_teaching_checks(course, browser)
+        _require(not missing, '讲解交互检查缺失，暂不开放下载。' + '、'.join(missing[:6]))
         shots = [Path(p) for p in browser.get('screenshots', [])]
         _require(shots and all(p.is_file() and p.resolve().is_relative_to(root.resolve()) for p in shots), '缺少本任务实际浏览器截图，无法完成视觉核查。')
         emit('testing', '正在核查实际截图中的公式、表格、输入区和阅读布局。')
         visual = model.ask('visual-review', '''
 检查实际浏览器截图中可见的中文、公式、矩阵、长表、折叠区域、输入控件、宽屏和窄屏布局。
+对可见的图解、图例、步骤、术语和正文层次，检查标记是否清晰、数值与单位是否易读、控件是否遮挡内容。
 只评价截图真实可见范围，不声称所有页已目测。若截断、溢出、乱码、遮挡、原始JSON或未渲染公式，判失败。
 返回 JSON {pass:boolean,scope:string,evidence:string,issues:[string]}。''',
             {'screenshots': [p.name for p in shots], 'browserChecks': browser.get('checks', [])}, shots)
@@ -611,6 +632,8 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
         final = self.browser_check(output, root / 'checks/browser-final', self.config.browser_timeout)
         save_json(root / 'checks/browser-final.json', final)
         _require(final.get('status') == 'pass', '加入验收说明后的最终文件复测未通过，暂不开放下载。')
+        missing = missing_teaching_checks(course, final)
+        _require(not missing, '最终文件讲解交互复测缺失，暂不开放下载。' + '、'.join(missing[:6]))
         _require(not self.pipeline.inspect_html(output), '最终 HTML 仍有外部资源引用。')
         passed('最终文件复测', '实际交付版本已复测；SHA-256 ' + hashlib.sha256(output.read_bytes()).hexdigest())
         save_json(root / 'checks/result.json', {'status': 'ready', 'checks': checks})

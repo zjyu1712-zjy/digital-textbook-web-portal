@@ -2,7 +2,11 @@
 
 将教材、课程组合资料、比赛/考试题库或学习记录，组织成可离线阅读、作答并保存学习记录的交互 HTML。
 
-**[1.6.1 发布页](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v1.6.1)** · [下载 Skill ZIP](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v1.6.1/digital-textbook-html-1.6.1.zip)
+**2.0.0** · [三个示例与本地重建方法](examples/README.md)
+
+**[2.0.0 发布页](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v2.0.0)** · [下载 Skill ZIP](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.0.0/digital-textbook-html-2.0.0.zip)
+
+2.0 支持问题导读、点按术语、关系图、逐步推导和可调参数的图解。请按[阅读设计](references/reading.md)选择与材料匹配的组件。新增内容单独标明依据，原文和原题仍需逐项核对。
 
 教材模式按章节学习。只有题库或考试提纲时，也可以直接[制作备考单元](references/exam-preparation.md)。在备考与专题复盘页面，滚动长题时仍可切换题目、标记理解状态。打开题目后会自动记录“已看过”，“看懂”和“仍不懂”由你选择。
 
@@ -12,10 +16,11 @@
 
 ## 先看成品
 
-下载任一 HTML，用浏览器直接打开即可离线体验。两个示例均为自编内容，不含预置作答记录。
+下载任一 HTML，用浏览器直接打开即可离线体验。三个示例均为自编内容，不含预置作答记录。
 
-- [教材示例 · 记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v1.6.1/demo-general.html) 包含两章六题，可试用公式与表格作答、错题复习、章级状态和备份恢复。
-- [备考示例 · 数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v1.6.1/demo-preparation.html) 包含两个单元六题，可从讲解进入练习，标记“仍不懂”后集中复习。
+- [教材示例 · 记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.0.0/demo-general.html) 包含两章六题，可试用公式与表格作答、错题复习、章级状态和备份恢复。
+- [备考示例 · 数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.0.0/demo-preparation.html) 包含两个单元六题，可从讲解进入练习，标记“仍不懂”后集中复习。
+- [模型示例 · 线性供需](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.0.0/demo-market.html) 拖动需求曲线的平移滑块，比较新旧均衡，再用一道双空题验算。
 
 | 章节阅读（宽屏） | 公式作答（宽屏） | 备份与恢复（390px） |
 | --- | --- | --- |
@@ -27,7 +32,7 @@
 
 两种方式任选其一。使用生成后的 HTML 不需要 Python、Node 或安装技能。
 
-**方式一　手动安装。** 下载 [digital-textbook-html-1.6.1.zip](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v1.6.1/digital-textbook-html-1.6.1.zip)，将解压后的完整目录放入自己的 AI 助手技能目录。手动安装不需要 Node。各平台目录见[跨平台说明](references/platform-compatibility.md)。已有同名技能时，先备份个人修改。
+**方式一　手动安装。** 下载 [digital-textbook-html-2.0.0.zip](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.0.0/digital-textbook-html-2.0.0.zip)，将解压后的完整目录放入自己的 AI 助手技能目录。手动安装不需要 Node。各平台目录见[跨平台说明](references/platform-compatibility.md)。已有同名技能时，先备份个人修改。
 
 **方式二：使用安装工具。** 先查看 Node 版本，达到安装器要求后，在希望使用技能的项目目录运行：
 

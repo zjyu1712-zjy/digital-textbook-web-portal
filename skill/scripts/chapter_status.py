@@ -249,7 +249,7 @@ def renderer_fingerprint():
     paths += [root / 'scripts' / name for name in
               ('pipeline.py', 'chapter_status.py', 'independent_audit.py',
                'grading.py', 'review_audit.py', 'task_contract.py', 'resource_budget.py',
-               'discipline_checks.py', 'preparation.py')]
+               'discipline_checks.py', 'preparation.py', 'reading.py', 'story.py', 'labs.py')]
     return _digest({p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in sorted(paths) if p.is_file()})
 

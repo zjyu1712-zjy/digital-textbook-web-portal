@@ -30,7 +30,7 @@ class ReleaseConsistencyTests(unittest.TestCase):
         for doc in ["README.md", "examples/README.md"]:
             markdown = (root / doc).read_text(encoding="utf-8")
             downloads = set(re.findall(r"/releases/download/([^\s)]+)", markdown))
-            assets = {"demo-general.html", "demo-preparation.html"}
+            assets = {"demo-general.html", "demo-preparation.html", "demo-market.html"}
             if doc == "README.md":
                 assets.add(f"digital-textbook-html-{version}.zip")
             self.assertEqual(downloads, {f"v{version}/{asset}" for asset in assets}, doc)

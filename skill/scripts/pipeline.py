@@ -5,6 +5,7 @@ from html.parser import HTMLParser
 from task_contract import classify,validate_contract
 from review_audit import validate_learning_map,review_fingerprint,audit_reviews
 from preparation import validate_preparation
+from reading import reading_errors, teaching_math, reading_report
 from grading import validate_grading
 from independent_audit import create_plan,review_packet,audit_independent
 from chapter_status import chapter_binding,chapter_status,validate_chapter_checks,validate_learning_scope
@@ -138,6 +139,7 @@ def validate(d,inv):
  e.extend(validate_learning_scope(d))
  e.extend(validate_discipline_checks(d))
  e.extend(validate_preparation(d))
+ e.extend(reading_errors(d,all_blocks(d)))
  independent=d.get('independentReview')
  required=isinstance(independent,dict)and independent.get('required')is True
  if isinstance(independent,dict)and 'required'in independent and type(independent['required'])is not bool:e.append('independentReview.required must be boolean')
@@ -150,6 +152,7 @@ def checkpoint(d):
  return {c['id']:hashlib.sha256(stable({'shared':shared,'chapter':c,'questions':[q for q in d.get('questions',[])if c['id']in q['chapterIds']]}).encode()).hexdigest()for c in d['chapters']}
 def changed(a,b):return sorted(k for k in a.keys()|b.keys()if a.get(k)!=b.get(k))
 def math_expressions(d):
+ yield from teaching_math(d)
  for b in all_blocks(d):
   if b['type']=='math':yield b['tex']
   elif b['type']=='paragraph':
@@ -187,6 +190,8 @@ def embedded_math_css():
 def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warning_bytes=60*1024**2,limit_bytes=100*1024**2,size_report=None):
  if size_report is not None and Path(size_report).resolve()==Path(dest).resolve():raise ValueError('体积报告不能与HTML使用同一路径')
  d=copy.deepcopy(data);errors=validate(d,inventory)
+ ui_errors=reading_errors(d,all_blocks(d))
+ if ui_errors:raise ValueError('invalid reading data: '+'; '.join(ui_errors))
  prep_errors=validate_preparation(d)
  if prep_errors:raise ValueError("invalid preparation configuration: " + "; ".join(prep_errors))
  if errors and not allow_incomplete:raise ValueError('\n'.join(errors))
@@ -194,6 +199,7 @@ def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warn
  if shape_errors:raise ValueError('内容块无法显示，请先修复行列结构：'+', '.join(dict.fromkeys(shape_errors)))
  if errors:d['scope']['completeness']='incomplete'
  d['validation']={'structuralErrors':errors,'sourceItems':len(inventory['items']),'counts':{k:sum(q['origin']==k for q in d['questions'])for k in sorted(ORIGINS)},'assurance':audit_reviews(d,inventory),'independent':audit_independent(d,inventory),'disciplineChecks':report_discipline_checks(d),'chapterStatus':chapter_status(d,inventory),'note':'结构和审校时效验证不证明学术正确；语义核查仍须实际对读。'};d['sourceInventory']=inventory
+ d['validation']['reading']=reading_report(d)
  expressions=list(math_expressions(d))
  if expressions:
   n=node or os.environ.get('NODE_BINARY')or shutil.which('node')
@@ -213,7 +219,7 @@ def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warn
    if d.get('schemaVersion')==2 and sha(p)!=b.get('sha256'):raise ValueError('image content changed: update image sha256 and re-review '+str(b['path']))
    b['data']='data:'+mime+';base64,'+base64.b64encode(p.read_bytes()).decode()
  payload=json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
- values={'TITLE':html.escape(d['title']),'MATH_CSS':embedded_math_css(),'MATH_JS':(SKILL/'assets/vendor/katex.min.js').read_text(encoding='utf-8'),'CSS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['style.css','mistakes.css','quality.css','preparation.css']),'DATA':payload,'JS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['storage.js','grading.js','mistakes.js','mistake_review.js','mistake_exports.js','quality.js','preparation.js','app.js'])}
+ values={'TITLE':html.escape(d['title']),'MATH_CSS':embedded_math_css(),'MATH_JS':(SKILL/'assets/vendor/katex.min.js').read_text(encoding='utf-8'),'CSS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['style.css','mistakes.css','quality.css','preparation.css','reading.css','story.css','labs.css']),'DATA':payload,'JS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['storage.js','grading.js','mistakes.js','mistake_review.js','mistake_exports.js','quality.js','preparation.js','story.js','labs.js','reading.js','app.js'])}
  shell=(SKILL/'assets/shell.html').read_text(encoding="utf-8")
  for k,v in values.items():shell=shell.replace('@@'+k+'@@',v)
  resources=analyze_html(shell,warning_bytes=warning_bytes,limit_bytes=limit_bytes)
@@ -277,7 +283,7 @@ def main():
   elif args.cmd=='chapter-state':
    report=chapter_status(read(args.course),read(args.inventory));write(args.out,report);print(json.dumps({'chapters':len(report['chapters']),'errors':report['errors'],'note':report['note']},ensure_ascii=False));return bool(report['errors'])
   elif args.cmd=='validate':
-   d=read(args.course);inv=read(args.inventory);e=validate(d,inv);write(args.out,{'errors':e,'structuralPass':not e,'assurance':audit_reviews(d,inv),'independent':audit_independent(d,inv),'disciplineChecks':report_discipline_checks(d),'chapterStatus':chapter_status(d,inv),'semanticMeaning':'结构及审校时效通过不等于学术正确；旧v1自由文本记录不证明本轮审校完成'});print(json.dumps({'errors':e},ensure_ascii=False));return bool(e)
+   d=read(args.course);inv=read(args.inventory);e=validate(d,inv);write(args.out,{'errors':e,'structuralPass':not e,'reading':reading_report(d) if not e else None,'assurance':audit_reviews(d,inv),'independent':audit_independent(d,inv),'disciplineChecks':report_discipline_checks(d),'chapterStatus':chapter_status(d,inv),'semanticMeaning':'结构及审校时效通过不等于学术正确；旧v1自由文本记录不证明本轮审校完成'});print(json.dumps({'errors':e},ensure_ascii=False));return bool(e)
   elif args.cmd=='build':
    report_path=args.size_report or args.out+'.size.json'
    inputs={Path(args.course).resolve(),Path(args.inventory).resolve()}

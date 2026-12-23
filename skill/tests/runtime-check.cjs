@@ -142,6 +142,42 @@ async function main() {
     for(const ch of course.chapters) {
       await go(page,'chapter/'+ch.id);
       assert.deepEqual(await page.locator('.lesson').evaluateAll(es=>es.map(e=>e.id)),ch.sections.map(s=>s.id));
+      if(ch.sections.some(s=>s.teaching)){
+        for(const s of ch.sections.filter(s=>s.teaching)){
+          const el=page.locator('.lesson').nth(ch.sections.indexOf(s));
+          assert.equal(await el.locator('.big-idea').textContent(),s.teaching.question);
+          assert.ok(await el.locator('.lesson-body').isVisible(),s.id+' 正文不可见');
+          const t=s.teaching;
+          if(t.lab){
+            const slider=el.locator('.lab-slider');
+            const initial=await slider.inputValue();
+            await slider.press(initial===await slider.getAttribute('min')?'End':'Home');
+            assert.notEqual(await slider.inputValue(),initial);
+            assert.ok(await el.locator('.lab-insight').innerText());
+            await el.locator('.lab-reset').click();
+            assert.equal(await slider.inputValue(),initial);
+          }
+          if(t.story){
+            const all=el.locator('.story-all');
+            await all.click();
+            assert.equal(await el.locator('.story-step:visible,.story-detail:visible').count(),(t.story.steps||t.story.nodes).length);
+            await layout(page,'all steps '+s.id+' '+width);await all.click();
+          }
+          if(t.terms){
+            const buttons=el.locator('button.term');
+            assert.equal(await buttons.count(),t.terms.length);
+            await buttons.first().click();
+            assert.ok((await el.locator('.term-text:visible').textContent()).includes(t.terms[0].meaning));
+            await buttons.first().click();
+          }
+          if(t.check){
+            const check=el.locator('.reflect details');assert.equal(await check.getAttribute('open'),null);
+            await check.locator('summary').click();assert.equal(await check.locator('p').textContent(),t.check.reason);
+            await check.locator('summary').click();
+          }
+        }
+        pass('interactive-'+ch.id+'-'+width,'检查教学导入、正文可见性、当前章节配置的图解、术语和思考控件。');
+      }
       await layout(page,`chapter ${ch.id} ${width}`);
       if(width===1440)report.scope.chapters.push(ch.id);
     }

@@ -17,6 +17,11 @@ async function shot(p,label,width){assert.ok(await p.evaluate(()=>document.docum
   await p.setViewportSize({width,height:980});await go(p,"home");
   const progress=p.locator("main [data-learning-progress]");assert.match(await progress.innerText(),/4 \/ 7/);assert.match(await progress.locator(".learning-prefix").innerText(),/第1章.*第2章/);assert.equal(await progress.locator("progress").getAttribute("value"),"4");assert.equal(await progress.locator("progress").getAttribute("max"),"7");assert.equal(await p.locator(".chapter-card").count(),7);assert.equal(await p.locator(".chapter-card a").count(),0);
   await progress.locator("summary").click();assert.match(await progress.innerText(),/第6章.*第7章/);await shot(p,"partial-home",width);pass("correct-prefix-and-later-range-"+width);
+  if(width===390){
+   await p.locator('#reader-menu').click();
+   assert.equal(await p.locator('#reader-menu').getAttribute('aria-expanded'),'true');
+   assert.ok(await p.locator('#nav').isVisible());
+  }
   await p.locator("#nav a[href=\"#chapter/ch3\"]").click();await p.waitForFunction(()=>DTH.ready&&location.hash==="#chapter/ch3");assert.equal(await p.locator(".lesson").count(),0);assert.match(await p.locator("main").innerText(),/本章原资料尚未提供/);assert.equal(await p.locator(".chapter-quality").getAttribute("open"),null);await shot(p,"pending-chapter",width);pass("pending-placeholder-reason-and-collapsed-state-"+width);
   await go(p,"sources");assert.equal(await p.locator(".chapter-overview tbody tr").count(),7);assert.match(await p.locator(".chapter-overview").innerText(),/未单独验证/);pass("scope-table-does-not-invent-browser-acceptance-"+width);
  }

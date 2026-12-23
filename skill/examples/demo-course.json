@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "digital-textbook-public-demo",
-  "version": "1.6.1",
+  "version": "2.0.0",
   "title": "记录与测量 · 交互教材示例",
   "edition": "项目自编演示节选",
   "scope": {
@@ -81,7 +81,48 @@
               "type": "paragraph",
               "text": "课堂案例给出两个S01标签，但采集日期分别是3月1日和4月1日。相同编号可能属于不同记录范围或批次，因此要结合日期与原始记录辨识，不能直接认定是同一件物品。这也说明教材要求同时记录多个字段的原因：各字段共同提供核查线索；缺日期时标注缺失并回查，而非按排列次序猜测。"
             }
-          ]
+          ],
+          "teaching": {
+            "origin": "ai",
+            "question": "两个 S01，能当成同一件标本吗？",
+            "lead": "两张标签写着同一个代号。一张采于 3 月 1 日，另一张采于 4 月 1 日。点开下面三步，看看哪条线索能帮你区分它们。",
+            "terms": [
+              {
+                "label": "记录范围",
+                "meaning": "编号在什么范围内使用，例如同一批次或同一本登记表。"
+              },
+              {
+                "label": "采集批次",
+                "meaning": "一起采集并登记的一组标本。"
+              }
+            ],
+            "check": {
+              "prompt": "如果第二张标签的日期模糊，还能按前后顺序补出日期吗？",
+              "reason": "先标为缺失，再查原始笔记。排列顺序不能证明采集日期。"
+            },
+            "story": {
+              "kind": "chain",
+              "title": "怎样核对两张标签",
+              "links": [
+                "比较日期",
+                "核对批次"
+              ],
+              "nodes": [
+                {
+                  "title": "代号相同",
+                  "text": "两个 S01 给出了一条线索。先看看编号是否来自同一套登记记录。"
+                },
+                {
+                  "title": "日期不同",
+                  "text": "3 月 1 日和 4 月 1 日相差一个月。不同批次可能重复使用相同编号。"
+                },
+                {
+                  "title": "回查原记录",
+                  "text": "保留两条记录，结合采集批次、观察者和原始笔记核实。证据不足时先分开记录。"
+                }
+              ]
+            }
+          }
         },
         {
           "id": "k-recap",
@@ -141,7 +182,8 @@
           "blocks": [
             {
               "type": "paragraph",
-              "text": "先确认对象、单位和测量口径一致，再计算算术平均值。把有效观测值相加，除以有效观测次数。缺失值不能擅自当作0，也不能计入有效观测次数。"
+              "text": "先确认对象、单位和测量口径一致，再计算算术平均值。把有效观测值相加，除以有效观测次数。缺失值不能擅自当作0，也不能计入有效观测次数。",
+              "tone": "condition"
             },
             {
               "type": "math",
@@ -178,7 +220,50 @@
               "tex": "\\bar{x}=\\frac{800+1000+1200}{3}=1000\\ \\mathrm{mm}",
               "display": true
             }
-          ]
+          ],
+          "teaching": {
+            "origin": "ai",
+            "question": "记录表有四行，平均值一定要除以 4 吗？",
+            "lead": "先看 A、B、C 三条有效记录。假设在表格下方多留了一行空白，想想它会不会改变平均值。",
+            "terms": [
+              {
+                "label": "n",
+                "meaning": "实际参与求和的有效观测次数，必须是正整数。"
+              },
+              {
+                "label": "缺失值",
+                "meaning": "没有可用的观测结果。测到零与没有测到是两种情况。"
+              }
+            ],
+            "check": {
+              "prompt": "如果空行里记下了真实、有效的 0 毫米呢？",
+              "reason": "在测量对象、单位和口径一致的假设下，这次观测也要计数。总和仍为 3,000 毫米，除以 4 得 750 毫米。"
+            },
+            "story": {
+              "kind": "steps",
+              "title": "跟着记录算一次",
+              "steps": [
+                {
+                  "title": "圈出有效读数",
+                  "text": "对象、单位和测量口径一致。A、B、C 的读数分别是 800、1,000、1,200 毫米。",
+                  "why": "空行没有读数，不参加求和，也不计入次数。",
+                  "tex": "n=3"
+                },
+                {
+                  "title": "把同一组读数相加",
+                  "text": "这些读数都用毫米表示，可以直接相加。",
+                  "why": "总和与平均值都保留毫米这个单位。",
+                  "tex": "800+1000+1200=3000"
+                },
+                {
+                  "title": "用总和除以有效次数",
+                  "text": "把 3,000 毫米均分成三份，每份 1,000 毫米。",
+                  "why": "结果在最小值与最大值之间。用 1,000 乘 3，还能还原总和。",
+                  "tex": "\\bar{x}=\\frac{3000}{3}=1000\\ \\mathrm{mm}"
+                }
+              ]
+            }
+          }
         },
         {
           "id": "k-mean-recap",
@@ -724,48 +809,13 @@
         "q-formula",
         "q-table"
       ],
-      "reviewer": "demo-author-and-independent-source-reader",
-      "method": "作者逐项核算与独立上下文对读四份原文、完整讲解、6题及答案",
+      "reviewer": "2.0 示例内容复核（AI）",
+      "method": "逐项对读原文，复算并核对来源、图解条件和新增讲解。另有独立先读原文、再对照当前内容的审阅记录。",
       "result": "pass",
-      "evidence": "2026-11-12实际对读四份自编原文；标签字段、冲突和缺失处理、课堂S01案例融合与旧模板对照一致；平均值的单位/口径/有效次数条件齐全，3000/3及2000/2均为1000，公式与表格保留自评。独立复核未见知识性阻断问题。",
+      "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。",
       "binding": {
         "version": 1,
-        "fingerprint": "c436c7b527a862f85d269116bf4bf8a0ec7c1e4a21f55f65a52bf1f0bf0a94ff"
-      }
-    },
-    {
-      "targetIds": [
-        "k1",
-        "k-recap",
-        "k-ref",
-        "ex1",
-        "q1"
-      ],
-      "reviewer": "1.3.0-maintainer-source-comparison",
-      "method": "本轮实际读取四份自编原文、生成小节、题设、字段及答案，修复后逐章核对。",
-      "result": "pass",
-      "evidence": "逐段对读general-source.txt、fusion-supplement.txt、fusion-reference.txt：三个标签字段、S01/S10冲突、课堂同编号异日期、缺失处理与仅参考旧模板一致；例题为原答案，练习1无原答案，当前AI参考答案明确标注且依原规则，不替代原题。",
-      "binding": {
-        "version": 1,
-        "fingerprint": "b57063959b8214278861001c6eb5fb01c0f616fab7f0ced5a012803366c55b2b"
-      }
-    },
-    {
-      "targetIds": [
-        "k-mean",
-        "k-mean-recap",
-        "q-mean",
-        "q-count",
-        "q-formula",
-        "q-table"
-      ],
-      "reviewer": "1.3.0-maintainer-source-comparison",
-      "method": "本轮实际读取四份自编原文、生成小节、题设、字段及答案，修复后逐章核对。",
-      "result": "pass",
-      "evidence": "对读measurement-source.txt及全部四题：首段已恢复对象、单位和测量口径一致的完整前提；有效次数n为正整数，缺失不作0且不计次，单位保留；(800+1000+1200)/3=1000、有效次数选项a、公式对照自评、D=900/E=1100平均1000与原文一致。总结保留同组有效观测要求。",
-      "binding": {
-        "version": 1,
-        "fingerprint": "512e7b0b7c6e84efef39291efc108f3ae46587d3068ebf2c7fe39f858b2cbfd3"
+        "fingerprint": "f7bf5c36076c6a9ab8e9e3c086b45de45c91e6a3376b4caa4f245f475a2f88d4"
       }
     }
   ],
@@ -1001,13 +1051,36 @@
       "evidence": "原文定义、条件和练习分别进入对应小节或题目，章末回顾适用条件"
     }
   ],
+  "disciplineChecks": [
+    {
+      "id": "measurement-sum",
+      "kind": "table_sum",
+      "description": "核对原文所列800、1000、1200毫米合计3000毫米。",
+      "target": {
+        "targetId": "k-mean",
+        "area": "blocks",
+        "blockPath": [
+          3
+        ]
+      },
+      "axis": "column",
+      "index": 1,
+      "indices": [
+        0,
+        1,
+        2
+      ],
+      "expected": "3000",
+      "tolerance": "0"
+    }
+  ],
   "independentReview": {
     "required": true,
     "plan": {
       "version": 1,
       "algorithm": "chapter-source-kind-v1",
-      "producerId": "demo-author-context",
-      "minimumPerGroup": 1,
+      "producerId": "dth2-author",
+      "minimumPerGroup": 20,
       "extraItemIds": [],
       "candidateCount": 11,
       "universeFingerprint": "42486b720927423a22e28ae773aefbaf7bb388a8ab3c3a827a43eaa7a1486497",
@@ -1029,7 +1102,45 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "de0b8644bd26a5c11ebc6e85983eeb16ad51ebbdefdb251628032d71d9455b0b"
+          "sampleFingerprint": "64d8df5ad5ea1d69613fc84ddf9f9e5f611779eb7ffc8866bd22237f0ff884ee"
+        },
+        {
+          "sampleId": "i10",
+          "sourceItemId": "i10",
+          "sourceId": "s4",
+          "locator": "练习2-3",
+          "chapterIds": [
+            "ch2"
+          ],
+          "chapterBasis": "mapped-or-explicit",
+          "targetIds": [
+            "k-mean-recap",
+            "q-formula"
+          ],
+          "kind": "exercise",
+          "kindGroup": "question",
+          "reviewMode": "integrated",
+          "unresolvedMapping": false,
+          "sampleFingerprint": "b8cf18583b0c9039d80705c759967ce65005b906bcc695d570958b700cea838e"
+        },
+        {
+          "sampleId": "i11",
+          "sourceItemId": "i11",
+          "sourceId": "s4",
+          "locator": "练习2-4",
+          "chapterIds": [
+            "ch2"
+          ],
+          "chapterBasis": "mapped-or-explicit",
+          "targetIds": [
+            "k-mean-recap",
+            "q-table"
+          ],
+          "kind": "exercise",
+          "kindGroup": "question",
+          "reviewMode": "integrated",
+          "unresolvedMapping": false,
+          "sampleFingerprint": "0cc3bb268d284b1bf79cfc13f6fb40fd1853c199f500a6e524c831b1c47d9e7a"
         },
         {
           "sampleId": "i2",
@@ -1048,7 +1159,26 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "38406b7127d132e3cc020f6944e4fde2604b1561ba7c20bf9103571fbc01f30f"
+          "sampleFingerprint": "59d133afdb21aa8545451844d321bce69a0ade9cd2f5a9e9236419b141a5c276"
+        },
+        {
+          "sampleId": "i3",
+          "sourceItemId": "i3",
+          "sourceId": "s1",
+          "locator": "第1页/练习1",
+          "chapterIds": [
+            "ch1"
+          ],
+          "chapterBasis": "mapped-or-explicit",
+          "targetIds": [
+            "k-recap",
+            "q1"
+          ],
+          "kind": "exercise",
+          "kindGroup": "question",
+          "reviewMode": "integrated",
+          "unresolvedMapping": false,
+          "sampleFingerprint": "d7f8a30d05ca9b3ed3c103d44259e1ad61ab8c3a16edc3e1c2b4dd14ccb66aec"
         },
         {
           "sampleId": "i4",
@@ -1067,7 +1197,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "784dbf1eacb7bb46779e4ba4df5ad72dad46fb829069a961413d3c7a0b454be4"
+          "sampleFingerprint": "dd035c5c14d370cccbb179b1aa83e354680faed60a1d0de9f6f73dcdaa4d5f1b"
         },
         {
           "sampleId": "i5",
@@ -1104,7 +1234,44 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "615e2d28e92f921b18587d3cbb7bd28c0a3eb80123b02a228cd680cec8daa7d3"
+          "sampleFingerprint": "dcc8caa04286efd6b4d39e1a3dd6cee0dbf914a02952ae526d82c0ddc73cadd9"
+        },
+        {
+          "sampleId": "i7",
+          "sourceItemId": "i7",
+          "sourceId": "s4",
+          "locator": "2.2本节总结",
+          "chapterIds": [
+            "ch2"
+          ],
+          "chapterBasis": "mapped-or-explicit",
+          "targetIds": [
+            "k-mean-recap"
+          ],
+          "kind": "lesson",
+          "kindGroup": "teaching",
+          "reviewMode": "integrated",
+          "unresolvedMapping": false,
+          "sampleFingerprint": "c41b3e356e71da3cc2a424ef2c05598c85ee9abdfe9cec3ed542d192b9ee899b"
+        },
+        {
+          "sampleId": "i8",
+          "sourceItemId": "i8",
+          "sourceId": "s4",
+          "locator": "练习2-1",
+          "chapterIds": [
+            "ch2"
+          ],
+          "chapterBasis": "mapped-or-explicit",
+          "targetIds": [
+            "k-mean-recap",
+            "q-mean"
+          ],
+          "kind": "exercise",
+          "kindGroup": "question",
+          "reviewMode": "integrated",
+          "unresolvedMapping": false,
+          "sampleFingerprint": "2bae91f250404a8fc8911989391e53e131b4a1c98c66aa2b6931c2df6451bb36"
         },
         {
           "sampleId": "i9",
@@ -1123,102 +1290,140 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "5d4864b7f7172845e9af9ac2b5b6b5c19683c8aae862d355d597cc71e7f1393d"
+          "sampleFingerprint": "f12aa3d9c2040e86077961a841127184d1ef9bd58daceed0cd5312be889250f8"
         }
       ],
-      "planFingerprint": "d808daae304a580978de747c9594fb3c92f3a1713f5702fe5925138d67dc2682"
+      "planFingerprint": "a66ebc5017a5cf6f8a01d5b68668aa2c4a75b97f605cce6c1b19f8c05e1b4843"
     },
     "sourceRead": {
-      "reviewerId": "independent-demo-reviewer-130",
+      "reviewerId": "reader-v2-source-check",
       "contextMode": "fresh-source-first",
-      "packetFingerprint": "40df2ac2083f4e25250aa3837c3cfc8e832b6fd82031347d29c4a55b863302f2",
+      "packetFingerprint": "abbfda2629460413e672bb4c1eaa18ecb49a1fd00ffa1d6b8cebb5baacd80494",
       "observations": [
         {
           "sampleId": "i1",
           "sourceId": "s1",
           "locator": "第1页/1.1",
           "expectedPoints": [
-            "教材是本章知识主线。标签至少记录样本代号、采集日期和观察者；这里是最低字段要求，不宜改写为只有这三个字段。",
-            "保留各字段的作用：代号连接实物与记录，日期区分采集批次，观察者便于核查。",
-            "未记录的信息应标为缺失，不得根据相邻记录猜测补填。",
-            "标签与登记表发生冲突时，应保留两份记录并回查采集笔记；冲突解决前不能合并为一个确定值。",
-            "本节重点应兼顾必要字段、缺失处理和冲突处理，不能只留下字段清单。"
+            "标签至少写明样本代号、采集日期、观察者。代号连接实物和记录，日期区分采集批次，观察者便于核查。",
+            "未记录的信息标为缺失，不能从相邻记录推断。",
+            "标签和登记表冲突时保留两份记录，回查采集笔记。冲突解决前不得合并为确定值。"
           ],
-          "evidence": "实读 staged/digital-textbook-html/tests/fixtures/general-source.txt 第4—5行（标题1.1及其完整段落）。第5行逐一给出字段、用途、缺失处理和冲突解决前的限制。对实际原文件计算SHA256为2dc18a77faebcf6d12a873a478c7e9d1ee42359f10370baab3f576403cb6075d，与来源包s1一致。"
+          "evidence": "general-source.txt 第1页第4至5行，1.1「标签」列出三个必要字段及用途，后两句分别规定缺失信息和冲突记录的处理。"
+        },
+        {
+          "sampleId": "i10",
+          "sourceId": "s4",
+          "locator": "练习2-3",
+          "expectedPoints": [
+            "用三次观测写平均值计算式，参考表达为 (800+1000+1200)/3=1000。",
+            "允许等价表达。需核对三次有效观测是否全部纳入、是否除以 3 以及结果是否一致。"
+          ],
+          "evidence": "measurement-source.txt 第13行，练习2-3 明称「原资料参考表达」，末句列出三项判据，未要求逐字匹配。"
+        },
+        {
+          "sampleId": "i11",
+          "sourceId": "s4",
+          "locator": "练习2-4",
+          "expectedPoints": [
+            "表格须按记录代号填写 D 为 900 毫米、E 为 1100 毫米，另填平均值。",
+            "两条记录均有效，(900+1100)/2=1000 毫米。"
+          ],
+          "evidence": "measurement-source.txt 第14行，练习2-4 的题干与原资料答案一一对应 D、E 两行，解析给出平均值算式。"
         },
         {
           "sampleId": "i2",
           "sourceId": "s1",
           "locator": "第1页/例1-1",
           "expectedPoints": [
-            "保留完整题设：实物标签为S01，登记表为S10，其他信息相同；题目要求说明处理办法。",
-            "原资料解答的步骤是保留两种代号、标记冲突、回查采集笔记。",
-            "必须保留判断边界：仅凭其他信息相同，不能确定它们属于同一个样本；不能擅自选择一个代号或直接合并。",
-            "这是原资料已给解答的例题，应明确区分原题、原资料解答与可能新增的讲解。"
+            "实物标签写 S01，登记表写 S10，其他信息相同。",
+            "保留两个代号，标记冲突，回查采集笔记。其他信息相同不足以确定是同一个样本。"
           ],
-          "evidence": "实读 staged/digital-textbook-html/tests/fixtures/general-source.txt 第6行的例1-1题设与第7行标明的原资料解答。第7行直接要求保留两种代号并指出其他信息相同不足以判定同一样本。所属s1文件已按来源包核对SHA256。"
+          "evidence": "general-source.txt 第1页第6至7行，例1-1 给出代号不一致的情形，紧接的「原资料解答」明确要求保留和核查。"
+        },
+        {
+          "sampleId": "i3",
+          "sourceId": "s1",
+          "locator": "第1页/练习1",
+          "expectedPoints": [
+            "第（1）问要求列出样本代号、采集日期和观察者三个必要字段。",
+            "第（2）问要求判断能否从相邻样本推断缺失日期并说明理由。按 1.1 的规则应标为缺失，相邻记录无法确认该样本的采集批次。",
+            "原练习没有附答案，作答依据来自正文。"
+          ],
+          "evidence": "general-source.txt 第1页第8行列出两问，第9行明示「练习未提供答案」。第5行说明日期的用途和禁止猜测的规则。"
         },
         {
           "sampleId": "i4",
           "sourceId": "s2",
           "locator": "第1页/同编号案例",
           "expectedPoints": [
-            "保留课堂补充的具体对照：两件物品均标S01，一件采于3月1日，另一件采于4月1日。",
-            "编号需结合记录范围和采集批次辨识，相同编号本身不能证明是同一件物品。",
-            "日期缺失时仍须标为缺失并核查原笔记，不能按排列次序补填。",
-            "按用户资料用途将本例用于解释编号与批次的关系、补充教材主线；不把补充案例当作替代教材字段和冲突处理要求的新规则。"
+            "两件物品编号同为 S01，一件采于3月1日，另一件采于4月1日。",
+            "辨识时要结合记录范围与采集批次，不能仅凭同号认定是同一件。",
+            "缺日期须标为缺失并核查原笔记，不能按排列次序补填。"
           ],
-          "evidence": "实读 staged/digital-textbook-html/tests/fixtures/fusion-supplement.txt 第1行全段，其中依次给出S01的两个日期、结合记录范围与批次辨识的原则，以及缺日期时的处理。对实际原文件计算SHA256为6509128a3e003e76a6c84f2abc5938a13ccb188ed528edff054eb980b3b02fc1，与来源包s2一致；来源包将s2用途限定为explanation。"
+          "evidence": "fusion-supplement.txt 第1页第1行，课堂补充以两件同号、异日采集的物品说明编号的局限，末句规定日期缺失时的处理。"
         },
         {
           "sampleId": "i5",
           "sourceId": "s3",
           "locator": "第1页/旧模板",
           "expectedPoints": [
-            "仅作存档对照，保留旧模板原貌：样本代号空栏和标注可留空的采集日期空栏。",
-            "应明确标示这是旧版模板、仅供对照；旧模板中的日期可留空不能被改造成现行学习要求。",
-            "现行学习要求以教材为准，不能因旧模板取消缺失标注和核查；旧模板所列字段也不能取代教材的必要字段清单。",
-            "不要求把这份对照材料作为新的教学主线或新练习，尤其不能据此鼓励无标注地保留空白。"
+            "旧模板列有样本代号，采集日期注明可留空。",
+            "旧模板只供存档对照。现行要求依据教材，仍须标注缺失和核查。"
           ],
-          "evidence": "实读 staged/digital-textbook-html/tests/fixtures/fusion-reference.txt 第1行：前半明确写出旧模板及采集日期可留空，后半明确说明仅保存旧貌、当前要求见教材且不得取消缺失标注与核查。对实际原文件计算SHA256为2cc4bea9689b44ff05eefafc52b482fd2063093ae745d49d3e4bf7ef5babc6fd，与来源包s3一致；来源包将本样本reviewMode标为reference。"
+          "evidence": "fusion-reference.txt 第1页第1行，旧模板中的「采集日期（可留空）」只描述旧版样式，末句明确其不能取消现行要求。"
         },
         {
           "sampleId": "i6",
           "sourceId": "s4",
           "locator": "2.1与示例记录",
           "expectedPoints": [
-            "计算平均值的前提是对象、单位和测量口径一致，学习顺序应先核对记录、再计算。",
-            "算术平均值为各次有效观测值之和除以有效观测次数；保留公式x̄=(x₁+x₂+…+xₙ)/n。",
-            "n表示有效观测次数，必须是正整数；分子与分母必须使用同一组有效记录。",
-            "缺失值不能擅自记为0，也不能计入有效观测次数；平均值与原数据单位相同。",
-            "保留完整示例：A=800毫米、B=1000毫米、C=1200毫米，三次观测口径一致且均有效；总和3000毫米、n=3、平均值1000毫米。",
-            "应保留原文2.2的总结重点：核对对象、单位和口径，确定有效记录，分子分母对应同组记录，缺失不等于零，结果保留单位。"
+            "对象、单位和测量口径一致时，算术平均值 x̄=(x₁+x₂+…+xₙ)/n，n 是有效观测次数且为正整数。",
+            "缺失值不能擅自填作 0，也不计入有效观测次数。平均值保留原数据的单位。",
+            "A、B、C 依次为 800、1000、1200 毫米，三次观测口径一致且均有效。总和 3000 毫米，除以 3 得 1000 毫米。"
           ],
-          "evidence": "实读 staged/digital-textbook-html/examples/measurement-source.txt 第5—7行（2.1、定义条件、公式和完整示例）以及第8—9行（2.2本节总结）。第6行明确限制n为正整数并区分缺失与零，第9行明确分子分母同组有效记录。对实际原文件计算SHA256为53cd0d8cf05a52fabd928bdf5f90f524175445159a5d95f512fb526cf764ed77，与来源包s4一致。"
+          "evidence": "measurement-source.txt 第5至7行，2.1 第6行给出适用条件、定义、公式及缺失处理，第7行列出 A、B、C 和计算结果。"
+        },
+        {
+          "sampleId": "i7",
+          "sourceId": "s4",
+          "locator": "2.2本节总结",
+          "expectedPoints": [
+            "先核对对象、单位和测量口径，再确定有效记录。",
+            "分子和分母使用同一组有效记录。缺失不等于零，结果应保留单位。"
+          ],
+          "evidence": "measurement-source.txt 第8至9行，2.2「本节总结」按核对、筛选、计算的顺序概括要求，并强调缺失和单位。"
+        },
+        {
+          "sampleId": "i8",
+          "sourceId": "s4",
+          "locator": "练习2-1",
+          "expectedPoints": [
+            "求 800、1000、1200 毫米三次有效观测的平均值。",
+            "(800+1000+1200)/3=1000 毫米。输入框的单位固定为毫米，只填 1000。"
+          ],
+          "evidence": "measurement-source.txt 第11行，练习2-1 标为数值题，原资料答案为 1000，题干另有限定输入单位的说明。"
         },
         {
           "sampleId": "i9",
           "sourceId": "s4",
           "locator": "练习2-2",
           "expectedPoints": [
-            "保留单选题题干：平均值公式中的n表示什么。",
-            "保留三个选项及对应关系：A为有效观测次数，B为最大观测值，C为缺失记录数。",
-            "原资料答案为A，不能只保留字母而遗漏有效观测次数这一含义。",
-            "保留原资料解析：n与分子所加的有效观测值一一对应；说明有效次数和参与求和的有效观测必须匹配。",
-            "这是原文已有答案和解析的题目，应保留作答与对照自评所需的题干、选项、答案和解析，不把答案标作另行推导。"
+            "单选题询问平均值公式中 n 的含义。选项 A 为有效观测次数，B 为最大观测值，C 为缺失记录数。",
+            "选 A。分子中每个有效观测值对应一次计数。"
           ],
-          "evidence": "实读 staged/digital-textbook-html/examples/measurement-source.txt 第12行练习2-2全段，该行明确给出单选题型、完整题干、A/B/C三个选项、原资料答案A及一一对应的解析；第6行提供n定义的原文背景。所属s4文件已按来源包核对SHA256。"
+          "evidence": "measurement-source.txt 第12行，练习2-2 列出三个选项，原资料答案为 A，解析强调与分子相加的各项一一对应。"
         }
       ]
     },
     "records": [
       {
         "sampleId": "i1",
-        "reviewerId": "independent-demo-reviewer-130",
+        "reviewerId": "reader-v2-source-check",
         "contextMode": "fresh-source-first",
-        "planFingerprint": "d808daae304a580978de747c9594fb3c92f3a1713f5702fe5925138d67dc2682",
-        "sampleFingerprint": "de0b8644bd26a5c11ebc6e85983eeb16ad51ebbdefdb251628032d71d9455b0b",
-        "sourceReadFingerprint": "a1e39a6a6a82ee23d1e0d3673ae027bf58d54073073a46bac1f44a801a55cf16",
+        "planFingerprint": "a66ebc5017a5cf6f8a01d5b68668aa2c4a75b97f605cce6c1b19f8c05e1b4843",
+        "sampleFingerprint": "64d8df5ad5ea1d69613fc84ddf9f9e5f611779eb7ffc8866bd22237f0ff884ee",
+        "sourceReadFingerprint": "f9359d5bd466844064d4b363e50658ea63941020a94af7cb5a93020983c23981",
         "result": "pass",
         "checks": {
           "sourceFidelity": "pass",
@@ -1226,16 +1431,50 @@
           "summary": "pass",
           "emphasis": "pass"
         },
-        "evidence": "对读s1实际原文general-source.txt第4—5行、第一阶段i1观察与compare样本i1。sourceFidelity：k1.blocks[0]保留至少三个字段、各字段用途、缺失不得猜测以及冲突解决前不得合并，文字与原文一致；课堂材料在k1.blocks[1]单独以课堂案例引入，未替换教材要求。explanation：mappingLocations.explanationTargets=k1，正文用两个S01的日期差异解释多个字段共同提供核查线索，并保持缺日期时标缺失与回查的要求。summary：映射k-recap的三条列表分别涵盖必要字段、编号与批次、缺失与冲突处理，虽未重复各字段全部用途，但总结未改变主文条件。emphasis：同一k-recap突出字段和冲突处理，课堂案例承担编号辨识补充，符合ch1以教材为主的约定；映射均实际指向包内相应内容。",
+        "evidence": "general-source.txt 第1页第4–5行与 k1 首段一致。样本代号连接实物和记录，日期区分批次，观察者便于核查。缺项须标明，冲突双方保留到回查解决。第二段和 AI 的三步演示用两张 S01 说明如何比较日期、核对批次和回查笔记。术语说明和日期模糊的自测都保留了禁止猜填的条件。k-recap 归纳三字段、同号辨识和冲突处理，主次与教材一致。",
+        "issues": []
+      },
+      {
+        "sampleId": "i10",
+        "reviewerId": "reader-v2-source-check",
+        "contextMode": "fresh-source-first",
+        "planFingerprint": "a66ebc5017a5cf6f8a01d5b68668aa2c4a75b97f605cce6c1b19f8c05e1b4843",
+        "sampleFingerprint": "b8cf18583b0c9039d80705c759967ce65005b906bcc695d570958b700cea838e",
+        "sourceReadFingerprint": "f9359d5bd466844064d4b363e50658ea63941020a94af7cb5a93020983c23981",
+        "result": "pass",
+        "checks": {
+          "sourceFidelity": "pass",
+          "explanation": "pass",
+          "summary": "pass",
+          "emphasis": "pass"
+        },
+        "evidence": "measurement-source.txt 第13行要求写出平均值计算式。q-formula 将上文三次观测展开为800、1000、1200毫米，设置一个公式作答栏。原参考式 (800+1000+1200)÷3=1000 与解析相符，允许等价写法，自评逐项核对有无遗漏、分母3和结果。k-mean-recap 强调有效记录一致与保留单位，支持这三项核对。",
+        "issues": []
+      },
+      {
+        "sampleId": "i11",
+        "reviewerId": "reader-v2-source-check",
+        "contextMode": "fresh-source-first",
+        "planFingerprint": "a66ebc5017a5cf6f8a01d5b68668aa2c4a75b97f605cce6c1b19f8c05e1b4843",
+        "sampleFingerprint": "0cc3bb268d284b1bf79cfc13f6fb40fd1853c199f500a6e524c831b1c47d9e7a",
+        "sourceReadFingerprint": "f9359d5bd466844064d4b363e50658ea63941020a94af7cb5a93020983c23981",
+        "result": "pass",
+        "checks": {
+          "sourceFidelity": "pass",
+          "explanation": "pass",
+          "summary": "pass",
+          "emphasis": "pass"
+        },
+        "evidence": "measurement-source.txt 第14行与 q-table 的两行记录及平均值栏对应。D 和 E 行名固定，数值栏按毫米分别填900和1100，另填平均值1000毫米。原解按 (900+1100)÷2 计算，要求表格和计算一并自评。k-mean-recap 关于同一组有效记录和原单位的重点对应这两项填写要求。",
         "issues": []
       },
       {
         "sampleId": "i2",
-        "reviewerId": "independent-demo-reviewer-130",
+        "reviewerId": "reader-v2-source-check",
         "contextMode": "fresh-source-first",
-        "planFingerprint": "d808daae304a580978de747c9594fb3c92f3a1713f5702fe5925138d67dc2682",
-        "sampleFingerprint": "38406b7127d132e3cc020f6944e4fde2604b1561ba7c20bf9103571fbc01f30f",
-        "sourceReadFingerprint": "a1e39a6a6a82ee23d1e0d3673ae027bf58d54073073a46bac1f44a801a55cf16",
+        "planFingerprint": "a66ebc5017a5cf6f8a01d5b68668aa2c4a75b97f605cce6c1b19f8c05e1b4843",
+        "sampleFingerprint": "59d133afdb21aa8545451844d321bce69a0ade9cd2f5a9e9236419b141a5c276",
+        "sourceReadFingerprint": "f9359d5bd466844064d4b363e50658ea63941020a94af7cb5a93020983c23981",
         "result": "pass",
         "checks": {
           "sourceFidelity": "pass",
@@ -1243,16 +1482,33 @@
           "summary": "pass",
           "emphasis": "pass"
         },
-        "evidence": "对读s1实际原文general-source.txt第6—7行、第一阶段i2观察与compare样本i2。sourceFidelity：ex1.prompt[0]完整保留S01/S10、其他信息相同及说明处理办法的题设；ex1.answer.blocks[0]完整保留原资料解答，且answer.provenance=original、sourceRefs指向原资料解答。explanation：映射ex1的答案既列保留两种代号、标记冲突、回查采集笔记，又说明其他信息相同不足以确定为同一样本，题目采用对照自评与该说明题相符。summary：映射k-recap第三条概括冲突保留双方、核查前不猜测或静默合并，未与原答案相悖。emphasis：k-recap强调冲突处理，ex1答案保留不可凭其他相同信息认定同一样本的关键界限，契合ch1重点；映射目标均存在且内容可核对。",
+        "evidence": "general-source.txt 第1页第6–7行与 ex1 的题干和原解逐字相符。实物为 S01，登记表为 S10，其他信息相同。唯一小问要求说明处理办法，原解保留两种代号、标记冲突并回查笔记，明确其他信息相同仍不足以确认同一性。自评与开放作答相配。k-recap 把保留双方和核查前不合并列为重点。",
+        "issues": []
+      },
+      {
+        "sampleId": "i3",
+        "reviewerId": "reader-v2-source-check",
+        "contextMode": "fresh-source-first",
+        "planFingerprint": "a66ebc5017a5cf6f8a01d5b68668aa2c4a75b97f605cce6c1b19f8c05e1b4843",
+        "sampleFingerprint": "d7f8a30d05ca9b3ed3c103d44259e1ad61ab8c3a16edc3e1c2b4dd14ccb66aec",
+        "sourceReadFingerprint": "f9359d5bd466844064d4b363e50658ea63941020a94af7cb5a93020983c23981",
+        "result": "pass",
+        "checks": {
+          "sourceFidelity": "pass",
+          "explanation": "pass",
+          "summary": "pass",
+          "emphasis": "pass"
+        },
+        "evidence": "general-source.txt 第1页第8–9行的两问在 q1 中分别有作答位置。第一问按第5行列出样本代号、采集日期、观察者。第二问既答不能推断，也解释相邻记录无法证明日期相同，要求标缺并核查。原练习未附解答，补答标明 AI 来源，采用自评。k-recap 同时概括必要字段和缺项处理，覆盖两问。",
         "issues": []
       },
       {
         "sampleId": "i4",
-        "reviewerId": "independent-demo-reviewer-130",
+        "reviewerId": "reader-v2-source-check",
         "contextMode": "fresh-source-first",
-        "planFingerprint": "d808daae304a580978de747c9594fb3c92f3a1713f5702fe5925138d67dc2682",
-        "sampleFingerprint": "784dbf1eacb7bb46779e4ba4df5ad72dad46fb829069a961413d3c7a0b454be4",
-        "sourceReadFingerprint": "a1e39a6a6a82ee23d1e0d3673ae027bf58d54073073a46bac1f44a801a55cf16",
+        "planFingerprint": "a66ebc5017a5cf6f8a01d5b68668aa2c4a75b97f605cce6c1b19f8c05e1b4843",
+        "sampleFingerprint": "dd035c5c14d370cccbb179b1aa83e354680faed60a1d0de9f6f73dcdaa4d5f1b",
+        "sourceReadFingerprint": "f9359d5bd466844064d4b363e50658ea63941020a94af7cb5a93020983c23981",
         "result": "pass",
         "checks": {
           "sourceFidelity": "pass",
@@ -1260,16 +1516,16 @@
           "summary": "pass",
           "emphasis": "pass"
         },
-        "evidence": "对读s2实际原文fusion-supplement.txt第1行、第一阶段i4观察与compare样本i4。sourceFidelity：k1.blocks[1]保留两件S01及3月1日、4月1日的日期差异，保留不能直接认定同物、缺日期需标缺失并回查且不能按次序猜测；k-recap第二条补全记录范围与批次的辨识要求。explanation：映射k1将案例明确标作课堂案例，解释编号相同但范围或批次可能不同，并将多个字段与核查线索联系起来，符合s2仅用于补充解释的用途。summary：映射k-recap第二、三条分别压缩编号辨识、缺失与核查原则，保留原文要点。emphasis：同一总结将该例放在教材字段和冲突处理之间，未取代s1主线，重点仍是多字段核查而非仅记编号；全部指定映射均有对应内容。",
+        "evidence": "fusion-supplement.txt 第1页第1行中的两件物品都标 S01，分别采于3月1日和4月1日。k1 第二段和 AI 演示的引入、术语及三个节点区分记录范围与采集批次，先比日期，再查原始记录。日期模糊的自测要求标为缺失并查笔记，排除按顺序补填。k-recap 突出同号不能直接认定同一件，保留了课堂案例对三字段规则的补充作用。",
         "issues": []
       },
       {
         "sampleId": "i5",
-        "reviewerId": "independent-demo-reviewer-130",
+        "reviewerId": "reader-v2-source-check",
         "contextMode": "fresh-source-first",
-        "planFingerprint": "d808daae304a580978de747c9594fb3c92f3a1713f5702fe5925138d67dc2682",
+        "planFingerprint": "a66ebc5017a5cf6f8a01d5b68668aa2c4a75b97f605cce6c1b19f8c05e1b4843",
         "sampleFingerprint": "7acde57c9aa4e9981c6c07ee48cac31876626082882cbb422d5c74467dee95fd",
-        "sourceReadFingerprint": "a1e39a6a6a82ee23d1e0d3673ae027bf58d54073073a46bac1f44a801a55cf16",
+        "sourceReadFingerprint": "f9359d5bd466844064d4b363e50658ea63941020a94af7cb5a93020983c23981",
         "result": "pass",
         "checks": {
           "sourceFidelity": "pass",
@@ -1277,42 +1533,16 @@
           "summary": "not-applicable",
           "emphasis": "not-applicable"
         },
-        "evidence": "对读s3实际原文fusion-reference.txt第1行、第一阶段i5观察与compare样本i5。sourceFidelity：k-ref.blocks[0]完整保留原文，包括样本代号空栏、采集日期可留空的旧式空栏，以及不能借旧模板取消缺失标注与核查的边界。explanation：mappingLocations.explanationTargets=k-ref，标题旧模板原文对照及正文仅保存旧模板原貌、当前学习要求见教材，明确体现reference用途，不会把旧模板提升为现行学习规则。summary与emphasis的映射为空，与reference模式一致，按要求记not-applicable；未以缺少融合总结为问题。",
+        "evidence": "fusion-reference.txt 第1页第1行与 k-ref 的对照段落一致。旧模板中有样本代号和可留空的采集日期，末句明确教材仍要求标注缺失并核查。该页仅供存档对照，未把留空许可引入课程要求，按参考用途不另评总结和重点。",
         "issues": []
       },
       {
         "sampleId": "i6",
-        "reviewerId": "independent-demo-reviewer-130",
+        "reviewerId": "reader-v2-source-check",
         "contextMode": "fresh-source-first",
-        "planFingerprint": "d808daae304a580978de747c9594fb3c92f3a1713f5702fe5925138d67dc2682",
-        "sampleFingerprint": "615e2d28e92f921b18587d3cbb7bd28c0a3eb80123b02a228cd680cec8daa7d3",
-        "sourceReadFingerprint": "a1e39a6a6a82ee23d1e0d3673ae027bf58d54073073a46bac1f44a801a55cf16",
-        "result": "fail",
-        "checks": {
-          "sourceFidelity": "fail",
-          "explanation": "fail",
-          "summary": "pass",
-          "emphasis": "pass"
-        },
-        "evidence": "对读s4实际原文measurement-source.txt第5—9行、第一阶段i6观察与compare样本i6。sourceFidelity：原文第6行以对象、单位和测量口径一致为前提；k-mean.blocks[0]改为同类对象的测量记录，并只要求先确认单位和测量口径一致。同类对象并不保证对象一致，因此正文放宽了原文给定的计算条件。其余定义、有效次数正整数、缺失不当零且不计次、单位与800/1000/1200毫米示例及3000/3=1000均正确保留。explanation：映射k-mean的公式、表格和例算可相互印证，但首段把同类对象作为计算范围，容易引导学习者将不同对象的记录仅因同类而合并，需与原文条件对齐。summary：映射k-mean-recap的三条依次要求核对对象/单位/口径、分子分母同组有效记录、缺失非零并保留单位，忠实压缩第9行；不单独重述再确定有效记录未改变同组有效记录的要求。emphasis：同一总结仍突出先核对、有效记录一致、缺失和单位，符合ch2重点；所有映射目标存在，但总结的核对对象不能消除正文对对象条件的放宽。",
-        "issues": [
-          {
-            "aspect": "sourceFidelity",
-            "description": "k-mean.blocks[0]将原文measurement-source.txt第6行的对象一致改为同类对象，扩大了原文允许直接合并求平均的范围。应保留对象、单位和测量口径一致的完整前提；这里要求恢复条件含义，并非要求逐字复制。"
-          },
-          {
-            "aspect": "explanation",
-            "description": "k-mean首段的学习步骤仅明确核对单位和测量口径，没有让学习者核实对象一致，可能使不同对象的记录因属于同类就被合并。应在该讲解段直接补回对象一致的核对条件，使正文与原文和k-mean-recap一致。"
-          }
-        ]
-      },
-      {
-        "sampleId": "i9",
-        "reviewerId": "independent-demo-reviewer-130",
-        "contextMode": "fresh-source-first",
-        "planFingerprint": "d808daae304a580978de747c9594fb3c92f3a1713f5702fe5925138d67dc2682",
-        "sampleFingerprint": "5d4864b7f7172845e9af9ac2b5b6b5c19683c8aae862d355d597cc71e7f1393d",
-        "sourceReadFingerprint": "a1e39a6a6a82ee23d1e0d3673ae027bf58d54073073a46bac1f44a801a55cf16",
+        "planFingerprint": "a66ebc5017a5cf6f8a01d5b68668aa2c4a75b97f605cce6c1b19f8c05e1b4843",
+        "sampleFingerprint": "dcc8caa04286efd6b4d39e1a3dd6cee0dbf914a02952ae526d82c0ddc73cadd9",
+        "sourceReadFingerprint": "f9359d5bd466844064d4b363e50658ea63941020a94af7cb5a93020983c23981",
         "result": "pass",
         "checks": {
           "sourceFidelity": "pass",
@@ -1320,16 +1550,16 @@
           "summary": "pass",
           "emphasis": "pass"
         },
-        "evidence": "对读s4实际原文measurement-source.txt第12行及第6、9行背景、第一阶段i9观察与compare样本i9。sourceFidelity：q-count.prompt保留n表示什么的题干；parts[0].fields[0].options依次保留有效观测次数、最大观测值和缺失记录数，a/b/c值与原A/B/C对应；grading.rules[0].expected=a与原答案A一致，answer.provenance=original且来源指向练习2-2原资料答案。explanation：映射q-count的answer.blocks[0]同时写出应选有效观测次数以及它与分子有效观测值一一对应，保留答案含义和原解析，而非仅给字母。summary：映射k-mean-recap第二条明确分子分母同组有效记录，第三条缺失不等于零，与本题n的含义一致。emphasis：题名理解有效次数、原文解析和总结共同突出有效观测与计次相匹配，符合先辨识有效记录的约定；指定映射均存在。本条结论仅评价本题及其所列总结，不替代i6对讲解正文的审查。",
+        "evidence": "measurement-source.txt 第5–7行与 k-mean 的条件、公式、表格相符。对象、单位和口径一致，n 为有效观测次数且为正整数。A、B、C 为800、1000、1200毫米，合计3000毫米，除以3得1000毫米。AI 演示另设空行，三个步骤均排除空行并用乘法验算。自测改为同口径的有效零值，分母增到4，结果750毫米。k-mean-recap 强调缺失与零的区别、分子分母对应及保留单位。",
         "issues": []
       },
       {
-        "sampleId": "i6",
-        "reviewerId": "independent-demo-reviewer-130",
+        "sampleId": "i7",
+        "reviewerId": "reader-v2-source-check",
         "contextMode": "fresh-source-first",
-        "planFingerprint": "d808daae304a580978de747c9594fb3c92f3a1713f5702fe5925138d67dc2682",
-        "sampleFingerprint": "14fa132c0b04cfa6807c60454ad8814f8a8536385a0ce0206f5ec2088537163c",
-        "sourceReadFingerprint": "a1e39a6a6a82ee23d1e0d3673ae027bf58d54073073a46bac1f44a801a55cf16",
+        "planFingerprint": "a66ebc5017a5cf6f8a01d5b68668aa2c4a75b97f605cce6c1b19f8c05e1b4843",
+        "sampleFingerprint": "c41b3e356e71da3cc2a424ef2c05598c85ee9abdfe9cec3ed542d192b9ee899b",
+        "sourceReadFingerprint": "f9359d5bd466844064d4b363e50658ea63941020a94af7cb5a93020983c23981",
         "result": "pass",
         "checks": {
           "sourceFidelity": "pass",
@@ -1337,16 +1567,33 @@
           "summary": "pass",
           "emphasis": "pass"
         },
-        "evidence": "本次只复核compare-after-repair样本i6，重新对读实际measurement-source.txt第5—9行及有效的source-read中i6观察；实际原文SHA256仍为53cd0d8cf05a52fabd928bdf5f90f524175445159a5d95f512fb526cf764ed77。sourceFidelity：新包k-mean.blocks[0]现为先确认对象、单位和测量口径一致，再计算算术平均值，完整恢复原文第6行的三项前提，原先同类对象的放宽已消除；同段保留有效值求和除以有效次数、缺失既不作0也不计次。blocks[1]公式与blocks[2]的n为正整数共同保持定义和范围；blocks[2—4]保留单位、A/B/C为800/1000/1200毫米、和3000毫米、除以3及结果1000毫米，与原文第7行一致。explanation：映射k-mean先核对条件，再用表格与计算式解释平均值，条件、有效计数、示例数据与计算相互一致。summary：映射k-mean-recap的三条分别保留核对对象/单位/口径、分子分母同组有效记录、缺失非零和结果单位，概括原文第9行且不改变条件。emphasis：同一总结仍强调先核对和有效记录，而非只记公式；正文首段与总结现已一致，符合ch2先辨识有效记录与单位再计算的约定。explanationTargets=k-mean、summaryTargets与emphasisTargets=k-mean-recap均有可核对的目标正文。本次结论仅覆盖该新指纹的样本。",
+        "evidence": "measurement-source.txt 第8–9行的2.2节与 k-mean-recap 三条归纳相符。先核对对象、单位、测量口径，再用同一组有效记录求和与计数。最后一条同时说明缺失不等于零和结果沿用原单位。将筛选有效记录纳入分子、分母的对应关系，保留了原节的计算顺序和易错点。",
+        "issues": []
+      },
+      {
+        "sampleId": "i8",
+        "reviewerId": "reader-v2-source-check",
+        "contextMode": "fresh-source-first",
+        "planFingerprint": "a66ebc5017a5cf6f8a01d5b68668aa2c4a75b97f605cce6c1b19f8c05e1b4843",
+        "sampleFingerprint": "2bae91f250404a8fc8911989391e53e131b4a1c98c66aa2b6931c2df6451bb36",
+        "sourceReadFingerprint": "f9359d5bd466844064d4b363e50658ea63941020a94af7cb5a93020983c23981",
+        "result": "pass",
+        "checks": {
+          "sourceFidelity": "pass",
+          "explanation": "pass",
+          "summary": "pass",
+          "emphasis": "pass"
+        },
+        "evidence": "measurement-source.txt 第11行与 q-mean 同为三次有效观测求平均值。数值栏固定毫米，只填数字。原解和重算均为 (800+1000+1200)÷3=1000 毫米，自动核对的目标值为1000、容差为0。k-mean-recap 的有效记录同组计数及单位要求分别对应分母3和输入栏的毫米标识。",
         "issues": []
       },
       {
         "sampleId": "i9",
-        "reviewerId": "independent-demo-reviewer-130",
+        "reviewerId": "reader-v2-source-check",
         "contextMode": "fresh-source-first",
-        "planFingerprint": "d808daae304a580978de747c9594fb3c92f3a1713f5702fe5925138d67dc2682",
-        "sampleFingerprint": "d8c694a06f4763f286e08e8f8f092cd4af7b35279a128583188fcf31856270ff",
-        "sourceReadFingerprint": "a1e39a6a6a82ee23d1e0d3673ae027bf58d54073073a46bac1f44a801a55cf16",
+        "planFingerprint": "a66ebc5017a5cf6f8a01d5b68668aa2c4a75b97f605cce6c1b19f8c05e1b4843",
+        "sampleFingerprint": "f12aa3d9c2040e86077961a841127184d1ef9bd58daceed0cd5312be889250f8",
+        "sourceReadFingerprint": "f9359d5bd466844064d4b363e50658ea63941020a94af7cb5a93020983c23981",
         "result": "pass",
         "checks": {
           "sourceFidelity": "pass",
@@ -1354,7 +1601,7 @@
           "summary": "pass",
           "emphasis": "pass"
         },
-        "evidence": "本次只复核compare-after-repair样本i9，重新对读实际measurement-source.txt第12行及第6、9行背景、source-read中i9观察和新包所列目标。sourceFidelity：q-count.prompt完整保留n表示什么的题干；parts[0].fields[0].options中a/b/c依次是有效观测次数、最大观测值、缺失记录数，对应原A/B/C；grading.rules[0].expected=a与原答案A一致；answer.provenance=original并保留原资料答案来源。explanation：映射q-count的answer.blocks[0]写出应选有效观测次数及其与分子有效观测值一一对应的理由，含义与原解析一致。summary：重新核对映射k-mean-recap，第二条分子与分母使用同一组有效记录直接保留本题核心；其余两条核对对象/单位/口径、缺失非零和原单位与原文第9行相符。emphasis：题名理解有效次数、题目选项、答案解析和总结共同突出有效值与计数匹配，未因关联讲解修正而改变本题概念或答案；新包i6中的关联k-mean首段已恢复对象、单位和测量口径一致，未对n的含义引入新限制或冲突。explanationTargets=q-count、summaryTargets与emphasisTargets=k-mean-recap均存在。本结论仅覆盖新指纹的i9，不延用旧记录的时效状态。",
+        "evidence": "measurement-source.txt 第12行与 q-count 的单选题逐项一致。A 为有效观测次数，B 为最大观测值，C 为缺失记录数。评分值 a 对应原答案 A，解析说明分子中的每项有效观测对应一次计数。k-mean-recap 强调分子分母使用同一组有效记录，直接解释了选择依据。",
         "issues": []
       }
     ]
@@ -1364,10 +1611,10 @@
       "chapterId": "ch1",
       "kind": "offline",
       "result": "pass",
-      "reviewer": "浏览器自动检查 / Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
-      "method": "file:// 断网环境中逐章、逐题打开；1440/390 像素核对章节小节、作答控件、公式、图片及横向布局。",
-      "evidence": "本章实际检查 3 个小节和 2 道题的页面结构与布局。实际输入并刷新恢复仅覆盖题目：q1。共享存储测试不扩展为本章所有题的完整作答验证；截图仅作全局可见范围核查。",
-      "checkedAt": "2026-11-12T10:28:58.727732+00:00",
+      "reviewer": "Playwright 与 Edge",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
+      "evidence": "2.0.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-23T11:19:36+08:00",
       "targetIds": [
         "k1",
         "k-recap",
@@ -1376,98 +1623,26 @@
         "q1"
       ],
       "checks": [
-        "all-routes-layout"
+        "断网打开与远程请求检查",
+        "章节和题目定位",
+        "作答控件、答案隐藏与展开",
+        "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "0305b773546dfadeb445ff4cc2a2c02a0149d07385e8a29f022f1aa286e73ff5",
+      "artifactSHA256": "31d427b34a6ae9e7137bc9b5c070f271c4e405b116a70eb60633131efa434f28",
       "binding": {
         "version": 1,
-        "fingerprint": "2ed4dbacb87b29fe2b1662eb76828ae9cafaed5f39658485f076e3a1a325bab0",
-        "rendererFingerprint": "818a0a6a22f576ce03e6f8c7a6dc016df439a3c987651fd2c7691880637e0174"
-      }
-    },
-    {
-      "chapterId": "ch2",
-      "kind": "offline",
-      "result": "pass",
-      "reviewer": "浏览器自动检查 / Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
-      "method": "file:// 断网环境中逐章、逐题打开；1440/390 像素核对章节小节、作答控件、公式、图片及横向布局。",
-      "evidence": "本章实际检查 2 个小节和 4 道题的页面结构与布局。实际输入并刷新恢复仅覆盖题目：q-count、q-formula、q-table。共享存储测试不扩展为本章所有题的完整作答验证；截图仅作全局可见范围核查。",
-      "checkedAt": "2026-11-12T10:28:58.727732+00:00",
-      "targetIds": [
-        "k-mean",
-        "k-mean-recap",
-        "q-count",
-        "q-formula",
-        "q-mean",
-        "q-table"
-      ],
-      "checks": [
-        "all-routes-layout"
-      ],
-      "artifactSHA256": "0305b773546dfadeb445ff4cc2a2c02a0149d07385e8a29f022f1aa286e73ff5",
-      "binding": {
-        "version": 1,
-        "fingerprint": "e8a66a2e256a7fbd3223b1e08311d58d21e6e0c1c109c9588928cefa9a32ec8d",
-        "rendererFingerprint": "818a0a6a22f576ce03e6f8c7a6dc016df439a3c987651fd2c7691880637e0174"
+        "fingerprint": "863e6f6230acda508432bdf810d20076332d1f6b480e2e5926327a41812a53a8",
+        "rendererFingerprint": "5957d236072b9ea60421630ea955c2a74a9e5a7c3233d285a52f3cc8596e69ce"
       }
     },
     {
       "chapterId": "ch1",
       "kind": "visual",
       "result": "pass",
-      "reviewer": "maintainer-visual-review-130",
-      "method": "Microsoft Edge 157，真实file://断网，1440及390像素页面布局检查；逐张查看两章完整截图。",
-      "evidence": "已检查本章所有学习小节的正文、列表、公式/表格（若有）、来源折叠和章首状态；文字与控件无重叠，公式清楚，未见全页横向溢出。此条仅覆盖章节阅读，不扩展到本章所有题目的作答页面。",
-      "checkedAt": "2026-11-12T10:28:58.730703+00:00",
-      "targetIds": [
-        "k1",
-        "k-recap",
-        "k-ref"
-      ],
-      "checks": [
-        "chapter-reading-desktop-and-narrow",
-        "visible-formula-table-and-text",
-        "chapter-header-hierarchy"
-      ],
-      "artifactSHA256": "0305b773546dfadeb445ff4cc2a2c02a0149d07385e8a29f022f1aa286e73ff5",
-      "binding": {
-        "version": 1,
-        "fingerprint": "2ed4dbacb87b29fe2b1662eb76828ae9cafaed5f39658485f076e3a1a325bab0",
-        "rendererFingerprint": "818a0a6a22f576ce03e6f8c7a6dc016df439a3c987651fd2c7691880637e0174"
-      }
-    },
-    {
-      "chapterId": "ch2",
-      "kind": "visual",
-      "result": "pass",
-      "reviewer": "maintainer-visual-review-130",
-      "method": "Microsoft Edge 157，真实file://断网，1440及390像素页面布局检查；逐张查看两章完整截图。",
-      "evidence": "已检查本章所有学习小节的正文、列表、公式/表格（若有）、来源折叠和章首状态；文字与控件无重叠，公式清楚，未见全页横向溢出。此条仅覆盖章节阅读，不扩展到本章所有题目的作答页面。",
-      "checkedAt": "2026-11-12T10:28:58.731931+00:00",
-      "targetIds": [
-        "k-mean",
-        "k-mean-recap"
-      ],
-      "checks": [
-        "chapter-reading-desktop-and-narrow",
-        "visible-formula-table-and-text",
-        "chapter-header-hierarchy"
-      ],
-      "artifactSHA256": "0305b773546dfadeb445ff4cc2a2c02a0149d07385e8a29f022f1aa286e73ff5",
-      "binding": {
-        "version": 1,
-        "fingerprint": "e8a66a2e256a7fbd3223b1e08311d58d21e6e0c1c109c9588928cefa9a32ec8d",
-        "rendererFingerprint": "818a0a6a22f576ce03e6f8c7a6dc016df439a3c987651fd2c7691880637e0174"
-      }
-    },
-    {
-      "chapterId": "ch1",
-      "kind": "offline",
-      "result": "pass",
-      "reviewer": "浏览器自动检查 / Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
-      "method": "file:// 断网环境中逐章、逐题打开；1440/390 像素核对章节小节、作答控件、公式、图片及横向布局。",
-      "evidence": "本章实际检查 3 个小节和 2 道题的页面结构与布局。实际输入并刷新恢复仅覆盖题目：q1。共享存储测试不扩展为本章所有题的完整作答验证；截图仅作全局可见范围核查。",
-      "checkedAt": "2026-11-12T11:06:43.843975+00:00",
+      "reviewer": "独立截图复核（AI）",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
+      "evidence": "2.0.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-23T11:19:36+08:00",
       "targetIds": [
         "k1",
         "k-recap",
@@ -1476,354 +1651,25 @@
         "q1"
       ],
       "checks": [
-        "all-routes-layout"
+        "正文与图示可读性",
+        "题干、输入区和展开解析",
+        "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "db3b3197ae98988026d0cd1bcabfdc4b0aa33cfa883343da26f4f658a4b90d32",
+      "artifactSHA256": "31d427b34a6ae9e7137bc9b5c070f271c4e405b116a70eb60633131efa434f28",
       "binding": {
         "version": 1,
-        "fingerprint": "91b8d47014c982fae207c6b09fccc6fd73e345615266ffdad3bf35b8bc413d45",
-        "rendererFingerprint": "f938134e4b6691e56f695d96b33dd3dc049bfa1f812ede03d2a772ce805f475c"
+        "fingerprint": "863e6f6230acda508432bdf810d20076332d1f6b480e2e5926327a41812a53a8",
+        "rendererFingerprint": "5957d236072b9ea60421630ea955c2a74a9e5a7c3233d285a52f3cc8596e69ce"
       }
     },
     {
       "chapterId": "ch2",
       "kind": "offline",
       "result": "pass",
-      "reviewer": "浏览器自动检查 / Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
-      "method": "file:// 断网环境中逐章、逐题打开；1440/390 像素核对章节小节、作答控件、公式、图片及横向布局。",
-      "evidence": "本章实际检查 2 个小节和 4 道题的页面结构与布局。实际输入并刷新恢复仅覆盖题目：q-count、q-formula、q-table。共享存储测试不扩展为本章所有题的完整作答验证；截图仅作全局可见范围核查。",
-      "checkedAt": "2026-11-12T11:06:43.843975+00:00",
-      "targetIds": [
-        "k-mean",
-        "k-mean-recap",
-        "q-count",
-        "q-formula",
-        "q-mean",
-        "q-table"
-      ],
-      "checks": [
-        "all-routes-layout"
-      ],
-      "artifactSHA256": "db3b3197ae98988026d0cd1bcabfdc4b0aa33cfa883343da26f4f658a4b90d32",
-      "binding": {
-        "version": 1,
-        "fingerprint": "76f2bffb920f7802ec0d6024bee880152fb11d253e97b0cbebd6141e5eabd27e",
-        "rendererFingerprint": "f938134e4b6691e56f695d96b33dd3dc049bfa1f812ede03d2a772ce805f475c"
-      }
-    },
-    {
-      "chapterId": "ch1",
-      "kind": "visual",
-      "result": "pass",
-      "reviewer": "maintainer-visual-review-140",
-      "method": "Microsoft Edge 157，真实file://断网，1440及390像素页面布局检查；逐张查看两章完整截图。",
-      "evidence": "已检查本章所有学习小节的正文、列表、公式/表格（若有）、来源折叠和章首状态；文字与控件无重叠，公式清楚，未见全页横向溢出。此条仅覆盖章节阅读，不扩展到本章所有题目的作答页面。",
-      "checkedAt": "2026-11-12T11:06:43.850416+00:00",
-      "targetIds": [
-        "k1",
-        "k-recap",
-        "k-ref"
-      ],
-      "checks": [
-        "chapter-reading-desktop-and-narrow",
-        "visible-formula-table-and-text",
-        "chapter-header-hierarchy"
-      ],
-      "artifactSHA256": "db3b3197ae98988026d0cd1bcabfdc4b0aa33cfa883343da26f4f658a4b90d32",
-      "binding": {
-        "version": 1,
-        "fingerprint": "91b8d47014c982fae207c6b09fccc6fd73e345615266ffdad3bf35b8bc413d45",
-        "rendererFingerprint": "f938134e4b6691e56f695d96b33dd3dc049bfa1f812ede03d2a772ce805f475c"
-      }
-    },
-    {
-      "chapterId": "ch2",
-      "kind": "visual",
-      "result": "pass",
-      "reviewer": "maintainer-visual-review-140",
-      "method": "Microsoft Edge 157，真实file://断网，1440及390像素页面布局检查；逐张查看两章完整截图。",
-      "evidence": "已检查本章所有学习小节的正文、列表、公式/表格（若有）、来源折叠和章首状态；文字与控件无重叠，公式清楚，未见全页横向溢出。此条仅覆盖章节阅读，不扩展到本章所有题目的作答页面。",
-      "checkedAt": "2026-11-12T11:06:43.852117+00:00",
-      "targetIds": [
-        "k-mean",
-        "k-mean-recap"
-      ],
-      "checks": [
-        "chapter-reading-desktop-and-narrow",
-        "visible-formula-table-and-text",
-        "chapter-header-hierarchy"
-      ],
-      "artifactSHA256": "db3b3197ae98988026d0cd1bcabfdc4b0aa33cfa883343da26f4f658a4b90d32",
-      "binding": {
-        "version": 1,
-        "fingerprint": "76f2bffb920f7802ec0d6024bee880152fb11d253e97b0cbebd6141e5eabd27e",
-        "rendererFingerprint": "f938134e4b6691e56f695d96b33dd3dc049bfa1f812ede03d2a772ce805f475c"
-      }
-    },
-    {
-      "chapterId": "ch1",
-      "kind": "offline",
-      "result": "pass",
-      "reviewer": "浏览器自动检查 / Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
-      "method": "file:// 断网环境中逐章、逐题打开；1440/390 像素核对章节小节、作答控件、公式、图片及横向布局。",
-      "evidence": "本章实际检查 3 个小节和 2 道题的页面结构与布局。实际输入并刷新恢复仅覆盖题目：q1。共享存储测试不扩展为本章所有题的完整作答验证；截图仅作全局可见范围核查。",
-      "checkedAt": "2026-11-12T11:14:34.257348+00:00",
-      "targetIds": [
-        "k1",
-        "k-recap",
-        "k-ref",
-        "ex1",
-        "q1"
-      ],
-      "checks": [
-        "all-routes-layout"
-      ],
-      "artifactSHA256": "98a76e7d7a4b44af7202d01ceea93c68c07d498ca7ab79d3efd7aa5219e9b536",
-      "binding": {
-        "version": 1,
-        "fingerprint": "91b8d47014c982fae207c6b09fccc6fd73e345615266ffdad3bf35b8bc413d45",
-        "rendererFingerprint": "9f098f77341bace389c3132c7eebda7946ab8710444fbdb46ddfb361a2e8dfb0"
-      }
-    },
-    {
-      "chapterId": "ch2",
-      "kind": "offline",
-      "result": "pass",
-      "reviewer": "浏览器自动检查 / Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
-      "method": "file:// 断网环境中逐章、逐题打开；1440/390 像素核对章节小节、作答控件、公式、图片及横向布局。",
-      "evidence": "本章实际检查 2 个小节和 4 道题的页面结构与布局。实际输入并刷新恢复仅覆盖题目：q-count、q-formula、q-table。共享存储测试不扩展为本章所有题的完整作答验证；截图仅作全局可见范围核查。",
-      "checkedAt": "2026-11-12T11:14:34.257348+00:00",
-      "targetIds": [
-        "k-mean",
-        "k-mean-recap",
-        "q-count",
-        "q-formula",
-        "q-mean",
-        "q-table"
-      ],
-      "checks": [
-        "all-routes-layout"
-      ],
-      "artifactSHA256": "98a76e7d7a4b44af7202d01ceea93c68c07d498ca7ab79d3efd7aa5219e9b536",
-      "binding": {
-        "version": 1,
-        "fingerprint": "76f2bffb920f7802ec0d6024bee880152fb11d253e97b0cbebd6141e5eabd27e",
-        "rendererFingerprint": "9f098f77341bace389c3132c7eebda7946ab8710444fbdb46ddfb361a2e8dfb0"
-      }
-    },
-    {
-      "chapterId": "ch1",
-      "kind": "visual",
-      "result": "pass",
-      "reviewer": "maintainer-visual-review-140-winfix",
-      "method": "Microsoft Edge 157，真实file://断网，1440及390像素页面布局检查；逐张查看两章完整截图。",
-      "evidence": "已检查本章所有学习小节的正文、列表、公式/表格（若有）、来源折叠和章首状态；文字与控件无重叠，公式清楚，未见全页横向溢出。此条仅覆盖章节阅读，不扩展到本章所有题目的作答页面。",
-      "checkedAt": "2026-11-12T11:14:34.260616+00:00",
-      "targetIds": [
-        "k1",
-        "k-recap",
-        "k-ref"
-      ],
-      "checks": [
-        "chapter-reading-desktop-and-narrow",
-        "visible-formula-table-and-text",
-        "chapter-header-hierarchy"
-      ],
-      "artifactSHA256": "98a76e7d7a4b44af7202d01ceea93c68c07d498ca7ab79d3efd7aa5219e9b536",
-      "binding": {
-        "version": 1,
-        "fingerprint": "91b8d47014c982fae207c6b09fccc6fd73e345615266ffdad3bf35b8bc413d45",
-        "rendererFingerprint": "9f098f77341bace389c3132c7eebda7946ab8710444fbdb46ddfb361a2e8dfb0"
-      }
-    },
-    {
-      "chapterId": "ch2",
-      "kind": "visual",
-      "result": "pass",
-      "reviewer": "maintainer-visual-review-140-winfix",
-      "method": "Microsoft Edge 157，真实file://断网，1440及390像素页面布局检查；逐张查看两章完整截图。",
-      "evidence": "已检查本章所有学习小节的正文、列表、公式/表格（若有）、来源折叠和章首状态；文字与控件无重叠，公式清楚，未见全页横向溢出。此条仅覆盖章节阅读，不扩展到本章所有题目的作答页面。",
-      "checkedAt": "2026-11-12T11:14:34.262278+00:00",
-      "targetIds": [
-        "k-mean",
-        "k-mean-recap"
-      ],
-      "checks": [
-        "chapter-reading-desktop-and-narrow",
-        "visible-formula-table-and-text",
-        "chapter-header-hierarchy"
-      ],
-      "artifactSHA256": "98a76e7d7a4b44af7202d01ceea93c68c07d498ca7ab79d3efd7aa5219e9b536",
-      "binding": {
-        "version": 1,
-        "fingerprint": "76f2bffb920f7802ec0d6024bee880152fb11d253e97b0cbebd6141e5eabd27e",
-        "rendererFingerprint": "9f098f77341bace389c3132c7eebda7946ab8710444fbdb46ddfb361a2e8dfb0"
-      }
-    },
-    {
-      "chapterId": "ch1",
-      "kind": "offline",
-      "result": "pass",
-      "reviewer": "maintainer-offline-review-150 / 浏览器自动检查 / Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
-      "method": "file:// 断网环境中逐章、逐题打开；1440/390 像素核对章节小节、作答控件、公式、图片及横向布局。",
-      "evidence": "本章实际检查 3 个小节和 2 道题的页面结构与布局。实际输入并刷新恢复仅覆盖题目：q1。共享存储测试不扩展为本章所有题的完整作答验证；截图仅作全局可见范围核查。",
-      "checkedAt": "2026-11-12T11:23:21.987839+00:00",
-      "targetIds": [
-        "k1",
-        "k-recap",
-        "k-ref",
-        "ex1",
-        "q1"
-      ],
-      "checks": [
-        "all-routes-layout"
-      ],
-      "artifactSHA256": "038121f81796042b604f053805a7d426ca52f47fbe3134d98b2d8639ba65b256",
-      "binding": {
-        "version": 1,
-        "fingerprint": "6e47e73747216f084ce8555b91ca6b8fd28a0d6981a3dfd643a77a72e8fa70f5",
-        "rendererFingerprint": "7a3aedf95245195e03f484a41fd11f8ad651d9112215d59150322fb78df7a0f8"
-      }
-    },
-    {
-      "chapterId": "ch2",
-      "kind": "offline",
-      "result": "pass",
-      "reviewer": "maintainer-offline-review-150 / 浏览器自动检查 / Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36 Edg/157.0.0.0",
-      "method": "file:// 断网环境中逐章、逐题打开；1440/390 像素核对章节小节、作答控件、公式、图片及横向布局。",
-      "evidence": "本章实际检查 2 个小节和 4 道题的页面结构与布局。实际输入并刷新恢复仅覆盖题目：q-count、q-formula、q-table。共享存储测试不扩展为本章所有题的完整作答验证；截图仅作全局可见范围核查。",
-      "checkedAt": "2026-11-12T11:23:21.987839+00:00",
-      "targetIds": [
-        "k-mean",
-        "k-mean-recap",
-        "q-count",
-        "q-formula",
-        "q-mean",
-        "q-table"
-      ],
-      "checks": [
-        "all-routes-layout"
-      ],
-      "artifactSHA256": "038121f81796042b604f053805a7d426ca52f47fbe3134d98b2d8639ba65b256",
-      "binding": {
-        "version": 1,
-        "fingerprint": "f72f2a58010acc62b9915fb585e932b20f60741727eb23662bd2ada2d57faa57",
-        "rendererFingerprint": "7a3aedf95245195e03f484a41fd11f8ad651d9112215d59150322fb78df7a0f8"
-      }
-    },
-    {
-      "chapterId": "ch1",
-      "kind": "visual",
-      "result": "pass",
-      "reviewer": "maintainer-visual-review-150",
-      "checkedAt": "2026-11-12T11:23:21.991956+00:00",
-      "targetIds": [
-        "k1",
-        "k-recap",
-        "k-ref"
-      ],
-      "checks": [
-        "chapter-reading-desktop-and-narrow",
-        "visible-formula-table-and-text",
-        "chapter-header-hierarchy"
-      ],
-      "method": "在真实 file:// 断网示例上，逐张查看 1440 和 390 像素完整章节截图；第二章另外查看学科状态面板的可见视口。",
-      "evidence": "已目视检查本章所列学习小节的正文、列表、公式/表格（若有）、来源折叠与章首层次，未见遮挡或内容横向溢出。仅覆盖章节阅读，不扩展为题目作答页面或全文语义核验。截图校验：[{\"file\":\"demo-quality-preliminary/complete-ch1-1440.png\",\"sha256\":\"6b841e10dc22d000fee1fe4cdca97030ad55e56ec520d1585a20f942bd04ed67\"},{\"file\":\"demo-quality-preliminary/complete-ch1-390.png\",\"sha256\":\"b6e566b4f095363d3b9fb3bb9c47164eb2fd6ea96b90134fc89586d8c7b97c73\"}]",
-      "artifactSHA256": "038121f81796042b604f053805a7d426ca52f47fbe3134d98b2d8639ba65b256",
-      "binding": {
-        "version": 1,
-        "fingerprint": "6e47e73747216f084ce8555b91ca6b8fd28a0d6981a3dfd643a77a72e8fa70f5",
-        "rendererFingerprint": "7a3aedf95245195e03f484a41fd11f8ad651d9112215d59150322fb78df7a0f8"
-      }
-    },
-    {
-      "chapterId": "ch2",
-      "kind": "visual",
-      "result": "pass",
-      "reviewer": "maintainer-visual-review-150",
-      "checkedAt": "2026-11-12T11:23:21.993973+00:00",
-      "targetIds": [
-        "k-mean",
-        "k-mean-recap"
-      ],
-      "checks": [
-        "chapter-reading-desktop-and-narrow",
-        "visible-formula-table-and-text",
-        "chapter-header-hierarchy"
-      ],
-      "method": "在真实 file:// 断网示例上，逐张查看 1440 和 390 像素完整章节截图；第二章另外查看学科状态面板的可见视口。",
-      "evidence": "已目视检查本章所列学习小节的正文、列表、公式/表格（若有）、来源折叠与章首层次，未见遮挡或内容横向溢出。仅覆盖章节阅读，不扩展为题目作答页面或全文语义核验。截图校验：[{\"file\":\"demo-quality-preliminary/complete-ch2-1440.png\",\"sha256\":\"bc031dd0c225b27de6b78c364c74326fc8ee1ac39d4b9d8e17d225501477950a\"},{\"file\":\"demo-quality-preliminary/complete-ch2-390.png\",\"sha256\":\"fbe6cdfc218fe272d5c618931f1520286873e5aea164b5d41b1cd05722e6ce5e\"},{\"file\":\"demo-quality-preliminary/status-ch2-1440.png\",\"sha256\":\"615d989969c7f3e0d697a7443e6897024d7e1d0285a1fcf93d8b6ffab2262e4b\"},{\"file\":\"demo-quality-preliminary/status-ch2-390.png\",\"sha256\":\"94aca9d6436a7275ce2013dfcefae627b739cb6aa7c7a55d62afd32a2a62a272\"}]",
-      "artifactSHA256": "038121f81796042b604f053805a7d426ca52f47fbe3134d98b2d8639ba65b256",
-      "binding": {
-        "version": 1,
-        "fingerprint": "f72f2a58010acc62b9915fb585e932b20f60741727eb23662bd2ada2d57faa57",
-        "rendererFingerprint": "7a3aedf95245195e03f484a41fd11f8ad651d9112215d59150322fb78df7a0f8"
-      }
-    },
-    {
-      "chapterId": "ch1",
-      "kind": "offline",
-      "result": "pass",
-      "reviewer": "Playwright / Edge",
-      "checkedAt": "2026-12-17T20:42:11+08:00",
-      "targetIds": [
-        "k1",
-        "k-recap",
-        "k-ref",
-        "ex1",
-        "q1"
-      ],
-      "checks": [
-        "chapter-sections",
-        "question-fields",
-        "reveal-hidden-answer",
-        "no-remote-requests",
-        "formula-render",
-        "document-overflow"
-      ],
-      "method": "macOS，Edge 159.0.4402.55，以 file:// 断网打开 1.6.1 候选文件，在 1440 和 390 像素宽度下逐页检查章节和题目。",
-      "evidence": "本章所列小节与题页均可打开，存在作答控件，答案初始隐藏且可展开。未发现外部请求、脚本错误、公式渲染报错或整页横向溢出。本项不计入逐题提交。",
-      "artifactSHA256": "7c252cfc383f3acbe0593068a038cd41c82f5cdd66cd395a27eeddab8efd5618",
-      "binding": {
-        "version": 1,
-        "fingerprint": "34069038cebe4d79395fceb37158d9c553210a9e2e8e8c0a0e7180929cefe3fc",
-        "rendererFingerprint": "3f7e58378d29b349b89b55dc6716b0478316aa20b4b6c7d345fb122bdc01bfe0"
-      }
-    },
-    {
-      "chapterId": "ch1",
-      "kind": "visual",
-      "result": "pass",
-      "reviewer": "AI 截图复核",
-      "checkedAt": "2026-12-17T20:42:11+08:00",
-      "targetIds": [
-        "k1",
-        "k-recap",
-        "k-ref",
-        "ex1",
-        "q1"
-      ],
-      "checks": [
-        "chapter-reading",
-        "question-and-answer",
-        "text-and-layout",
-        "answer-attribution"
-      ],
-      "method": "macOS，Edge 159.0.4402.55，以 file:// 断网打开 1.6.1 候选文件，在 1440 和 390 像素宽度下逐张查看整页截图。",
-      "evidence": "核对本章正文、题干、输入区、展开的主答案及来源标记，所见文字、公式与表格可读。未发现遮挡或裁切。范围不含折叠详情与动态交互。",
-      "artifactSHA256": "7c252cfc383f3acbe0593068a038cd41c82f5cdd66cd395a27eeddab8efd5618",
-      "binding": {
-        "version": 1,
-        "fingerprint": "34069038cebe4d79395fceb37158d9c553210a9e2e8e8c0a0e7180929cefe3fc",
-        "rendererFingerprint": "3f7e58378d29b349b89b55dc6716b0478316aa20b4b6c7d345fb122bdc01bfe0"
-      }
-    },
-    {
-      "chapterId": "ch2",
-      "kind": "offline",
-      "result": "pass",
-      "reviewer": "Playwright / Edge",
-      "checkedAt": "2026-12-17T20:42:11+08:00",
+      "reviewer": "Playwright 与 Edge",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
+      "evidence": "2.0.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-23T11:19:36+08:00",
       "targetIds": [
         "k-mean",
         "k-mean-recap",
@@ -1833,28 +1679,26 @@
         "q-table"
       ],
       "checks": [
-        "chapter-sections",
-        "question-fields",
-        "reveal-hidden-answer",
-        "no-remote-requests",
-        "formula-render",
-        "document-overflow"
+        "断网打开与远程请求检查",
+        "章节和题目定位",
+        "作答控件、答案隐藏与展开",
+        "公式错误与页面横向溢出"
       ],
-      "method": "macOS，Edge 159.0.4402.55，以 file:// 断网打开 1.6.1 候选文件，在 1440 和 390 像素宽度下逐页检查章节和题目。",
-      "evidence": "本章所列小节与题页均可打开，存在作答控件，答案初始隐藏且可展开。未发现外部请求、脚本错误、公式渲染报错或整页横向溢出。本项不计入逐题提交。",
-      "artifactSHA256": "7c252cfc383f3acbe0593068a038cd41c82f5cdd66cd395a27eeddab8efd5618",
+      "artifactSHA256": "31d427b34a6ae9e7137bc9b5c070f271c4e405b116a70eb60633131efa434f28",
       "binding": {
         "version": 1,
-        "fingerprint": "9b4da4647c638c2f9fe610d66462769e694db2b868e6e1b340781a4ba21af641",
-        "rendererFingerprint": "3f7e58378d29b349b89b55dc6716b0478316aa20b4b6c7d345fb122bdc01bfe0"
+        "fingerprint": "b1d5dfd3a62ec24d11aef303e2322f74fd1025e5c7712b03f6f174e4b1b0967a",
+        "rendererFingerprint": "5957d236072b9ea60421630ea955c2a74a9e5a7c3233d285a52f3cc8596e69ce"
       }
     },
     {
       "chapterId": "ch2",
       "kind": "visual",
       "result": "pass",
-      "reviewer": "AI 截图复核",
-      "checkedAt": "2026-12-17T20:42:11+08:00",
+      "reviewer": "独立截图复核（AI）",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
+      "evidence": "2.0.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-23T11:19:36+08:00",
       "targetIds": [
         "k-mean",
         "k-mean-recap",
@@ -1864,42 +1708,16 @@
         "q-table"
       ],
       "checks": [
-        "chapter-reading",
-        "question-and-answer",
-        "text-and-layout",
-        "answer-attribution"
+        "正文与图示可读性",
+        "题干、输入区和展开解析",
+        "数字换行、遮挡与截断"
       ],
-      "method": "macOS，Edge 159.0.4402.55，以 file:// 断网打开 1.6.1 候选文件，在 1440 和 390 像素宽度下逐张查看整页截图。",
-      "evidence": "核对本章正文、题干、输入区、展开的主答案及来源标记，所见文字、公式与表格可读。未发现遮挡或裁切。范围不含折叠详情与动态交互。",
-      "artifactSHA256": "7c252cfc383f3acbe0593068a038cd41c82f5cdd66cd395a27eeddab8efd5618",
+      "artifactSHA256": "31d427b34a6ae9e7137bc9b5c070f271c4e405b116a70eb60633131efa434f28",
       "binding": {
         "version": 1,
-        "fingerprint": "9b4da4647c638c2f9fe610d66462769e694db2b868e6e1b340781a4ba21af641",
-        "rendererFingerprint": "3f7e58378d29b349b89b55dc6716b0478316aa20b4b6c7d345fb122bdc01bfe0"
+        "fingerprint": "b1d5dfd3a62ec24d11aef303e2322f74fd1025e5c7712b03f6f174e4b1b0967a",
+        "rendererFingerprint": "5957d236072b9ea60421630ea955c2a74a9e5a7c3233d285a52f3cc8596e69ce"
       }
-    }
-  ],
-  "disciplineChecks": [
-    {
-      "id": "measurement-sum",
-      "kind": "table_sum",
-      "description": "核对原文所列800、1000、1200毫米合计3000毫米。",
-      "target": {
-        "targetId": "k-mean",
-        "area": "blocks",
-        "blockPath": [
-          3
-        ]
-      },
-      "axis": "column",
-      "index": 1,
-      "indices": [
-        0,
-        1,
-        2
-      ],
-      "expected": "3000",
-      "tolerance": "0"
     }
   ]
 }

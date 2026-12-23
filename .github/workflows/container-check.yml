@@ -44,7 +44,7 @@ jobs:
             "$CHECK_IMAGE" python -m unittest discover -s skill/tests -p 'test_*.py' -v \
             2>&1 | tee container-logs/skill-tests.log
 
-      - name: Exercise preparation and review through HTTP and offline Chromium
+      - name: Exercise all three learning tasks through HTTP and offline Chromium
         run: |
           docker run --rm --network none --shm-size=256m \
             --mount "type=bind,source=$PWD/tests,target=/app/tests,readonly" \
@@ -55,6 +55,10 @@ jobs:
             --mount "source=$DATA_VOLUME,target=/data" \
             "$CHECK_IMAGE" node skill/tests/preparation-ui.cjs /data/learning-flows/exam-prep.html /data/preparation-ui \
             2>&1 | tee container-logs/preparation-ui.log
+          docker run --rm --network none --shm-size=256m \
+            --mount "source=$DATA_VOLUME,target=/data" \
+            "$CHECK_IMAGE" node skill/tests/preparation-ui.cjs /data/learning-flows/targeted-review.html /data/review-ui \
+            2>&1 | tee container-logs/review-ui.log
 
       - name: Check persistent storage as the image user
         run: |

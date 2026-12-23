@@ -4,6 +4,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
+def _teaching_checks(chapter):
+    if any('teaching' in section for section in chapter['sections']):
+        return [f"interactive-{chapter['id']}-{width}" for width in (1440, 390)]
+    return []
+
+
+def missing_teaching_checks(course, report):
+    """Only the pinned browser run can confirm a configured interaction."""
+    passed = {row.get('name') for row in report.get('checks', []) if row.get('status') == 'pass'}
+    return [name for chapter in course['chapters'] for name in _teaching_checks(chapter)
+            if name not in passed]
+
+
 def browser_chapter_records(pipeline, course, inventory, report, html_path):
     """Shared storage tests and unscoped screenshots do not certify each chapter."""
     if report.get('status') != 'pass':
@@ -32,10 +45,14 @@ def browser_chapter_records(pipeline, course, inventory, report, html_path):
         selected[name] = set(ids)
     if not selected['exercisedQuestions'] <= selected['questions']:
         raise ValueError('作答检查范围没有对应已打开题目。')
+    missing = set(missing_teaching_checks(course, report))
     at = datetime.now(timezone.utc).isoformat()
     rows = []
     for chapter_id, chapter in chapters.items():
         section_ids = [s['id'] for s in chapter['sections']] if chapter_id in selected['chapters'] else []
+        interactive = _teaching_checks(chapter) if section_ids else []
+        if missing.intersection(interactive):
+            raise ValueError('本章未完成宽窄屏讲解交互检查，无法记录通过。')
         question_ids = sorted(qid for qid in selected['questions']
                               if chapter_id in questions[qid]['chapterIds'])
         targets = section_ids + question_ids
@@ -50,7 +67,7 @@ def browser_chapter_records(pipeline, course, inventory, report, html_path):
                          + ' 道题的页面结构与布局。实际输入并刷新恢复仅覆盖题目：'
                          + ('、'.join(exercised) if exercised else '无')
                          + '。共享存储测试不扩展为本章所有题的完整作答验证；截图仅作全局可见范围核查。'),
-            'checkedAt': at, 'targetIds': targets, 'checks': ['all-routes-layout'],
+            'checkedAt': at, 'targetIds': targets, 'checks': ['all-routes-layout', *interactive],
             'artifactSHA256': digest,
             'binding': pipeline.chapter_binding(course, inventory, chapter_id),
         })

@@ -22,7 +22,8 @@ from portal.config import Config
 from portal.runner import Converter
 from portal.server import create_app
 from portal.__main__ import ThreadedServer
-from test_learning_conversion import LearningModel, review_inputs
+from test_learning_conversion import review_inputs
+from test_teaching import TeachingModel
 
 
 class QuietHandler(WSGIRequestHandler):
@@ -39,6 +40,9 @@ def main():
         inputs = Path(temp)
         _, _, review = review_inputs(inputs)
         raw = (ROOT / "skill/tests/fixtures/general-source.txt").read_bytes()
+        textbook = {"learningTask": "textbook", "files": [
+            {"name": "synthetic-textbook.txt", "role": "textbook", "primary": True,
+             "usage": "primary", "data": base64.b64encode(raw).decode()}]}
         exam = {"learningTask": "exam-prep", "files": [
             {"name": "synthetic-question-bank.txt", "role": "question_bank", "primary": True,
              "usage": "primary", "data": base64.b64encode(raw).decode()}]}
@@ -49,7 +53,7 @@ def main():
         config = replace(Config(), data_dir=destination / "jobs", min_free_bytes=0,
                          api_key="synthetic-not-a-key", model="explicit-test-double",
                          public_origin="http://127.0.0.1:8027", browser_timeout=240)
-        app = create_app(config, converter_factory=lambda cfg: Converter(cfg, LearningModel))
+        app = create_app(config, converter_factory=lambda cfg: Converter(cfg, TeachingModel))
         with make_server("127.0.0.1", 8027, app, server_class=ThreadedServer,
                          handler_class=QuietHandler) as server:
             base = "http://127.0.0.1:" + str(server.server_port)
@@ -66,7 +70,8 @@ def main():
                     headers=headers), timeout=30) as response:
                     return response.read()
             try:
-                for payload in (exam, review):
+                lock = json.loads((ROOT / "skill-lock.json").read_text(encoding="utf-8"))
+                for payload in (textbook, exam, review):
                     payload.update(title="合成流程检查", mode="auto", scope="", learner="零基础",
                                    studyDays=1, minutesPerDay=10, consent=True, consentProvider="openai")
                     created = json.loads(request("/api/jobs", payload))
@@ -82,17 +87,26 @@ def main():
                         time.sleep(0.5)
                     assert job["status"] == "ready", job
                     assert job["downloadAvailable"]
-                    assert any(c["status"] == "warning" for c in job["checks"]), job["checks"]
+                    assert job["learningTask"] == payload["learningTask"]
+                    if payload["learningTask"] != "textbook":
+                        assert any(c["status"] == "warning" for c in job["checks"]), job["checks"]
                     html = request(path + "/download", token=created["token"])
                     match = re.search(rb'<script id="course-data"[^>]*>(.*?)</script>', html, re.S)
                     assert match, 'Missing course data'
-                    chapters = json.loads(match.group(1))['validation']['chapterStatus']['chapters']
+                    course = json.loads(match.group(1))
+                    assert course["generator"]["skillVersion"] == lock["version"]
+                    assert course["generator"]["skillFingerprint"] == lock["fingerprint"]
+                    guides = [s["teaching"] for ch in course["chapters"] for s in ch["sections"] if s.get("teaching")]
+                    assert any(g["origin"] == "ai" and g["story"]["kind"] == "chain"
+                               and g["terms"] and g["check"] for g in guides), "Missing interactive guide"
+                    chapters = course['validation']['chapterStatus']['chapters']
                     assert chapters and all(c['availability']['status'] == 'ready' for c in chapters), [
                         c['availability'] for c in chapters]
                     artifact = destination / (payload["learningTask"] + ".html")
                     artifact.write_bytes(html)
                     summary["tasks"].append({"learningTask": payload["learningTask"],
                         "status": job["status"], "readyChapters": len(chapters),
+                        "teachingSections": len(guides), "skillVersion": lock["version"],
                         "checks": job["checks"], "artifact": artifact.name,
                         "sha256": hashlib.sha256(html).hexdigest()})
                     (destination / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2))
