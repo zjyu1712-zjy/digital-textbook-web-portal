@@ -178,13 +178,20 @@ def run_acceptance(skill, previous, workspace, expected_system=None):
               skill/'tests/fixtures/preparation-inventory.json', prep_html)
         reading_report = evidence / 'reading/report.json'
         reading_args = [node, skill/'tests/reading-ui.cjs', demo_html, prep_html, reading_report.parent]
-        if report['previousSkillVersion']=='1.6.1':
+        if report['previousSkillVersion'] in ('1.6.1','2.0.0'):
             old_prep = output / '上版备考.html'
             build('build-previous-prep',previous,previous/'tests/fixtures/preparation.json',
                   previous/'tests/fixtures/preparation-inventory.json',old_prep)
             reading_args.append(old_prep)
         command('reading',reading_args)
         checked_report(reading_report)
+
+        subject_html = output / '学科实验.html'
+        build('build-subjects', skill, skill/'examples/subjects-course.json',
+              skill/'examples/subjects-inventory.json', subject_html)
+        experiments = evidence / 'experiments/report.json'
+        command('experiments', [node, skill/'tests/experiments-ui.cjs', subject_html, experiments.parent])
+        checked_report(experiments)
 
         partial_dir = inputs / 'partial-fixture'
         command('build-partial', [sys.executable, skill / 'tests/make_partial.py', partial_dir])

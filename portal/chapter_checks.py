@@ -5,16 +5,33 @@ from pathlib import Path
 
 
 def _teaching_checks(chapter):
-    if any('teaching' in section for section in chapter['sections']):
-        return [f"interactive-{chapter['id']}-{width}" for width in (1440, 390)]
-    return []
+    sections = [s for s in chapter['sections'] if 'teaching' in s]
+    if not sections:
+        return []
+    names = [f"interactive-{chapter['id']}"]
+    names.extend(f"experiment-{s['id']}" for s in sections if 'experiment' in s['teaching'])
+    return [f'{name}-{width}' for name in names for width in (1440, 390)]
 
 
-def missing_teaching_checks(course, report):
+def _matches_file(report, path):
+    return (report.get('sha256') == hashlib.sha256(path.read_bytes()).hexdigest()
+            and report.get('file') == str(path) and report.get('opening') == 'file://'
+            and report.get('browser'))
+
+
+def missing_teaching_checks(course, report, html_path=None):
     """Only the pinned browser run can confirm a configured interaction."""
     passed = {row.get('name') for row in report.get('checks', []) if row.get('status') == 'pass'}
-    return [name for chapter in course['chapters'] for name in _teaching_checks(chapter)
-            if name not in passed]
+    required = {ch['id']: _teaching_checks(ch) for ch in course['chapters']}
+    if html_path is not None and any(required.values()):
+        # A valid preliminary check cannot attest to different final bytes.
+        if not _matches_file(report, Path(html_path).resolve()) or 'all-routes-layout' not in passed:
+            return ['当前离线文件的页面检查']
+        scope = report.get('scope')
+        chapters = scope.get('chapters') if isinstance(scope, dict) else None
+        if not isinstance(chapters, list) or any(names and cid not in chapters for cid, names in required.items()):
+            return ['讲解所在章节的检查范围']
+    return [name for names in required.values() for name in names if name not in passed]
 
 
 def browser_chapter_records(pipeline, course, inventory, report, html_path):
@@ -29,9 +46,7 @@ def browser_chapter_records(pipeline, course, inventory, report, html_path):
                for c in checks if isinstance(c, dict)):
         return []
     path = Path(html_path).resolve()
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    if (report.get('sha256') != digest or report.get('file') != str(path)
-            or report.get('opening') != 'file://' or not report.get('browser')):
+    if not _matches_file(report, path):
         raise ValueError('章级检查报告与实际离线文件不匹配。')
     chapters = {c['id']: c for c in course['chapters']}
     questions = {q['id']: q for q in course['questions']}
@@ -68,7 +83,7 @@ def browser_chapter_records(pipeline, course, inventory, report, html_path):
                          + ('、'.join(exercised) if exercised else '无')
                          + '。共享存储测试不扩展为本章所有题的完整作答验证；截图仅作全局可见范围核查。'),
             'checkedAt': at, 'targetIds': targets, 'checks': ['all-routes-layout', *interactive],
-            'artifactSHA256': digest,
+            'artifactSHA256': report['sha256'],
             'binding': pipeline.chapter_binding(course, inventory, chapter_id),
         })
     return rows

@@ -1,8 +1,8 @@
 ---
 name: digital-textbook-html
-description: "Use when making or improving offline learning HTML from textbooks, course materials, competition or exam outlines, question banks, sample papers, or learning records. 适用于数字教材、离线图解、分步推导、比赛备考、题库全覆盖与错题/不懂题专题复习；不用于普通单题问答或普通网页修改。"
+description: "Use when making or improving offline learning HTML from textbooks, course materials, competition or exam outlines, question banks, sample papers, or learning records. 适用于数字教材、学科交互演示、离线图解、分步推导、比赛备考、题库全覆盖与错题/不懂题专题复习；不用于普通单题问答或普通网页修改。"
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   runtime: "Python 3.9+; Node.js for formula checks; Node.js 20+, Playwright and Chromium for browser verification."
 ---
 
@@ -34,9 +34,11 @@ metadata:
 
 这些是学习任务，不替换 `organization.mode` 的教材/课件/提纲/组合资料主次。备考和专题通过可选 `preparation` 配置启用公共组件；没有配置时保持原教材界面。已确认的基础、设备、全覆盖要求、时间预算和资料用途直接沿用，不重复问。备考没有教材时，从实际提纲和题目重建必要知识主线，并标明自编讲解。
 
-## 2.0 阅读与图解
+## 2.1 阅读与图解
 
 新建或改版时先读 [讲解与视觉规则](references/reading.md)。沿用原目录与完整讲解，在关键小节通过 `section.teaching` 设置问题、具体情境、可按需打开的术语和思考提示。先引导观察，再说明原理、条件、推导和易错处，最后连接原例题与练习。数值变化可选 [离线模型](references/labs.md)，逻辑或运算可选 [关系图与分步推导](references/story.md)。按原资料选择，不能改动数值来迁就组件。AI 辅助与原文分标，主正文始终保留。没有合适图解的小节仍须清楚分段和排版。
+
+遇到适合对照或改变条件的难点，按[学科演示选型与参数](references/experiments.md)选择 `teaching.experiment`。矩阵和样本见[定量图解](references/quant.md)，分录和论证见[业务与材料](references/contexts.md)，投资乘数按两部门假设核对。从材料中选择可验证的情境，让读者先预测、动手比较、解释差异，再尝试一道独立的题。缺少依据时保留原图和完整讲解。不要为套用演示补造样本、凭证或章节。
 
 构建后逐节查看 `reading.sections` 的排版提示，桌面与窄屏检查完整学习路径和图文一致性。教学辅助不能填补缺页、充当原题或代表作答。升级时复用稳定 ID，重新核查受影响的审校和视觉证据。
 

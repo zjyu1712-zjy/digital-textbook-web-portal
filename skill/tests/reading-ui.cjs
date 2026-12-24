@@ -5,7 +5,7 @@ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const [book,prep,out,old]=process.argv.slice(2).map(f=>path.resolve(f));
-if(!out)throw Error('Usage: node tests/reading-ui.cjs demo-general.html demo-preparation.html output-directory [old-demo-preparation-1.6.1.html]');
+if(!out)throw Error('Usage: node tests/reading-ui.cjs demo-general.html demo-preparation.html output-directory [old-demo-preparation.html]');
 fs.mkdirSync(out,{recursive:true});
 const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const report={status:'unverified',opening:'file://',offline:true,checks:[],errors:[],remoteRequests:[],screenshots:[],
@@ -195,7 +195,8 @@ async function migration(){
  const entry=path.join(scratch,'upgrade.html');
  fs.copyFileSync(old,entry);
  let p=await open(entry,1280,'upgrade');
- assert.equal(await p.evaluate(()=>DTH.course.version),'1.6.1');
+ const previous=await p.evaluate(()=>DTH.course.version);
+ assert.ok(['1.6.1','2.0.0'].includes(previous));
  await go(p,'question/q1');await p.locator('#answer-form input[type=radio]').first().check();
  await p.click('#answer-form button[type=submit]');
  await p.waitForFunction(()=>document.querySelector('#question-status').textContent.startsWith('已提交'));
@@ -207,18 +208,18 @@ async function migration(){
  const keys=await identity();
  await context.close();context=null;
  fs.copyFileSync(prep,entry);p=await open(entry,1280,'upgrade');
- assert.match(await p.evaluate(()=>DTH.course.version),/^2\./);
+ assert.equal(await p.evaluate(()=>DTH.course.version),'2.1.0');
  assert.deepEqual(await identity(),keys);assert.deepEqual(await records(p),before);
  assert.equal(await p.evaluate(()=>location.hash),'#question/q2');
  assert.ok(await p.locator('#answer-form input[type=radio]').nth(1).isChecked());
  assert.equal(await p.getAttribute('[data-prep-state="unclear"]','aria-pressed'),'true');
  assert.equal(await p.innerText('#answer-slot'),'');
  await go(p,'history/q1');assert.ok(await p.locator('.history-card').count()>0);
- pass('1.6.1-same-file-reopen-keeps-position-draft-reading-event-and-submission');
+ pass(previous+'-same-file-reopen-keeps-position-draft-reading-event-and-submission');
 }
 (async()=>{try{
  for(const width of [1440,390]){await bookFlow(width);await prepFlow(width)}
- if(old)await migration();else report.migration='unverified: 1.6.1 prep HTML not supplied';
+ if(old)await migration();else report.migration='unverified: previous prep HTML not supplied';
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.remoteRequests,[]);
  pass('file-offline-no-page-errors-or-remote-requests');report.status='pass';
 }catch(e){report.status='fail';report.error=e.stack;process.exitCode=1}

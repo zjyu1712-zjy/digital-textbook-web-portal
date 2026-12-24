@@ -60,6 +60,18 @@ jobs:
             "$CHECK_IMAGE" node skill/tests/preparation-ui.cjs /data/learning-flows/targeted-review.html /data/review-ui \
             2>&1 | tee container-logs/review-ui.log
 
+      - name: Verify five subject experiments in the downloaded HTML
+        run: |
+          docker run --rm --network none --shm-size=256m \
+            --mount "type=bind,source=$PWD/tests,target=/app/tests,readonly" \
+            --mount "source=$DATA_VOLUME,target=/data" \
+            "$CHECK_IMAGE" python tests/run_subject_browser.py /data/subject-flow \
+            2>&1 | tee container-logs/subject-flow.log
+          docker run --rm --network none --shm-size=256m \
+            --mount "source=$DATA_VOLUME,target=/data" \
+            "$CHECK_IMAGE" node skill/tests/experiments-ui.cjs /data/subject-flow/subjects.html /data/subject-interactions \
+            2>&1 | tee container-logs/subject-interactions.log
+
       - name: Check persistent storage as the image user
         run: |
           docker run --rm --network none --shm-size=256m \

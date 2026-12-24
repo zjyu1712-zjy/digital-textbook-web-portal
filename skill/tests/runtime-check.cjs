@@ -148,6 +148,29 @@ async function main() {
           assert.equal(await el.locator('.big-idea').textContent(),s.teaching.question);
           assert.ok(await el.locator('.lesson-body').isVisible(),s.id+' 正文不可见');
           const t=s.teaching;
+          if(t.experiment){
+            const box=el.locator('.experiment'), ctl=box.locator('.xp-control');
+            assert.equal(await box.getAttribute('data-kind'),t.experiment.kind);
+            const start=await box.innerText(), first=ctl.first();
+            const range=await first.getAttribute('type')==='range';
+            const initial=range?await first.inputValue():null;
+            if(range){
+              await first.press(initial===await first.getAttribute('min')?'End':'Home');
+              assert.notEqual(await first.inputValue(),initial);
+              assert.notEqual(await box.innerText(),start);
+            }else{
+              await ctl.nth(1).press('Enter');
+              assert.equal(await ctl.nth(1).getAttribute('aria-pressed'),'true');
+              assert.equal(await first.getAttribute('aria-pressed'),'false');
+            }
+            assert.ok((await box.locator('.xp-output').innerText()).trim());
+            await layout(page,'experiment '+s.id+' '+width);
+            await box.locator('.xp-reset').click();
+            if(range)assert.equal(await first.inputValue(),initial);
+            else assert.equal(await first.getAttribute('aria-pressed'),'true');
+            assert.equal(await box.innerText(),start);
+            pass('experiment-'+s.id+'-'+width);
+          }
           if(t.lab){
             const slider=el.locator('.lab-slider');
             const initial=await slider.inputValue();

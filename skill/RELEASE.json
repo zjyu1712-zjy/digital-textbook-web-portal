@@ -1,18 +1,19 @@
 {
   "name": "digital-textbook-html",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "contentSchemaVersion": 2,
   "backupFormatVersion": 1,
-  "personalPreferencesVersion": 3,
+  "personalPreferencesVersion": 4,
   "privateCourseMaterialsIncluded": false,
   "changes": [
-    "Readable chapters and preparation units with consistent text hierarchy, accessible navigation and adjustable body size.",
-    "Optional source-bound teaching supplements, interactive terms, guided derivations, relation diagrams and reflection prompts.",
-    "Typed offline percentage, weighted-mean and market diagrams with numeric guardrails and keyboard controls.",
-    "Preserve source body, content schema, question IDs, backups and learning records. Include per-course interaction checks and offline migration tests."
+    "Five optional offline experiments for determinants, single observations, posting scenarios, material analysis and investment multipliers.",
+    "Validate typed input at build time and load only the modules used in the course. Treat template placeholders in materials as text.",
+    "Keep all source content, grading, backups and progress independent of simulation state.",
+    "Include five original mini-lessons and regression tests for keyboard use, small screens, answers and migration."
   ],
   "supportedContentSchemaVersions": [
     1,
     2
-  ]
+  ],
+  "publishedVersion": "2.1.0"
 }

@@ -1,0 +1,92 @@
+{
+  "source": "subjects-source.txt，每节含一个讲解和一道独立练习。",
+  "items": [
+    {
+      "id": "item-s-math",
+      "sourceId": "src",
+      "locator": "第 1 节 · 讲解",
+      "kind": "lesson",
+      "expectedParts": []
+    },
+    {
+      "id": "item-q-math",
+      "sourceId": "src",
+      "locator": "第 1 节 · 练习",
+      "kind": "exercise",
+      "expectedParts": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "item-s-accounting",
+      "sourceId": "src",
+      "locator": "第 2 节 · 讲解",
+      "kind": "lesson",
+      "expectedParts": []
+    },
+    {
+      "id": "item-q-accounting",
+      "sourceId": "src",
+      "locator": "第 2 节 · 练习",
+      "kind": "exercise",
+      "expectedParts": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "item-s-theory",
+      "sourceId": "src",
+      "locator": "第 3 节 · 讲解",
+      "kind": "lesson",
+      "expectedParts": []
+    },
+    {
+      "id": "item-q-theory",
+      "sourceId": "src",
+      "locator": "第 3 节 · 练习",
+      "kind": "exercise",
+      "expectedParts": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "item-s-models",
+      "sourceId": "src",
+      "locator": "第 4 节 · 讲解",
+      "kind": "lesson",
+      "expectedParts": []
+    },
+    {
+      "id": "item-q-models",
+      "sourceId": "src",
+      "locator": "第 4 节 · 练习",
+      "kind": "exercise",
+      "expectedParts": [
+        "a",
+        "b",
+        "c"
+      ]
+    },
+    {
+      "id": "item-s-statistics",
+      "sourceId": "src",
+      "locator": "第 5 节 · 讲解",
+      "kind": "lesson",
+      "expectedParts": []
+    },
+    {
+      "id": "item-q-statistics",
+      "sourceId": "src",
+      "locator": "第 5 节 · 练习",
+      "kind": "exercise",
+      "expectedParts": [
+        "a",
+        "b"
+      ]
+    }
+  ]
+}

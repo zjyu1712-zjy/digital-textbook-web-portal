@@ -27,6 +27,7 @@ evidence:string,issues:[{aspect:"sourceFidelity|explanation|summary|emphasis",de
 逐项检查原文忠实性、实质讲解、知识点总结及重点是否遵从用户约定。总结和重点可融合在正文，
 不要求固定版式；必须说明在哪里、如何体现，不能仅以文件已附上或映射数量判通过。
 遇到 teaching 时核查来源标记、推理与图文一致性。即使有交互，原文条件与完整解答仍需独立核对。
+遇到 experiment 时，按原始数据复算演示并辨别假设变化。涉及材料论证时逐段比较原句与推理边界。
 reviewMode=reference 时保留用户指定的参考用途，summary/emphasis 必须 not-applicable；
 integrated 时四项都需实查，unmapped 不得 pass。有 fail 则 result=fail，有 pending 则 pending，
 全通过才能 pass；pending/fail 必须记录具体问题，pass 的 issues 必须为空。

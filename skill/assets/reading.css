@@ -37,7 +37,7 @@ main{margin:0 auto;max-width:950px;padding:40px 52px 90px}
 :where(main) :is(.lesson,button,a,summary,input,textarea,select){scroll-margin-top:calc(var(--top) + 14px)}
 main p{max-width:41em;text-wrap:pretty}
 .eyebrow{font-size:13px;letter-spacing:.08em}
-h1{font-size:var(--headline);line-height:1.4;margin:11px 0 16px}
+h1{text-wrap:balance;font-size:var(--headline);line-height:1.4;margin:11px 0 16px}
 h2{font-size:24px;line-height:1.45}
 .lead{font-size:var(--read);line-height:1.85;color:var(--muted)}
 .badge,.in-chapter a:hover{background:#edf2ff;color:#3254bb}
@@ -150,6 +150,21 @@ button:hover:not(:disabled){filter:brightness(.965)}
 button.secondary{border-color:#a8b8ed}
 .upload{border-color:#bbc9df}
 .formula,.table-scroll{overscroll-behavior-inline:contain}
+@media(max-width:570px){
+ .journal-three table{width:100%;table-layout:fixed}
+ .journal-three :is(td,th){min-width:0;padding:7px 3px;overflow-wrap:anywhere;text-align:center}
+ .journal-three tr>:first-child{width:38%}
+ .journal-three td input{min-width:0!important;width:100%;padding:8px 3px;font-size:16px}
+ .answer-content :is(th,td){min-width:0;padding:8px 4px}
+ .answer-content th{white-space:normal}
+ .lesson-body .formula{padding-inline:4px}
+}
+@media(max-width:360px){
+ .formula .katex{font-size:1em}
+ .lesson-body table:has(th:nth-child(4):last-child) td{min-width:58px}
+ .lesson-body table:has(th:nth-child(4):last-child) :is(td,th){padding-inline:5px}
+ .journal-three tr>:first-child{width:40%}
+}
 th{background:#f2f5fc;color:#3e5180}
 td,th{padding:12px 14px}
 .lesson-body table{font-size:calc(var(--read) - 2px);line-height:1.65}

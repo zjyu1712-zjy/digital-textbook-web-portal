@@ -1,6 +1,6 @@
 {
   "name": "digital-textbook-portal",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "description": "Offline learning, exam preparation and learning-record review portal",
   "dependencies": {

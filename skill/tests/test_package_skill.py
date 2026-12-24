@@ -20,20 +20,25 @@ spec.loader.exec_module(package_skill)
 class ReleaseConsistencyTests(unittest.TestCase):
     def test_skill_examples_and_downloads_match_release(self):
         root = SCRIPT.parents[1]
-        version = json.loads((root / "RELEASE.json").read_text(encoding="utf-8"))["version"]
+        metadata = json.loads((root / "RELEASE.json").read_text(encoding="utf-8"))
+        version = metadata["version"]
+        public = metadata.get("publishedVersion", version)
+        self.assertEqual(public, version)
         frontmatter = (root / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[1]
         self.assertIn(f'version: "{version}"', frontmatter)
         listed = json.loads((root / "PACKAGE_FILES.json").read_text(encoding="utf-8"))
-        for sample in ["examples/demo-course.json", "tests/fixtures/preparation.json"]:
+        for sample in ["examples/demo-course.json", "tests/fixtures/preparation.json", "examples/subjects-course.json"]:
             self.assertIn(sample, listed)
             self.assertEqual(json.loads((root / sample).read_text(encoding="utf-8"))["version"], version)
         for doc in ["README.md", "examples/README.md"]:
             markdown = (root / doc).read_text(encoding="utf-8")
+            self.assertIn(version, markdown)
+            self.assertIn("subjects-course.json" if doc.startswith("examples/") else "references/experiments.md", markdown)
             downloads = set(re.findall(r"/releases/download/([^\s)]+)", markdown))
-            assets = {"demo-general.html", "demo-preparation.html", "demo-market.html"}
+            assets = {"demo-general.html", "demo-preparation.html", "demo-subjects.html"}
             if doc == "README.md":
-                assets.add(f"digital-textbook-html-{version}.zip")
-            self.assertEqual(downloads, {f"v{version}/{asset}" for asset in assets}, doc)
+                assets.add(f"digital-textbook-html-{public}.zip")
+            self.assertEqual(downloads, {f"v{public}/{asset}" for asset in assets}, doc)
 
 
 class PackageTests(unittest.TestCase):

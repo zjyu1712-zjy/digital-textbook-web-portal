@@ -223,6 +223,15 @@ class Converter:
     def rules(self, names):
         return '\n\n'.join((self.skill / 'references' / name).read_text(encoding='utf-8') for name in names)
 
+    def experiment_rules(self, kinds):
+        # Resolve only pinned local references. Inputs never provide file names.
+        names = ['experiments.md']
+        if kinds & {'basis', 'sample'}:
+            names.append('quant.md')
+        if kinds & {'ledger', 'evidence'}:
+            names.append('contexts.md')
+        return self.rules(names)
+
     def run(self, job_dir, manifest, emit, cancelled):
         root = Path(job_dir)
         checks = []
@@ -351,6 +360,7 @@ disciplines:["math|theory|models|accounting|statistics|general"],scopeDescriptio
 chapters:[{id,title,units:[{id,itemIds:[来源条目ID]}]}],excluded:[{itemId,reason}],issues:[],
 taskContract:{version:1,goal,basis,sourceUses:[{sourceId,usage,chapterIds,purpose}],chapterPlans:[{chapterId,mode,primarySourceIds,emphasis}],pendingMaterials:[]}}。
 按本次用户提供的资料用途、主资料选择和学习要求填写taskContract；用途和章计划须覆盖全部资料和章。
+按来源中实际出现的推导、论述、模型、业务和数据选择 disciplines，跨学科可多选。不能为使用图解而改变资料范围。
 usage为primary/explanation/example/practice/reference；未明确仅存档对照的辅料必须进入学习，不可自行改成reference。
 primarySourceIds须与用户选择一致；章节可用其中对应资料，全部章的主资料并集保持一致。
 所有来源条目必须恰好映射到一个处理单元或明确排除；只有用户明确范围允许排除，辅料应对应补充而非替代主资料。
@@ -393,7 +403,10 @@ studyDays和minutesPerDay是学习时间预算，不是转换运行时间，不�
         # Model requests cannot follow the local Markdown links in schema.md.
         # Supply the pinned authoring rules only when producing a unit, never
         # on every inventory page or source-first review sample.
-        teaching = self.rules(['reading.md', 'story.md', 'labs.md'])
+        kinds = {'math': 'basis', 'statistics': 'sample', 'theory': 'evidence',
+                 'accounting': 'ledger', 'models': 'multiplier'}
+        planned_kinds = {kinds[d] for d in plan['disciplines'] if d in kinds}
+        teaching = self.rules(['reading.md', 'story.md', 'labs.md']) + '\n' + self.experiment_rules(planned_kinds)
         reviewed_units = []
         units = [(chapter, unit) for chapter in plan['chapters'] for unit in chapter['units']]
         for n, (chapter, unit) in enumerate(units, 1):
@@ -414,7 +427,9 @@ studyDays和minutesPerDay是学习时间预算，不是转换运行时间，不�
             instructions = common + '\n' + schema + '\n' + discipline + '\n' + teaching + '''
 将当前处理单元制作成完整学习内容。返回 JSON {sections:[],questions:[],coverage:[],learningMap:[],exams:[],issues:[]}。
 遵循数据契约；当前单元仅 sections 数组（后续合并到真实章），题目chapterIds只关联当前章。
-根据当前难点，在关键小节写 section.teaching，引导读者先判断再验证。按需选一个可核验的 story 或 lab。
+根据当前难点，在关键小节写 section.teaching，引导读者先判断再验证。按需选一个可核验的 story、lab 或 experiment。
+若资料适用，使用 teaching.experiment 演示改变一个条件的结果。只选有具体参数说明的类型，不能与 story 或 lab 同节。
+单节按原资料核对假设、数值、单位、业务和论据。不要为演示补造观测值、凭证或材料。假设变化与原始条件明确区分。
 示例只说明字段格式，不能照搬示例数字、情境或题目。范围不匹配时保留真实精度和条件，用原图或逐步说明。
 可用 paragraph.tone 提示定义、方法、条件与易错点。完整讲解须留在 blocks。纯对照或简短小节无需强加交互。
 所有section/question IDs以给定unitId加下划线前缀；题号保留原资料编号，不擅改数据或条件。
@@ -450,11 +465,15 @@ page.text中的userAnswer为历史作答或草稿，空值表示未作答，不�
                     continue
                 emit('reviewing', f"正在独立对照原页核查 {chapter['title']} 的条件、题目与答案。")
                 hints = {s['sectionId']: s['reviewHints'] for s in reading['sections'] if s['reviewHints']}
-                lab_rules = self.rules(['labs.md']) if any(s['lab'] for s in reading['sections']) else ''
-                review = model.ask(f"review:{unit['id']}:{attempt}", common + '\n' + discipline + '\n' + lab_rules + '''
+                diagram_rules = self.rules(['labs.md']) if any(s['lab'] for s in reading['sections']) else ''
+                actual_kinds = {s['experiment'] for s in reading['sections'] if s['experiment']}
+                if actual_kinds:
+                    diagram_rules += '\n' + self.experiment_rules(actual_kinds)
+                review = model.ask(f"review:{unit['id']}:{attempt}", common + '\n' + discipline + '\n' + diagram_rules + '''
 你是独立核查者。对照原文、原页及先前独立清单审查已生成内容，不根据其自称完整判通过。
 逐条检查所有实质正文、条件/例外、推导、原例题、原练习所有小问、数据/符号、图表、答案来源及完整解答。
 另核对 teaching 中导入、术语、反思、节点关系和逐步推理的依据。逐项复算图解的参数、单位与变化边界。
+遇到 experiment，在证据中写明实际核对的初值与变动结果，或逐片段说明材料、原理、论据与结论限制的对应。
 若辅助内容冒充原文、替代正文、提前泄露习题答案或图文矛盾，列出可定位的问题。无适用组件时可省略。
 readingHints 只提示排版复查，结合实际内容检查长段落与连续公式的过渡，不能单凭字数判错或删减。
 同时核对taskContract是否遵守本次用户要求，每项learningMap是否真实进入讲解/总结/重点，明确仅对照资料是否保留正确用途。
@@ -595,7 +614,7 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
         browser = self.browser_check(output, root / 'checks/browser-preliminary', self.config.browser_timeout)
         save_json(root / 'checks/browser-preliminary.json', browser)
         _require(browser.get('status') == 'pass', '浏览器检查未通过或工具不可用：' + str(browser.get('detail', '请查看检查报告。')))
-        missing = missing_teaching_checks(course, browser)
+        missing = missing_teaching_checks(course, browser, output)
         _require(not missing, '讲解交互检查缺失，暂不开放下载。' + '、'.join(missing[:6]))
         shots = [Path(p) for p in browser.get('screenshots', [])]
         _require(shots and all(p.is_file() and p.resolve().is_relative_to(root.resolve()) for p in shots), '缺少本任务实际浏览器截图，无法完成视觉核查。')
@@ -603,6 +622,7 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
         visual = model.ask('visual-review', '''
 检查实际浏览器截图中可见的中文、公式、矩阵、长表、折叠区域、输入控件、宽屏和窄屏布局。
 对可见的图解、图例、步骤、术语和正文层次，检查标记是否清晰、数值与单位是否易读、控件是否遮挡内容。
+检查可见的学科演示中坐标、借贷方向、材料与论证、滑块和复位按钮。操作是否执行以浏览器检查为准。
 只评价截图真实可见范围，不声称所有页已目测。若截断、溢出、乱码、遮挡、原始JSON或未渲染公式，判失败。
 返回 JSON {pass:boolean,scope:string,evidence:string,issues:[string]}。''',
             {'screenshots': [p.name for p in shots], 'browserChecks': browser.get('checks', [])}, shots)
@@ -632,7 +652,7 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
         final = self.browser_check(output, root / 'checks/browser-final', self.config.browser_timeout)
         save_json(root / 'checks/browser-final.json', final)
         _require(final.get('status') == 'pass', '加入验收说明后的最终文件复测未通过，暂不开放下载。')
-        missing = missing_teaching_checks(course, final)
+        missing = missing_teaching_checks(course, final, output)
         _require(not missing, '最终文件讲解交互复测缺失，暂不开放下载。' + '、'.join(missing[:6]))
         _require(not self.pipeline.inspect_html(output), '最终 HTML 仍有外部资源引用。')
         passed('最终文件复测', '实际交付版本已复测；SHA-256 ' + hashlib.sha256(output.read_bytes()).hexdigest())

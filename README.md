@@ -2,11 +2,11 @@
 
 使用者打开网站，选择数字教材、比赛／考试备考或学习记录复盘，上传对应资料，下载可离线学习的 HTML。无需安装 Codex、配置模型密钥或启动本机服务器。
 
-**当前版本：网页端 0.7.0，随包技能 2.0.0。交付为可部署工程，尚未上线公共网站。** 网页交互、真实 HTTP 上传与下载、实际构建、离线 Chromium 和故障门禁均有测试；模型调用使用明确的测试替身。真实模型、目标服务器与公网 HTTPS 尚未实测，容器测试范围见 [验收记录](ACCEPTANCE.md)。模型测试替身只在 `tests/`，生产服务没有假转换开关。
+**网页端 0.8.0，随包技能 2.1.0。交付为可部署工程，尚未上线公共网站。** 网页交互、真实 HTTP 上传与下载、实际构建、离线 Chromium 和故障门禁均有测试；模型调用使用明确的测试替身。真实模型、目标服务器与公网 HTTPS 尚未实测，容器测试范围见 [验收记录](ACCEPTANCE.md)。模型测试替身只在 `tests/`，生产服务没有假转换开关。
 
-本版接入 [数字教材 2.0.0](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v2.0.0)。根据资料内容，生成的单文件可以包含问题导读、可点按术语、分步推导、关系图和可调参数图解。主资料的条件、证明、例题与原解仍需完整保留。已有下载文件不会自动更新，请先备份学习记录。
+本版接入 [数字教材 2.1.0](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v2.1.0)。在问题导读、可点按术语、分步推导和关系图之外，新增五类离线演示。学习者可以拖动向量观察行列式与面积、切换现购与赊购核对余额、逐段对照论据、调整投资观察均衡，或改变一个样本值比较均值和中位数。仅在原资料和模型条件合适时选用。主资料的条件、证明、例题与原解仍需完整保留。已有下载文件不会自动更新，请先备份学习记录。
 
-可以先下载自编示例试读，无需配置服务器或模型。[数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.0.0/demo-preparation.html)可拖动占比，[线性供需](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.0.0/demo-market.html)可移动曲线，[记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.0.0/demo-general.html)可逐步查看推导。
+可以先下载自编示例试读，无需配置服务器或模型。[数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.1.0/demo-preparation.html)可拖动占比，[五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.1.0/demo-subjects.html)可试用全部新增演示和十二个小问，[记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.1.0/demo-general.html)可逐步查看推导。
 
 备考与学习记录复盘的题页提供吸附状态栏：滚动长题和解析时可随手标记理解状态、切换题目；题目在前台实际显示后自动记录“已看过”。已懂、仍不懂与作答对错分别保存。
 
@@ -14,12 +14,12 @@
 
 中国大陆、月预算 200 元以内的试用部署，先看 [国内上线步骤](docs/mainland-deployment.md)：阿里云账号、百炼北京模型 API、轻量服务器与域名备案。对应配置为 `.env.bailian.example`；无需使用者安装 Codex。
 
-[下载网页端 0.7.0 部署包](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/download/v0.7.0/digital-textbook-web-portal-0.7.0.zip) · [发布说明与校验值](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.7.0)
+[下载网页端 0.8.0 部署包](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/download/v0.8.0/digital-textbook-web-portal-0.8.0.zip) · [发布说明与校验值](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.8.0)
 
 解压后进入工程根目录，按所选模型服务复制配置示例为 `.env`。也可以使用 Git 获取同一版本。
 
 ```sh
-git clone --branch v0.7.0 https://github.com/zjyu1712-zjy/digital-textbook-web-portal.git
+git clone --branch v0.8.0 https://github.com/zjyu1712-zjy/digital-textbook-web-portal.git
 cd digital-textbook-web-portal
 cp .env.example .env
 ```
@@ -103,7 +103,13 @@ node tests/portal.e2e.cjs /absolute/evidence/portal
 node tests/learning-ui.cjs /absolute/evidence/learning
 node tests/estimation.e2e.cjs /absolute/evidence/estimation
 node tests/runtime-check.cjs /absolute/path/to/generated.html /absolute/path/to/report.json
+python3 skill/scripts/pipeline.py build skill/examples/subjects-course.json --inventory skill/examples/subjects-inventory.json --out /absolute/evidence/demo-subjects.html
+node skill/tests/experiments-ui.cjs /absolute/evidence/demo-subjects.html /absolute/evidence/experiments
+python3 tests/run_subject_browser.py /absolute/evidence/subject-flow
+node skill/tests/experiments-ui.cjs /absolute/evidence/subject-flow/subjects.html /absolute/evidence/subject-interactions
 ```
+
+五学科回归使用自编 TXT、独立临时服务和模型替身。请先为 subject-flow 选择一个尚不存在的输出目录。它会检查下载文件是否保留五类图解、五道练习及十二个小问，再用浏览器核对图形数值与复位操作。
 
 网页端到端测试说明见 `tests/portal.e2e.cjs`，使用固定自编来源、依赖注入和临时隔离目录，明确不算真实模型联调。`tests/serve_ui_fixture.py` 不会打进生产容器。
 
@@ -127,7 +133,7 @@ OpenAI API 实现依据：[Responses JSON 模式](https://developers.openai.com/
 先取得经过核对的固定上游版本，在门户目录执行：
 
 ```sh
-python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref add0dca8279ffb0bc2efcadeca57b262bd804ed2
+python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref c9f4d2a7e2bfeda25c975597a64205eff1410af9
 python3 scripts/sync_skill.py
 python3 scripts/sync_skill.py --check-source /absolute/path/digital-textbook-html
 ```

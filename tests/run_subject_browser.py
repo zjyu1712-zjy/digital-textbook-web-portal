@@ -1,0 +1,175 @@
+"""Self-authored five-discipline text through the portal's real HTTP and browser path.
+Run with the web repository or extracted release as the current working directory.
+The synthetic model supplies known responses; no remote providers are called.
+"""
+import base64
+import copy
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+import threading
+import time
+from urllib.request import Request, urlopen
+from wsgiref.simple_server import make_server
+
+ROOT = Path.cwd().resolve()
+sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
+from portal.config import Config
+from portal.runner import Converter
+from portal.server import create_app
+from portal.__main__ import ThreadedServer
+from run_learning_browser import QuietHandler
+from test_conversion import FixtureModel
+
+DIR = ROOT / 'skill/examples'
+def read(file):
+    return json.loads(file.read_text(encoding='utf-8'))
+
+RAW = (DIR/'subjects-source.txt').read_bytes()
+SOURCE = read(DIR/'subjects-inventory.json')['items']
+BOOK = read(DIR/'subjects-course.json')
+KINDS = ['basis','ledger','evidence','multiplier','sample']
+assert len(SOURCE) == 10 and len(BOOK['chapters']) == len(BOOK['questions']) == len(KINDS)
+assert hashlib.sha256(RAW).hexdigest() == BOOK['sources'][0]['sha256']
+
+class SubjectsModel(FixtureModel):
+    def ask(self, stage, instructions, data, images=()):
+        if stage.startswith('inventory:'):
+            text = data['page']['text']
+            assert text.strip() == RAW.decode('utf-8').strip(), 'Actual uploaded text did not reach inventory'
+            rows = []
+            for n,r in enumerate(SOURCE):
+                chapter = BOOK['chapters'][n//2]['title']
+                assert chapter in text
+                rows.append({'kind':r['kind'], 'label':r['locator'], 'chapterHint':chapter,
+                    'summary':'测试替身，依据公开样本 '+chapter+' '+r['locator'],
+                    'expectedParts':r['expectedParts']})
+            return {'readability':'clear','pageKind':'teaching','reason':'自编五学科节选',
+                    'issues':[],'items':rows}
+        if stage == 'plan':
+            inv = data['inventory']
+            assert len(inv)==10 and len(data['primarySourceIds'])==1
+            contract = copy.deepcopy(BOOK['taskContract'])
+            contract['sourceUses'][0]['sourceId'] = data['primarySourceIds'][0]
+            chapters = []
+            for n,ch in enumerate(BOOK['chapters']):
+                contract['chapterPlans'][n]['primarySourceIds'] = data['primarySourceIds']
+                ids = [item['id'] for item in inv[2*n:2*n+2]]
+                chapters.append({'id':ch['id'],'title':ch['title'],'units':[{'id':f'u{n}','itemIds':ids}]})
+            return dict(title=BOOK['title'],edition=BOOK['edition'],mode='textbook',
+                reason='仅上传自编的五学科片段，不含私人教材',disciplines=BOOK['disciplines'],
+                scopeDescription=BOOK['scope']['description'],completeness='excerpt',issues=[],
+                chapters=chapters,excluded=[],taskContract=contract)
+        if stage.startswith('unit:'):
+            assert not data['repairErrors'], data['repairErrors']
+            n = int(data['unitId'][1:])
+            page = data['pages'][0]
+            assert page['text'].strip() == RAW.decode('utf-8').strip()
+            ch = BOOK['chapters'][n]
+            assert data['chapter']['id']==ch['id']
+            section = copy.deepcopy(ch['sections'][0])
+            question = copy.deepcopy(BOOK['questions'][n])
+            learning,coverage = [],[]
+            for i,target in enumerate([section, question]):
+                pos = n*2+i
+                inv = data['inventory'][i]
+                assert inv['label']==SOURCE[pos]['locator']
+                ref = {k:page[k] for k in ['sourceId','locator']}
+                target['sourceRefs'] = [ref]
+                tid = data['unitId']+('_question' if i else '_lesson')
+                target['id'] = tid
+                coverage.append(dict(sourceItemId=inv['id'],targets=[tid],status='covered'))
+                mapped = copy.deepcopy(BOOK['learningMap'][pos])
+                mapped.update(sourceItemId=inv['id'],explanationTargets=[tid],emphasisTargets=[tid])
+                learning.append(mapped)
+            question['knowledgeIds'] = [section['id']]
+            return dict(sections=[section],questions=[question],learningMap=learning,coverage=coverage,
+                        issues=[],exams=[])
+        if stage.startswith('review:'):
+            n = int(data['context']['unitId'][1:])
+            assert data['candidate']['sections'][0]['teaching']['experiment']['kind']==KINDS[n]
+            assert data['candidate']['questions'][0]['parts'] == BOOK['questions'][n]['parts']
+            return dict(reviewedItemIds=[i['id'] for i in data['context']['inventory']],
+                        evidence='模型替身仅核对随包测试稿 '+KINDS[n]+' 的组件与小问传递。', issues=[], **{'pass':True})
+        result = super().ask(stage, instructions, data, images)
+        if stage.startswith('independent-source:'):
+            assert 'targets' not in data['packet']['samples'][0]
+            result['observation']['expectedPoints']=['测试替身仅验证独立原页与样本绑定，不代替语义核对']
+        return result
+
+def run(dst):
+    dst.mkdir(exist_ok=False, parents=True)
+    lock=read(ROOT/'skill-lock.json')
+    assert lock['version']=='2.1.0'
+    data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
+            'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
+            'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}
+    with make_server('127.0.0.1',0,None,server_class=ThreadedServer,handler_class=QuietHandler) as server:
+        base='http://127.0.0.1:'+str(server.server_port)
+        config = Config(data_dir=dst/'test-service', public_origin=base, min_free_bytes=0,
+                        api_key='synthetic-test-only',model='explicit-test-double',browser_timeout=240)
+        app=create_app(config,converter_factory=lambda cfg: Converter(cfg,SubjectsModel))
+        server.set_app(app)
+        thread=threading.Thread(target=server.serve_forever,daemon=True)
+        thread.start()
+        def request(path, payload=None, token=None):
+            headers={'Origin':base}
+            if token:
+                headers['Authorization']='Bearer '+token
+            if payload:
+                headers['Content-Type']='application/json'
+            req=Request(base+path,headers=headers,data=json.dumps(payload).encode() if payload else None)
+            with urlopen(req,timeout=30) as response:
+                assert response.geturl()==base+path
+                return response.read()
+        try:
+            created=json.loads(request('/api/jobs',data))
+            path='/api/jobs/'+created['id']
+            last=None
+            for _ in range(1200):
+                job=json.loads(request(path,token=created['token']))
+                if last!=job['stage']:
+                    print(job['stage'],flush=True)
+                    last=job['stage']
+                if job['status'] in ('ready','needs_attention','failed','cancelled'):
+                    break
+                time.sleep(0.5)
+            assert job['status']=='ready' and job['learningTask']=='textbook' and job['downloadAvailable'],job
+            html=request(path+'/download',token=created['token'])
+            assert job['checks'] and all(check['status']=='pass' for check in job['checks'])
+            digest=hashlib.sha256(html).hexdigest()
+            course=json.loads(re.search(rb'<script id="course-data"[^>]*>(.*?)</script>',html,re.S)[1])
+            assert course['generator']['skillFingerprint']==lock['fingerprint']
+            assert course['generator']['skillVersion']==lock['version']
+            assert course['sources'][0]['sha256']==hashlib.sha256(RAW).hexdigest()
+            assert len(course['chapters'])==len(course['questions'])==5
+            assert len(course['coverage'])==len(course['learningMap'])==len(course['sourceInventory']['items'])==10
+            assert [s['teaching']['experiment']['kind'] for ch in course['chapters'] for s in ch['sections']]==KINDS
+            assert all(c['availability']['status']=='ready' for c in course['validation']['chapterStatus']['chapters'])
+            for n,(chapter,q) in enumerate(zip(course['chapters'],course['questions'])):
+                sample=BOOK['questions'][n]
+                assert q['prompt']==sample['prompt'] and q['parts']==sample['parts']
+                assert q['answer']['blocks']==sample['answer']['blocks'] and q['answer']['provenance']=='ai'
+                assert q['grading']==sample['grading'] and q['origin']=='ai_supplement'
+                assert q['knowledgeIds']==[chapter['sections'][0]['id']] and q['chapterIds']==[chapter['id']]
+                for field in ['blocks','teaching']:
+                    assert chapter['sections'][0][field]==BOOK['chapters'][n]['sections'][0][field]
+            (dst/'subjects.html').write_bytes(html)
+            report=dict(status='pass',sha256=digest,realModelCalled=False,model='synthetic fixture only',
+                        inputSha256=hashlib.sha256(RAW).hexdigest(),opening='real localhost HTTP',kinds=KINDS,
+                        checks=job['checks'],questions=len(course['questions']),
+                        parts=sum(len(q['parts']) for q in course['questions']))
+            assert report['parts']==12
+        finally:
+            server.shutdown()
+            thread.join(timeout=5)
+            app.close()
+        assert not thread.is_alive()
+        report['testServerStopped']=True
+        (dst/'summary.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+        print('pass', report['sha256'], flush=True)
+
+if __name__=='__main__':
+    run(Path(sys.argv[1]).resolve())

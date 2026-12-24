@@ -39,7 +39,7 @@ window.DTHReader=(()=>{
   const check=t.check?'<div class="reflect"><b>想一想</b><p>'+esc(t.check.prompt)+'</p><details><summary>看看思路</summary><p>'+esc(t.check.reason)+'</p></details></div>':'';
   return '<div class="tutorial"><div class="tutorial-origin">'+origin+'</div><h3 class="big-idea">'+question+'</h3>'+
    '<p class="tutorial-lead">'+esc(t.lead)+'</p>'+
-   (t.lab?DTHLabs.render(t.lab,esc):'')+(t.story?DTHStory.render(t.story,esc,math):'')+glossary+
+   (t.experiment?DTHExperiments.render(t.experiment):'')+(t.lab?DTHLabs.render(t.lab,esc):'')+(t.story?DTHStory.render(t.story,esc,math):'')+glossary+
    '</div>'+body+check;
  }
  function menu(open){
@@ -100,7 +100,7 @@ window.DTHReader=(()=>{
   }
  }
  function mount(root){
-  DTHLabs.mount(root);DTHStory.mount(root);
+  window.DTHExperiments?.mount(root);DTHLabs.mount(root);DTHStory.mount(root);
   for(const box of root.querySelectorAll('.glossary')){
    const buttons=box.querySelectorAll('.term'),defs=box.querySelectorAll('.term-text');
    buttons.forEach((button,i)=>button.onclick=()=>{

@@ -5,6 +5,7 @@ from html.parser import HTMLParser
 from task_contract import classify,validate_contract
 from review_audit import validate_learning_map,review_fingerprint,audit_reviews
 from preparation import validate_preparation
+from experiments import bundles
 from reading import reading_errors, teaching_math, reading_report
 from grading import validate_grading
 from independent_audit import create_plan,review_packet,audit_independent
@@ -219,9 +220,10 @@ def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warn
    if d.get('schemaVersion')==2 and sha(p)!=b.get('sha256'):raise ValueError('image content changed: update image sha256 and re-review '+str(b['path']))
    b['data']='data:'+mime+';base64,'+base64.b64encode(p.read_bytes()).decode()
  payload=json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
- values={'TITLE':html.escape(d['title']),'MATH_CSS':embedded_math_css(),'MATH_JS':(SKILL/'assets/vendor/katex.min.js').read_text(encoding='utf-8'),'CSS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['style.css','mistakes.css','quality.css','preparation.css','reading.css','story.css','labs.css']),'DATA':payload,'JS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['storage.js','grading.js','mistakes.js','mistake_review.js','mistake_exports.js','quality.js','preparation.js','story.js','labs.js','reading.js','app.js'])}
+ modules=bundles(d['validation']['reading'])
+ values={'TITLE':html.escape(d['title']),'MATH_CSS':embedded_math_css(),'MATH_JS':(SKILL/'assets/vendor/katex.min.js').read_text(encoding='utf-8'),'CSS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['style.css','mistakes.css','quality.css','preparation.css','reading.css','story.css','labs.css',*(m+'.css' for m in modules)]),'DATA':payload,'JS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['storage.js','grading.js','mistakes.js','mistake_review.js','mistake_exports.js','quality.js','preparation.js','story.js','labs.js',*(m+'.js' for m in modules),'reading.js','app.js'])}
  shell=(SKILL/'assets/shell.html').read_text(encoding="utf-8")
- for k,v in values.items():shell=shell.replace('@@'+k+'@@',v)
+ shell=re.sub(r'@@([A-Z_]+)@@',lambda m:values[m[1]],shell)
  resources=analyze_html(shell,warning_bytes=warning_bytes,limit_bytes=limit_bytes)
  if size_report is not None:write(size_report,resources)
  enforce_budget(resources)

@@ -1,0 +1,12 @@
+.experiment{container-type:inline-size;min-width:0;max-width:100%;margin:1.2rem 0 1.35rem;overflow-wrap:anywhere}
+.experiment :is(button,input):focus-visible{outline:3px solid #4260cf;outline-offset:3px}
+.experiment button{white-space:normal}
+.xp-badge{display:flex;align-items:center;gap:8px;color:var(--xp-color);font-size:14px;line-height:1.5;font-weight:600}
+.xp-badge svg{height:26px;width:30px;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.chapter-card:has(.xp-badge){border-color:#dce2ec;background:linear-gradient(120deg,#fff,#f6f8fe);padding:22px 24px;position:relative}
+.chapter-card:has(.xp-badge)>span{float:right;color:#606e87;font-size:14px}
+.chapter-card:has(.xp-badge) h2{margin:16px 0 4px}
+.chapter-card:has(.xp-badge) .chapter-hook{margin:10px 0 16px;color:#405473}
+.chapter-card:has(.xp-badge) .chapter-status-item{padding-top:4px}
+@media(max-width:480px){.chapter-card:has(.xp-badge){padding:18px}}
+@media print{.experiment .xp-reset{display:none}}

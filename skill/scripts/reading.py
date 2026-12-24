@@ -1,9 +1,10 @@
 """Teaching supplements are optional. They do not contribute to source coverage."""
+from experiments import validate_experiment
 from labs import validate_lab
 from story import validate_story, story_math
 
 TONES = ('definition', 'method', 'condition', 'mistake', 'connection')
-FIELDS = {'origin', 'question', 'lead', 'lab', 'story', 'terms', 'check'}
+FIELDS = {'origin', 'question', 'lead', 'lab', 'story', 'experiment', 'terms', 'check'}
 
 def text(value):
     return isinstance(value, str) and bool(value.strip())
@@ -29,6 +30,10 @@ def validate_teaching(obj):
             errors.append('duplicate term')
     if 'check' in obj and not pair(obj['check'],('prompt','reason')):
         errors.append('reflection needs a prompt and reason')
+    if 'experiment' in obj:
+        if 'lab' in obj or 'story' in obj:
+            errors.append('experiment requires its own section without lab or story')
+        errors.extend('experiment: '+message for message in validate_experiment(obj['experiment']))
     if 'lab' in obj:
         errors.extend(validate_lab(obj['lab']))
     if 'story' in obj:
@@ -75,6 +80,7 @@ def reading_report(course):
         if not t and sum(b['type'] in ('matrix','math') for b in blocks)>=3:
             flags.append('核对符号说明与运算过渡，考虑使用分步演示。')
         rows.append({'sectionId':s.get('id'),'lab':t.get('lab',{}).get('kind'),
+                     'experiment':t.get('experiment',{}).get('kind'),
                      'story':t.get('story',{}).get('kind'),'hasLead':bool(t),
                      'terms':len(t.get('terms',[])),'reflection':bool(t.get('check')),
                      'longestParagraphRun':longest,'reviewHints':flags})

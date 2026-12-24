@@ -1,4 +1,4 @@
-"""Exercise 2.0 reading supplements through the web converter using synthetic inputs."""
+"""Exercise guided reading and subject experiments through synthetic web uploads."""
 import copy
 import hashlib
 import json
@@ -32,6 +32,22 @@ class TeachingModel(LearningModel):
         return result
 
 
+class ExperimentModel(TeachingModel):
+    """Use the teaching example corresponding to the requested discipline."""
+    subject = 'math'
+
+    def ask(self, stage, instructions, data, images=()):
+        result = super().ask(stage, instructions, data, images)
+        if stage == 'plan':
+            result['disciplines'] = [self.subject]
+        if stage.startswith('unit:'):
+            demo = Path(__file__).resolve().parents[1] / 'skill/examples/subjects-course.json'
+            chapters = json.loads(demo.read_text(encoding='utf-8'))['chapters']
+            lesson = next(ch for ch in chapters if ch['id'] == self.subject)['sections'][0]
+            result['sections'][0]['teaching'] = lesson['teaching']
+        return result
+
+
 def checked_double(html, report, timeout):
     """Simulated evidence only. The end-to-end HTTP suite uses real Chromium."""
     result = browser_double(html, report, timeout)
@@ -40,6 +56,9 @@ def checked_double(html, report, timeout):
     result.update(opening='file://', browser='test-double', file=str(html.resolve()),
                   sha256=hashlib.sha256(html.read_bytes()).hexdigest(), scope={'chapters': ids})
     names = ['all-routes-layout'] + [f'interactive-{cid}-{width}' for cid in ids for width in (1440, 390)]
+    names.extend(f"experiment-{s['id']}-{width}" for chapter in course['chapters']
+                 for s in chapter['sections'] if 'experiment' in s.get('teaching', {})
+                 for width in (1440, 390))
     result['checks'] = [{'name': name, 'status': 'pass'} for name in names]
     return result
 
@@ -100,6 +119,104 @@ class TeachingTests(unittest.TestCase):
                 report = json.loads((self.root / 'checks/reading.json').read_text(encoding='utf-8'))
                 self.assertEqual(report['sections'][0]['story'], 'chain')
                 self.assertIn(section['teaching']['question'], (self.root / result['artifact']).read_text(encoding='utf-8'))
+
+    def test_experiment_guidance_and_evidence_follow_each_learning_task(self):
+        stages = {}
+
+        class Observe(ExperimentModel):
+            def ask(self, stage, instructions, data, images=()):
+                stages[stage.split(':')[0]] = instructions
+                return super().ask(stage, instructions, data, images)
+
+        for task, subject, kind, token in (
+                ('textbook', 'math', 'basis', '"matrix":'),
+                ('textbook', 'accounting', 'ledger', '"accounts":'),
+                ('exam-prep', 'statistics', 'sample', '"values":'),
+                ('exam-prep', 'models', 'multiplier', '"mpc":'),
+                ('targeted-review', 'theory', 'evidence', '"fragments":')):
+            with self.subTest(task=task, subject=subject):
+                stages.clear()
+                Observe.subject = subject
+                result = self.convert(Observe, task=task)
+                self.assertEqual(result['status'], 'ready', result)
+                for stage in ('unit', 'review'):
+                    self.assertIn('teaching.experiment', stages[stage])
+                    self.assertIn(token, stages[stage])
+                    if subject in ('math', 'statistics'):
+                        self.assertNotIn('"accounts":', stages[stage])
+                    if subject in ('accounting', 'theory'):
+                        self.assertNotIn('"matrix":', stages[stage])
+                for stage in ('plan', 'independent-source'):
+                    self.assertNotIn('"accounts":', stages[stage])
+                    self.assertNotIn('"mpc":', stages[stage])
+                self.assertIn('experiment', stages['independent-compare'])
+                if task != 'textbook':
+                    self.assertIn('experiment', stages['preparation-review'])
+                report = json.loads((self.root / 'checks/reading.json').read_text(encoding='utf-8'))
+                self.assertEqual(report['sections'][0]['experiment'], kind)
+                sid = report['sections'][0]['sectionId']
+                course = json.loads((self.root / 'course.json').read_text(encoding='utf-8'))
+                for width in (1440, 390):
+                    self.assertIn(f'experiment-{sid}-{width}', course['chapterChecks'][0]['checks'])
+
+    def test_experiment_constraints_are_repaired_before_review(self):
+        attempts = []
+        reviewed = []
+
+        class Repair(ExperimentModel):
+            def ask(self, stage, instructions, data, images=()):
+                result = super().ask(stage, instructions, data, images)
+                if stage.startswith('unit:'):
+                    attempts.append(data['repairErrors'])
+                    t = result['sections'][0]['teaching']
+                    if len(attempts) == 1:
+                        t['experiment']['matrix'][0][0] = 6
+                    if len(attempts) == 2:
+                        t['lab'] = {'kind': 'ratio', 'base': 5, 'current': 20}
+                if stage.startswith('review:'):
+                    reviewed.append(data['candidate']['sections'][0]['teaching']['experiment'])
+                return result
+
+        result = self.convert(Repair)
+        self.assertEqual(result['status'], 'ready', result)
+        self.assertIn('basis', str(attempts[1]))
+        self.assertIn('experiment', str(attempts[2]))
+        self.assertEqual(reviewed, [{'kind': 'basis', 'matrix': [[3, 1], [0, 2]]}])
+
+    def test_experiment_needs_section_checks_even_with_chapter_pass(self):
+        for phase in ('browser-preliminary', 'browser-final'):
+            for width in (1440, 390):
+                with self.subTest(phase=phase, width=width):
+                    removed = []
+
+                    def partial(html, report, timeout):
+                        result = checked_double(html, report, timeout)
+                        if report.name == phase:
+                            row = next(c for c in result['checks'] if c['name'].startswith('experiment-')
+                                       and c['name'].endswith(f'-{width}'))
+                            result['checks'].remove(row)
+                            removed.append(row['name'])
+                        return result
+
+                    result = self.convert(ExperimentModel, browser=partial)
+                    self.assertEqual(len(removed), 1)
+                    self.assertEqual(result['status'], 'needs_attention')
+                    self.assertIn(removed[0], result['message'])
+                    self.assertNotIn('artifact', result)
+
+    def test_experiment_checks_must_cover_the_current_file_and_chapter(self):
+        for phase in ('browser-preliminary', 'browser-final'):
+            for mismatch in ({'scope': {'chapters': []}}, {'sha256': 'stale'}):
+                with self.subTest(phase=phase, mismatch=mismatch):
+                    def stale(html, report, timeout):
+                        result = checked_double(html, report, timeout)
+                        if report.name == phase:
+                            result.update(mismatch)
+                        return result
+
+                    result = self.convert(ExperimentModel, browser=stale)
+                    self.assertEqual(result['status'], 'needs_attention')
+                    self.assertNotIn('artifact', result)
 
     def test_layout_hints_are_reviewed_without_cutting_long_text(self):
         observed = []

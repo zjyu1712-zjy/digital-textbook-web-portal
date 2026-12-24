@@ -1,0 +1,38 @@
+.xp-multiplier{background:#f2f7fc;border:1px solid #dbe6f0;border-radius:18px;overflow:hidden;padding:0 clamp(14px,4cqw,32px);color:#233d60}
+.xp-cross-panel{display:grid;grid-template-columns:minmax(0,48fr) minmax(0,52fr);align-items:center;gap:5%;padding:24px 0}
+.xp-cross-chart{display:grid;justify-items:center}
+.xp-cross{width:100%;max-width:332px;display:block;overflow:visible}
+.xp-cross text{fill:#3c5872;font-size:13px}
+.xp-cross path{fill:none;stroke-width:1.5;stroke:#6b8098;stroke-linecap:round;stroke-linejoin:round}
+.xp-cross path.grid{stroke:#dfe7ef;stroke-width:.8}
+.xp-cross path.diag{stroke:#8392a5}
+.xp-cross path.new{stroke:#145fcc;stroke-width:3}
+.xp-cross path.old{stroke:#bd6221;stroke-dasharray:5 5;stroke-width:2.3}
+.xp-cross path.guide{stroke:#4873af;stroke-dasharray:2 4;stroke-width:1}
+.xp-cross circle{stroke-width:2.1}
+.xp-cross circle.now{fill:#153869;stroke:white}
+.xp-cross circle.prior{fill:white;stroke:#bd6221}
+.xp-cross-key{display:flex;gap:14px;align-items:center;font-size:13px}
+.xp-cross-key span::before{content:"";display:inline-block;vertical-align:middle;width:20px;margin-right:6px;border-top:3px solid #145fcc}
+.xp-cross-key span+span::before{border-top:2px dashed #bd6221}
+.xp-cross-values{display:grid;align-content:center;gap:8px}
+.xp-cross-values>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;font-size:calc(var(--read) - 2px)}
+.xp-cross-values .xp-equation{font:italic 600 clamp(19px,3.6cqw,27px)/1.4 Georgia,serif;color:#1453ad;border-bottom:1px solid #d8e3ed;padding:0 0 14px;margin-bottom:6px}
+.xp-cross-values strong{font-size:1.34em;line-height:1.55;font-weight:650;white-space:nowrap}
+.xp-cross-values .xp-change,.xp-cross-values .xp-income{color:#155abb}
+.xp-cross-tools{border-top:1px solid #d5e3f0;padding:14px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:15px}
+.xp-cross-tools b{color:#1859b3}
+.xp-cross-tools input{padding:0;width:auto;flex:1;min-width:90px;height:40px;accent-color:#155abb;background:none;cursor:pointer}
+.xp-cross-tools button{background:white;color:#184d95;border:1px solid #cad9ed;padding:7px 12px;min-height:42px;border-radius:10px;font:inherit}
+.xp-cross-tools button:hover{background:#e3edfc}
+.xp-cross-note{font-size:14px;color:var(--muted);margin:12px 0;line-height:1.72}
+.experiment[data-kind=multiplier] .xp-output{border-left:3px solid #ce702d;padding-left:14px;line-height:1.75}
+@container(max-width:590px){
+ .xp-cross-panel{grid-template-columns:1fr;gap:15px;padding:18px 0}
+ .xp-cross{max-width:260px}
+ .xp-cross-values{gap:4px}
+ .xp-cross-values .xp-equation{padding-bottom:9px}
+ .xp-cross-tools{gap:8px;font-size:14px}
+ .xp-cross-tools input{min-width:100%;flex:1 1 100%}
+ .xp-cross-tools button{flex:1 1 40%;padding:7px}
+}

@@ -1,0 +1,1743 @@
+{
+  "schemaVersion": 2,
+  "id": "dth-subjects-guide",
+  "title": "五门课，五个小实验",
+  "edition": "AI 自编教学示例",
+  "version": "2.1.0",
+  "scope": {
+    "description": "动手改变一个条件，观察结果，再用一道新题检验理解。五个独立片段与五道练习均为 AI 自编。",
+    "completeness": "excerpt",
+    "excluded": []
+  },
+  "organization": {
+    "mode": "textbook",
+    "primarySourceIds": [
+      "src"
+    ],
+    "reason": "五个自编片段按原顺序各自成章，便于独立体验。"
+  },
+  "sources": [
+    {
+      "id": "src",
+      "title": "五门课，五个小实验",
+      "role": "textbook",
+      "identity": "AI 自编示例，随包附 subjects-source.txt",
+      "locator": "第 1 至 5 节",
+      "sha256": "d90d6d54bce41c62609053c3638c9fc88f8f0a5cf2d482342d091c9a64f14b65"
+    }
+  ],
+  "disciplines": [
+    "math",
+    "accounting",
+    "theory",
+    "models",
+    "statistics"
+  ],
+  "taskContract": {
+    "version": 1,
+    "goal": "观察变量与结论的关系，用变式题检验理解",
+    "basis": "以自编案例中的给定条件为准。",
+    "sourceUses": [
+      {
+        "sourceId": "src",
+        "usage": "primary",
+        "chapterIds": [
+          "math",
+          "accounting",
+          "theory",
+          "models",
+          "statistics"
+        ],
+        "purpose": "提供情境、条件与练习"
+      }
+    ],
+    "chapterPlans": [
+      {
+        "chapterId": "math",
+        "mode": "textbook",
+        "primarySourceIds": [
+          "src"
+        ],
+        "emphasis": "面积没有变，行列式怎么变号了？"
+      },
+      {
+        "chapterId": "accounting",
+        "mode": "textbook",
+        "primarySourceIds": [
+          "src"
+        ],
+        "emphasis": "同样买了 1,200 元材料，贷方记在哪儿？"
+      },
+      {
+        "chapterId": "theory",
+        "mode": "textbook",
+        "primarySourceIds": [
+          "src"
+        ],
+        "emphasis": "同一条规则，为什么换一层楼就不灵了？"
+      },
+      {
+        "chapterId": "models",
+        "mode": "textbook",
+        "primarySourceIds": [
+          "src"
+        ],
+        "emphasis": "投资增加 20，产出为什么能多出 80？"
+      },
+      {
+        "chapterId": "statistics",
+        "mode": "textbook",
+        "primarySourceIds": [
+          "src"
+        ],
+        "emphasis": "最后一位多等 20 分钟，谁的数字会变？"
+      }
+    ],
+    "pendingMaterials": []
+  },
+  "chapters": [
+    {
+      "id": "math",
+      "title": "线性代数 · 行列式与面积",
+      "sections": [
+        {
+          "id": "s-math",
+          "title": "两列向量张成的图形",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "把两列向量的起点放在原点。第一列向右走 3 个单位，第二列向右走 1 个单位、再沿纵轴走 t 个单位。两列恰好给出平行四边形的两条邻边。"
+            },
+            {
+              "type": "math",
+              "tex": "A=\\begin{pmatrix}3&1\\\\0&t\\end{pmatrix}",
+              "display": true
+            },
+            {
+              "type": "math",
+              "tex": "\\det A=3t-1\\cdot0=3t",
+              "display": true
+            },
+            {
+              "type": "heading",
+              "text": "一条底边，两种方向"
+            },
+            {
+              "type": "paragraph",
+              "text": "底边长 3，高是第二个向量的终点到底边所在直线的距离，即 |t|。几何面积为 3|t|。方向信息保留在行列式的正负号里。",
+              "tone": "definition"
+            },
+            {
+              "type": "table",
+              "columns": [
+                "纵坐标 t",
+                "行列式",
+                "面积",
+                "相对底边的位置"
+              ],
+              "rows": [
+                [
+                  "2",
+                  "6",
+                  "6",
+                  "上方"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0",
+                  "共线"
+                ],
+                [
+                  "−2",
+                  "−6",
+                  "6",
+                  "下方"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "当 t = 0 时，第二列恰为第一列的三分之一。两列只能张成一条直线，矩阵不可逆。只要 t ≠ 0，两列就能张成整个平面。"
+            },
+            {
+              "type": "heading",
+              "text": "底边倾斜时怎样算？"
+            },
+            {
+              "type": "paragraph",
+              "text": "对一般的二阶矩阵，两列分别为 (a, c) 和 (b, d)。把第一列逆时针旋转直角得到法向量 (−c, a)。它与第二列的点积就是底长乘有向高。"
+            },
+            {
+              "type": "math",
+              "tex": "\\det\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}=ad-bc",
+              "display": true
+            },
+            {
+              "type": "paragraph",
+              "text": "上面的法向投影推理要求第一列非零。若第一列为零，图形直接退化，行列式和面积都为零。",
+              "tone": "condition"
+            }
+          ],
+          "teaching": {
+            "origin": "ai",
+            "question": "面积没有变，行列式怎么变号了？",
+            "lead": "固定第一列向量，把第二列向量的纵坐标从 2 调到 0，再调到 −2。盯着平行四边形的底边，看看另一条边怎样越过它。",
+            "experiment": {
+              "kind": "basis",
+              "matrix": [
+                [
+                  3,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ]
+              ]
+            },
+            "terms": [
+              {
+                "label": "有向面积",
+                "meaning": "把面积大小与两列向量的顺序合在一起看。标准坐标系内，从第一列到第二列逆时针转过小于半圈的角时为正，顺时针时为负。"
+              },
+              {
+                "label": "线性相关",
+                "meaning": "存在不全为零的系数，使两个向量的线性组合为零。这里恰好对应两列向量共线。"
+              }
+            ],
+            "check": {
+              "prompt": "把两列对调，图形会缩小吗？",
+              "reason": "两列仍然是同一对邻边，图形不变。交换两列使行列式变号，绝对值保持不变。若原来共线，交换后仍为零。"
+            }
+          },
+          "sourceRefs": [
+            {
+              "sourceId": "src",
+              "locator": "第 1 节 · 讲解"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accounting",
+      "title": "会计学 · 分录与账户",
+      "sections": [
+        {
+          "id": "s-accounting",
+          "title": "一批材料的两种付款方式",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "这里按实际成本核算，只列三个相关账户。银行存款期初借方余额 5,000 元，原材料和应付账款期初均为零。材料已经验收入库，不计税费，除了所选业务外没有其他发生额。",
+              "tone": "condition"
+            },
+            {
+              "type": "heading",
+              "text": "先看取得了什么"
+            },
+            {
+              "type": "paragraph",
+              "text": "原材料属于资产，入库让资产增加。两种业务都借记原材料 1,200 元。接着查银行回单和付款约定，确定取得这批材料的代价如何体现。"
+            },
+            {
+              "type": "table",
+              "columns": [
+                "情境",
+                "借方（元）",
+                "贷方（元）"
+              ],
+              "rows": [
+                [
+                  "当即转账",
+                  "原材料 1,200",
+                  "银行存款 1,200"
+                ],
+                [
+                  "下月付款",
+                  "原材料 1,200",
+                  "应付账款 1,200"
+                ]
+              ]
+            },
+            {
+              "type": "heading",
+              "text": "用余额检查经济含义"
+            },
+            {
+              "type": "paragraph",
+              "text": "现购时，银行存款减少到 3,800 元，原材料增加到 1,200 元。两项资产合计仍为 5,000 元，应付账款为零。"
+            },
+            {
+              "type": "paragraph",
+              "text": "赊购时，银行存款仍为 5,000 元。两项资产合计增至 6,200 元，同时新增 1,200 元负债。两种情境彼此独立，不能连续过账。"
+            },
+            {
+              "type": "paragraph",
+              "text": "借贷发生额相等只能检验金额是否平衡。判断科目选得对不对，还要核对入库、付款和负债发生的时间。",
+              "tone": "mistake"
+            }
+          ],
+          "teaching": {
+            "origin": "ai",
+            "question": "同样买了 1,200 元材料，贷方记在哪儿？",
+            "lead": "两种情境都从银行存款 5,000 元开始。先看入库单，再切换付款方式，核对哪一个账户的余额跟着变。",
+            "experiment": {
+              "kind": "ledger",
+              "accounts": [
+                {
+                  "name": "银行存款",
+                  "side": "debit",
+                  "opening": 5000
+                },
+                {
+                  "name": "原材料",
+                  "side": "debit",
+                  "opening": 0
+                },
+                {
+                  "name": "应付账款",
+                  "side": "credit",
+                  "opening": 0
+                }
+              ],
+              "cases": [
+                {
+                  "label": "现购",
+                  "event": "用银行存款购入原材料 1,200 元，已验收入库，不计税费。",
+                  "debit": "原材料",
+                  "credit": "银行存款",
+                  "amount": 1200,
+                  "why": "银行已划出货款，存款减少，贷记银行存款。"
+                },
+                {
+                  "label": "赊购",
+                  "event": "原材料 1,200 元已验收入库，约定下月付款，不计税费。",
+                  "debit": "原材料",
+                  "credit": "应付账款",
+                  "amount": 1200,
+                  "why": "本期已经欠供应商货款，负债增加，贷记应付账款。银行尚未划款。"
+                }
+              ]
+            },
+            "terms": [
+              {
+                "label": "现购",
+                "meaning": "购入时就付清货款。本例通过银行转账结算。"
+              },
+              {
+                "label": "赊购",
+                "meaning": "先取得材料，再按约定付款。未结清的采购货款形成对供应商的负债。"
+              }
+            ],
+            "check": {
+              "prompt": "如果赊购当天误贷记银行存款，借贷合计会报警吗？",
+              "reason": "不会。两边仍各记 1,200 元，但银行存款少记了 1,200 元，应付账款也少记了 1,200 元。复核时要看结算凭证和供应商对账单。"
+            }
+          },
+          "sourceRefs": [
+            {
+              "sourceId": "src",
+              "locator": "第 2 节 · 讲解"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "theory",
+      "title": "马克思主义基本原理 · 实践与认识",
+      "sections": [
+        {
+          "id": "s-theory",
+          "title": "从材料事实推到有条件的结论",
+          "blocks": [
+            {
+              "type": "heading",
+              "text": "为什么要把办法放到实际运行中去？"
+            },
+            {
+              "type": "paragraph",
+              "text": "实践是认识的来源，也是认识发展的动力。管理工作的需要提出了“怎样让空座有人用”的问题。只看预约量会忽略失约，现场核查为认识问题提供了新的事实。"
+            },
+            {
+              "type": "paragraph",
+              "text": "实践是检验认识真理性的唯一标准。人们用认识指导行动，再把实际结果同预期相比较，才能检验主观认识是否符合客观实际。实践也是认识的目的，更新判断最终要用来改进座位安排。",
+              "tone": "definition"
+            },
+            {
+              "type": "heading",
+              "text": "从一楼到二楼，结论要改到哪一步？"
+            },
+            {
+              "type": "paragraph",
+              "text": "一楼出现了预期的变化。前后比较尚未排除人流波动，不能据此认定增加的入座都由新规造成。二楼没有上升，又提醒我们收回“只要释放就一定有人坐”的断言。"
+            },
+            {
+              "type": "paragraph",
+              "text": "实践检验具有确定性，也受到具体历史条件的限制。判断要回到实践中检验，但一次试行能支持的结论有限。下一轮可在相近时段记录各层的释放数、候补数和实际到场数。",
+              "tone": "condition"
+            },
+            {
+              "type": "paragraph",
+              "text": "写材料题时，可先引用“二楼入座率没有上升”这一事实，再说它动摇了哪条判断，最后提出检验候补需求的办法。每一步都要扣回材料。",
+              "tone": "method"
+            }
+          ],
+          "teaching": {
+            "origin": "ai",
+            "question": "同一条规则，为什么换一层楼就不灵了？",
+            "lead": "点选材料中的三处事实。试着说出管理员当时知道了什么，又有哪些判断还缺证据。",
+            "experiment": {
+              "kind": "evidence",
+              "fragments": [
+                {
+                  "text": "图书馆预约系统显示座位已满。管理员现场逐席核查，发现不少人预约后没有到场。",
+                  "principle": "实践是认识的来源",
+                  "reason": "现场核查让管理员看见两种记录之间的差距。系统记下预约，现场才能核实人是否坐在那里。",
+                  "limit": "一次清点只能说明当时的情况，不能推出这栋楼每天都有同样多的空座。"
+                },
+                {
+                  "text": "为让空座流转，管理员在一楼试行到点 15 分钟后释放未签到的预约。试行一周，同一时段的实际入座率比前一周高。",
+                  "principle": "实践检验认识",
+                  "reason": "管理者把“释放预约能增加实际入座”这条判断变成可执行的规则，用入座率检验预期是否出现。",
+                  "limit": "前后两周的人流可能不同。这次比较给出了支持线索，尚未隔离其他因素的影响。"
+                },
+                {
+                  "text": "把同样的规则试到二楼，实际入座率却没有上升。管理员决定分楼层记录候补人数。",
+                  "principle": "认识在实践中发展",
+                  "reason": "二楼的结果提醒人们，释放预约后还要有人接替。管理员把候补需求列为下一轮要检验的条件。",
+                  "limit": "二楼候补人数少仍是一个猜想，需要用记录核实。"
+                }
+              ]
+            },
+            "terms": [
+              {
+                "label": "实践",
+                "meaning": "人们能动地改造客观世界的社会性物质活动。这里包括实际调整预约办法并组织运行。"
+              },
+              {
+                "label": "认识",
+                "meaning": "主体在实践基础上对客体的能动反映。这里包括对空座成因及解决条件的判断。"
+              }
+            ],
+            "check": {
+              "prompt": "二楼的结果能直接证明释放预约毫无作用吗？",
+              "reason": "不能。要分别观察预约是否释放、有没有候补者接手、接手者是否到场。只看最后的入座率，无法分辨变化停在哪一步。"
+            }
+          },
+          "sourceRefs": [
+            {
+              "sourceId": "src",
+              "locator": "第 3 节 · 讲解"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "models",
+      "title": "宏观经济学 · 投资乘数",
+      "sections": [
+        {
+          "id": "s-models",
+          "title": "计划支出与均衡产出",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "只考虑家庭和企业，没有政府和对外交易。短期价格固定，生产能力有闲置，企业按需求调整产出。投资外生，消费随当期收入线性增加。金额均以亿元计。",
+              "tone": "condition"
+            },
+            {
+              "type": "heading",
+              "text": "交点的含义"
+            },
+            {
+              "type": "paragraph",
+              "text": "横轴 Y 表示产出，也等于收入。纵轴 E 表示计划总支出，由消费 C 和计划投资 I 组成。消费中有 40 与当期收入无关，每多 1 单位收入又带来 0.75 单位消费。"
+            },
+            {
+              "type": "math",
+              "tex": "E=C+I=40+0.75Y+I",
+              "display": true
+            },
+            {
+              "type": "paragraph",
+              "text": "45° 线上的每一点都满足 E = Y。若计划支出高于产出，存货会出现计划外减少，企业有动力增产。两条线相交时没有计划外的存货变动，这才是这里的均衡。"
+            },
+            {
+              "type": "heading",
+              "text": "从支出线的高度算到横轴的距离"
+            },
+            {
+              "type": "paragraph",
+              "text": "把均衡式中随收入变化的消费移到左边，得到下式。"
+            },
+            {
+              "type": "math",
+              "tex": "(1-0.75)Y=40+I",
+              "display": true
+            },
+            {
+              "type": "table",
+              "columns": [
+                "投资 I",
+                "支出线截距",
+                "均衡产出 Y"
+              ],
+              "rows": [
+                [
+                  "60",
+                  "40 + 60 = 100",
+                  "100 ÷ 0.25 = 400"
+                ],
+                [
+                  "80",
+                  "40 + 80 = 120",
+                  "120 ÷ 0.25 = 480"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "投资增加 20，使每一产出水平下的计划支出增加 20，斜率不变。产出从 400 增至 480，新增收入又带来 0.75 × 80 = 60 的消费。加上新增投资 20，刚好解释了全部 80 的产出增量。"
+            },
+            {
+              "type": "math",
+              "tex": "k=\\frac{1}{1-0.75}=4",
+              "display": true
+            },
+            {
+              "type": "math",
+              "tex": "\\Delta Y=4\\Delta I",
+              "display": true
+            },
+            {
+              "type": "paragraph",
+              "text": "这一结果用到边际消费倾向固定且在 0 与 1 之间的简化情形。若产能已满、价格随需求上涨，不能直接断言实际产出仍会增加 80。",
+              "tone": "mistake"
+            }
+          ],
+          "teaching": {
+            "origin": "ai",
+            "question": "投资增加 20，产出为什么能多出 80？",
+            "lead": "先把投资变动调到 0，找出原来的交点。再调回 20，分别观察支出线向上移了多少、均衡点向右移了多少。图中金额单位为亿元。",
+            "experiment": {
+              "kind": "multiplier",
+              "consumption": 40,
+              "investment": 60,
+              "mpc": 75,
+              "delta": 20
+            },
+            "terms": [
+              {
+                "label": "边际消费倾向",
+                "meaning": "收入每增加 1 单位，消费随之增加的数量。本例为 0.75。"
+              },
+              {
+                "label": "投资乘数",
+                "meaning": "在其他条件不变时，均衡产出变动量与引起它的非零自主投资变动量之比。"
+              }
+            ],
+            "check": {
+              "prompt": "如果消费完全不随收入变化，增加的投资还会引起第二轮消费吗？",
+              "reason": "不会。边际消费倾向为 0 时，投资乘数为 1，新增产出等于新增投资。"
+            }
+          },
+          "sourceRefs": [
+            {
+              "sourceId": "src",
+              "locator": "第 4 节 · 讲解"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "statistics",
+      "title": "统计学 · 均值与中位数",
+      "sections": [
+        {
+          "id": "s-statistics",
+          "title": "一个观测值能改变什么",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "这五个数是演示用的等候时间，每人计一次，无缺失。下面只描述这五次观察，不据此推断所有顾客的等候时间。",
+              "tone": "condition"
+            },
+            {
+              "type": "heading",
+              "text": "均值随总量走"
+            },
+            {
+              "type": "paragraph",
+              "text": "原来的五人合计等了 30 分钟。只把末项从 10 换成 30，总量就增加了 20 分钟。分摊到五个人，均值增加 4 分钟。"
+            },
+            {
+              "type": "math",
+              "tex": "\\bar x=\\frac{30}{5}=6",
+              "display": true
+            },
+            {
+              "type": "math",
+              "tex": "\\bar x'=\\frac{50}{5}=10",
+              "display": true
+            },
+            {
+              "type": "heading",
+              "text": "中位数看次序"
+            },
+            {
+              "type": "paragraph",
+              "text": "五项数据排序后，中位数是第三项。两个 5 分钟来自不同的人，都要保留。"
+            },
+            {
+              "type": "table",
+              "columns": [
+                "情境",
+                "从小到大（分钟）",
+                "中位数"
+              ],
+              "rows": [
+                [
+                  "原始样本",
+                  "4，5，5，6，10",
+                  "5 分钟"
+                ],
+                [
+                  "假设末项变为 30",
+                  "4，5，5，6，30",
+                  "5 分钟"
+                ]
+              ]
+            },
+            {
+              "type": "paragraph",
+              "text": "本例固定的四项中，两个 5 恰好夹住中间位置。无论第五项移到哪里，排在第三的都是 5。换一组数据后，中位数也可能变化。",
+              "tone": "connection"
+            },
+            {
+              "type": "paragraph",
+              "text": "若关心五人合计耽搁了多久，均值乘以人数就能还原总时间。若关心排在正中间的顾客等了多久，中位数直接回答这个问题。"
+            }
+          ],
+          "teaching": {
+            "origin": "ai",
+            "question": "最后一位多等 20 分钟，谁的数字会变？",
+            "lead": "五位顾客的等候时间为 4、5、5、6、10 分钟。把最后一位的等候时间调到 30 分钟，观察点的位置和两种统计量。",
+            "experiment": {
+              "kind": "sample",
+              "values": [
+                4,
+                5,
+                5,
+                6,
+                10
+              ],
+              "index": 4,
+              "min": 0,
+              "max": 30,
+              "unit": "分钟"
+            },
+            "terms": [
+              {
+                "label": "样本均值",
+                "meaning": "把样本中所有有效观测值相加，再除以有效观测个数。"
+              },
+              {
+                "label": "中位数",
+                "meaning": "将数据从小到大排序后取中间值。若样本量为偶数，本节取中间两项的算术平均。"
+              }
+            ],
+            "check": {
+              "prompt": "如果把最后一位的时间调到 0，样本量会少一个吗？",
+              "reason": "不会。立即得到服务的 0 分钟是有效观测，仍有 5 人。此时总和为 20 分钟，均值为 4 分钟，排序第三项仍为 5 分钟。"
+            }
+          },
+          "sourceRefs": [
+            {
+              "sourceId": "src",
+              "locator": "第 5 节 · 讲解"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q-math",
+      "number": "练习 1",
+      "title": "倾斜的底边",
+      "kind": "numeric",
+      "version": "1",
+      "origin": "ai_supplement",
+      "chapterIds": [
+        "math"
+      ],
+      "knowledgeIds": [
+        "s-math"
+      ],
+      "prompt": [
+        {
+          "type": "paragraph",
+          "text": "观察下面的矩阵。求两列共线时的 t，再算 t = −1 时的行列式和几何面积。填精确数值，可用小数。"
+        },
+        {
+          "type": "math",
+          "tex": "B=\\begin{pmatrix}2&3\\\\1&t\\end{pmatrix}",
+          "display": true
+        }
+      ],
+      "parts": [
+        {
+          "id": "a",
+          "label": "（1）共线条件",
+          "fields": [
+            {
+              "id": "t",
+              "kind": "number",
+              "label": "t 的值"
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "label": "（2）方向与大小",
+          "fields": [
+            {
+              "id": "det",
+              "kind": "number",
+              "label": "行列式"
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "label": "（3）几何面积",
+          "fields": [
+            {
+              "id": "area",
+              "kind": "number",
+              "label": "面积（平方单位）"
+            }
+          ]
+        }
+      ],
+      "grading": {
+        "kind": "numeric",
+        "rationale": "各小问的数值由题设唯一确定，按题设单位核对精确值。仅核算数值。",
+        "rules": [
+          {
+            "fieldId": "t",
+            "expected": 1.5,
+            "tolerance": 0
+          },
+          {
+            "fieldId": "det",
+            "expected": -5,
+            "tolerance": 0
+          },
+          {
+            "fieldId": "area",
+            "expected": 5,
+            "tolerance": 0
+          }
+        ]
+      },
+      "sourceRefs": [
+        {
+          "sourceId": "src",
+          "locator": "第 1 节 · 练习"
+        }
+      ],
+      "answer": {
+        "version": "ai-1",
+        "provenance": "ai",
+        "status": "ready",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "第一列非零，令行列式为零即可求出共线条件。"
+          },
+          {
+            "type": "math",
+            "tex": "\\det B=2t-3",
+            "display": true
+          },
+          {
+            "type": "math",
+            "tex": "2t-3=0\\ \\Rightarrow\\ t=1.5",
+            "display": true
+          },
+          {
+            "type": "paragraph",
+            "text": "代回后，第二列等于第一列的 1.5 倍。改取 t = −1，行列式为 2 × (−1) − 3 = −5。取绝对值得几何面积 5 平方单位。"
+          }
+        ],
+        "sourceRefs": []
+      }
+    },
+    {
+      "id": "q-accounting",
+      "number": "练习 2",
+      "title": "归还部分货款",
+      "kind": "journal",
+      "version": "1",
+      "origin": "ai_supplement",
+      "chapterIds": [
+        "accounting"
+      ],
+      "knowledgeIds": [
+        "s-accounting"
+      ],
+      "prompt": [
+        {
+          "type": "paragraph",
+          "text": "另一家企业月初银行存款借方余额 7,000 元，应付账款贷方余额 1,800 元。上月赊购的材料已经入库并记账。本月通过银行向这家供应商偿还 650 元，无折扣、手续费及其他业务。"
+        },
+        {
+          "type": "paragraph",
+          "text": "写出本次付款分录，并计算两个账户的月末余额。金额单位为元，分录中无金额的一侧留空。"
+        }
+      ],
+      "parts": [
+        {
+          "id": "a",
+          "label": "（1）登记本次付款",
+          "fields": [
+            {
+              "id": "payment",
+              "kind": "journal",
+              "label": "付款分录（元）",
+              "columns": [
+                "会计科目",
+                "借方金额",
+                "贷方金额"
+              ],
+              "rows": [
+                [
+                  "",
+                  "",
+                  ""
+                ],
+                [
+                  "",
+                  "",
+                  ""
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "label": "（2）计算月末余额",
+          "fields": [
+            {
+              "id": "bank",
+              "kind": "number",
+              "label": "银行存款借方余额（元）"
+            },
+            {
+              "id": "due",
+              "kind": "number",
+              "label": "应付账款贷方余额（元）"
+            }
+          ]
+        }
+      ],
+      "grading": {
+        "kind": "self"
+      },
+      "sourceRefs": [
+        {
+          "sourceId": "src",
+          "locator": "第 2 节 · 练习"
+        }
+      ],
+      "answer": {
+        "version": "ai-1",
+        "provenance": "ai",
+        "status": "ready",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "上月已记入原材料。这次付款减少了对供应商的负债，同时减少了存款。"
+          },
+          {
+            "type": "table",
+            "columns": [
+              "会计科目",
+              "借方金额（元）",
+              "贷方金额（元）"
+            ],
+            "rows": [
+              [
+                "应付账款",
+                "650",
+                ""
+              ],
+              [
+                "银行存款",
+                "",
+                "650"
+              ]
+            ]
+          },
+          {
+            "type": "paragraph",
+            "text": "银行存款的借方余额为 7,000 − 650 = 6,350 元。应付账款的贷方余额为 1,800 − 650 = 1,150 元。"
+          },
+          {
+            "type": "paragraph",
+            "text": "自评时同时核对科目、方向和余额。若又借记原材料，就会虚增存货，原先那笔债务也没有减少。"
+          }
+        ],
+        "sourceRefs": []
+      }
+    },
+    {
+      "id": "q-theory",
+      "number": "练习 3",
+      "title": "取餐时间真的缩短了吗？",
+      "kind": "text",
+      "version": "1",
+      "origin": "ai_supplement",
+      "chapterIds": [
+        "theory"
+      ],
+      "knowledgeIds": [
+        "s-theory"
+      ],
+      "prompt": [
+        {
+          "type": "paragraph",
+          "text": "某食堂认为“提前公布菜单就能减少排队”。试行后，点餐窗口前的队伍变短，取餐口的队伍却比原来更长。学生从进门到拿到饭的平均时间与原来相同。食堂随后安排第二个取餐口，准备再试一周。"
+        },
+        {
+          "type": "paragraph",
+          "text": "从实践与认识的关系分析这次试行，并提出一项能检验后续改进效果的具体比较。"
+        }
+      ],
+      "parts": [
+        {
+          "id": "a",
+          "label": "（1）解释试行结果",
+          "fields": [
+            {
+              "id": "analysis",
+              "kind": "text",
+              "label": "结合窗口变化和总耗时说明原理"
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "label": "（2）设计下一次检验",
+          "fields": [
+            {
+              "id": "comparison",
+              "kind": "text",
+              "label": "说明对照条件、观察指标和判断依据"
+            }
+          ]
+        }
+      ],
+      "grading": {
+        "kind": "self"
+      },
+      "sourceRefs": [
+        {
+          "sourceId": "src",
+          "locator": "第 3 节 · 练习"
+        }
+      ],
+      "answer": {
+        "version": "ai-1",
+        "provenance": "ai",
+        "status": "ready",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "（1）公布菜单把关于排队的判断带到实际运行中。点餐队缩短支持了局部改善，取餐队变长、全程平均时间不变，则没有支持“学生能更快拿到饭”的推断。实际结果检验了原判断，也推动食堂把注意力转向取餐环节。"
+          },
+          {
+            "type": "paragraph",
+            "text": "（2）保持提前公布菜单，在客流、餐品和时段相近时，比较开一个和两个取餐口的进门至取餐平均用时，同时记录两段等候时间。若全程平均用时下降且取餐等候缩短，就更支持增开取餐口的做法。仍应说明其他条件的差异。"
+          },
+          {
+            "type": "paragraph",
+            "text": "自评时看三点。有没有引用材料事实？有没有区分局部效果与整体效果？下一轮比较能否检验提出的判断？其他有依据的方案也可成立。"
+          }
+        ],
+        "sourceRefs": []
+      }
+    },
+    {
+      "id": "q-models",
+      "number": "练习 4",
+      "title": "投资下调后的新均衡",
+      "kind": "numeric",
+      "version": "1",
+      "origin": "ai_supplement",
+      "chapterIds": [
+        "models"
+      ],
+      "knowledgeIds": [
+        "s-models"
+      ],
+      "prompt": [
+        {
+          "type": "paragraph",
+          "text": "沿用本节两部门模型的假设。现在消费函数如下，计划投资从 35 亿元下调至 23 亿元。填写乘数、带正负号的产出变动量与新的均衡产出，金额均用亿元。"
+        },
+        {
+          "type": "math",
+          "tex": "C=45+0.8Y",
+          "display": true
+        }
+      ],
+      "parts": [
+        {
+          "id": "a",
+          "label": "（1）求乘数",
+          "fields": [
+            {
+              "id": "multiplier",
+              "kind": "number",
+              "label": "投资乘数"
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "label": "（2）比较两次均衡",
+          "fields": [
+            {
+              "id": "change",
+              "kind": "number",
+              "label": "新产出减原产出（亿元）"
+            }
+          ]
+        },
+        {
+          "id": "c",
+          "label": "（3）求新均衡",
+          "fields": [
+            {
+              "id": "income",
+              "kind": "number",
+              "label": "新均衡产出（亿元）"
+            }
+          ]
+        }
+      ],
+      "grading": {
+        "kind": "numeric",
+        "rationale": "各小问的数值由题设唯一确定，按题设单位核对精确值。仅核算数值。",
+        "rules": [
+          {
+            "fieldId": "multiplier",
+            "expected": 5,
+            "tolerance": 0
+          },
+          {
+            "fieldId": "change",
+            "expected": -60,
+            "tolerance": 0
+          },
+          {
+            "fieldId": "income",
+            "expected": 340,
+            "tolerance": 0
+          }
+        ]
+      },
+      "sourceRefs": [
+        {
+          "sourceId": "src",
+          "locator": "第 4 节 · 练习"
+        }
+      ],
+      "answer": {
+        "version": "ai-1",
+        "provenance": "ai",
+        "status": "ready",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "边际消费倾向变为 0.8，每增加 1 单位收入，只有 0.2 单位不再进入下一轮消费。"
+          },
+          {
+            "type": "math",
+            "tex": "k=\\frac{1}{1-0.8}=5",
+            "display": true
+          },
+          {
+            "type": "math",
+            "tex": "\\Delta Y=5(23-35)=-60",
+            "display": true
+          },
+          {
+            "type": "paragraph",
+            "text": "原均衡产出为 (45 + 35) ÷ 0.2 = 400 亿元。扣掉 60 亿元后，新均衡产出为 340 亿元。代回计划支出式核对。"
+          },
+          {
+            "type": "math",
+            "tex": "45+0.8\\times340+23=340",
+            "display": true
+          }
+        ],
+        "sourceRefs": []
+      }
+    },
+    {
+      "id": "q-statistics",
+      "number": "练习 5",
+      "title": "四次等候与一条更正记录",
+      "kind": "numeric",
+      "version": "1",
+      "origin": "ai_supplement",
+      "chapterIds": [
+        "statistics"
+      ],
+      "knowledgeIds": [
+        "s-statistics"
+      ],
+      "prompt": [
+        {
+          "type": "paragraph",
+          "text": "另取四位顾客的记录，依次为 4、6、12、18 分钟。核对后发现最后一位实际等了 8 分钟。每人只计一次，填写更正前后的均值和中位数，单位为分钟，保留精确值。"
+        }
+      ],
+      "parts": [
+        {
+          "id": "a",
+          "label": "（1）更正前",
+          "fields": [
+            {
+              "id": "before_mean",
+              "kind": "number",
+              "label": "均值（分钟）"
+            },
+            {
+              "id": "before_median",
+              "kind": "number",
+              "label": "中位数（分钟）"
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "label": "（2）更正后",
+          "fields": [
+            {
+              "id": "after_mean",
+              "kind": "number",
+              "label": "均值（分钟）"
+            },
+            {
+              "id": "after_median",
+              "kind": "number",
+              "label": "中位数（分钟）"
+            }
+          ]
+        }
+      ],
+      "grading": {
+        "kind": "numeric",
+        "rationale": "各小问的数值由题设唯一确定，按题设单位核对精确值。仅核算数值。",
+        "rules": [
+          {
+            "fieldId": "before_mean",
+            "expected": 10,
+            "tolerance": 0
+          },
+          {
+            "fieldId": "before_median",
+            "expected": 9,
+            "tolerance": 0
+          },
+          {
+            "fieldId": "after_mean",
+            "expected": 7.5,
+            "tolerance": 0
+          },
+          {
+            "fieldId": "after_median",
+            "expected": 7,
+            "tolerance": 0
+          }
+        ]
+      },
+      "sourceRefs": [
+        {
+          "sourceId": "src",
+          "locator": "第 5 节 · 练习"
+        }
+      ],
+      "answer": {
+        "version": "ai-1",
+        "provenance": "ai",
+        "status": "ready",
+        "blocks": [
+          {
+            "type": "paragraph",
+            "text": "原四项已有序。合计 40 分钟，均值为 40 ÷ 4 = 10 分钟。中间两项是 6 和 12，中位数为 (6 + 12) ÷ 2 = 9 分钟。"
+          },
+          {
+            "type": "paragraph",
+            "text": "更正后总和减少了 10 分钟，均值为 30 ÷ 4 = 7.5 分钟。重新排序得 4、6、8、12，中间两项变成 6 和 8，中位数为 7 分钟。"
+          },
+          {
+            "type": "paragraph",
+            "text": "这次更正改变了中间两项的组成。只在原表中把 18 改成 8、没有重新排序，就会误以为中位数没有变化。",
+            "tone": "mistake"
+          }
+        ],
+        "sourceRefs": []
+      }
+    }
+  ],
+  "exams": [],
+  "issues": [],
+  "migrations": {
+    "questionAliases": {}
+  },
+  "coverage": [
+    {
+      "sourceItemId": "item-s-math",
+      "targets": [
+        "s-math"
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceItemId": "item-q-math",
+      "targets": [
+        "q-math"
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceItemId": "item-s-accounting",
+      "targets": [
+        "s-accounting"
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceItemId": "item-q-accounting",
+      "targets": [
+        "q-accounting"
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceItemId": "item-s-theory",
+      "targets": [
+        "s-theory"
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceItemId": "item-q-theory",
+      "targets": [
+        "q-theory"
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceItemId": "item-s-models",
+      "targets": [
+        "s-models"
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceItemId": "item-q-models",
+      "targets": [
+        "q-models"
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceItemId": "item-s-statistics",
+      "targets": [
+        "s-statistics"
+      ],
+      "status": "covered"
+    },
+    {
+      "sourceItemId": "item-q-statistics",
+      "targets": [
+        "q-statistics"
+      ],
+      "status": "covered"
+    }
+  ],
+  "learningMap": [
+    {
+      "sourceItemId": "item-s-math",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "s-math"
+      ],
+      "summaryTargets": [],
+      "summaryNote": "保留完整讲解或解答，不另设摘要",
+      "emphasisTargets": [
+        "s-math"
+      ],
+      "emphasisNote": "面积没有变，行列式怎么变号了？",
+      "evidence": "第 1 节 · 讲解 · 两列向量张成的图形"
+    },
+    {
+      "sourceItemId": "item-q-math",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "q-math"
+      ],
+      "summaryTargets": [],
+      "summaryNote": "保留完整讲解或解答，不另设摘要",
+      "emphasisTargets": [
+        "q-math"
+      ],
+      "emphasisNote": "面积没有变，行列式怎么变号了？",
+      "evidence": "第 1 节 · 练习 · 倾斜的底边"
+    },
+    {
+      "sourceItemId": "item-s-accounting",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "s-accounting"
+      ],
+      "summaryTargets": [],
+      "summaryNote": "保留完整讲解或解答，不另设摘要",
+      "emphasisTargets": [
+        "s-accounting"
+      ],
+      "emphasisNote": "同样买了 1,200 元材料，贷方记在哪儿？",
+      "evidence": "第 2 节 · 讲解 · 一批材料的两种付款方式"
+    },
+    {
+      "sourceItemId": "item-q-accounting",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "q-accounting"
+      ],
+      "summaryTargets": [],
+      "summaryNote": "保留完整讲解或解答，不另设摘要",
+      "emphasisTargets": [
+        "q-accounting"
+      ],
+      "emphasisNote": "同样买了 1,200 元材料，贷方记在哪儿？",
+      "evidence": "第 2 节 · 练习 · 归还部分货款"
+    },
+    {
+      "sourceItemId": "item-s-theory",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "s-theory"
+      ],
+      "summaryTargets": [],
+      "summaryNote": "保留完整讲解或解答，不另设摘要",
+      "emphasisTargets": [
+        "s-theory"
+      ],
+      "emphasisNote": "同一条规则，为什么换一层楼就不灵了？",
+      "evidence": "第 3 节 · 讲解 · 从材料事实推到有条件的结论"
+    },
+    {
+      "sourceItemId": "item-q-theory",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "q-theory"
+      ],
+      "summaryTargets": [],
+      "summaryNote": "保留完整讲解或解答，不另设摘要",
+      "emphasisTargets": [
+        "q-theory"
+      ],
+      "emphasisNote": "同一条规则，为什么换一层楼就不灵了？",
+      "evidence": "第 3 节 · 练习 · 取餐时间真的缩短了吗？"
+    },
+    {
+      "sourceItemId": "item-s-models",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "s-models"
+      ],
+      "summaryTargets": [],
+      "summaryNote": "保留完整讲解或解答，不另设摘要",
+      "emphasisTargets": [
+        "s-models"
+      ],
+      "emphasisNote": "投资增加 20，产出为什么能多出 80？",
+      "evidence": "第 4 节 · 讲解 · 计划支出与均衡产出"
+    },
+    {
+      "sourceItemId": "item-q-models",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "q-models"
+      ],
+      "summaryTargets": [],
+      "summaryNote": "保留完整讲解或解答，不另设摘要",
+      "emphasisTargets": [
+        "q-models"
+      ],
+      "emphasisNote": "投资增加 20，产出为什么能多出 80？",
+      "evidence": "第 4 节 · 练习 · 投资下调后的新均衡"
+    },
+    {
+      "sourceItemId": "item-s-statistics",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "s-statistics"
+      ],
+      "summaryTargets": [],
+      "summaryNote": "保留完整讲解或解答，不另设摘要",
+      "emphasisTargets": [
+        "s-statistics"
+      ],
+      "emphasisNote": "最后一位多等 20 分钟，谁的数字会变？",
+      "evidence": "第 5 节 · 讲解 · 一个观测值能改变什么"
+    },
+    {
+      "sourceItemId": "item-q-statistics",
+      "disposition": "integrated",
+      "explanationTargets": [
+        "q-statistics"
+      ],
+      "summaryTargets": [],
+      "summaryNote": "保留完整讲解或解答，不另设摘要",
+      "emphasisTargets": [
+        "q-statistics"
+      ],
+      "emphasisNote": "最后一位多等 20 分钟，谁的数字会变？",
+      "evidence": "第 5 节 · 练习 · 四次等候与一条更正记录"
+    }
+  ],
+  "semanticReviews": [
+    {
+      "targetIds": [
+        "s-math",
+        "q-math"
+      ],
+      "reviewer": "独立内容复核（AI）",
+      "method": "对读本节自编材料、讲解和练习，逐项复算或核查推理边界。",
+      "result": "pass",
+      "evidence": "第 1 节中 (−c,a)·(b,d)=ad−bc，首列为零时面积为零，交换列仅改变有向面积的符号。t 取 2、0、−2 时，行列式依次为 6、0、−6，面积为 6、0、6，仅 t=0 时不可逆。练习 1 由 2t−3=0 得 t=1.5，代入 t=−1 得行列式 −5，面积 5 平方单位。",
+      "binding": {
+        "version": 1,
+        "fingerprint": "e5d377a8ccde960bc649e053295343bba82af37d8089db2a9cebe5b1796548bd"
+      }
+    },
+    {
+      "targetIds": [
+        "s-accounting",
+        "q-accounting"
+      ],
+      "reviewer": "独立内容复核（AI）",
+      "method": "对读本节自编材料、讲解和练习，逐项复算或核查推理边界。",
+      "result": "pass",
+      "evidence": "第 2 节按实际成本、不计税费，独立核算两种购入。均借记原材料 1,200 元，现购贷记银行存款，存款余 3,800 元，赊购贷记应付账款，存款仍为 5,000 元，资产和负债各增 1,200 元。练习 2 材料上月已入账，付款借应付账款、贷银行存款各 650 元。月末银行存款借余 6,350 元，应付账款贷余 1,150 元。",
+      "binding": {
+        "version": 1,
+        "fingerprint": "9f63decb4427807389c7b95ad16c1547c339af2306c25f6bc3f945e63f4dfba7"
+      }
+    },
+    {
+      "targetIds": [
+        "s-theory",
+        "q-theory"
+      ],
+      "reviewer": "独立内容复核（AI）",
+      "method": "对读本节自编材料、讲解和练习，逐项复算或核查推理边界。",
+      "result": "pass",
+      "evidence": "第 3 节三段材料区分预约与到场。现场核查提供认识依据，一楼试行检验判断但未排除人流变化，二楼入座率未升也不足以断定无人候补。练习 3 点餐队缩短、取餐队变长且全程平均用时不变，仅支持局部改善。后续保持菜单公布方式，在相近客流、餐品及时段下比较一个和两个取餐口的分段等候与全程用时，若取餐等候缩短且全程平均用时下降，则为增开取餐口提供支持。",
+      "binding": {
+        "version": 1,
+        "fingerprint": "7a50a88472c4250df2ec623a5de813cd572bf9f875115be32ec294c6cc06dc19"
+      }
+    },
+    {
+      "targetIds": [
+        "s-models",
+        "q-models"
+      ],
+      "reviewer": "独立内容复核（AI）",
+      "method": "对读本节自编材料、讲解和练习，逐项复算或核查推理边界。",
+      "result": "pass",
+      "evidence": "第 4 节在两部门、价格固定、产能有余和投资外生条件下，E=Y 给出 0.25Y=40+I。支出线截距从 100 升至 120，乘数为 4，均衡产出由 400 增至 480，消费增加 60 亿元。练习 4 乘数为 1÷(1−0.8)=5，产出变动 5×(23−35)=−60 亿元，新均衡 340 亿元，代回 45+0.8×340+23=340。",
+      "binding": {
+        "version": 1,
+        "fingerprint": "9b54361c57238a690fbae86a1b33aed87c3319a56959d0ef54438300eede3a8a"
+      }
+    },
+    {
+      "targetIds": [
+        "s-statistics",
+        "q-statistics"
+      ],
+      "reviewer": "独立内容复核（AI）",
+      "method": "对读本节自编材料、讲解和练习，逐项复算或核查推理边界。",
+      "result": "pass",
+      "evidence": "第 5 节保留两次 5 分钟和有效零值。末项为 x 时均值为 (20+x)÷5，x 取 0、10、30 时分别为 4、6、10 分钟，0 至 30 范围内排序第三项始终为 5。练习 5 更正前均值 40÷4=10，中位数 (6+12)÷2=9。更正后重排为 4、6、8、12，均值 30÷4=7.5，中位数 (6+8)÷2=7，均以分钟计。",
+      "binding": {
+        "version": 1,
+        "fingerprint": "3d5627bfde422aa45b810c8b05aef3984e5ae4de7a562dae65f8909de405b0ac"
+      }
+    }
+  ],
+  "chapterChecks": [
+    {
+      "chapterId": "math",
+      "kind": "offline",
+      "result": "pass",
+      "reviewer": "Playwright 与 Edge",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
+      "evidence": "2.1.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T14:34:36+08:00",
+      "targetIds": [
+        "s-math",
+        "q-math"
+      ],
+      "checks": [
+        "断网打开与远程请求检查",
+        "章节和题目定位",
+        "作答控件、答案隐藏与展开",
+        "公式错误与页面横向溢出"
+      ],
+      "artifactSHA256": "2e36ca6457c06e90affe73a059286ee242b2837e9b400c8ccc7cd6f12fd09ff7",
+      "binding": {
+        "version": 1,
+        "fingerprint": "651f1d4b795c136b65adfb1548cfb63693e09d6a01ba63c7e7de904229e5f162",
+        "rendererFingerprint": "e8e8553574a82de113b3f7cfca7a12e0ff350f47f803ffeb13a7b3aff5642c43"
+      }
+    },
+    {
+      "chapterId": "math",
+      "kind": "visual",
+      "result": "pass",
+      "reviewer": "独立截图复核（AI）",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
+      "evidence": "2.1.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-24T14:34:36+08:00",
+      "targetIds": [
+        "s-math",
+        "q-math"
+      ],
+      "checks": [
+        "正文与图示可读性",
+        "题干、输入区和展开解析",
+        "数字换行、遮挡与截断"
+      ],
+      "artifactSHA256": "2e36ca6457c06e90affe73a059286ee242b2837e9b400c8ccc7cd6f12fd09ff7",
+      "binding": {
+        "version": 1,
+        "fingerprint": "651f1d4b795c136b65adfb1548cfb63693e09d6a01ba63c7e7de904229e5f162",
+        "rendererFingerprint": "e8e8553574a82de113b3f7cfca7a12e0ff350f47f803ffeb13a7b3aff5642c43"
+      }
+    },
+    {
+      "chapterId": "accounting",
+      "kind": "offline",
+      "result": "pass",
+      "reviewer": "Playwright 与 Edge",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
+      "evidence": "2.1.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T14:34:36+08:00",
+      "targetIds": [
+        "s-accounting",
+        "q-accounting"
+      ],
+      "checks": [
+        "断网打开与远程请求检查",
+        "章节和题目定位",
+        "作答控件、答案隐藏与展开",
+        "公式错误与页面横向溢出"
+      ],
+      "artifactSHA256": "2e36ca6457c06e90affe73a059286ee242b2837e9b400c8ccc7cd6f12fd09ff7",
+      "binding": {
+        "version": 1,
+        "fingerprint": "1f9370d404e9be009b01f5ca96a22ecdbbce9aca6be6ec6159b86065e3c49425",
+        "rendererFingerprint": "e8e8553574a82de113b3f7cfca7a12e0ff350f47f803ffeb13a7b3aff5642c43"
+      }
+    },
+    {
+      "chapterId": "accounting",
+      "kind": "visual",
+      "result": "pass",
+      "reviewer": "独立截图复核（AI）",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
+      "evidence": "2.1.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-24T14:34:36+08:00",
+      "targetIds": [
+        "s-accounting",
+        "q-accounting"
+      ],
+      "checks": [
+        "正文与图示可读性",
+        "题干、输入区和展开解析",
+        "数字换行、遮挡与截断"
+      ],
+      "artifactSHA256": "2e36ca6457c06e90affe73a059286ee242b2837e9b400c8ccc7cd6f12fd09ff7",
+      "binding": {
+        "version": 1,
+        "fingerprint": "1f9370d404e9be009b01f5ca96a22ecdbbce9aca6be6ec6159b86065e3c49425",
+        "rendererFingerprint": "e8e8553574a82de113b3f7cfca7a12e0ff350f47f803ffeb13a7b3aff5642c43"
+      }
+    },
+    {
+      "chapterId": "theory",
+      "kind": "offline",
+      "result": "pass",
+      "reviewer": "Playwright 与 Edge",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
+      "evidence": "2.1.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T14:34:36+08:00",
+      "targetIds": [
+        "s-theory",
+        "q-theory"
+      ],
+      "checks": [
+        "断网打开与远程请求检查",
+        "章节和题目定位",
+        "作答控件、答案隐藏与展开",
+        "公式错误与页面横向溢出"
+      ],
+      "artifactSHA256": "2e36ca6457c06e90affe73a059286ee242b2837e9b400c8ccc7cd6f12fd09ff7",
+      "binding": {
+        "version": 1,
+        "fingerprint": "96f920cf05218553ac565f7928a9be97756f2cc7ecbef3829026d2e35427035c",
+        "rendererFingerprint": "e8e8553574a82de113b3f7cfca7a12e0ff350f47f803ffeb13a7b3aff5642c43"
+      }
+    },
+    {
+      "chapterId": "theory",
+      "kind": "visual",
+      "result": "pass",
+      "reviewer": "独立截图复核（AI）",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
+      "evidence": "2.1.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-24T14:34:36+08:00",
+      "targetIds": [
+        "s-theory",
+        "q-theory"
+      ],
+      "checks": [
+        "正文与图示可读性",
+        "题干、输入区和展开解析",
+        "数字换行、遮挡与截断"
+      ],
+      "artifactSHA256": "2e36ca6457c06e90affe73a059286ee242b2837e9b400c8ccc7cd6f12fd09ff7",
+      "binding": {
+        "version": 1,
+        "fingerprint": "96f920cf05218553ac565f7928a9be97756f2cc7ecbef3829026d2e35427035c",
+        "rendererFingerprint": "e8e8553574a82de113b3f7cfca7a12e0ff350f47f803ffeb13a7b3aff5642c43"
+      }
+    },
+    {
+      "chapterId": "models",
+      "kind": "offline",
+      "result": "pass",
+      "reviewer": "Playwright 与 Edge",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
+      "evidence": "2.1.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T14:34:36+08:00",
+      "targetIds": [
+        "s-models",
+        "q-models"
+      ],
+      "checks": [
+        "断网打开与远程请求检查",
+        "章节和题目定位",
+        "作答控件、答案隐藏与展开",
+        "公式错误与页面横向溢出"
+      ],
+      "artifactSHA256": "2e36ca6457c06e90affe73a059286ee242b2837e9b400c8ccc7cd6f12fd09ff7",
+      "binding": {
+        "version": 1,
+        "fingerprint": "3482e24dad2158cb26c78cb0fea88b8eb77c9a31cff2eb68fde578f9448b4a66",
+        "rendererFingerprint": "e8e8553574a82de113b3f7cfca7a12e0ff350f47f803ffeb13a7b3aff5642c43"
+      }
+    },
+    {
+      "chapterId": "models",
+      "kind": "visual",
+      "result": "pass",
+      "reviewer": "独立截图复核（AI）",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
+      "evidence": "2.1.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-24T14:34:36+08:00",
+      "targetIds": [
+        "s-models",
+        "q-models"
+      ],
+      "checks": [
+        "正文与图示可读性",
+        "题干、输入区和展开解析",
+        "数字换行、遮挡与截断"
+      ],
+      "artifactSHA256": "2e36ca6457c06e90affe73a059286ee242b2837e9b400c8ccc7cd6f12fd09ff7",
+      "binding": {
+        "version": 1,
+        "fingerprint": "3482e24dad2158cb26c78cb0fea88b8eb77c9a31cff2eb68fde578f9448b4a66",
+        "rendererFingerprint": "e8e8553574a82de113b3f7cfca7a12e0ff350f47f803ffeb13a7b3aff5642c43"
+      }
+    },
+    {
+      "chapterId": "statistics",
+      "kind": "offline",
+      "result": "pass",
+      "reviewer": "Playwright 与 Edge",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
+      "evidence": "2.1.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T14:34:36+08:00",
+      "targetIds": [
+        "s-statistics",
+        "q-statistics"
+      ],
+      "checks": [
+        "断网打开与远程请求检查",
+        "章节和题目定位",
+        "作答控件、答案隐藏与展开",
+        "公式错误与页面横向溢出"
+      ],
+      "artifactSHA256": "2e36ca6457c06e90affe73a059286ee242b2837e9b400c8ccc7cd6f12fd09ff7",
+      "binding": {
+        "version": 1,
+        "fingerprint": "3e73ea4a5fbdd6f0568d7f3fbc4521f5d396f8435348f78b82f194b73c7927ac",
+        "rendererFingerprint": "e8e8553574a82de113b3f7cfca7a12e0ff350f47f803ffeb13a7b3aff5642c43"
+      }
+    },
+    {
+      "chapterId": "statistics",
+      "kind": "visual",
+      "result": "pass",
+      "reviewer": "独立截图复核（AI）",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
+      "evidence": "2.1.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-24T14:34:36+08:00",
+      "targetIds": [
+        "s-statistics",
+        "q-statistics"
+      ],
+      "checks": [
+        "正文与图示可读性",
+        "题干、输入区和展开解析",
+        "数字换行、遮挡与截断"
+      ],
+      "artifactSHA256": "2e36ca6457c06e90affe73a059286ee242b2837e9b400c8ccc7cd6f12fd09ff7",
+      "binding": {
+        "version": 1,
+        "fingerprint": "3e73ea4a5fbdd6f0568d7f3fbc4521f5d396f8435348f78b82f194b73c7927ac",
+        "rendererFingerprint": "e8e8553574a82de113b3f7cfca7a12e0ff350f47f803ffeb13a7b3aff5642c43"
+      }
+    }
+  ]
+}
