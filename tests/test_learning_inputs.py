@@ -280,6 +280,41 @@ class LearningInputsTests(unittest.TestCase):
         with self.assertRaisesRegex(InputProblem, "题号 q1.*SHA-256"):
             self.prepare()
 
+    def _handwriting_backup(self):
+        from PIL import Image
+        image = io.BytesIO()
+        Image.new("RGB", (3, 2), "yellow").save(image, format="PNG")
+        raw = image.getvalue()
+        self.backup["tables"]["attempts"] = [dict(submitted(), attachments=["a1"])]
+        attachment = {"id": "a1", "size": len(raw), "type": "image/png",
+                      "contentHash": hashlib.sha256(raw).hexdigest(),
+                      "blob": {"__studyBlob": True, "type": "image/png", "data": base64.b64encode(raw).decode()}}
+        self.backup["tables"]["attachments"] = [attachment]
+        return attachment, raw
+
+    def test_review_rejects_attachment_metadata_that_disagrees_with_original_image(self):
+        attachment, raw = self._handwriting_backup()
+        for field, wrong in [("size", len(raw) + 1), ("size", str(len(raw))), ("type", "image/jpeg")]:
+            with self.subTest(field=field, value=wrong):
+                original = attachment[field]
+                attachment[field] = wrong
+                with self.assertRaisesRegex(InputProblem, "题号 q1.*附件 a1.*不一致"):
+                    self.prepare()
+                self.assertFalse((self.root / "review-selection.json").exists())
+                self.assertFalse((self.root / "assets").exists())
+                attachment[field] = original
+
+    def test_review_keeps_exact_image_for_current_and_legacy_backups_without_metadata(self):
+        attachment, raw = self._handwriting_backup()
+        for legacy in (False, True):
+            with self.subTest(legacy=legacy):
+                if legacy:
+                    for field in ("size", "type", "contentHash"):
+                        del attachment[field]
+                block = self.prepare()["pages"][0]["userAttachments"][0]
+                self.assertEqual((self.root / block["path"]).read_bytes(), raw)
+                self.assertEqual(block["sha256"], hashlib.sha256(raw).hexdigest())
+
     def test_missing_original_user_attachment_stops_with_question_id(self):
         attempt = submitted()
         attempt["attachments"] = ["missing-answer-image"]

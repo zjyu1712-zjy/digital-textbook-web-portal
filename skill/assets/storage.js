@@ -26,7 +26,36 @@
  }
  const uid=()=>crypto.randomUUID();
  const blobHash=async b=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await b.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
- const normalize=async(table,v)=>{const x=structuredClone(v);if(table==='attachments'){if(!(x.blob instanceof Blob))throw Error('附件缺少图片内容');x.contentHash=await blobHash(x.blob)}return x};
+ const normalize=async(table,v)=>{
+  const x=structuredClone(v);
+  if(table==='attachments'){
+   if(!(x.blob instanceof Blob))throw Error('附件缺少图片内容');
+   const digest=await blobHash(x.blob);
+   // Older v1 backups can lack metadata. Never replace an existing digest with a different one.
+   if((x.contentHash!=null&&x.contentHash!==digest)||(x.size!=null&&x.size!==x.blob.size)||
+      (x.type!=null&&x.type!==x.blob.type))throw Error('备份图片校验失败，内容、大小或格式与原记录不一致。请核对原备份。');
+   x.contentHash=digest;
+  }
+  return x;
+ };
+ // Before 2.2 an export could contain only position, or a scroll key and position=backup.
+ // Only reconstruct missing settings. Existing local bookmarks and preferences always win.
+ function legacyResume(settings){
+  const valid=(row,route)=>row&&Number.isFinite(row.y)&&typeof route==='string'&&
+    /^(?:(?:chapter|focus|recap)\/[\w.:-]+(?:\/[\w.:-]+)?|(?:question|prep-unit)\/[\w.:-]+|recap)$/.test(route)&&
+    window.DTHStudy?.isReadingRoute(route);
+  const rows=new Map(settings.map(row=>[row.id,row]));
+  const last=rows.get('study:last'),position=rows.get('position');
+  let selected=valid(last,last?.route)?last:valid(position,position?.route)?position:null;
+  if(!selected&&!last){
+   const possible=settings.filter(row=>row.id.startsWith('scroll:')&&(!row.route||row.id==='scroll:'+row.route)&&valid(row,row.id.slice(7)));
+   if(possible.length===1)selected={...possible[0],route:possible[0].id.slice(7)};
+  }
+  if(!selected)return;
+  const key='scroll:'+selected.route;
+  if(!rows.has(key))settings.push({...selected,id:key});
+  if(!last)settings.push({...selected,id:'study:last'});
+ }
  const req=r=>new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
  const done=t=>new Promise((resolve,reject)=>{t.oncomplete=resolve;t.onabort=()=>reject(t.error||named('AbortError','保存事务已中止'));t.onerror=()=>{};});
  const named=(name,message)=>Object.assign(new Error(message),{name});
@@ -61,9 +90,9 @@
   async event(type,payload,options={}){const value={...payload,id:uid(),type,courseId:this.courseId,at:new Date().toISOString()};validateRecord('events',value,this.courseId);return this.transaction(type==='mistake-mark'?['events','attempts']:['events'],async tx=>{if(type==='mistake-mark'&&!await req(tx.objectStore('attempts').get(value.attemptId)))throw Error('错题标记必须对应已保存的提交');if(['mistake-mark','mistake-review','prep-reading'].includes(type)){const history=await req(tx.objectStore('events').getAll());if(type==='prep-reading'&&options.onlyIfUnseen){const matching=history.filter(e=>e.type===type&&e.questionId===value.questionId&&e.questionVersion===value.questionVersion&&e.answerVersion===value.answerVersion).sort((a,b)=>b.at.localeCompare(a.at));const latest=matching[0];if(latest&&matching.some(e=>e.at===latest.at&&e.value!==latest.value))throw Error('同时间的阅读记录不一致，请先明确选择当前状态');if(Object.hasOwn(options,'expectedReadingId')&&(latest?.id||null)!==options.expectedReadingId){if(latest)return latest;throw Error('阅读记录已变化，请重新打开题目后核对')}if(latest&&latest.value!=='unseen')return latest}let last=Date.now()-1;for(const e of history)if(e.type===type&&(type==='mistake-mark'?e.attemptId===value.attemptId:type==='prep-reading'?e.questionId===value.questionId&&e.questionVersion===value.questionVersion&&e.answerVersion===value.answerVersion:e.groupKey===value.groupKey)){const at=Date.parse(e.at);if(Number.isFinite(at)&&at<8640000000000000)last=Math.max(last,at)}value.at=new Date(last+1).toISOString()}await req(tx.objectStore('events').add(value));return value})}
   async notebookData(){const tx=this.db.transaction(['attempts','events'],'readonly'),complete=done(tx),reads=['attempts','events'].map(table=>req(tx.objectStore(table).getAll()));const [attempts,events]=await Promise.all(reads);await complete;return {attempts,events}}
   async exportBackup(course){const tx=this.db.transaction(TABLES,'readonly'),complete=done(tx);const reads=TABLES.map(t=>req(tx.objectStore(t).getAll()));const all=await Promise.all(reads);await complete;const tables={};for(let i=0;i<TABLES.length;i++)tables[TABLES[i]]=await pack(all[i]);return {format:'digital-textbook-backup',formatVersion:1,exportedAt:new Date().toISOString(),course,tables}}
-  async inspectBackup(data){if(!data||data.format!=='digital-textbook-backup'||data.formatVersion!==1||!data.tables)throw Error('不是支持的学习系统备份文件。');if(data.course?.id!==this.courseId)throw Error('备份属于其他教材，不能导入。');const conflicts=[],duplicates=[],counts={},missingAttachments=[];for(const [table,records] of Object.entries(data.tables)){if(!TABLES.includes(table)||!Array.isArray(records))throw Error('备份数据表无效：'+table);const seen=new Map();counts[table]=records.length;for(const v of records){if(!v||typeof v.id!=='string'||!v.id||v.id.length>500)throw Error('备份记录缺少有效ID');validateRecord(table,unpack(v),this.courseId);const serialized=JSON.stringify(await pack(await normalize(table,unpack(v))));if(seen.has(v.id)&&seen.get(v.id)!==serialized)conflicts.push({table,id:v.id,reason:'备份内部出现同ID不同内容'});seen.set(v.id,serialized);const old=await this.get(table,v.id);if(old){if(JSON.stringify(await pack(await normalize(table,old)))===serialized)duplicates.push({table,id:v.id});else if(table!=='settings')conflicts.push({table,id:v.id,reason:'本地记录与备份内容不同'})}}}
+  async inspectBackup(data){if(!data||data.format!=='digital-textbook-backup'||data.formatVersion!==1||!object(data.tables)||!Object.keys(data.tables).length)throw Error('不是支持的学习系统备份文件。');if(data.course?.id!==this.courseId)throw Error('备份属于其他教材，不能导入。');const conflicts=[],duplicates=[],counts={},missingAttachments=[];for(const [table,records] of Object.entries(data.tables)){if(!TABLES.includes(table)||!Array.isArray(records))throw Error('备份数据表无效：'+table);const seen=new Map();counts[table]=records.length;for(const v of records){if(!v||typeof v.id!=='string'||!v.id||v.id.length>500)throw Error('备份记录缺少有效ID');validateRecord(table,unpack(v),this.courseId);const serialized=JSON.stringify(await pack(await normalize(table,unpack(v))));if(seen.has(v.id)&&seen.get(v.id)!==serialized)conflicts.push({table,id:v.id,reason:'备份内部出现同ID不同内容'});seen.set(v.id,serialized);const old=await this.get(table,v.id);if(old){if(JSON.stringify(await pack(await normalize(table,old)))===serialized)duplicates.push({table,id:v.id});else if(table!=='settings')conflicts.push({table,id:v.id,reason:'本地记录与备份内容不同'})}}}
    const attachments=new Set([...(await this.list('attachments')).map(x=>x.id),...(data.tables.attachments||[]).map(x=>x.id)]);for(const v of [...data.tables.attempts||[],...data.tables.drafts||[]])for(const a of v.attachments||[])if(!attachments.has(a))missingAttachments.push({recordId:v.id,attachmentId:a});const incomingAttempts=new Map((data.tables.attempts||[]).map(a=>[a.id,a]));const attemptIds=new Set([...(await this.list('attempts')).map(a=>a.id),...incomingAttempts.keys()]);for(const e of data.tables.events||[])if(e.type==='mistake-mark'&&!attemptIds.has(e.attemptId))conflicts.push({table:'events',id:e.id,reason:'错题标记缺少对应提交记录'});for(const d of data.tables.drafts||[]){const a=incomingAttempts.get(d.id);if(a&&(!d.submittedAt||syncKey(d.answers||{})!==syncKey(a.userAnswer||{})||syncKey(d.attachments||[])!==syncKey(a.attachments||[])))conflicts.push({table:'drafts/attempts',id:d.id,reason:'备份中同一次尝试的草稿与提交状态不一致'})}return {conflicts,duplicates,counts,missingAttachments};}
-  async importBackup(data){this.assertWritable();const preflight=await this.inspectBackup(data);if(preflight.conflicts.length)throw named('BackupConflictError','发现记录冲突：同ID不同内容，已停止导入，现有记录未改动。');if(preflight.missingAttachments.length)throw Error('备份缺少引用的附件，已停止导入。');const packed={};for(const t of TABLES)packed[t]=await Promise.all((data.tables[t]||[]).map(v=>normalize(t,unpack(v))));const legacy=new Map();for(const a of await this.list('attachments'))if(!a.contentHash)legacy.set(a.id,await normalize('attachments',a));let added=0,skipped=0;await this.transaction(TABLES,async tx=>{for(const table of TABLES){const store=tx.objectStore(table);for(const v of packed[table]){const old=await req(store.get(v.id));if(old){if(table==='attachments'&&!old.contentHash&&legacy.has(old.id))old.contentHash=legacy.get(old.id).contentHash;if(table!=='settings'&&syncKey(old)!==syncKey(v))throw named('BackupConflictError','导入期间本地记录变化，请重新检查。');skipped++;continue}await req(store.add(v));added++}}});return {added,skipped}}
+  async importBackup(data){this.assertWritable();data=structuredClone(data);const preflight=await this.inspectBackup(data);if(preflight.conflicts.length)throw named('BackupConflictError','发现记录冲突：同ID不同内容，已停止导入，现有记录未改动。');if(preflight.missingAttachments.length)throw Error('备份缺少引用的附件，已停止导入。');const packed={};for(const t of TABLES)packed[t]=await Promise.all((data.tables[t]||[]).map(v=>normalize(t,unpack(v))));legacyResume(packed.settings);const legacy=new Map();for(const a of await this.list('attachments'))if(!a.contentHash)legacy.set(a.id,await normalize('attachments',a));let added=0,skipped=0;await this.transaction(TABLES,async tx=>{for(const table of TABLES){const store=tx.objectStore(table);for(const v of packed[table]){const old=await req(store.get(v.id));if(old){if(table==='attachments'&&!old.contentHash&&legacy.has(old.id))old.contentHash=legacy.get(old.id).contentHash;if(table!=='settings'&&syncKey(old)!==syncKey(v))throw named('BackupConflictError','导入期间本地记录变化，请重新检查。');skipped++;continue}await req(store.add(v));added++}}});return {added,skipped}}
   close(){this.channel?.close();this.db.close()}
  }
  window.StudyStore=StudyStore;

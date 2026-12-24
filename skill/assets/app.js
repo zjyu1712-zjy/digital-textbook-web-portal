@@ -138,12 +138,30 @@ function integrationView(){
  return '<h2>资料如何融入学习</h2><p>融合位置与当前审校状态分别记录；位置已登记不代表内容已经复核通过。</p><div class="table-scroll"><table><thead><tr><th>来源条目</th><th>处理</th><th>讲解或对照位置</th><th>总结处理</th><th>重点处理</th><th>依据</th></tr></thead><tbody>'+course.learningMap.map(x=>'<tr><td>'+esc(x.sourceItemId)+'</td><td>'+esc(status[x.disposition]||x.disposition)+'</td><td>'+targetLinks(x.explanationTargets)+'</td><td>'+targetLinks(x.summaryTargets)+'<p>'+esc(x.summaryNote)+'</p></td><td>'+targetLinks(x.emphasisTargets)+'<p>'+esc(x.emphasisNote)+'</p></td><td>'+esc(x.evidence)+'</td></tr>').join('')+'</tbody></table></div>';
 }
 function sourcesView(){main.innerHTML=head('SOURCES & COVERAGE','来源与覆盖',course.scope.description)+'<p>资料模式：'+esc(course.organization.mode)+'；'+esc(course.organization.reason)+'。学科策略：'+esc(course.disciplines.join('、'))+'</p>'+contractView()+(window.DTHQuality?.overview(course)||'')+assuranceView()+integrationView()+'<h2>资料</h2>'+course.sources.map(s=>'<article><h3>'+esc(s.title)+'</h3><p>'+esc(s.role)+' · '+esc(s.identity)+' · '+esc(s.locator)+'</p><small>SHA-256 '+esc(s.sha256)+'</small></article>').join('')+'<h2>按类型分别统计</h2>'+blocks([{type:'table',columns:['类别','题目条目数'],rows:Object.entries(course.validation.counts)}])+'<p>'+esc(course.validation.note)+'</p><h2>覆盖清单</h2>'+blocks([{type:'table',columns:['原资料项目','来源定位','状态','对应内容'],rows:course.sourceInventory.items.map(i=>{const c=course.coverage.find(c=>c.sourceItemId===i.id);return[i.id,i.locator,c?.status||'missing',(c?.targets||[]).join('、')]})}])+'<h2>审查记录原文</h2><p>以下保留原审查说明，是否仍适用于当前内容以上方状态为准。</p>'+(course.semanticReviews||[]).map(r=>'<p>'+esc(r.targetIds.join('、'))+'：'+esc(r.method)+'；'+esc(r.result)+'；依据 '+esc(r.evidence)+'</p>').join('')+'<h2>待核对与限制</h2>'+blocks([{type:'list',items:[...(course.issues||[]).map(i=>typeof i==='string'?i:i.description),...(course.validation.structuralErrors||[]),...(course.scope.excluded||[])]}])+(course.acceptance?'<h2>本次验收</h2>'+blocks(course.acceptance):'')}
-async function savePosition(){
+let layoutWidth=innerWidth,readingPoint=null,resizeFrame=0,lastPositionWrite=-Infinity;
+const recentPositions=new Map();
+const sessionKey='dth:reading:'+course.id+':'+location.pathname;
+function temporaryPosition(value){
+ try{
+  if(value)sessionStorage.setItem(sessionKey,JSON.stringify(value));
+  else{
+   const raw=sessionStorage.getItem(sessionKey);
+   if(raw){sessionStorage.removeItem(sessionKey);return JSON.parse(raw)}
+  }
+ }catch{}
+}
+async function savePosition(event){
  clearTimeout(positionTimer);
  if(!route||!D.ready)return;
+ lastPositionWrite=performance.now();
  const anchor=DTHStudy.capture(),record={id:'position',route,y:scrollY,anchor,nav:DTHStudy.navigation(),backQuestion:main.querySelector('#back-question')?returnTo:null,at:new Date().toISOString()};
+ readingPoint=anchor;layoutWidth=innerWidth;
  DTHStudy.remember(record);
+ // In-memory navigation remains available in read-only browsers; no persistence claim.
+ recentPositions.delete(route);recentPositions.set(route,record);
+ if(recentPositions.size>16)recentPositions.delete(recentPositions.keys().next().value);
  if(!canWrite())return;
+ if(event?.type==='pagehide')temporaryPosition({...record,edition:course.version});
  try{
   await D.db.transaction(['settings'],t=>{
    const st=t.objectStore('settings');
@@ -156,7 +174,8 @@ async function go(next,force=false,options={}){
  const seq=++sequence;
  await savePosition();
  if(seq!==sequence)return;
- DTHStudy.leaving(next||'home');
+ DTHStudy.leaving(next||'home',options);
+ cancelAnimationFrame(resizeFrame);resizeFrame=0;readingPoint=null;
  preparation?.leaveQuestion();
  try{await flush()}catch(e){notice('存在未保存内容，请在备份区导出未保存草稿。')}
  if(seq!==sequence)return;D.ready=false;clearTimeout(positionTimer);active=null;route=next||'home';if(location.hash.slice(1)!==route)historyReplace(route);main.innerHTML='<p>正在打开…</p>';const [type,id,target]=route.split('/');DTHReader.begin(type,id);
@@ -174,7 +193,14 @@ async function go(next,force=false,options={}){
  if(seq!==sequence)return;
  DTHStudy.attach();DTHReader.mount(main);
  const restore=options.resume||(!options.atStart&&!target&&type!=='recap');
- const pos=restore&&D.db?await D.db.get('settings','scroll:'+route):null;
+ const supplied=options.position;
+ let pos;
+ if(restore){
+  try{pos=supplied?.route===route&&Number.isFinite(supplied.y)?supplied:D.db?await D.db.get('settings','scroll:'+route):null}
+  catch(e){notice('未能读取本页上次位置。'+e.message)}
+  const recent=recentPositions.get(route);
+  if(recent&&(!pos||(!canWrite()&&Date.parse(recent.at)>(Date.parse(pos.at)||0))))pos=recent;
+ }
  if(seq!==sequence)return;
  if(options.resume&&pos?.route===route){
   DTHStudy.resumeNavigation(pos.nav);
@@ -185,7 +211,7 @@ async function go(next,force=false,options={}){
  if(returnTo&&['chapter','focus','recap'].includes(type)){
   const back=document.createElement('button');back.id='back-question';back.className='secondary';back.textContent='返回原题';
   const toolbar=main.querySelector('.study-tools');if(toolbar)toolbar.after(back);else main.prepend(back);
-  back.onclick=()=>{const r=returnTo;returnTo=null;go(r)};
+  back.onclick=()=>go(returnTo,false,{resume:true});
  }else if(!['chapter','focus','recap'].includes(type))returnTo=null;
  main.focus({preventScroll:true});
  await Promise.all([document.fonts.ready,...Array.from(main.querySelectorAll('img'),img=>img.decode().catch(()=>{}))]);
@@ -202,11 +228,50 @@ if(notebookUpdate&&/^(mistakes|history)(\/|$)/.test(route)){notebookUpdate=false
  }catch(e){if(seq!==sequence)return;main.innerHTML='<p class="warning">'+esc(e.message)+'</p>';notice(e.message)}}
 function historyReplace(r){window.history.replaceState(null,'','#'+r)}
 document.addEventListener('click',ev=>{const a=ev.target.closest('a[href^="#"]');if(a){ev.preventDefault();if(a.dataset.knowledge)returnTo='question/'+a.dataset.knowledge;go(a.getAttribute('href').slice(1))}});
-window.addEventListener('scroll',()=>{if(!D.ready)return;clearTimeout(positionTimer);positionTimer=setTimeout(()=>{if(D.ready)savePosition()},200)},{passive:true});
+// Save the first scroll immediately, then coalesce the rest of a gesture.
+window.addEventListener('scroll',()=>{
+ if(!D.ready||resizeFrame||innerWidth!==layoutWidth)return;
+ const remaining=48-(performance.now()-lastPositionWrite);
+ clearTimeout(positionTimer);
+ if(remaining<=0)savePosition();
+ else positionTimer=setTimeout(()=>{if(D.ready&&!resizeFrame)savePosition()},remaining);
+},{passive:true});
+// On rotation use the last point captured before reflow, never a point
+// sampled from the intermediate layout. Avoid adjusting for the soft keyboard.
+window.addEventListener('resize',()=>{
+ if(!D.ready||(!resizeFrame&&layoutWidth===innerWidth))return;
+ if(!readingPoint?.sid){layoutWidth=innerWidth;return}
+ const anchor=readingPoint,seq=sequence;
+ clearTimeout(positionTimer);cancelAnimationFrame(resizeFrame);
+ resizeFrame=requestAnimationFrame(()=>{resizeFrame=requestAnimationFrame(()=>{
+  resizeFrame=0;
+  if(!D.ready||seq!==sequence)return;
+  DTHStudy.restore(anchor);
+  savePosition();
+ })});
+},{passive:true});
 window.addEventListener('pagehide',savePosition);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')savePosition()});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));window.addEventListener('beforeunload',ev=>{if(D.pending||active?.error){ev.preventDefault();ev.returnValue='尚有未保存内容'}});
 document.getElementById('search').oninput=ev=>{const s=ev.target.value.trim().toLowerCase(),found=[];if(s){for(const c of course.chapters)for(const k of c.sections)if((k.title+' '+JSON.stringify([k.blocks,k.teaching])).toLowerCase().includes(s))found.push(link('chapter/'+c.id+'/'+k.id,k.title));for(const q of course.questions)if((q.title+' '+JSON.stringify(q.prompt)).toLowerCase().includes(s))found.push(link('question/'+q.id,q.number+' · '+q.title))}document.getElementById('search-results').innerHTML=found.slice(0,50).join('')};
 window.addEventListener('study-storage-readonly',ev=>{if(ev.detail?.courseId!==course.id)return;storageMode();DTHStudy.updateMarks();notice('本地写入已暂停；已有记录仍可尝试查看和导出。'+ev.detail.message)});
-makeNav();DTHReader.setup(course,esc);DTHStudy.setup({main,D,savePosition,course,esc,link,source,readLesson,blocks,go,canWrite,notice,route:()=>route,isCurrent:seq=>sequence===seq});(async()=>{try{D.db=await StudyStore.open(course.id);if(D.db.channel)D.db.channel.onmessage=ev=>{if(ev.data?.tables?.includes('progress'))DTHStudy.reload().then(()=>{if(route==='home'&&D.ready)go('home',true)}).catch(e=>notice(e.message));if(ev.data?.tables?.some(t=>['events','attempts'].includes(t))&&/^(mistakes|history)(\/|$)/.test(route)){if(D.ready)go(route,true);else notebookUpdate=true}};if(D.db.writeError)notice('本地写入不可用，已有记录可尝试查看和导出。'+D.db.writeError.message)}catch(e){D.db=null;notice(e.message)}storageMode();await DTHPreferences.boot();try{await DTHStudy.reload()}catch(e){notice('学习标记读取失败。'+e.message)}let pos=null;try{pos=D.db?await D.db.get('settings','position'):null}catch(e){notice('读取学习位置失败：'+e.message)}await go(location.hash.slice(1)||(typeof pos?.route==='string'&&pos.route)||'home',false,{resume:true})})();
+makeNav();DTHReader.setup(course,esc);DTHStudy.setup({main,D,savePosition,course,esc,link,source,readLesson,blocks,go,canWrite,notice,route:()=>route,isCurrent:seq=>sequence===seq});(async()=>{try{D.db=await StudyStore.open(course.id);if(D.db.channel)D.db.channel.onmessage=ev=>{if(ev.data?.tables?.includes('progress'))DTHStudy.reload().then(()=>{if(route==='home'&&D.ready)go('home',true)}).catch(e=>notice(e.message));if(ev.data?.tables?.some(t=>['events','attempts'].includes(t))&&/^(mistakes|history)(\/|$)/.test(route)){if(D.ready)go(route,true);else notebookUpdate=true}};if(D.db.writeError)notice('本地写入不可用，已有记录可尝试查看和导出。'+D.db.writeError.message)}catch(e){D.db=null;notice(e.message)}storageMode();await DTHPreferences.boot();try{await DTHStudy.reload()}catch(e){notice('学习标记读取失败。'+e.message)}let pos=null;try{pos=D.db?await D.db.get('settings','position'):null}catch(e){notice('读取学习位置失败：'+e.message)}const cached=temporaryPosition();
+ const requested=location.hash.slice(1);
+ // Only a same-tab reload may use the synchronous handoff. An older tab
+ // must not override newer activity, another edition or an explicit link.
+ if(cached?.route===requested&&DTHStudy.isReadingRoute(requested)&&Number.isFinite(cached.y)&&
+    cached.edition===course.version&&Date.parse(cached.at)>=(Date.parse(pos?.at)||0)&&
+    Math.abs(Date.now()-Date.parse(cached.at))<30000)pos=cached;
+ let start=requested||(typeof pos?.route==='string'&&pos.route)||'home';
+ if(/^(chapter|focus|recap|question|prep-unit)(\/|$)/.test(start)&&!DTHStudy.isReadingRoute(start)){
+  const [type,id]=start.split('/');
+  const chapter=course.chapters.find(c=>c.id===id);
+  const alias=type==='question'&&DTHMistakes.resolveCurrent(course,id)?.question;
+  if(type==='question')start=alias?'question/'+alias.id:'history';
+  else if(['chapter','focus','recap'].includes(type)&&chapter)start='chapter/'+chapter.id;
+  else start='home';
+  notice('原学习位置已随教材更新。请核对当前位置，原作答仍可在学习历史查看。');
+ }
+ await go(start,false,{resume:true,position:pos});
+})();
 })();

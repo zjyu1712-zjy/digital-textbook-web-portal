@@ -2,9 +2,17 @@
 
 本页区分当前升级检查和历史验收，历史容器测试不自动代表新版容器已经通过。
 
+## 网页端 0.9.1 · 数字教材 2.2.1
+
+内置 [数字教材 2.2.1 的固定提交](https://github.com/zjyu1712-zjy/digital-textbook-html/commit/408e819fd0f098294e9dfbf08fb2accf51e7faa9)。[锁定清单](skill-lock.json)记录 209 个文件的校验值。教材、备考、专题复盘和五学科样本的 HTTP 检查会比对网页配置、内置版本和下载文件中的组件标识及摘要。浏览器检查使用本机服务和自编资料，模型响应来自测试替身。
+
+复盘旧备份时，原先只比对手写附件的内容摘要。新增回归使用实际 PNG 图片，分别改动记录中的字节数、字节数类型和图片格式。旧版接受了这三份不一致的记录。现在遇到冲突会提示原题与附件编号，停止复盘。旧备份缺少这些可选字段时仍需核对实际图片格式并计算摘要。
+
+检查范围与安装包校验值见 [0.9.1 发布说明](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.9.1)。[GitHub Actions](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/actions) 按提交记录上游一致性和容器检查结果。
+
 ## 网页端 0.9.0 · 数字教材 2.2.0
 
-内置 [数字教材 2.2.0 的固定提交](https://github.com/zjyu1712-zjy/digital-textbook-html/commit/953ee43c5e6dbcd66e54bacfe79740b66aef11fa)。[锁定清单](skill-lock.json)记录 205 个文件的校验值。网页工程沿用同一套生成和浏览器检查工具。
+内置 [数字教材 2.2.0 的固定提交](https://github.com/zjyu1712-zjy/digital-textbook-html/commit/953ee43c5e6dbcd66e54bacfe79740b66aef11fa)。[锁定清单](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/blob/v0.9.0/skill-lock.json)记录 205 个文件的校验值。网页工程沿用同一套生成和浏览器检查工具。
 
 新增测试发现，只检查可选讲解组件会漏掉没有图解的章节。现在每个含正文的章节都要在 1440 和 390 像素下核对专注学习与完整学习的正文，并逐页检查快速复习的所有小节和原文链接。初次生成和写入验收信息后分别核对文件摘要、章节范围和通过证据。缺任一宽度的证据会暂停交付。
 

@@ -1,20 +1,20 @@
 {
   "name": "digital-textbook-html",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "contentSchemaVersion": 2,
   "backupFormatVersion": 1,
   "personalPreferencesVersion": 5,
   "privateCourseMaterialsIncluded": false,
   "changes": [
-    "Add five reading themes and persistent per-book typography, spacing and layout preferences.",
-    "Switch between full lessons, single-section focus and subject-specific review on one course.",
-    "Resume at a paragraph, mark comprehension and bookmarks separately, and surface unfinished practice on the home page.",
-    "Keep the original offline storage namespace and backup format. Test upgrades with actual 2.1.1 exports and the same file path."
+    "Restore the selected section and reading paragraph across view changes, quick reloads and screen rotation.",
+    "Keep filtered review and the exercise return path separate when consulting a lesson.",
+    "Improve touch navigation, small-screen settings and offline storage notices.",
+    "Validate backed-up image data before import and recover unambiguous legacy reading locations without replacing local state."
   ],
   "supportedContentSchemaVersions": [
     1,
     2
   ],
-  "publishedVersion": "2.2.0",
-  "packageFile": "digital-textbook-html-2.2.0.zip"
+  "publishedVersion": "2.2.1",
+  "packageFile": "digital-textbook-html-2.2.1.zip"
 }

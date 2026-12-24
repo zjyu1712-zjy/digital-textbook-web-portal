@@ -1,8 +1,8 @@
 ---
 name: digital-textbook-html
-description: "Use when making or improving offline learning HTML from textbooks, course materials, competition or exam outlines, question banks, sample papers, or learning records. 适用于数字教材、阅读偏好、专注学习、快速复习、学科交互演示、离线图解、分步推导、比赛备考、题库全覆盖与错题/不懂题专题复习；不用于普通单题问答或普通网页修改。"
+description: "Use when making or improving offline learning HTML from textbooks, course materials, competition or exam outlines, question banks, sample papers, or learning records. 适用于数字教材、旧版记录恢复、阅读偏好、专注学习、快速复习、学科交互演示、离线图解、分步推导、比赛备考、题库全覆盖与错题/不懂题专题复习；不用于普通单题问答或普通网页修改。"
 metadata:
-  version: "2.2.0"
+  version: "2.2.1"
   runtime: "Python 3.9+; Node.js for formula checks; Node.js 20+, Playwright and Chromium for browser verification."
 ---
 
@@ -36,7 +36,7 @@ metadata:
 
 ## 2.2 阅读与学习方式
 
-[阅读偏好、个人首页与记录兼容](references/study.md)和[分学科快速复习](references/recap.md)适用于三种学习任务。在同一 HTML 里提供完整学习、单节专注和快速复习。三者共用原数据、来源、题目和记录。保持章节和小节 ID 稳定，给有依据的定义、条件、方法、关联、易错点标注完整段落的 tone。每条复习要点都能返回对应正文，条件、例外或来源不清时展示原段供核对。备考、复盘仍覆盖约定的全部原题。复习视图不能用来抵扣正文覆盖。
+[阅读偏好、个人首页与记录兼容](references/study.md)和[分学科快速复习](references/recap.md)适用于三种学习任务。在同一 HTML 里提供完整学习、单节专注和快速复习。三者共用原数据、来源、题目和记录。保留旧阅读位置、复习筛选、个人标记和原题往返路径。以 2.2.1 的[连续学习与兼容验收](references/study.md#221-连续学习与兼容验收)核对第二节、末节、窄屏转向和旧备份。保持章节和小节 ID 稳定，给有依据的定义、条件、方法、关联、易错点标注完整段落的 tone。每条复习要点都能返回对应正文，条件、例外或来源不清时展示原段供核对。备考、复盘仍覆盖约定的全部原题。复习视图不能用来抵扣正文覆盖。
 
 ## 阅读与图解
 

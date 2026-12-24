@@ -100,6 +100,16 @@ window.DTHPreferences=(()=>{
  }
  function setup(courseId,closeMenu){
   legacyKey='dth:reader:zoom:'+courseId;
+  // A drawer is an overlay, not a transparent route into the lesson behind it.
+  const dismiss=document.createElement('button');
+  dismiss.id='reader-dismiss';dismiss.type='button';dismiss.tabIndex=-1;
+  dismiss.setAttribute('aria-label','收起目录');
+  document.body.append(dismiss);
+  dismiss.onclick=()=>{closeMenu();get('reader-menu').focus({preventScroll:true})};
+  const drawer=matchMedia('(max-width:930px)');
+  drawer.addEventListener('change',closeMenu);
+  const syncDrawer=()=>{get('main').inert=document.body.classList.contains('nav-open')};
+  new MutationObserver(syncDrawer).observe(document.body,{attributes:true,attributeFilter:['class']});
   zoom=get('read-zoom');
   zoom.disabled=true;
   zoom.insertAdjacentHTML('afterend','<button type="button" id="read-prefs" aria-haspopup="dialog" aria-controls="reader-preferences" aria-label="阅读设置" title="阅读设置" disabled>'+
@@ -114,7 +124,7 @@ window.DTHPreferences=(()=>{
    '<div class="pref-scales">'+Object.keys(sliders).map(slider).join('')+'</div></div>'+
    '<div class="pref-tail"><span id="pref-status" role="status"></span><button id="pref-reset" type="button" class="secondary">恢复默认</button></div>';
   document.body.append(dialog);
-  trigger.onclick=()=>{closeMenu();dialog.showModal()};
+  trigger.onclick=()=>{closeMenu();dialog.showModal();dialog.querySelector('.pref-body').scrollTop=0};
   get('pref-close').onclick=()=>dialog.close();
   dialog.onclose=()=>trigger.focus({preventScroll:true});
   dialog.onclick=e=>{

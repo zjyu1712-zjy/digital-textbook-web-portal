@@ -277,7 +277,7 @@ def _image_blocks(value):
             yield from _image_blocks(nested)
 
 
-def _user_attachment_blocks(backup, entry):
+def _user_attachment_blocks(root, backup, entry):
     saved = entry.get("latestAttempt") or entry.get("latestDraft") or {}
     ids = saved.get("attachments", [])
     qid = entry["questionId"]
@@ -300,11 +300,14 @@ def _user_attachment_blocks(backup, entry):
             block["caption"] = attachment["name"]
         if "contentHash" in attachment:
             block["sha256"] = attachment["contentHash"]
+        if attachment.get("type") is not None and attachment["type"] != blob["type"]:
+            raise ValueError(f"题号 {qid} 的作答附件 {aid} 格式与原始记录不一致")
+        _restore_images(root, block, {}, qid, attachment_size=attachment.get("size"))
         blocks.append(block)
     return blocks
 
 
-def _restore_images(root, value, embedded, question_id):
+def _restore_images(root, value, embedded, question_id, *, attachment_size=None):
     """Recover only selected inline raster bytes, never file paths or URLs."""
     mime_formats = {"png": ("PNG", "png"), "jpeg": ("JPEG", "jpg"), "webp": ("WEBP", "webp"), "gif": ("GIF", "gif")}
     for block in _image_blocks(value):
@@ -318,6 +321,8 @@ def _restore_images(root, value, embedded, question_id):
             content = base64.b64decode(match[2], validate=True)
         except (ValueError, binascii.Error) as exc:
             raise ValueError(f"题号 {question_id} 的内嵌图片编码无效") from exc
+        if attachment_size is not None and (type(attachment_size) is not int or attachment_size != len(content)):
+            raise ValueError(f"题号 {question_id} 的作答附件 {block['attachmentId']} 大小与原始记录不一致")
         digest = hashlib.sha256(content).hexdigest()
         if block.get("sha256") is not None and block["sha256"] != digest:
             raise ValueError(f"题号 {question_id} 的内嵌图片 SHA-256 与原始记录不一致")
@@ -383,8 +388,7 @@ def prepare_review_sources(root, manifest, skill_dir):
             _restore_images(root, sections, embedded, entry["questionId"])
             exams = _related_exams(course, selection, entry)
             _restore_images(root, exams, embedded, entry["questionId"])
-            user_attachments = _user_attachment_blocks(backup, entry)
-            _restore_images(root, user_attachments, {}, entry["questionId"])
+            user_attachments = _user_attachment_blocks(root, backup, entry)
             payload = {
                 "questionId": entry["questionId"],
                 "sourceCourse": source_course,

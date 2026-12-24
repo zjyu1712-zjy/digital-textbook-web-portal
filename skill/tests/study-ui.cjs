@@ -5,7 +5,7 @@ const crypto=require('node:crypto'),assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const [book,prep,subjects,out,old]=process.argv.slice(2).map(f=>path.resolve(f));
-if(!out)throw Error('Usage: node tests/study-ui.cjs demo-general.html demo-preparation.html demo-subjects.html output-directory [2.1.1-demo-general.html]');
+if(!out)throw Error('Usage: node tests/study-ui.cjs demo-general.html demo-preparation.html demo-subjects.html output-directory [2.2.0-demo-general.html]');
 fs.mkdirSync(out,{recursive:true});
 const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const report={status:'unverified',opening:'file://',offline:true,checks:[],errors:[],remoteRequests:[],screenshots:[],
@@ -506,7 +506,8 @@ async function migration(){
  const entry=path.join(scratch,'教材 迁移.html');
  fs.copyFileSync(old,entry);
  let p=await open(entry,1280,'upgrade');
- assert.equal(await p.evaluate(()=>DTH.course.version),'2.1.1');
+ const previous=await p.evaluate(()=>DTH.course.version);
+ assert.ok(['2.1.1','2.2.0'].includes(previous));
  const identity=page=>page.evaluate(()=>[DTH.course.id,DTH.course.questions.map(q=>[q.id,q.version,q.answer.version])]);
  const keys=await identity(p);
  await go(p,'question/q-mean');
@@ -529,7 +530,7 @@ async function migration(){
  await close();
  fs.copyFileSync(book,entry);
  p=await open(entry,1280,'upgrade');
- assert.equal(await p.evaluate(()=>DTH.course.version),'2.2.0');
+ assert.equal(await p.evaluate(()=>DTH.course.version),'2.2.1');
  assert.deepEqual(await identity(p),keys);
  assert.deepEqual(await data(p),before);
  assert.equal(await p.evaluate(()=>location.hash),'#question/q-table');
@@ -540,7 +541,7 @@ async function migration(){
  await go(p,'mistakes');assert.equal(await p.locator('.mistake-card').count(),1);
  await go(p,'chapter/ch2');
  assert.equal(await marked(p,'k-mean','unread'),'true');
- pass('2.1.1-general-same-file-upgrade');
+ pass(previous+'-general-same-file-upgrade');
  p=await open(book,1280,'old-backup');
  const results=await p.evaluate(async b=>[await DTH.db.importBackup(b),await DTH.db.importBackup(b)],backup);
  assert.ok(results[0].added>0);assert.equal(results[1].added,0);
@@ -548,7 +549,7 @@ async function migration(){
  await go(p,'question/q-table');
  assert.equal(await p.inputValue('[data-field="mean-table"]'),'204');
  assert.equal(await picture(p),'data:image/png;base64,'+dot);
- pass('2.1.1-backup-import-and-dedup-keep-attempt-snapshots-and-table-drafts');
+ pass(previous+'-backup-import-and-dedup-keep-attempt-snapshots-and-table-drafts');
 }
 (async()=>{
  try{

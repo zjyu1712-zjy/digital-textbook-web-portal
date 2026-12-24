@@ -102,7 +102,7 @@ class SubjectsModel(FixtureModel):
 def run(dst):
     dst.mkdir(exist_ok=False, parents=True)
     lock=read(ROOT/'skill-lock.json')
-    assert lock['version']==BOOK['version']=='2.2.0'
+    assert lock['version']==BOOK['version']=='2.2.1'
     data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
             'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
             'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}
@@ -125,6 +125,7 @@ def run(dst):
                 assert response.geturl()==base+path
                 return response.read()
         try:
+            assert json.loads(request('/api/config'))['skillVersion'] == lock['version']
             created=json.loads(request('/api/jobs',data))
             path='/api/jobs/'+created['id']
             last=None

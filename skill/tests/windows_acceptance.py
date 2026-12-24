@@ -178,7 +178,7 @@ def run_acceptance(skill, previous, workspace, expected_system=None):
               skill/'tests/fixtures/preparation-inventory.json', prep_html)
         reading_report = evidence / 'reading/report.json'
         reading_args = [node, skill/'tests/reading-ui.cjs', demo_html, prep_html, reading_report.parent]
-        if report['previousSkillVersion'] in ('1.6.1','2.0.0','2.1.0','2.1.1'):
+        if report['previousSkillVersion'] in ('1.6.1','2.0.0','2.1.0','2.1.1','2.2.0'):
             old_prep = output / '上版备考.html'
             build('build-previous-prep',previous,previous/'tests/fixtures/preparation.json',
                   previous/'tests/fixtures/preparation-inventory.json',old_prep)
@@ -195,17 +195,35 @@ def run_acceptance(skill, previous, workspace, expected_system=None):
 
         study_report = evidence / 'study/report.json'
         study_args = [node, skill / 'tests/study-ui.cjs', demo_html, prep_html, subject_html, study_report.parent]
-        if report['previousSkillVersion'] == '2.1.1':
+        if report['previousSkillVersion'] in ('2.1.1','2.2.0'):
             old_book = output / '上版教材.html'
             build('build-previous-book', previous, previous / 'examples/demo-course.json',
                   previous / 'examples/demo-inventory.json', old_book)
             study_args.append(old_book)
         command('study', study_args)
         study = checked_report(study_report)
-        if report['previousSkillVersion'] == '2.1.1' and not any(
-                c.get('name') == '2.1.1-general-same-file-upgrade' and c.get('status') == 'pass'
+        if report['previousSkillVersion'] in ('2.1.1','2.2.0') and not any(
+                c.get('name') == report['previousSkillVersion'] + '-general-same-file-upgrade' and c.get('status') == 'pass'
                 for c in study['checks']):
-            raise RuntimeError('Missing direct 2.1.1 migration evidence.')
+            raise RuntimeError('Missing direct migration evidence.')
+
+        # Each suite runs on the just-built files and a fresh, offline browser profile.
+        extra = [
+            ('continuity', {'book': demo_html, 'prep': prep_html, 'subjects': subject_html}, 10),
+            ('mobile', {'book': demo_html, 'subjects': subject_html}, 7),
+            ('rapid', {'subjects': subject_html}, 15),
+        ]
+        if report['previousSkillVersion'] == '2.2.0':
+            extra.append(('compatibility', {'book': demo_html, 'old': old_book}, 11))
+        for name, sources, minimum in extra:
+            dest = evidence / name / 'report.json'
+            command(name, [node, skill / 'tests' / (name + '-ui.cjs'), *sources.values(), dest.parent])
+            run = checked_report(dest)
+            expected = {key: hashlib.sha256(path.read_bytes()).hexdigest() for key, path in sources.items()}
+            actual = {'subjects': run.get('sha256')} if name == 'rapid' else run.get('inputHashes')
+            if (actual != expected or len(run['checks']) < minimum or run.get('offline') is not True
+                    or any(check['status'] != 'pass' for check in run['checks'])):
+                raise RuntimeError('Incomplete offline verification for ' + name)
 
         partial_dir = inputs / 'partial-fixture'
         command('build-partial', [sys.executable, skill / 'tests/make_partial.py', partial_dir])

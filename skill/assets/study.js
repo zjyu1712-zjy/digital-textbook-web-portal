@@ -5,10 +5,9 @@ window.DTHStudy=(()=>{
  const modes={full:'完整学习',focus:'专注学习',recap:'快速复习'};
  const states=new Map(),sections=new Map(),questions=new Map(),order=[];
  const defaults=()=>({state:'unread',starred:false});
- let ctx,main,D,esc,link,course,markerQueue=Promise.resolve(),resume,returnRoute,modeOrigin,refreshToken=0;
+ let ctx,main,D,esc,link,course,markerQueue=Promise.resolve(),resume,returnRoute,modeOrigin,reviewOrigin,refreshToken=0;
  const view=()=>document.body.dataset.view;
  const current=()=>ctx.route();
- const currentTarget=()=>current().split('/')[2];
  const routeFor=(sid,mode='chapter')=>mode+'/'+sections.get(sid).c.id+'/'+sid;
  const selector='.lesson[data-section-id],.recap-item[data-section-id]';
  const visible=el=>el.getClientRects().length>0;
@@ -36,9 +35,10 @@ window.DTHStudy=(()=>{
  async function reload(){
   const token=++refreshToken;
   if(!D.db)return;
-  const [records,last]=await Promise.all([D.db.list('progress'),D.db.get('settings','study:last')]);
+  const [records,last,position]=await Promise.all([D.db.list('progress'),D.db.get('settings','study:last'),D.db.get('settings','position')]);
   if(token!==refreshToken)return;
-  states.clear();resume=last;
+  states.clear();
+  resume=[last,position].find(r=>isReadingRoute(r?.route)&&Number.isFinite(r.y));
   // Each property is an independent chronological stream. Imported old records never invalidate a new mark.
   records.sort((a,b)=>String(a.at).localeCompare(String(b.at))||String(a.id).localeCompare(String(b.id)));
   for(const row of records)if(row.kind==='knowledge-v1'&&sections.has(row.sectionId)){
@@ -133,29 +133,38 @@ window.DTHStudy=(()=>{
   if(!el)return;
   if(el.closest('.knowledge'))return change(el);
   if(el.id==='study-continue'){
-   if(isReadingRoute(resume?.route))ctx.go(resume.route,false,{resume:true});
+   if(isReadingRoute(resume?.route))ctx.go(resume.route,false,{resume:true,position:resume});
    else if(order.length)ctx.go(routeFor(order[0],'focus'));
    return;
   }
   const mode=el.dataset.mode;if(!mode||el.getAttribute('aria-pressed')==='true')return;
-  const a=capture(),sid=a?.sid||currentTarget()||order[0];if(!sections.has(sid))return;
+  const a=capture(),sid=a.sid||a.recap?.chapter&&course.chapters.find(c=>c.id===a.recap.chapter)?.sections[0]?.id||
+    reviewOrigin?.sid||current().split('/')[2]||order[0];
+  if(!sections.has(sid))return;
   if(view()==='prep-unit')modeOrigin=current();
   const unit=modeOrigin?.startsWith('prep-unit/')&&course.preparation?.units.find(u=>u.id===modeOrigin.split('/')[1]&&u.sectionIds.includes(sid));
   const next=mode==='full'&&unit?modeOrigin:routeFor(sid,mode==='full'?'chapter':mode);
-  ctx.go(next,false,{anchor:mode==='recap'||view()==='recap'?null:a,atStart:true});
+  const anchor=view()==='recap'?(reviewOrigin?.sid===sid?reviewOrigin:null):mode==='recap'?null:a;
+  ctx.go(next,false,{anchor,atStart:true,reviewOrigin:mode==='recap'?a:null});
  }
  function isReadingRoute(route){
   if(typeof route!=='string')return false;
-  const [type,id,target]=route.split('/');
-  if(type==='question')return course.questions.some(q=>q.id===id);
-  if(type==='prep-unit')return course.preparation?.units.some(u=>u.id===id);
-  return (type==='chapter'||type==='focus')&&course.chapters.some(c=>c.id===id&&c.sections.length&&
-    (!target?type==='chapter':c.sections.some(s=>s.id===target)));
+  const [type,id,target,...extra]=route.split('/');
+  if(extra.length||id===''||target==='')return false;
+  if(type==='question')return !target&&course.questions.some(q=>q.id===id);
+  if(type==='prep-unit')return !target&&!!course.preparation?.units.some(u=>u.id===id);
+  if(type==='recap'&&!id)return !!order.length;
+  return ['chapter','focus','recap'].includes(type)&&course.chapters.some(c=>c.id===id&&c.sections.length&&
+    (!target?type!=='focus':c.sections.some(s=>s.id===target)));
  }
  function remember(record){if(isReadingRoute(record.route))resume=record}
  function humanTitle(){
   if(!isReadingRoute(resume?.route))return sections.get(order[0])?.s.title||'';
   const [type,id,sid]=resume.route.split('/');
+  if(type==='recap'){
+   const title=sections.get(resume.anchor?.sid)?.s.title||course.chapters.find(c=>c.id===resume.anchor?.recap?.chapter)?.title;
+   return title?'快速复习 · '+title:'快速复习';
+  }
   if(type==='question')return course.questions.find(q=>q.id===id)?.title;
   if(type==='prep-unit')return course.preparation.units.find(u=>u.id===id)?.title;
   return sections.get(resume.anchor?.sid||sid)?.s.title||course.chapters.find(c=>c.id===id)?.title;
@@ -213,27 +222,43 @@ window.DTHStudy=(()=>{
  function capture(){
   const recap=view()==='recap'?DTHRecap.snapshot?.():undefined;
   const y=scrollY,top=edge(),items=[...main.querySelectorAll(selector)].filter(visible);
-  const box=items.find(el=>el.getBoundingClientRect().bottom>top)||items.at(-1);
+  // A short last section cannot always be scrolled to the top. At the
+  // document boundary keep its explicit heading as the active destination.
+  const target=current().split('/')[2];
+  const nearEnd=y+innerHeight>=document.documentElement.scrollHeight-2;
+  const pinned=nearEnd&&items.find(el=>el.dataset.sectionId===target&&
+   el.getBoundingClientRect().top>=top-14&&el.getBoundingClientRect().top<innerHeight-36);
+  const box=pinned||items.find(el=>el.getBoundingClientRect().bottom>top)||items.at(-1);
   const sid=box?.dataset.sectionId;
   if(!box)return {y,recap};
   const blocks=nodes(box);
   const index=blocks.findIndex(el=>visible(el)&&el.getBoundingClientRect().bottom>top+.5);
   const el=blocks[index]||box;
   const rect=el.getBoundingClientRect();
-  return {y,recap,sid,index,offset:rect.top-top,start:y<2,part:el.parentElement?.classList.contains('lesson-body')?'body':'other',
+  return {y,recap,sid,index,offset:rect.top-top,start:y<2,view:view(),height:rect.height,
+   part:el.parentElement?.classList.contains('lesson-body')?'body':'other',
    block:[...(el.parentElement?.children||[])].indexOf(el)};
  }
  function restore(a){
   if(!a||!Number.isFinite(a.y))return false;
   if(view()==='recap'&&a.recap)DTHRecap.restore?.(a.recap);
-  if(a.start){scrollTo(0,0);return true}
+  if(a.start){
+   if(a.sid&&a.view==='focus'&&['chapter','prep-unit'].includes(view()))aim(a.sid);
+   else scrollTo(0,0);
+   return true;
+  }
   const sid=a.sid;
   if(sid&&view()==='recap'&&!a.recap)DTHRecap.ensure?.(sid);
   const box=sid&&[...main.querySelectorAll(selector)].find(el=>el.dataset.sectionId===sid&&visible(el));
   if(!box||!Number.isFinite(a.offset)){scrollTo(0,Math.max(0,a.y));return true}
   const item=a.part==='body'&&Number.isInteger(a.block)?box.querySelector('.lesson-body')?.children[a.block]:Number.isInteger(a.index)&&a.index>=0?nodes(box)[a.index]:null;
   const el=item&&item.nodeType===1&&visible(item)?item:box;
-  scrollBy(0,el.getBoundingClientRect().top-edge()-a.offset);return true;
+  const rect=el.getBoundingClientRect();
+  // Within a long block, preserve relative progress when line wrapping changes.
+  let offset=a.offset;
+  if(offset<0&&a.height>0&&Number.isFinite(a.height)&&Math.abs(rect.height-a.height)>1)
+   offset=Math.max(-1,offset/a.height)*rect.height;
+  scrollBy(0,rect.top-edge()-offset);return true;
  }
  function aim(id){
   if(!id)return;
@@ -243,31 +268,34 @@ window.DTHStudy=(()=>{
  }
  // Only restore destinations in this book. A backup must never supply arbitrary links.
  function navigation(){
-  return {back:main.querySelector('.study-return')?returnRoute:null,unit:modeOrigin};
+  return {back:main.querySelector('.study-return')?returnRoute:null,unit:modeOrigin,
+   reviewOrigin:view()==='recap'?reviewOrigin:null};
  }
  function resumeNavigation(nav){
-  const back=nav?.back,unit=nav?.unit;
+  const back=nav?.back,unit=nav?.unit,original=nav?.reviewOrigin;
+  if(view()==='recap'&&sections.has(original?.sid)&&Number.isFinite(original.y)&&
+     ['chapter','focus','prep-unit'].includes(original.view))reviewOrigin=original;
   if(typeof unit==='string'&&unit.startsWith('prep-unit/')&&unit.split('/').length===2&&isReadingRoute(unit))modeOrigin=unit;
-  if(typeof back!=='string'||back===current())return;
-  const [type,id,sid,...extra]=back.split('/');
-  if(extra.length||(!id&&back!=='recap'))return;
-  if(type==='recap'&&(back==='recap'||(id&&isReadingRoute('chapter'+back.slice(5))))){
-   if(view()==='question'||view()==='chapter')returnRoute=back;
-  }else if(view()==='question'&&['chapter','focus','prep-unit'].includes(type)&&isReadingRoute(back))returnRoute=back;
+  if(!isReadingRoute(back)||back===current())return;
+  const type=back.split('/')[0];
+  if((view()==='question'&&type!=='question')||(view()==='chapter'&&type==='recap'))returnRoute=back;
  }
- function leaving(next){
-  if(view()==='prep-unit'&&next.startsWith('focus/'))modeOrigin=current();
-  if(!/^(focus|recap)\//.test(next))modeOrigin=null;
-  if(['chapter','recap','focus','prep-unit'].includes(view())&&next.startsWith('question/'))returnRoute=current();
-  if(view()==='recap'&&next.startsWith('chapter/'))returnRoute=current();
-  if(['home','history','exercises','mistakes','backup','sources'].includes(next))returnRoute=null;
+ function leaving(next,options){
+  const type=next.split('/')[0];
+  reviewOrigin=options.reviewOrigin||null;
+  if(view()==='prep-unit'&&['focus','recap'].includes(type))modeOrigin=current();
+  if(!['focus','recap'].includes(type))modeOrigin=null;
+  if(options.resume)returnRoute=null;
+  else if(['chapter','recap','focus','prep-unit'].includes(view())&&type==='question')returnRoute=current();
+  else if(view()==='recap'&&type==='chapter')returnRoute=current();
+  else if(type!=='question'||view()!=='question')returnRoute=null;
  }
  function returnLink(){
   if(!returnRoute||returnRoute===current())return;
   const label=returnRoute.startsWith('recap')?'返回复习':returnRoute.startsWith('focus')?'返回专注学习':'返回学习位置';
   const button=document.createElement('button');
   button.type='button';button.className='study-return';button.textContent='← '+label;
-  button.onclick=()=>{const back=returnRoute;returnRoute=null;ctx.go(back,false,{resume:true})};
+  button.onclick=()=>ctx.go(returnRoute,false,{resume:true});
   if(view()==='question')main.querySelector('#question-content')?.prepend(button);
   else if(view()==='chapter'&&returnRoute.startsWith('recap'))main.querySelector('.study-tools')?.after(button);
  }

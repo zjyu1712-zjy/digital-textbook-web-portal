@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "digital-textbook-public-demo",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "title": "记录与测量 · 交互教材示例",
   "edition": "项目自编演示节选",
   "scope": {
@@ -1613,8 +1613,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.2.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T17:14:24+08:00",
+      "evidence": "2.2.1 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T18:53:05+08:00",
       "targetIds": [
         "k1",
         "k-recap",
@@ -1628,11 +1628,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "33673923655724ec0d54afb260b1621ae64611a65d2780913706818e95e40d3c",
+      "artifactSHA256": "51987df8d484de73675b85cbe117b00f7383976383b6c0d9824a1226251e5471",
       "binding": {
         "version": 1,
-        "fingerprint": "fbc4f372e045c7d46b3763a8d82a46f2c816487c9dc4453ff27f46a8f933107b",
-        "rendererFingerprint": "efb9bc737e5d7d87a81fff83112db916e6fe821f564198f035ce89b12c608adf"
+        "fingerprint": "26af7fcbfb4d94a7cf6d4ded024475bc81d4dccea3fc9d1cab40690b5d27d3b2",
+        "rendererFingerprint": "9f40a23607bbc3f72a0a7bbfc1104daff97022266aa12bf16012dd7c54445906"
       }
     },
     {
@@ -1641,8 +1641,8 @@
       "result": "pass",
       "reviewer": "独立截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.2.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-24T17:14:24+08:00",
+      "evidence": "2.2.1 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-24T18:53:05+08:00",
       "targetIds": [
         "k1",
         "k-recap",
@@ -1655,11 +1655,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "33673923655724ec0d54afb260b1621ae64611a65d2780913706818e95e40d3c",
+      "artifactSHA256": "51987df8d484de73675b85cbe117b00f7383976383b6c0d9824a1226251e5471",
       "binding": {
         "version": 1,
-        "fingerprint": "fbc4f372e045c7d46b3763a8d82a46f2c816487c9dc4453ff27f46a8f933107b",
-        "rendererFingerprint": "efb9bc737e5d7d87a81fff83112db916e6fe821f564198f035ce89b12c608adf"
+        "fingerprint": "26af7fcbfb4d94a7cf6d4ded024475bc81d4dccea3fc9d1cab40690b5d27d3b2",
+        "rendererFingerprint": "9f40a23607bbc3f72a0a7bbfc1104daff97022266aa12bf16012dd7c54445906"
       }
     },
     {
@@ -1668,8 +1668,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.2.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T17:14:24+08:00",
+      "evidence": "2.2.1 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T18:53:05+08:00",
       "targetIds": [
         "k-mean",
         "k-mean-recap",
@@ -1684,11 +1684,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "33673923655724ec0d54afb260b1621ae64611a65d2780913706818e95e40d3c",
+      "artifactSHA256": "51987df8d484de73675b85cbe117b00f7383976383b6c0d9824a1226251e5471",
       "binding": {
         "version": 1,
-        "fingerprint": "abce9e57b15773dc9901a7dabded2a248ca3422fc295311f29296bde1e41cd2a",
-        "rendererFingerprint": "efb9bc737e5d7d87a81fff83112db916e6fe821f564198f035ce89b12c608adf"
+        "fingerprint": "4eb8766bc6f3f40951ae7f57f9df73ff21ea205f6642c23433cb28703c375ca8",
+        "rendererFingerprint": "9f40a23607bbc3f72a0a7bbfc1104daff97022266aa12bf16012dd7c54445906"
       }
     },
     {
@@ -1697,8 +1697,8 @@
       "result": "pass",
       "reviewer": "独立截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.2.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-24T17:14:24+08:00",
+      "evidence": "2.2.1 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-24T18:53:05+08:00",
       "targetIds": [
         "k-mean",
         "k-mean-recap",
@@ -1712,11 +1712,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "33673923655724ec0d54afb260b1621ae64611a65d2780913706818e95e40d3c",
+      "artifactSHA256": "51987df8d484de73675b85cbe117b00f7383976383b6c0d9824a1226251e5471",
       "binding": {
         "version": 1,
-        "fingerprint": "abce9e57b15773dc9901a7dabded2a248ca3422fc295311f29296bde1e41cd2a",
-        "rendererFingerprint": "efb9bc737e5d7d87a81fff83112db916e6fe821f564198f035ce89b12c608adf"
+        "fingerprint": "4eb8766bc6f3f40951ae7f57f9df73ff21ea205f6642c23433cb28703c375ca8",
+        "rendererFingerprint": "9f40a23607bbc3f72a0a7bbfc1104daff97022266aa12bf16012dd7c54445906"
       }
     }
   ]

@@ -23,4 +23,20 @@ progress 表中的 knowledge-v1 记录采用独立 ID，状态与收藏分开追
 
 ## 复测
 
-每本成品运行 tests/runtime-check.cjs，逐章检查三种视图与题目入口。对发布包另用 tests/study-ui.cjs 和三个自编示例检查宽窄屏、主题、备份、失败情况和长书；第五个参数提供 2.1.1 的普通教材示例。用 tests/reading-ui.cjs 带上版备考示例测试题目历史和阅读标记迁移。脚本缺失、未提供旧文件或未实际打开时不得宣称已验证。查看截图，尤其注意深色图形、超宽公式、标注标签和顶部固定操作区不遮挡正文。
+每本成品运行 tests/runtime-check.cjs，逐章检查三种视图与题目入口。对发布包另用 tests/study-ui.cjs 和三个自编示例检查宽窄屏、主题、备份、失败情况和长书；第五个参数提供 2.2.0 或 2.1.1 的普通教材示例。用 tests/reading-ui.cjs 带上版备考示例测试题目历史和阅读标记迁移。脚本缺失、未提供旧文件或未实际打开时不得宣称已验证。查看截图，尤其注意深色图形、超宽公式、标注标签和顶部固定操作区不遮挡正文。
+
+## 2.2.1 连续学习与兼容验收
+
+1. 在第二节和末节分别试读。快速复习筛选后回到正文，再切换单节专注、字号和方向。检查当前小节和段落是否保留，屏幕底部以实际可滚动范围为限。由题目查知识点后应能返回原题，草稿仍在。复习筛选和正文阅读位置分别核查。
+2. 在相同入口滚动后立即刷新、关页并重开。正常情况下位置写入本书的 IndexedDB。离页时另在当前标签的 sessionStorage 暂存一次位置，按文件和教材区分，只用于同版短时恢复。不把临时记忆视为持久保存。浏览器强制终止或禁止写入时，可能只恢复到上次写入成功的位置。
+3. 触控测试覆盖窄屏与横屏。打开目录、阅读设置后检查底层页面是否误滚，关闭后恢复操作。亲自检查矩阵、分录与长表格，不能用隐藏溢出代替完整显示。
+4. 升级前导出完整备份并保留原文件。在独立副本验证旧入口和导入。题号更名使用有依据的 questionAliases，失效链接回到可访问的记录或目录。缺少校验值的旧图片仍核对文件信息，已有摘要与内容不符时不写入。导入两次后核对记录数量、草稿和附件。位置有冲突时保留本机位置，不猜测旧题对应关系。
+
+从技能根目录执行下列回归。将三个新文件放在外部目录 current，旧版 2.2.0 的《记录与测量》放在同级 previous。浏览器需已按验收指南配置。报告输出到独立目录，记录实际系统、浏览器和屏幕尺寸，触控模拟与真机结果分列。
+
+```sh
+node tests/continuity-ui.cjs ../current/demo-general.html ../current/demo-preparation.html ../current/demo-subjects.html ../checks/continuity
+node tests/mobile-ui.cjs ../current/demo-general.html ../current/demo-subjects.html ../checks/mobile
+node tests/rapid-ui.cjs ../current/demo-subjects.html ../checks/rapid
+node tests/compatibility-ui.cjs ../current/demo-general.html ../previous/demo-general.html ../checks/compatibility
+```
