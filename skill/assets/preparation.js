@@ -90,7 +90,8 @@
      // Deferred background/old-route reads never count as viewing a question.
      if(automatic&&(!autoAllowed||!visible()))return null;
      if(!canWrite())throw Error('当前不能写入，请先备份已有记录');
-     if(isCurrent(seq))status.textContent='正在保存…';
+     // A background refresh may find a conflict or be cancelled before writing.
+     if(!automatic&&isCurrent(seq))status.textContent='正在保存…';
      if(!automatic)await ctx.flushDraft();
      map=await states();
      if(automatic&&(!autoAllowed||!visible()))return null;

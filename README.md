@@ -133,7 +133,7 @@ OpenAI API 实现依据：[Responses JSON 模式](https://developers.openai.com/
 先取得经过核对的固定上游版本，在门户目录执行：
 
 ```sh
-python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref 211be13ac7ea5bcdae67f03ccc345f0e8273ec63
+python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref dd2e9b4a7be5435fe01cd488e4345e0d3acbf9d1
 python3 scripts/sync_skill.py
 python3 scripts/sync_skill.py --check-source /absolute/path/digital-textbook-html
 ```

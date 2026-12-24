@@ -6,6 +6,7 @@
   "personalPreferencesVersion": 4,
   "privateCourseMaterialsIncluded": false,
   "changes": [
+    "Keep reading conflicts visible while checking whether a question should be marked seen.",
     "Report the latest draft write independently of reading-state writes and retain newer unsaved input during overlapping saves.",
     "Five optional offline experiments for determinants, single observations, posting scenarios, material analysis and investment multipliers.",
     "Validate typed input at build time and load only the modules used in the course. Treat template placeholders in materials as text.",
