@@ -360,6 +360,8 @@ function dataRows(marks,errors){
    (badges.length?'<div class="lib-badges">'+badges.map(b=>'<span>'+esc(b)+'</span>').join('')+'</div>':'')+
    '<div class="lib-row">'+(del?button('恢复','data-act="undelete"','primary'):
     (r.status==='orphan'?'':r.status==='missing'?ctx.link('mistakes','查看旧题'):button(answer?'查看解析原文':'回到原文','data-act="jump"','primary'))+
+    (v&&r.status!=='orphan'?button('回忆卡','data-act="recall"'):'')+
+    (!v&&['star','weak'].includes(r.type)&&r.status!=='orphan'?ctx.link('recall/'+sections.get(a.id).c.id+'/'+a.id,'主动回忆'):'')+
     (v?button('编辑','data-act="edit"'):'')+(r.type==='doubt'?button(v.state==='resolved'?'重新打开':'标为已解决','data-act="resolve"'):'')+
     (v&&['moved','orphan'].includes(r.status)?button('重新定位','data-act="bind"'):'')+
     (r.practice.length&&r.status!=='orphan'?ctx.link('question/'+r.practice[0],'做关联题'):'') )+
@@ -443,6 +445,7 @@ function dataRows(marks,errors){
    if(!d.act)return;
    const r=shown.find(x=>x.id===b.closest('[data-entry]').dataset.entry),v=r.record;
    switch(d.act){
+    case 'recall':return go('recall/personal/'+v.id,false,{atStart:true});
     case 'edit':return edit(v);
     case 'jump':return jump(r.anchor);
     case 'history':return historyOf(v);
@@ -509,5 +512,5 @@ let searchRun=0;
    }else guard(jump)(hit.anchor,true);
   };
  }
- return {setup,boot,mount,render,reload,flush,unresolved:()=>live().filter(r=>r.anchor&&A.resolve(r.anchor).status==='orphan').length,dirty:()=>!!editor?.dirty,jump};
+ return {setup,boot,mount,render,reload,flush,recallSources:()=>live().filter(r=>r.anchor),unresolved:()=>live().filter(r=>r.anchor&&A.resolve(r.anchor).status==='orphan').length,dirty:()=>!!editor?.dirty,jump};
 })();

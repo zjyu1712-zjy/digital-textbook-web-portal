@@ -247,7 +247,7 @@ def renderer_fingerprint():
     root = Path(__file__).resolve().parents[1]
     paths = list((root / 'assets').rglob('*'))
     paths += [root / 'scripts' / name for name in
-              ('pipeline.py', 'chapter_status.py', 'independent_audit.py',
+              ('pipeline.py', 'active_learning.py', 'chapter_status.py', 'independent_audit.py',
                'grading.py', 'review_audit.py', 'task_contract.py', 'resource_budget.py',
                'discipline_checks.py', 'preparation.py', 'reading.py', 'story.py', 'labs.py',
                'experiments.py', 'quant.py', 'contexts.py')]
@@ -277,6 +277,8 @@ def chapter_binding(course, inventory, chapter_id):
                     'organization', 'taskContract', 'preparation', 'sources', 'disciplines', 'disciplineChecks',
                     'chapters', 'questions', 'exams', 'coverage', 'learningMap',
                     'semanticReviews', 'independentReview', 'issues', 'migrations')}}
+    if 'active' in course:
+        payload['active'] = course['active']
     if 'studyPoints' in course:
         payload['studyPoints'] = course['studyPoints']
     return {'version': 1, 'fingerprint': _digest(payload),

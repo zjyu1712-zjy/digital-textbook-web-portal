@@ -1,19 +1,19 @@
 {
   "name": "digital-textbook-html",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "contentSchemaVersion": 2,
   "backupFormatVersion": 1,
   "personalPreferencesVersion": 5,
   "privateCourseMaterialsIncluded": false,
   "changes": [
-    "Bookmarks, overlapping highlights and local notes with revision history.",
-    "Personal collections, grouped search, knowledge-point practice evidence and filtered review exports.",
-    "Preserve old records, resolve moved excerpts conservatively and review ambiguous locations manually."
+    "可选的先预测、主动回忆与个人摘录遮挡练习。",
+    "分步核对、渐进提示、题目变式与错因复盘。",
+    "按小问和步骤查看掌握情况，主动学习记录随本书备份迁移。"
   ],
   "supportedContentSchemaVersions": [
     1,
     2
   ],
-  "publishedVersion": "2.3.0",
-  "packageFile": "digital-textbook-html-2.3.0.zip"
+  "publishedVersion": "2.4.0",
+  "packageFile": "digital-textbook-html-2.4.0.zip"
 }

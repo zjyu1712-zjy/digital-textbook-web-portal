@@ -7,7 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const [book,old,out]=process.argv.slice(2).map(f=>path.resolve(f));
-if(!out)throw Error('Expected current general demo, 2.2.1 general demo, output directory.');
+if(!out)throw Error('Expected current general demo, previous general demo, output directory.');
 fs.mkdirSync(out,{recursive:true});
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const report={status:'unverified',opening:'file://',offline:true,checks:[],errors:[],remoteRequests:[],
@@ -39,7 +39,7 @@ const note={kind:'note',anchor:{scope:'section',id:'k1',quote:''},title:'第一�
 const dot='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 async function migrate(){
  const legacy=await open(old);
- assert.equal(await legacy.evaluate(()=>DTH.course.version),'2.2.1');
+ report.previous=await legacy.evaluate(()=>DTH.course.version);assert.ok(['2.2.1','2.3.0'].includes(report.previous));
  await legacy.evaluate(async()=>{
   await DTH.db.put('notes',{id:'legacy',text:'保留 2.2.1 未知格式'});
   await DTH.db.knowledge('k1','starred',true);
@@ -57,7 +57,7 @@ async function migrate(){
  await clean.context().close();
  const advanced=await p.evaluate(()=>DTH.db.knowledge('k1','state','read','2040-01-01T00:00:00.000Z'));
  assert.equal(advanced.at,'2040-01-01T00:00:00.001Z');
- pass('2.2.1-file-db-and-clean-profile-v1-restore-legacy-notes-draft-marks-and-future-clock');
+ pass(report.previous+'-file-db-and-clean-profile-v1-restore-legacy-notes-draft-marks-and-future-clock');
  return p;
 }
 async function revisions(p){

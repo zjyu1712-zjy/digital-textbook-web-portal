@@ -2,7 +2,7 @@
 window.DTHStudy=(()=>{
  'use strict';
  const labels={unread:'未学习',read:'已阅读',mastered:'已掌握',practice:'还需巩固',unclear:'没看懂'};
- const modes={full:'完整学习',focus:'专注学习',recap:'快速复习'};
+ const modes={full:'完整学习',focus:'专注学习',recap:'快速复习',recall:'主动回忆'};
  const states=new Map(),sections=new Map(),questions=new Map(),order=[];
  const defaults=()=>({state:'unread',starred:false});
  let ctx,main,D,esc,link,course,markerQueue=Promise.resolve(),resume,returnRoute,modeOrigin,reviewOrigin,refreshToken=0;
@@ -21,6 +21,7 @@ window.DTHStudy=(()=>{
    const nav=document.getElementById('nav');
    nav.firstElementChild.insertAdjacentHTML('afterend','<a href="#recap"><svg class="ri" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 5h8l1 2 1-2h8v14h-8l-1 1-1-1H3zM12 7v13M6 10h3m-3 4h3m6-4h3m-3 4h3"/></svg>快速复习</a>');
   }
+  if(order.length)document.querySelector('#nav a[href="#recap"]').insertAdjacentHTML('afterend','<a href="#recall"><svg class="ri" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 10a8 8 0 1 1 12 7v2H8v-2a8 8 0 0 1-4-7ZM9 22h6M9 10l2 2 4-5"/></svg>主动回忆</a>');
   const measure=()=>document.documentElement.style.setProperty('--reading-top',Math.ceil(document.querySelector('header').getBoundingClientRect().height)+'px');
   measure();new ResizeObserver(measure).observe(document.querySelector('header'));
   main.addEventListener('click',onClick);
@@ -131,9 +132,11 @@ window.DTHStudy=(()=>{
    return;
   }
   const mode=el.dataset.mode;if(!mode||el.getAttribute('aria-pressed')==='true')return;
-  const a=capture(),sid=a.sid||a.recap?.chapter&&course.chapters.find(c=>c.id===a.recap.chapter)?.sections[0]?.id||
+  const a=capture(),sid=main.querySelector('.study-tools')?.dataset.currentSid||a.sid||a.recap?.chapter&&course.chapters.find(c=>c.id===a.recap.chapter)?.sections[0]?.id||
     reviewOrigin?.sid||current().split('/')[2]||order[0];
   if(!sections.has(sid))return;
+  if(mode==='recall'){ctx.go(routeFor(sid,'recall'),false,{atStart:true});return}
+  if(['recall','predict'].includes(view())){ctx.go(routeFor(sid,mode==='full'?'chapter':mode),false,{atStart:true});return}
   if(view()==='prep-unit')modeOrigin=current();
   const unit=modeOrigin?.startsWith('prep-unit/')&&course.preparation?.units.find(u=>u.id===modeOrigin.split('/')[1]&&u.sectionIds.includes(sid));
   const next=mode==='full'&&unit?modeOrigin:routeFor(sid,mode==='full'?'chapter':mode);
@@ -146,6 +149,9 @@ window.DTHStudy=(()=>{
   if(extra.length||id===''||target==='')return false;
   if(type==='question')return !target&&course.questions.some(q=>q.id===id);
   if(type==='prep-unit')return !target&&!!course.preparation?.units.some(u=>u.id===id);
+  if(type==='recall'&&!id)return !!order.length;
+  if(type==='recall'&&id==='personal')return true;
+  if(type==='recall'||type==='predict')return !!target&&sections.get(target)?.c.id===id;
   if(type==='recap'&&!id)return !!order.length;
   return ['chapter','focus','recap'].includes(type)&&course.chapters.some(c=>c.id===id&&c.sections.length&&
     (!target?type!=='focus':c.sections.some(s=>s.id===target)));
@@ -154,6 +160,7 @@ window.DTHStudy=(()=>{
  function humanTitle(){
   if(!isReadingRoute(resume?.route))return sections.get(order[0])?.s.title||'';
   const [type,id,sid]=resume.route.split('/');
+  if(type==='recall'||type==='predict')return type==='predict'?'预测与验证':'主动回忆';
   if(type==='recap'){
    const title=sections.get(resume.anchor?.sid)?.s.title||course.chapters.find(c=>c.id===resume.anchor?.recap?.chapter)?.title;
    return title?'快速复习 · '+title:'快速复习';
@@ -183,7 +190,7 @@ window.DTHStudy=(()=>{
   const first=sections.get(order[0]);
   const intro=started?'上次学到':first.c.title;
   const hero='<div class="study-lead"><div><div class="study-kicker">'+esc(intro)+'</div><h2>'+esc(humanTitle())+'</h2>'+
-   '<div class="study-actions"><button id="study-continue">'+(started?'继续学习':'开始专注学习')+' <span aria-hidden="true">→</span></button>'+link('recap','快速复习')+'</div></div>'+
+   '<div class="study-actions"><button id="study-continue">'+(started?'继续学习':'开始专注学习')+' <span aria-hidden="true">→</span></button>'+link('recap','快速复习')+link('recall','主动回忆')+'</div></div>'+
    '<svg class="study-illustration" aria-hidden="true" viewBox="0 0 190 133" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">'+
    '<circle cx="117" cy="42" r="28" fill="var(--warm)" stroke="none" opacity=".84"/><path d="M22 49Q50 25 91 45M105 48Q145 30 174 45L173 98" stroke-dasharray="2 5"/>'+
    '<path d="M13 54Q57 48 93 70Q130 46 176 51L180 110Q139 103 93 123Q58 102 11 109Z" fill="currentColor" stroke-width="3"/>'+
@@ -192,7 +199,7 @@ window.DTHStudy=(()=>{
    '<path d="M93 61V115M40 50Q57 51 77 64M40 61Q60 63 77 75M40 72Q56 74 65 80M110 63Q127 49 148 47M110 74Q127 60 148 58M110 85Q120 77 133 74" stroke-width="2"/>'+
    '<path d="M134 37V69L141 60L149 63V32Z" fill="var(--warm)" stroke="none"/><path d="M44 12v10M39 17h10m121 0v10m-5-5h10M8 28v5m-2.5-2.5h5" stroke-width="2"/></svg></div>';
   const prep=main.querySelector('#prep-home');
-  const html='<section id="study-home" aria-label="个人学习进度">'+(prep?'<div class="prep-study-links">'+link('recap','快速复习')+(started?'<button id="study-continue">回到上次位置</button>':'')+'</div>':hero)+
+  const html='<section id="study-home" aria-label="个人学习进度">'+(prep?'<div class="prep-study-links">'+link('recap','快速复习')+link('recall','主动回忆')+(started?'<button id="study-continue">回到上次位置</button>':'')+'</div>':hero)+
    '<div class="study-read"><span>已阅读 '+number('read',read)+' / '+order.length+' 节</span><progress aria-label="已标记阅读的小节数" max="'+order.length+'" value="'+read+'"></progress><span>已掌握 '+number('mastered',mastered.length)+'</span></div>'+
    '<div class="study-lists">'+more('practice',practice.length,'需巩固',reviewList(practice))+more('unclear',weak.length,'没看懂',reviewList(weak))+
    more('starred',stars.length,'收藏',reviewList(stars))+more('drafts',pending.length,'未提交',pending.map(q=>link('question/'+q.id,q.title)).join(''))+

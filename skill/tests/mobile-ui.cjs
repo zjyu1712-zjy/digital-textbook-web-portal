@@ -101,7 +101,9 @@ async function check(name,src,width,height,fn,blocked=false){
   await p.locator('#search-results a').first().tap();await ready(p);
   assert.equal(await p.getAttribute('#reader-menu','aria-expanded'),'false');
  },true);
- await check('menu-tap-outside-does-not-activate-underlying-mode',book,390,844,async p=>{
+ // With four tabs the 390 px exposed strip now sits above the recall button.
+ // Keep testing recap at a width where the dimmed part actually covers it, too.
+ await check('menu-tap-outside-does-not-activate-underlying-recap',book,568,740,async p=>{
   await go(p,'chapter/ch1');await p.tap('#reader-menu');await frame(p);
   const t=await p.locator('[data-mode="recap"]').boundingBox(),m=await p.locator('#reader-side').boundingBox();
   assert.ok(t.x+t.width>m.x+m.width+8);
@@ -110,6 +112,16 @@ async function check(name,src,width,height,fn,blocked=false){
   assert.equal(await p.evaluate(()=>location.hash),'#chapter/ch1');
   await p.tap('[data-mode="recap"]');await ready(p);
   assert.ok((await p.evaluate(()=>location.hash)).startsWith('#recap'));
+ });
+ await check('menu-tap-outside-does-not-activate-underlying-mode',book,390,844,async p=>{
+  await go(p,'chapter/ch1');await p.tap('#reader-menu');await frame(p);
+  const t=await p.locator('[data-mode="recall"]').boundingBox(),m=await p.locator('#reader-side').boundingBox();
+  assert.ok(t.x+t.width>m.x+m.width+8);
+  await p.touchscreen.tap(Math.round(t.x+t.width-8),Math.round(t.y+t.height/2));await ready(p);
+  assert.equal(await p.getAttribute('#reader-menu','aria-expanded'),'false');
+  assert.equal(await p.evaluate(()=>location.hash),'#chapter/ch1');
+  await p.tap('[data-mode="recall"]');await ready(p);
+  assert.ok((await p.evaluate(()=>location.hash)).startsWith('#recall'));
  });
  await check('modal-background-locked-while-swipe',subjects,740,360,async p=>{
   await go(p,'focus/math/s-math');

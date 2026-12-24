@@ -89,14 +89,34 @@ class SubjectsModel(FixtureModel):
             for point in points:
                 assert point['questionIds'] == [BOOK['questions'][n]['id']]
                 point.update(id=data['unitId']+'_'+point['id'], questionIds=[question['id']])
-            return dict(sections=[section],questions=[question],learningMap=learning,coverage=coverage,
+            # Send a real unit with temporary references, without any author-supplied review.
+            unit = {}
+            for group, original, target in [('sections',ch['sections'][0],section),('questions',BOOK['questions'][n],question)]:
+                item = copy.deepcopy(BOOK['active'][group][original['id']])
+                del item['review']
+                if 'parts' in item:
+                    item['parts'] = {k:data['unitId']+'_'+v for k,v in item['parts'].items()}
+                for activity in item.get('steps', []) + item.get('variants', []):
+                    if 'pointId' in activity:
+                        activity['pointId'] = data['unitId']+'_'+activity['pointId']
+                unit[group] = {target['id']:item}
+            return dict(sections=[section],questions=[question],learningMap=learning,coverage=coverage,active=unit,
                         studyPoints={section['id']:points} if points else {},
                         issues=[],exams=[])
         if stage.startswith('review:'):
             n = int(data['context']['unitId'][1:])
             assert data['candidate']['sections'][0]['teaching']['experiment']['kind']==KINDS[n]
             assert data['candidate']['questions'][0]['parts'] == BOOK['questions'][n]['parts']
-            return dict(reviewedItemIds=[i['id'] for i in data['context']['inventory']],
+            checks = {}
+            for group, original in [('sections',BOOK['chapters'][n]['sections'][0]),('questions',BOOK['questions'][n])]:
+                target = data['candidate'][group][0]['id']
+                activity = data['candidate']['active'][group][target]
+                expected = BOOK['active'][group][original['id']]
+                assert 'review' not in activity
+                for field in ['predict','recall','hints']:
+                    assert activity.get(field)==expected.get(field)
+                checks[target] = '合成核查响应，仅测试传递。'+expected['review']['evidence']
+            return dict(activeReviews=checks,reviewedItemIds=[i['id'] for i in data['context']['inventory']],
                         evidence='模型替身仅核对随包测试稿 '+KINDS[n]+' 的组件与小问传递。', issues=[], **{'pass':True})
         result = super().ask(stage, instructions, data, images)
         if stage.startswith('independent-source:'):
@@ -107,7 +127,7 @@ class SubjectsModel(FixtureModel):
 def run(dst):
     dst.mkdir(exist_ok=False, parents=True)
     lock=read(ROOT/'skill-lock.json')
-    assert lock['version']==BOOK['version']=='2.3.0'
+    assert lock['version']==BOOK['version']=='2.4.0'
     data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
             'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
             'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}
@@ -150,6 +170,8 @@ def run(dst):
             assert course['generator']['skillFingerprint']==lock['fingerprint']
             assert course['generator']['skillVersion']==lock['version']
             assert course['sources'][0]['sha256']==hashlib.sha256(RAW).hexdigest()
+            assert course['validation']['active']=={'predict':5,'recall':5,'steps':13,'hints':10,'aiVariants':6}
+            assert len(course['active']['sections'])==len(course['active']['questions'])==5
             assert len(course['chapters'])==len(course['questions'])==5
             assert len(course['coverage'])==len(course['learningMap'])==len(course['sourceInventory']['items'])==10
             assert [s['teaching']['experiment']['kind'] for ch in course['chapters'] for s in ch['sections']]==KINDS
@@ -166,6 +188,13 @@ def run(dst):
                 for width in (1440, 390):
                     assert f"study-modes-{chapter['id']}-{width}" in row['checks']
                     assert f"experiment-{chapter['sections'][0]['id']}-{width}" in row['checks']
+                cfg=course['active']['questions'][q['id']]
+                assert len(cfg['review']['fingerprint'])==64
+                assert course['activeVersions'][q['id']]==cfg['version']
+                if n==0:
+                    assert cfg['parts']=={'a':points[0]['id'],'b':points[1]['id'],'c':points[1]['id']}
+                    assert cfg['steps'][2]['pointId']==points[1]['id']
+                    assert cfg['variants'][1]['pointId']==points[0]['id']
                 sample=BOOK['questions'][n]
                 assert q['prompt']==sample['prompt'] and q['parts']==sample['parts']
                 assert q['answer']['blocks']==sample['answer']['blocks'] and q['answer']['provenance']=='ai'

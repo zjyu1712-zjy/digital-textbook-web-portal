@@ -37,9 +37,18 @@ def missing_teaching_checks(course, report, html_path=None):
         chapters = scope.get('chapters') if isinstance(scope, dict) else None
         if not isinstance(chapters, list) or any(names and cid not in chapters for cid, names in required.items()):
             return ['讲解所在章节的检查范围']
-        # Global probe against one real section. Never claim it for every chapter.
-        if 'notebook-offline-reopen' not in passed:
-            return ['notebook-offline-reopen']
+        # The pinned viewer also uses source-based recall for sections without
+        # authored training. Probe one real section on BOTH artifacts; the results
+        # belong to the file, never to each individual chapter or every question.
+        shared = ['notebook-offline-reopen', 'recall-draft', 'recall-process-reopen',
+                  'browser-process-reopen', 'actual-backup-download', 'backup-import-dedupe-conflict']
+        if course.get('questions'):
+            # The isolated run must still have exactly three original submissions
+            # after saving a recall draft, closing the browser and opening again.
+            shared.append('three-immutable-attempts')
+        missing = [name for name in shared if name not in passed]
+        if missing:
+            return missing
     return [name for names in required.values() for name in names if name not in passed]
 
 

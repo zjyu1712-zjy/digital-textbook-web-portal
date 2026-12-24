@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "synthetic-competition-preparation",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "title": "数据计算 · 备考单元示例",
   "edition": "2.0 自编演示版，非官方资料",
   "scope": {
@@ -1541,6 +1541,156 @@
       }
     ]
   },
+  "active": {
+    "sections": {
+      "ratio": {
+        "version": "1",
+        "recall": {
+          "prompt": "百分点变化和相对增长率分别怎么算？",
+          "reason": "百分点变化是两个百分率直接作差所得的百分点数。相对增长率以非零原值为基数，用变化量除以原值。",
+          "hints": [
+            "先确定比较是否需要基数。"
+          ]
+        },
+        "predict": {
+          "prompt": "合格率从 20% 变为 30%，相对原值增长多少？",
+          "choices": [
+            "10%",
+            "30%",
+            "50%"
+          ],
+          "correct": 2,
+          "reason": "增加 10 个百分点。相对于原来的 20%，增长了 10 ÷ 20 = 50%。"
+        },
+        "review": {
+          "fingerprint": "f0997f0f80310a8378a5a1778b63249422554df0790dff061661060a8f96a982",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "20% 到 30% 增加 10 个百分点，相对增长 50%。"
+        }
+      },
+      "weighted": {
+        "version": "1",
+        "recall": {
+          "prompt": "两组均值合并时，何时可以直接取二者的平均？",
+          "reason": "同口径且每个观测等权时，用各组人数作权重。两组人数相等可直接平均，均值相同也会得到同一数值。",
+          "hints": [
+            "先想如何还原每组总分。"
+          ]
+        },
+        "predict": {
+          "prompt": "甲组 2 人平均 10 分，乙组 8 人平均 20 分。总平均更靠近哪一组？",
+          "choices": [
+            "甲组",
+            "乙组",
+            "恰好在正中"
+          ],
+          "correct": 1,
+          "reason": "乙组占 8/10，总平均为 18 分，离乙组均值更近。"
+        },
+        "review": {
+          "fingerprint": "d0013ec04624b4010fc2ac94557fbdfdf61b47d8ac3bc22310219a557397ef25",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "按各人等权核对两组总分 180 和总人数 10。"
+        }
+      }
+    },
+    "questions": {
+      "q1": {
+        "version": "1",
+        "hints": [
+          "先找总件数。",
+          "把百分数写成小数再相乘。"
+        ],
+        "steps": [
+          {
+            "id": "ratio",
+            "prompt": "25% 写成小数是多少？",
+            "hints": [
+              "每一百件中取二十五件。"
+            ],
+            "reason": "25 ÷ 100 = 0.25。",
+            "expected": 0.25,
+            "pointId": "ratio-count"
+          },
+          {
+            "id": "count",
+            "prompt": "120 件中有多少件为红色？",
+            "hints": [
+              "用总件数乘红色占比。"
+            ],
+            "reason": "120 × 0.25 = 30 件。",
+            "expected": 30,
+            "pointId": "ratio-count"
+          }
+        ],
+        "variants": [
+          {
+            "id": "total",
+            "prompt": "红色有 24 件，占全部的 30%。一共多少件？",
+            "hints": [
+              "设总数为 x。"
+            ],
+            "reason": "0.3x = 24，总数为 80 件。",
+            "expected": 80,
+            "pointId": "ratio-count",
+            "kind": "reverse",
+            "change": "改为已知红色数量和占比。",
+            "method": "用部分数量除以非零占比。"
+          }
+        ],
+        "parts": {
+          "p": "ratio-count"
+        },
+        "review": {
+          "fingerprint": "ecc260836b3e3554ba96938f47656ba35b14af2790a7194480a796ee5c3f32fb",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "120 × 0.25 = 30，24 ÷ 0.3 = 80。"
+        }
+      },
+      "q2": {
+        "version": "1",
+        "hints": [
+          "先看单位是否为百分点。",
+          "比较两次百分率本身的数值。"
+        ],
+        "variants": [
+          {
+            "id": "link-q3",
+            "questionId": "q3",
+            "kind": "condition",
+            "change": "同一组数据改问相对变化。",
+            "method": "先确定要比较的单位和基数。"
+          }
+        ],
+        "review": {
+          "fingerprint": "f2ef1976aed99ba01bf6aa75a5d866b661d7966f84fbc4063db07360469829c0",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "核对题 2 和题 3 的实际设问及单位差别。"
+        }
+      },
+      "q4": {
+        "version": "1",
+        "hints": [
+          "两组人数是否一致？",
+          "先还原两组总分，再除以总人数。"
+        ],
+        "variants": [
+          {
+            "id": "link-q5",
+            "questionId": "q5",
+            "kind": "condition",
+            "change": "两组人数不再相等。",
+            "method": "比较两组各自占总人数的比重。"
+          }
+        ],
+        "review": {
+          "fingerprint": "10895309d482209378b38d36fc975246b1c36fb9f78c40f67971aa5fbdf97f43",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "题 4、5 均比较两组均值，人数权重发生改变。"
+        }
+      }
+    }
+  },
   "chapterChecks": [
     {
       "chapterId": "c1",
@@ -1548,8 +1698,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T20:00:21+08:00",
+      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T20:34:15+08:00",
       "targetIds": [
         "ratio",
         "weighted",
@@ -1566,21 +1716,21 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "47e6158345e60a3c85a54e7e92eef32cedbc934d06c7ba650c0870bf6256e0cc",
+      "artifactSHA256": "8e5e02af2a02b21977bb399ea838c6baaba3b73954425a3ca3a22c3bab9c2c29",
       "binding": {
         "version": 1,
-        "fingerprint": "3931966de99718372fb17d427f37479e3b57784c69870384dbd2178223b9f532",
-        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
+        "fingerprint": "64437f2c79e2a5a92ec7decd4e6a7a31fdbd29dcb2b5059dcd8152a570b7c929",
+        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
       }
     },
     {
       "chapterId": "c1",
       "kind": "visual",
       "result": "pass",
-      "reviewer": "独立截图复核（AI）",
+      "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。复查了备考图解、知识标记和各题宽窄屏布局。",
-      "checkedAt": "2026-12-24T20:00:21+08:00",
+      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。复查了备考图解、知识标记和各题宽窄屏布局。",
+      "checkedAt": "2026-12-24T20:34:15+08:00",
       "targetIds": [
         "ratio",
         "weighted",
@@ -1596,11 +1746,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "47e6158345e60a3c85a54e7e92eef32cedbc934d06c7ba650c0870bf6256e0cc",
+      "artifactSHA256": "8e5e02af2a02b21977bb399ea838c6baaba3b73954425a3ca3a22c3bab9c2c29",
       "binding": {
         "version": 1,
-        "fingerprint": "3931966de99718372fb17d427f37479e3b57784c69870384dbd2178223b9f532",
-        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
+        "fingerprint": "64437f2c79e2a5a92ec7decd4e6a7a31fdbd29dcb2b5059dcd8152a570b7c929",
+        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
       }
     }
   ]

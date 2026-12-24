@@ -1,12 +1,14 @@
 ---
 name: digital-textbook-html
-description: "Use when making or improving offline learning HTML from textbooks, course materials, competition or exam outlines, question banks, sample papers, or learning records. 适用于数字教材、离线划线笔记、个人知识库与学习记录迁移、阅读偏好、专注学习、快速复习、学科交互演示、离线图解、分步推导、比赛备考、题库全覆盖与错题/不懂题专题复习；不用于普通单题问答或普通网页修改。"
+description: "Use when making or improving offline learning HTML from textbooks, course materials, competition or exam outlines, question banks, sample papers, or learning records. 适用于数字教材、主动回忆与分步训练、离线划线笔记、个人知识库与学习记录迁移、阅读偏好、专注学习、快速复习、学科交互演示、离线图解、分步推导、比赛备考、题库全覆盖与错题/不懂题专题复习；不用于普通单题问答或普通网页修改。"
 metadata:
-  version: "2.3.0"
+  version: "2.4.0"
   runtime: "Python 3.9+; Node.js for formula checks; Node.js 20+, Playwright and Chromium for browser verification."
 ---
 
 # 数字教材与备考学习
+
+按[主动学习](references/active-learning.md)为实质性知识点设计先预测、主动回忆和基于个人摘录的回忆卡，给适合拆解的题目配置步骤、渐进提示、关联变式和错因补练。按原资料判断是否适合。先完成原文、原题及答案核对，再设计辅助训练。先核查教学内容、变式条件与解答，记录依据，最后绑定每项训练并重测受影响章节。保留可跳过的普通阅读，练习默认收起。验证独立作答、辅助作答、主观自评、逐问掌握度、草稿恢复、旧版导入和再次备份。禁止将辅助练习并入原题覆盖数或覆盖旧记录。
 
 成品内置[个人知识库](references/knowledge-management.md)。构建或升级前先核对教材身份、小节、题目和稳定的段落标识。检查旧记录兼容性、重复文本、待重定位和备份往返。细分知识点只能来自真实资料，不能替代正文、原题、小问与来源核对。
 

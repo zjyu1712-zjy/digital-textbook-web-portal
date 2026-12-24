@@ -1,0 +1,61 @@
+/* Keep names that can give away the answer out of the pre-reveal view. */
+body:has(#recall-view[data-hidden="true"]) :is(#nav a[href^="#chapter/"] span,#nav a[href^="#prep-unit/"] span,#book-title){display:none}
+body:has(#recall-view[data-hidden="true"]) #nav a[href^="#chapter/"] b:before{content:"第 "}
+body:has(#recall-view[data-hidden="true"]) #nav a[href^="#chapter/"] b:after{content:" 章"}
+body:has(#recall-view[data-hidden="true"]) #nav a[href^="#prep-unit/"] b:after{content:" 单元"}
+.tutorial-origin [data-predict-link]{margin-inline-start:8px;padding:6px 0;font-weight:700;white-space:nowrap}
+#recall-view{margin:1.35rem auto 3rem;max-width:740px;overflow-wrap:anywhere;color:var(--ink)}
+#recall-view small,.rc-muted{font-size:.86rem;color:var(--muted)}
+#recall-view small{display:block}
+#recall-view .rc-disclosure{margin-top:.65em}
+.rc-line,.rc-head,.rc-icon{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rc-head{font-size:.9rem;margin-bottom:1.1rem;gap:.65em}
+.rc-head b{color:var(--accent)}
+.rc-icon{color:var(--accent);background:var(--soft);border-radius:50%;justify-content:center;width:36px;height:36px}
+.rc-head>span:not(.rc-icon){font-variant-numeric:tabular-nums;color:var(--muted)}
+.rc-head a{margin-inline-start:auto}
+.rc-sheet{background:var(--card);padding:clamp(16px,4.5vw,40px);border:1px solid var(--line);border-radius:18px}
+#main #recall-view h1{font-family:var(--read-face);font-size:calc(clamp(1.34rem,2vw,1.62rem) * var(--read-heading));font-weight:680;letter-spacing:0;line-height:1.58;margin:.48em 0 1.08em;text-wrap:pretty}
+#recall-view :is(h1,.rc-cloze,.rc-reason,.rc-mine p,.rc-quote,.rc-hint){white-space:pre-wrap}
+#recall-view :is(.rc-cloze,.rc-reason,.rc-mine p,.rc-quote,.rc-hint),#recall-view .rc-pick label>span{font-size:var(--read);line-height:var(--read-leading);font-family:var(--read-face)}
+.rc-line{margin-top:1.15rem}
+.rc-field,.rc-pick legend{display:block;font-size:.9rem;color:var(--muted);font-weight:550;margin-block:1rem .42rem}
+#recall-view textarea{display:block;width:100%;font-family:var(--read-face);font-size:max(1rem,var(--read));font-weight:400;line-height:1.65;color:var(--ink);margin-top:8px;resize:vertical;padding:.78rem .94rem;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.rc-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(152px,100%),1fr));gap:8px;min-width:0;margin:0;padding:0;border:none}
+.rc-pick label{display:flex;align-items:center;gap:9px;min-height:48px;padding:9px 12px;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:.97rem}
+.rc-pick input{width:17px;height:17px;flex:none;margin:0;accent-color:var(--accent)}
+.rc-pick label>span{min-width:0}
+.rc-pick label:hover,.rc-pick label:has(:checked),#recall-view .rc-btn[aria-pressed=true]{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+#recall-view .rc-btn{font-size:.92rem;line-height:1.4;min-height:44px;padding:.52em .94em;font-weight:550;white-space:normal;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px}
+#recall-view .rc-btn.rc-main{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+#recall-view .rc-btn.rc-text{color:var(--accent);border-color:transparent;background:transparent;padding-inline:.4em}
+#recall-view .rc-btn:hover{border-color:var(--accent)}
+#recall-view :is(button,input,textarea,a):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#rc-status:not(:empty),#rc-alert:not(:empty){margin-top:14px}
+#recall-view :is(.rc-warn,.rc-error,#rc-alert){color:var(--warn)}
+.rc-jumps{justify-content:space-between;font-size:.89rem;gap:.5rem}
+.rc-jumps a{padding-block:.6em}
+#rc-check,#recall-view h1,#recall-view .rc-hint{scroll-margin-top:calc(var(--reading-top) + 78px)}
+#rc-check:focus,#recall-view h1:focus{outline:none}
+#recall-view #rc-check>h2{font-size:1.1rem;color:var(--accent);margin:1.35em 0 .6em}
+.rc-mine,.rc-hint,.rc-cloze,.rc-quote{padding:1rem 1.2rem;margin-block:1rem;border-radius:10px;background:var(--paper)}
+#recall-view :is(.rc-hint,.rc-quote,.rc-mine) p{margin:.5em 0 0}
+.rc-mine b,.rc-hint b{color:var(--accent);font-size:.89rem}
+.rc-gap{display:inline-block;min-width:3.8em;margin:0 .2em;border-bottom:2px solid var(--accent);background:var(--soft);height:1.2em;vertical-align:middle}
+#rc-preview{margin-top:.75em}
+#rc-images img{display:block;max-width:100%;margin:1em auto}
+#rc-rating{margin-top:1.4rem;padding-top:1rem;border-top:1px solid var(--line)}
+#rc-rating .rc-line{margin-top:.65em}
+#recall-view .katex-display{overflow-x:auto;overflow-y:hidden}
+#recall-view .rc-lab{margin-top:1em}
+@media(max-width:530px){
+ #recall-view{margin-top:.8rem}
+ .rc-sheet{padding:15px;border-radius:14px}
+ .rc-head{gap:6px;font-size:.82rem;margin-bottom:.8em}
+ .rc-icon{width:28px;height:28px}
+ .rc-head svg{width:18px;height:18px}
+ #rc-rating .rc-line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #recall-view .rc-btn:not(.rc-text){padding-inline:.62em}
+ .rc-pick{grid-template-columns:minmax(0,1fr)}
+ .rc-mine,.rc-hint,.rc-cloze,.rc-quote{padding:.75rem .84rem}
+}

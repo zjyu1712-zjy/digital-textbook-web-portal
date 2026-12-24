@@ -86,6 +86,8 @@ def run_browser(html_path: Path, report_dir: Path, timeout: int = 180) -> dict:
         if report["status"] == "pass":
             valid = (process.returncode == 0 and report["checks"]
                      and report.get("opening") == "file://" and report.get("browser")
+                     and report.get("offline", True) is True
+                     and not report.get("remoteRequests") and not report.get("errors")
                      and not any(c["status"] in {"fail", "unverified"} for c in report["checks"])
                      and report["screenshots"])
             if not valid:

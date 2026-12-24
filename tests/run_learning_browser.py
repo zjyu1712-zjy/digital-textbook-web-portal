@@ -26,6 +26,22 @@ from test_learning_conversion import review_inputs
 from test_teaching import TeachingModel
 
 
+class GuidedModel(TeachingModel):
+    def ask(self, stage, instructions, data, images=()):
+        result = super().ask(stage, instructions, data, images)
+        if stage.startswith('unit:'):
+            sid = result['sections'][0]['id']
+            result['active'] = {'sections': {sid: {'version':'1','recall':{
+                'prompt':'遇到标签或记录上的冲突，应保留什么？',
+                'hints':['先找出信息来自哪两处。'],
+                'reason':'保留两份记录，标出冲突并回查采集笔记。'}}}}
+        if stage.startswith('review:'):
+            sid = data['candidate']['sections'][0]['id']
+            assert data['candidate']['active']['sections'][sid]['recall']['hints']
+            result['activeReviews'] = {sid:'自编样本核查替身，核对标本代号冲突与回查。'}
+        return result
+
+
 class QuietHandler(WSGIRequestHandler):
     def log_message(self, *args):
         pass
@@ -57,7 +73,7 @@ def main():
             config = replace(Config(), data_dir=destination / "jobs", min_free_bytes=0,
                              api_key="synthetic-not-a-key", model="explicit-test-double",
                              public_origin=base, browser_timeout=240)
-            app = create_app(config, converter_factory=lambda cfg: Converter(cfg, TeachingModel))
+            app = create_app(config, converter_factory=lambda cfg: Converter(cfg, GuidedModel))
             server.set_app(app)
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
@@ -102,6 +118,8 @@ def main():
                     guides = [s["teaching"] for ch in course["chapters"] for s in ch["sections"] if s.get("teaching")]
                     assert any(g["origin"] == "ai" and g["story"]["kind"] == "chain"
                                and g["terms"] and g["check"] for g in guides), "Missing interactive guide"
+                    assert course['validation']['active']['recall'] > 0
+                    assert all(v['review']['evidence'] for v in course['active']['sections'].values())
                     records = {r['chapterId']: r for r in course['chapterChecks'] if r['kind'] == 'offline'}
                     for chapter in course['chapters']:
                         if not chapter['sections']:

@@ -35,3 +35,7 @@
     node tests/notebook-store-ui.cjs current/demo-general.html previous/demo-general.html out/store
 
 核对输入摘要、实际浏览器、无远程请求与错误。查看桌面和窄屏截图。另选新教材真实小节，在独立浏览器配置中验证选区、调整字号、重新打开、隐藏与恢复、原题草稿、导出和重复导入。注意字体、公式和长表格。已测示例不能代替每本新教材的内容复核。
+
+## 2.4.0 主动学习
+
+划线和笔记可按需加入[个人回忆卡](recall-training.md)。自评、原题小问与辅助步骤的结果分别记录。修改摘录后核对定位，避免把旧训练记到新文本。

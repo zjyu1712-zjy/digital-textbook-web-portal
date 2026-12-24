@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "digital-textbook-public-demo",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "title": "记录与测量 · 交互教材示例",
   "edition": "项目自编演示节选",
   "scope": {
@@ -1642,6 +1642,175 @@
       }
     ]
   },
+  "active": {
+    "sections": {
+      "k1": {
+        "version": "1",
+        "recall": {
+          "prompt": "要把标本和记录对应起来，标签至少要提供哪些线索？遇到冲突怎么办？",
+          "reason": "代号连接实物与记录，日期区分批次，观察者便于复核。冲突时保留两份原记录并回查采集笔记。",
+          "hints": [
+            "想想怎样找到当时的记录和记录人。"
+          ]
+        },
+        "predict": {
+          "prompt": "两个标本都写着 S01，采集日期分别是 3 月 1 日和 4 月 1 日。可以合并记录吗？",
+          "choices": [
+            "可以，编号相同",
+            "暂不合并，先查批次",
+            "保留较晚的记录即可"
+          ],
+          "correct": 1,
+          "reason": "不同批次可能复用编号。先保留两张标签，回查采集笔记和观察者记录。"
+        },
+        "review": {
+          "fingerprint": "2a178546d6cfde96914d9d98dcbcba46c5709f363214422d39b933c13f2cc769",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "核对两批 S01 与三项标签字段，未替缺失日期补值。"
+        }
+      },
+      "k-mean": {
+        "version": "1",
+        "recall": {
+          "prompt": "计算平均值时，空白格和实测为零的读数分别怎样处理？",
+          "reason": "空白格无法作为读数计入。测量对象、单位和口径一致时，有效零值参与计数，即使它不改变总和。",
+          "hints": [
+            "把求和和计数分开想。"
+          ]
+        },
+        "predict": {
+          "prompt": "三次有效读数均为正，另一个空格经核实是有效的零值。重新计算后均值如何变化？",
+          "choices": [
+            "升高",
+            "不变",
+            "降低"
+          ],
+          "correct": 2,
+          "reason": "总和不变且为正，计数由三增至四，均值变小。"
+        },
+        "review": {
+          "fingerprint": "8b7e734d0525b4438f523820ae57cabda58b7d4a61b073d1b9938f70b22cc509",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "区分空行和同口径的有效零值，正总和除以更大分母得到较小值。"
+        }
+      }
+    },
+    "questions": {
+      "ex1": {
+        "version": "1",
+        "hints": [
+          "先分开写出两份材料提供的代号。",
+          "哪些信息可以回查，哪些事实暂时无法证实？"
+        ],
+        "steps": [
+          {
+            "id": "conflict",
+            "prompt": "两份记录的冲突落在哪个字段？",
+            "hints": [
+              "按实物和登记表分别列出。"
+            ],
+            "reason": "实物写 S01，登记表写 S10。冲突出在样本代号。",
+            "pointId": "label-conflict"
+          },
+          {
+            "id": "resolve",
+            "prompt": "如何保留证据，又避免把两个样本误合并？",
+            "hints": [
+              "想一想哪份原始材料最接近采集现场。"
+            ],
+            "reason": "保留两个代号并标记冲突，回查采集笔记。核实前不能凭其他字段相同就合并。",
+            "pointId": "label-conflict"
+          }
+        ],
+        "variants": [
+          {
+            "id": "link-q1",
+            "questionId": "q1",
+            "kind": "condition",
+            "change": "从代号冲突换到日期缺失。",
+            "method": "先区分两份资料互相矛盾和某项记录不存在。"
+          }
+        ],
+        "parts": {
+          "a": "label-conflict"
+        },
+        "review": {
+          "fingerprint": "243de7193ec8d307aa5babd29260a39fa14a058545983c7991eddfa967c5042a",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "对照例 1-1 的两份代号和原解答，练习 1 仍用原题。"
+        }
+      },
+      "q-mean": {
+        "version": "1",
+        "hints": [
+          "先核对读数的单位。",
+          "把有效次数和读数总和分别写下来。"
+        ],
+        "steps": [
+          {
+            "id": "count",
+            "prompt": "一共有几次有效观测？",
+            "hints": [
+              "只数题中给出的有效读数。"
+            ],
+            "reason": "三个读数均有效，因此分母是 3。",
+            "expected": 3,
+            "pointId": "mean-calc"
+          },
+          {
+            "id": "total",
+            "prompt": "读数总和是多少毫米？",
+            "hints": [
+              "先把首尾两项相加。"
+            ],
+            "reason": "800 + 1,200 + 1,000 = 3,000 毫米。",
+            "expected": 3000,
+            "pointId": "mean-calc"
+          },
+          {
+            "id": "mean",
+            "prompt": "平均值是多少毫米？",
+            "hints": [
+              "检查答案是否位于最小值与最大值之间。"
+            ],
+            "reason": "总和 3,000 除以 3，得到 1,000 毫米。",
+            "expected": 1000,
+            "pointId": "mean-calc"
+          }
+        ],
+        "variants": [
+          {
+            "id": "zero",
+            "prompt": "同口径的四次有效读数为 800、1,000、1,200 和 0 毫米。均值是多少毫米？",
+            "hints": [
+              "区分空行和有效的零。"
+            ],
+            "reason": "四个有效观测合计 3,000 毫米，平均值为 3,000 ÷ 4 = 750 毫米。",
+            "expected": 750,
+            "pointId": "mean-calc",
+            "kind": "condition",
+            "change": "新增一次有效零值观测。",
+            "method": "总和不变，分母增加一次。"
+          },
+          {
+            "id": "link-q-formula",
+            "questionId": "q-formula",
+            "kind": "context",
+            "change": "由填数值改为写算式。",
+            "method": "检查分母和括号的含义。"
+          }
+        ],
+        "parts": {
+          "a": "mean-calc"
+        },
+        "review": {
+          "fingerprint": "8527b17ad0768c7c535debf8eaedbe36935b4e2a3c208e48986a8abe91445ba2",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "三项合计 3000，除以 3 得 1000，加入有效零后除以 4 得 750。"
+        }
+      }
+    }
+  },
   "chapterChecks": [
     {
       "chapterId": "ch1",
@@ -1649,8 +1818,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T20:00:21+08:00",
+      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T20:34:15+08:00",
       "targetIds": [
         "k1",
         "k-recap",
@@ -1664,21 +1833,21 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "5049e8ea50aa93d3a5738d5c3fa106e7daa26a37e90ee805480ff00737bdf17a",
+      "artifactSHA256": "ab5148a51e1707df9975d87e801ac48f2e8e9e78bd5e369fadc54a22061681f6",
       "binding": {
         "version": 1,
-        "fingerprint": "0b719b3660e4b217424e55cccfb21eea641be6c73a7327cba3b3b67f1312b072",
-        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
+        "fingerprint": "9ccb028038d3078833b9270d56da5bc0cd05ca79162d02be840b2db116703aa7",
+        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
       }
     },
     {
       "chapterId": "ch1",
       "kind": "visual",
       "result": "pass",
-      "reviewer": "独立截图复核（AI）",
+      "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-24T20:00:21+08:00",
+      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-24T20:34:15+08:00",
       "targetIds": [
         "k1",
         "k-recap",
@@ -1691,11 +1860,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "5049e8ea50aa93d3a5738d5c3fa106e7daa26a37e90ee805480ff00737bdf17a",
+      "artifactSHA256": "ab5148a51e1707df9975d87e801ac48f2e8e9e78bd5e369fadc54a22061681f6",
       "binding": {
         "version": 1,
-        "fingerprint": "0b719b3660e4b217424e55cccfb21eea641be6c73a7327cba3b3b67f1312b072",
-        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
+        "fingerprint": "9ccb028038d3078833b9270d56da5bc0cd05ca79162d02be840b2db116703aa7",
+        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
       }
     },
     {
@@ -1704,8 +1873,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T20:00:21+08:00",
+      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T20:34:15+08:00",
       "targetIds": [
         "k-mean",
         "k-mean-recap",
@@ -1720,21 +1889,21 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "5049e8ea50aa93d3a5738d5c3fa106e7daa26a37e90ee805480ff00737bdf17a",
+      "artifactSHA256": "ab5148a51e1707df9975d87e801ac48f2e8e9e78bd5e369fadc54a22061681f6",
       "binding": {
         "version": 1,
-        "fingerprint": "f89fddc900d80dda10a325e98accce89d8e0aef90b4f4b75983928e0370698d5",
-        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
+        "fingerprint": "f6745c9a6e747f2244de7e8a9c8de556ccd6aa5e175a2ad1153b8e1638b59b24",
+        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
       }
     },
     {
       "chapterId": "ch2",
       "kind": "visual",
       "result": "pass",
-      "reviewer": "独立截图复核（AI）",
+      "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-24T20:00:21+08:00",
+      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-24T20:34:15+08:00",
       "targetIds": [
         "k-mean",
         "k-mean-recap",
@@ -1748,11 +1917,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "5049e8ea50aa93d3a5738d5c3fa106e7daa26a37e90ee805480ff00737bdf17a",
+      "artifactSHA256": "ab5148a51e1707df9975d87e801ac48f2e8e9e78bd5e369fadc54a22061681f6",
       "binding": {
         "version": 1,
-        "fingerprint": "f89fddc900d80dda10a325e98accce89d8e0aef90b4f4b75983928e0370698d5",
-        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
+        "fingerprint": "f6745c9a6e747f2244de7e8a9c8de556ccd6aa5e175a2ad1153b8e1638b59b24",
+        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
       }
     }
   ]

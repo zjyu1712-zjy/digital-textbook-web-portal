@@ -44,3 +44,7 @@ node tests/compatibility-ui.cjs ../current/demo-general.html ../previous/demo-ge
 ## 2.3.0 个人整理
 
 三种阅读视图共享[个人知识库](knowledge-management.md)。2.3.0 从 2.2.1 验收升级，保留旧小节收藏与掌握标记。
+
+## 2.4.0 主动学习
+
+第四种学习方式为[主动回忆](recall-training.md)。阅读和练习仍可独立完成。首次预测可以从首页进入，题页辅助区默认折叠。

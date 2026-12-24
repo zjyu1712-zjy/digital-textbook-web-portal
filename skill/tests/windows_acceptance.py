@@ -54,7 +54,7 @@ def run_acceptance(skill, previous, workspace, expected_system=None):
         'opening': 'file://', 'offline': True, 'stages': [], 'browserReports': {},
         'visualReview': {'status': 'unverified', 'detail': 'Screenshots are collected for separate review; this script does not inspect their pixels.'},
         'semanticReview': {'status': 'not-performed', 'detail': 'Only existing public self-authored fixtures are exercised; no new content review is claimed.'},
-        'scope': 'Windows hosted runner and the recorded Playwright Chromium build only; not a cross-browser or controlled-ACL certification.',
+        'scope': platform.system() + ' and the recorded Playwright Chromium build only. No cross-browser or controlled-ACL certification.',
     }
     env = os.environ.copy()
     env.update(PYTHONUTF8='1', PYTHONIOENCODING='utf-8', PYTHONDONTWRITEBYTECODE='1')
@@ -178,7 +178,7 @@ def run_acceptance(skill, previous, workspace, expected_system=None):
               skill/'tests/fixtures/preparation-inventory.json', prep_html)
         reading_report = evidence / 'reading/report.json'
         reading_args = [node, skill/'tests/reading-ui.cjs', demo_html, prep_html, reading_report.parent]
-        if report['previousSkillVersion'] in ('1.6.1','2.0.0','2.1.0','2.1.1','2.2.0','2.2.1'):
+        if report['previousSkillVersion'] in ('1.6.1','2.0.0','2.1.0','2.1.1','2.2.0','2.2.1','2.3.0'):
             old_prep = output / '上版备考.html'
             build('build-previous-prep',previous,previous/'tests/fixtures/preparation.json',
                   previous/'tests/fixtures/preparation-inventory.json',old_prep)
@@ -195,14 +195,14 @@ def run_acceptance(skill, previous, workspace, expected_system=None):
 
         study_report = evidence / 'study/report.json'
         study_args = [node, skill / 'tests/study-ui.cjs', demo_html, prep_html, subject_html, study_report.parent]
-        if report['previousSkillVersion'] in ('2.1.1','2.2.0','2.2.1'):
+        if report['previousSkillVersion'] in ('2.1.1','2.2.0','2.2.1','2.3.0'):
             old_book = output / '上版教材.html'
             build('build-previous-book', previous, previous / 'examples/demo-course.json',
                   previous / 'examples/demo-inventory.json', old_book)
             study_args.append(old_book)
         command('study', study_args)
         study = checked_report(study_report)
-        if report['previousSkillVersion'] in ('2.1.1','2.2.0','2.2.1') and not any(
+        if report['previousSkillVersion'] in ('2.1.1','2.2.0','2.2.1','2.3.0') and not any(
                 c.get('name') == report['previousSkillVersion'] + '-general-same-file-upgrade' and c.get('status') == 'pass'
                 for c in study['checks']):
             raise RuntimeError('Missing direct migration evidence.')
@@ -210,13 +210,18 @@ def run_acceptance(skill, previous, workspace, expected_system=None):
         # Each suite runs on the just-built files and a fresh, offline browser profile.
         extra = [
             ('continuity', {'book': demo_html, 'prep': prep_html, 'subjects': subject_html}, 10),
-            ('mobile', {'book': demo_html, 'subjects': subject_html}, 7),
+            ('mobile', {'book': demo_html, 'subjects': subject_html}, 8),
             ('library', {'book':demo_html},10),
             ('anchors', {'book':demo_html,'subjects':subject_html,'prep':prep_html},11),
             ('mastery', {'book':demo_html,'subjects':subject_html},12),
             ('rapid', {'subjects': subject_html}, 15),
         ]
-        if report['previousSkillVersion'] == '2.2.1':
+        extra.extend([('practice',{'book':demo_html,'subjects':subject_html,'prep':prep_html},14),
+                      ('recall',{'book':demo_html,'subjects':subject_html,'prep':prep_html},13),
+                      ('precision',{'subjects':subject_html},8)])
+        if report['previousSkillVersion'] == '2.3.0':
+            extra.append(('active-store',{'book':demo_html,'old':old_book},15))
+        if report['previousSkillVersion'] in ('2.2.1','2.3.0'):
             extra.append(('notebook-store', {'book':demo_html,'old':old_book},13))
             extra.append(('compatibility', {'book': demo_html, 'old': old_book}, 11))
         for name, sources, minimum in extra:

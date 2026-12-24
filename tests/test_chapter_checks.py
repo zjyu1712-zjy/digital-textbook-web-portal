@@ -6,7 +6,7 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 
-from portal.chapter_checks import browser_chapter_records
+from portal.chapter_checks import browser_chapter_records, missing_teaching_checks
 
 
 class ChapterCheckTests(unittest.TestCase):
@@ -53,6 +53,34 @@ class ChapterCheckTests(unittest.TestCase):
     def test_question_only_check_does_not_certify_chapter_sections(self):
         self.report['scope']['chapters'] = []
         self.assertEqual(self.records()[0]['targetIds'], ['q1'])
+
+    def test_global_recall_and_backup_evidence_cannot_certify_individual_chapters(self):
+        self.course['chapters'] = self.course['chapters'][:1]
+        self.course['questions'] = self.course['questions'][:1]
+        names = ('notebook-offline-reopen', 'recall-draft', 'recall-process-reopen',
+                 'browser-process-reopen', 'actual-backup-download', 'backup-import-dedupe-conflict',
+                 'three-immutable-attempts')
+        self.report['checks'].extend({'name': name, 'status': 'pass'} for name in names)
+        self.assertFalse(missing_teaching_checks(self.course, self.report, self.path))
+        self.assertTrue(set(names).isdisjoint(self.records()[0]['checks']))
+        for name in names:
+            for status in ('fail', 'not_applicable', 'unverified'):
+                with self.subTest(name=name, status=status):
+                    conflict = copy.deepcopy(self.report)
+                    conflict['checks'].append({'name': name, 'status': status})
+                    self.assertIn(name, missing_teaching_checks(self.course, conflict, self.path))
+
+    def test_lessons_without_questions_require_recall_but_no_synthetic_attempts(self):
+        self.course['chapters'] = self.course['chapters'][:1]
+        self.course['questions'] = []
+        self.report['scope'] = {'chapters': ['ch1'], 'questions': [], 'exercisedQuestions': []}
+        self.report['checks'].extend({'name': name, 'status': 'pass'} for name in
+                                     ('notebook-offline-reopen', 'recall-draft', 'browser-process-reopen',
+                                      'actual-backup-download', 'backup-import-dedupe-conflict'))
+        self.report['checks'].append({'name': 'three-immutable-attempts', 'status': 'not_applicable'})
+        self.assertIn('recall-process-reopen', missing_teaching_checks(self.course, self.report, self.path))
+        self.report['checks'].append({'name': 'recall-process-reopen', 'status': 'pass'})
+        self.assertFalse(missing_teaching_checks(self.course, self.report, self.path))
 
     def test_shared_component_tests_are_not_chapter_verification(self):
         self.report['checks'] = [{'name':'three-immutable-attempts','status':'pass'}]

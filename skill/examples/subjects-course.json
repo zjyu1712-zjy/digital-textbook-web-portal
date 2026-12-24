@@ -3,7 +3,7 @@
   "id": "dth-subjects-guide",
   "title": "五门课，五个小实验",
   "edition": "AI 自编教学示例",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "scope": {
     "description": "动手改变一个条件，观察结果，再用一道新题检验理解。五个独立片段与五道练习均为 AI 自编。",
     "completeness": "excerpt",
@@ -1511,6 +1511,416 @@
       }
     ]
   },
+  "active": {
+    "sections": {
+      "s-math": {
+        "version": "1",
+        "recall": {
+          "prompt": "二阶行列式的符号和绝对值各表示什么？两列共线时呢？",
+          "reason": "符号描述两列向量的定向，绝对值是平行四边形面积。共线时面积与行列式都为零。",
+          "hints": [
+            "把定向和图形占据的大小分开。"
+          ]
+        },
+        "predict": {
+          "prompt": "第一列为 (3, 0)，第二列由 (1, 2) 变成 (1, −2)。哪项发生变化？",
+          "choices": [
+            "只有面积变化",
+            "只有行列式变号",
+            "两者均不变"
+          ],
+          "correct": 1,
+          "reason": "行列式从 6 变为 −6，面积都是 6。可将图中第二列的纵坐标拖到 −2 验证。"
+        },
+        "review": {
+          "fingerprint": "8a4bfd28ddf928585e4e7eb42f50dec1ae4318f0a55b8e93d770c93d647f97a4",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "固定第一列，第二列纵坐标反号，行列式由 6 变为 −6。"
+        }
+      },
+      "s-accounting": {
+        "version": "1",
+        "recall": {
+          "prompt": "同一批已入库材料，现购和赊购分别改变哪些科目？",
+          "reason": "在示例不计税费的条件下，两者均借记原材料。现购贷记银行存款，赊购贷记应付账款。",
+          "hints": [
+            "先辨认收到什么，再看怎样结算。"
+          ]
+        },
+        "predict": {
+          "prompt": "购入的 1,200 元材料已入库，无税费。把银行付款改成全额赊购，哪项保持不变？",
+          "choices": [
+            "原材料增加额",
+            "银行存款减少额",
+            "应付账款增加额"
+          ],
+          "correct": 0,
+          "reason": "取得的材料没变。赊购形成债务，本次没有银行付款。"
+        },
+        "review": {
+          "fingerprint": "3c4034ac8a10425710ea48eada7430b05cea2191b551caa51d42d0cefadbd1f8",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "逐项核对现购和赊购的原材料、银行存款和应付账款。"
+        }
+      },
+      "s-theory": {
+        "version": "1",
+        "recall": {
+          "prompt": "如何从预约系统记录走到可以检验的判断？",
+          "reason": "现场观察提供事实。比较新规前后的实际入座，结合候补和到场情况，在具体条件下修正判断。",
+          "hints": [
+            "区分系统显示的结果与现场观察的结果。"
+          ]
+        },
+        "predict": {
+          "prompt": "一楼释放未签到的预约后，实际入座率上升。只看这一周，能推出二楼一定也会上升吗？",
+          "choices": [
+            "能，同一规则会产生同一结果",
+            "不能，还要核对候补需求和到场情况"
+          ],
+          "correct": 1,
+          "reason": "一楼的前后比较仍受人流等因素影响。二楼是否有候补者、是否到场，也影响空座能否被使用。"
+        },
+        "review": {
+          "fingerprint": "284cb737f4b17a1991501f64ab5e7f127fe7d16ee6d5ab8819b5e25d960da522",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "对照一楼试行与二楼对照事实，未以观察替代因果检验。"
+        }
+      },
+      "s-models": {
+        "version": "1",
+        "recall": {
+          "prompt": "两部门模型中，自主投资怎样影响均衡产出？需要哪些条件？",
+          "reason": "短期价格固定、产能有余，消费线性、投资外生，无政府和对外部门。设边际消费倾向为 c，0 ≤ c < 1，则 ΔY = ΔI ÷ (1 − c)。",
+          "hints": [
+            "在均衡式中把包含收入的项移到同一侧。"
+          ]
+        },
+        "predict": {
+          "prompt": "封闭两部门经济中价格固定、产能有余，消费为 40 + 0.75Y。自主投资从 60 增到 80 亿元，均衡产出增加多少亿元？",
+          "choices": [
+            "20",
+            "60",
+            "80",
+            "100"
+          ],
+          "correct": 2,
+          "reason": "支出线向上平移 20，斜率没有变。每轮新增收入的 75% 又成为消费。乘数为 1 ÷ (1 − 0.75) = 4，均衡产出增加 80 亿元。"
+        },
+        "review": {
+          "fingerprint": "596de5f342179bd7f2e584c0b8bffdbf05e9a01751764c35ce73c6e30433c4cf",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "两部门均衡由 400 到 480，纵向移动 20，横向移动 80。"
+        }
+      },
+      "s-statistics": {
+        "version": "1",
+        "recall": {
+          "prompt": "改变一个极端值，为什么可能只改变均值而不改变中位数？",
+          "reason": "均值使用全部数值。中位数由排序后中间位置决定，极端值的变化若没有改变中间位置的值，中位数就不变。",
+          "hints": [
+            "分别想想总和与排序位置。"
+          ]
+        },
+        "predict": {
+          "prompt": "五人等候 4、5、5、6、10 分钟，把最后一个数改为 30。哪项会增加？",
+          "choices": [
+            "仅中位数",
+            "仅均值",
+            "两者都增加"
+          ],
+          "correct": 1,
+          "reason": "总和由 30 增至 50，均值从 6 变为 10。排序第三项始终为 5。"
+        },
+        "review": {
+          "fingerprint": "486e9f1188f31756dba5714e66cdd8870d709a308c59ae8193673ba75ed0dc95",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "原始观测总和 30，调整后 50，排序中项不变。"
+        }
+      }
+    },
+    "questions": {
+      "q-math": {
+        "version": "1",
+        "hints": [
+          "两列共线时，平行四边形的面积是多少？",
+          "先按主对角线乘积减副对角线乘积列式。"
+        ],
+        "steps": [
+          {
+            "id": "collinear",
+            "prompt": "两列共线时 t 等于多少？",
+            "hints": [
+              "把行列式置零。"
+            ],
+            "reason": "由 $2t-3=0$ 得 $t=1.5$。",
+            "expected": 1.5,
+            "pointId": "math-vector"
+          },
+          {
+            "id": "signed",
+            "prompt": "当 t = −1 时，行列式是多少？",
+            "hints": [
+              "注意两项的符号。"
+            ],
+            "reason": "代入得 $2(-1)-3=-5$，方向为负。",
+            "expected": -5,
+            "pointId": "math-area"
+          },
+          {
+            "id": "area",
+            "prompt": "当 t = −1 时，几何面积是多少平方单位？",
+            "hints": [
+              "区分有向面积与几何面积。"
+            ],
+            "reason": "几何面积取绝对值，得到 5。",
+            "expected": 5,
+            "pointId": "math-area"
+          }
+        ],
+        "variants": [
+          {
+            "id": "new-t",
+            "prompt": "对同一个矩阵，把 t 改为 −2。行列式是多少？",
+            "hints": [
+              "先保留行列式的符号。"
+            ],
+            "reason": "按原列顺序，$2(-2)-3=-7$。",
+            "expected": -7,
+            "pointId": "math-area",
+            "kind": "number",
+            "change": "仅改变参数。",
+            "method": "保持列的顺序，重新代入。"
+          },
+          {
+            "id": "reverse",
+            "prompt": "原矩阵的行列式为 9，求 t。",
+            "hints": [
+              "用有符号的行列式。"
+            ],
+            "reason": "解 $2t-3=9$ 得 $t=6$。",
+            "expected": 6,
+            "pointId": "math-vector",
+            "kind": "reverse",
+            "change": "已知行列式，反求参数。",
+            "method": "把有向面积写成关于参数的方程。"
+          }
+        ],
+        "parts": {
+          "a": "math-vector",
+          "b": "math-area",
+          "c": "math-area"
+        },
+        "review": {
+          "fingerprint": "4aae33ef170c9d211d490e3ab6d909f15c809917a383efbd68380ee6c17a0734",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "代入 1.5、−1、−2、6，核对符号及面积。"
+        }
+      },
+      "q-accounting": {
+        "version": "1",
+        "hints": [
+          "比较材料入库和本次还款的时间。",
+          "负债减少与资产减少分别记哪一方？"
+        ],
+        "steps": [
+          {
+            "id": "entry",
+            "prompt": "写出这笔还款的借贷科目与金额。",
+            "hints": [
+              "材料上月已入账。"
+            ],
+            "reason": "借记应付账款 650 元，贷记银行存款 650 元。本次没有新增原材料。"
+          },
+          {
+            "id": "bank",
+            "prompt": "银行存款期末借方余额是多少元？",
+            "hints": [
+              "从原银行存款扣除实际付款。"
+            ],
+            "reason": "7,000 − 650 = 6,350 元，余额在借方。",
+            "expected": 6350
+          },
+          {
+            "id": "debt",
+            "prompt": "应付账款期末贷方余额是多少元？",
+            "hints": [
+              "负债减少记借方。"
+            ],
+            "reason": "1,800 − 650 = 1,150 元，余额在贷方。",
+            "expected": 1150
+          }
+        ],
+        "variants": [
+          {
+            "id": "second",
+            "prompt": "期初应付账款贷方 1,800 元，先还 650 元，又还 300 元。无其他业务，期末贷方余额是多少元？",
+            "hints": [
+              "先合计两笔还款。"
+            ],
+            "reason": "两次共偿还 950 元，剩余应付账款 850 元。",
+            "expected": 850,
+            "kind": "combined",
+            "change": "增加第二笔付款，连续核对余额。",
+            "method": "两次还款都冲减同一笔债务。"
+          }
+        ],
+        "parts": {},
+        "review": {
+          "fingerprint": "85c65c2011fb6b26f871a092b796e0f820c2aae8feceef9619217ea2df983a6d",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "按期初和本期还款核对两科目方向及期末余额，另算连续付款。"
+        }
+      },
+      "q-theory": {
+        "version": "1",
+        "hints": [
+          "分别比较点餐、取餐与全程用时。",
+          "区分被事实支持的局部结论和仍需检验的推论。"
+        ],
+        "steps": [
+          {
+            "id": "fact",
+            "prompt": "哪一事实限制了“已经减少排队”的结论？",
+            "hints": [
+              "看学生从进门到取餐的平均用时。"
+            ],
+            "reason": "点餐队缩短，取餐队变长，从进门到取餐的平均用时未变。实践结果要求修正对整体效率的判断，不能由局部变化推断总体缩短。"
+          },
+          {
+            "id": "test",
+            "prompt": "怎样检验增设窗口是否有效？",
+            "hints": [
+              "控制时段和客流量，并确定评价指标。"
+            ],
+            "reason": "保持提前公布菜单的做法，在同一高峰时段、客流相近的条件下，比较开放一个和两个取餐口时学生从进门到取餐的平均用时。记录各时段人数和取餐用时，再据结果调整。"
+          }
+        ],
+        "variants": [
+          {
+            "id": "library",
+            "prompt": "图书馆自助借书时间缩短，但排队等设备更久。怎样检验整体服务是否改善？",
+            "hints": [
+              "选一个覆盖整个流程的指标。"
+            ],
+            "reason": "比较相同时段、相近客流下从排队到借书完成的总用时，同时记录各环节用时和设备数。局部提速不足以证明全程更快。",
+            "kind": "context",
+            "change": "换到图书借阅情境。",
+            "method": "对照局部环节与服务全程，说明推论边界。"
+          }
+        ],
+        "parts": {},
+        "review": {
+          "fingerprint": "fa5760789776f24bba14305e373585fce903b04f5e1403e9f5e4074ece1c4b5d",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "逐项核对局部变动与全程耗时的限制，提出相近时段可比条件。"
+        }
+      },
+      "q-models": {
+        "version": "1",
+        "hints": [
+          "只取本题给出的边际消费倾向。",
+          "把投资下降写成带符号的变化量。"
+        ],
+        "steps": [
+          {
+            "id": "mult",
+            "prompt": "本题投资乘数是多少？",
+            "hints": [
+              "由均衡式移项得到产出系数。"
+            ],
+            "reason": "1 ÷ (1 − 0.8) = 5。",
+            "expected": 5
+          },
+          {
+            "id": "dy",
+            "prompt": "均衡产出变动多少亿元？",
+            "hints": [
+              "计划投资从 35 降到 23。"
+            ],
+            "reason": "投资变化为 −12，乘以 5 得 −60 亿元。",
+            "expected": -60
+          },
+          {
+            "id": "new",
+            "prompt": "新均衡产出是多少亿元？",
+            "hints": [
+              "可以使用新投资水平直接求解。"
+            ],
+            "reason": "(45 + 23) ÷ 0.2 = 340 亿元。代回得 45 + 0.8 × 340 + 23 = 340。",
+            "expected": 340
+          }
+        ],
+        "variants": [
+          {
+            "id": "slope",
+            "prompt": "沿用两部门模型的假设，投资调整前后的消费函数均为 $C=45+0.5Y$。投资从 35 亿元降至 23 亿元，均衡产出变动多少亿元？",
+            "hints": [
+              "先重算产出系数。"
+            ],
+            "reason": "乘数是 2，投资变动 −12 亿元。均衡产出从 160 亿元降至 136 亿元，变动量为 −24 亿元。",
+            "expected": -24,
+            "kind": "condition",
+            "change": "消费的收入敏感程度改变。",
+            "method": "保持同一模型假设，先更新乘数。"
+          }
+        ],
+        "parts": {},
+        "review": {
+          "fingerprint": "848cf9b1d499781860c8ee5ebcb74ead3cdfb73891b84c91c9d21e922bf37b21",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "乘数 5，新均衡 340，替代条件乘数 2 时降 24。"
+        }
+      },
+      "q-statistics": {
+        "version": "1",
+        "hints": [
+          "更正同一个人的记录，先确认样本量。",
+          "分别排序，偶数个观测取中间两项的平均数。"
+        ],
+        "steps": [
+          {
+            "id": "mean",
+            "prompt": "更正前四人的均值是多少分钟？",
+            "hints": [
+              "将四个原始值相加。"
+            ],
+            "reason": "(4 + 6 + 12 + 18) ÷ 4 = 10 分钟。",
+            "expected": 10
+          },
+          {
+            "id": "median",
+            "prompt": "更正后的中位数是多少分钟？",
+            "hints": [
+              "把更正后的 8 放回排序位置。"
+            ],
+            "reason": "4、6、8、12 的中间两项是 6 和 8，平均为 7。",
+            "expected": 7
+          }
+        ],
+        "variants": [
+          {
+            "id": "sorted",
+            "prompt": "四条等候记录为 4、6、12、2 分钟。中位数是多少分钟？",
+            "hints": [
+              "先排序。"
+            ],
+            "reason": "排序为 2、4、6、12，中位数为 (4 + 6) ÷ 2 = 5 分钟。",
+            "expected": 5,
+            "kind": "number",
+            "change": "改动更正后的观测值。",
+            "method": "按新顺序取中间两项。"
+          }
+        ],
+        "parts": {},
+        "review": {
+          "fingerprint": "096256c4f66fe8e4c56a5b8bcb46b9d6afc6374b29856b182f01cb625b7d11b5",
+          "reviewer": "自编样本复核 · AI",
+          "evidence": "原均值 10，更正后中位数 7，变式中位数 5。"
+        }
+      }
+    }
+  },
   "chapterChecks": [
     {
       "chapterId": "math",
@@ -1518,8 +1928,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T20:00:21+08:00",
+      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T20:35:05+08:00",
       "targetIds": [
         "s-math",
         "q-math"
@@ -1530,21 +1940,21 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "9e0c031d7f574fd8958171abd2aaf902abef11621c91751799669895008ac7dc",
+      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
       "binding": {
         "version": 1,
-        "fingerprint": "0bf229e7cd575aaf411c621c797cc33edb9705d3907cdeb9f2df97ce3911c069",
-        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
+        "fingerprint": "8f549c3a611f17a6d78626e40a6d43eda9ae3cc1cbb4b09c05455aea732ed3a5",
+        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
       }
     },
     {
       "chapterId": "math",
       "kind": "visual",
       "result": "pass",
-      "reviewer": "独立截图复核（AI）",
+      "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-24T20:00:21+08:00",
+      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-24T20:35:05+08:00",
       "targetIds": [
         "s-math",
         "q-math"
@@ -1554,11 +1964,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "9e0c031d7f574fd8958171abd2aaf902abef11621c91751799669895008ac7dc",
+      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
       "binding": {
         "version": 1,
-        "fingerprint": "0bf229e7cd575aaf411c621c797cc33edb9705d3907cdeb9f2df97ce3911c069",
-        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
+        "fingerprint": "8f549c3a611f17a6d78626e40a6d43eda9ae3cc1cbb4b09c05455aea732ed3a5",
+        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
       }
     },
     {
@@ -1567,8 +1977,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T20:00:21+08:00",
+      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T20:35:05+08:00",
       "targetIds": [
         "s-accounting",
         "q-accounting"
@@ -1579,21 +1989,21 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "9e0c031d7f574fd8958171abd2aaf902abef11621c91751799669895008ac7dc",
+      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
       "binding": {
         "version": 1,
-        "fingerprint": "515771b26a9c497d17d317d32b44c468440dad572f66c88634db63197dc0d4bf",
-        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
+        "fingerprint": "5f1a2b47c4d9f5d9aa34f89c0ba38c5d54550ee3858482881bc39ffd65018e92",
+        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
       }
     },
     {
       "chapterId": "accounting",
       "kind": "visual",
       "result": "pass",
-      "reviewer": "独立截图复核（AI）",
+      "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-24T20:00:21+08:00",
+      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-24T20:35:05+08:00",
       "targetIds": [
         "s-accounting",
         "q-accounting"
@@ -1603,11 +2013,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "9e0c031d7f574fd8958171abd2aaf902abef11621c91751799669895008ac7dc",
+      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
       "binding": {
         "version": 1,
-        "fingerprint": "515771b26a9c497d17d317d32b44c468440dad572f66c88634db63197dc0d4bf",
-        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
+        "fingerprint": "5f1a2b47c4d9f5d9aa34f89c0ba38c5d54550ee3858482881bc39ffd65018e92",
+        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
       }
     },
     {
@@ -1616,8 +2026,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T20:00:21+08:00",
+      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T20:35:05+08:00",
       "targetIds": [
         "s-theory",
         "q-theory"
@@ -1628,21 +2038,21 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "9e0c031d7f574fd8958171abd2aaf902abef11621c91751799669895008ac7dc",
+      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
       "binding": {
         "version": 1,
-        "fingerprint": "ce2e3c884c0e0ad5e7d0cf6560047cb5784284ff6c28e8b2c9ea108d4a2f84e1",
-        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
+        "fingerprint": "7565b5bf1f8f3aa75aa2dfe973185462d815c5d9804bfa3b27ce924f3aaa0638",
+        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
       }
     },
     {
       "chapterId": "theory",
       "kind": "visual",
       "result": "pass",
-      "reviewer": "独立截图复核（AI）",
+      "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-24T20:00:21+08:00",
+      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-24T20:35:05+08:00",
       "targetIds": [
         "s-theory",
         "q-theory"
@@ -1652,11 +2062,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "9e0c031d7f574fd8958171abd2aaf902abef11621c91751799669895008ac7dc",
+      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
       "binding": {
         "version": 1,
-        "fingerprint": "ce2e3c884c0e0ad5e7d0cf6560047cb5784284ff6c28e8b2c9ea108d4a2f84e1",
-        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
+        "fingerprint": "7565b5bf1f8f3aa75aa2dfe973185462d815c5d9804bfa3b27ce924f3aaa0638",
+        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
       }
     },
     {
@@ -1665,8 +2075,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T20:00:21+08:00",
+      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T20:35:05+08:00",
       "targetIds": [
         "s-models",
         "q-models"
@@ -1677,21 +2087,21 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "9e0c031d7f574fd8958171abd2aaf902abef11621c91751799669895008ac7dc",
+      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
       "binding": {
         "version": 1,
-        "fingerprint": "7b9a204310400db80198159b10a04bd93df9cd284e0977e34e2da11f5c5758aa",
-        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
+        "fingerprint": "8f17900cf0d7e2bd092ce4c95418766573ccd2e46dd75949a14a884e77f8fa71",
+        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
       }
     },
     {
       "chapterId": "models",
       "kind": "visual",
       "result": "pass",
-      "reviewer": "独立截图复核（AI）",
+      "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-24T20:00:21+08:00",
+      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-24T20:35:05+08:00",
       "targetIds": [
         "s-models",
         "q-models"
@@ -1701,11 +2111,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "9e0c031d7f574fd8958171abd2aaf902abef11621c91751799669895008ac7dc",
+      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
       "binding": {
         "version": 1,
-        "fingerprint": "7b9a204310400db80198159b10a04bd93df9cd284e0977e34e2da11f5c5758aa",
-        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
+        "fingerprint": "8f17900cf0d7e2bd092ce4c95418766573ccd2e46dd75949a14a884e77f8fa71",
+        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
       }
     },
     {
@@ -1714,8 +2124,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T20:00:21+08:00",
+      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T20:35:05+08:00",
       "targetIds": [
         "s-statistics",
         "q-statistics"
@@ -1726,21 +2136,21 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "9e0c031d7f574fd8958171abd2aaf902abef11621c91751799669895008ac7dc",
+      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
       "binding": {
         "version": 1,
-        "fingerprint": "c8e25e15e1f6cf2fe16e9889adbf3e883cd0783ffe51792dc98f0d627f0b31f9",
-        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
+        "fingerprint": "c58c4e5cd331d13a31e516422fa2c8831a7be2fb8ccdd778cc5d2d905569811b",
+        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
       }
     },
     {
       "chapterId": "statistics",
       "kind": "visual",
       "result": "pass",
-      "reviewer": "独立截图复核（AI）",
+      "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-24T20:00:21+08:00",
+      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-24T20:35:05+08:00",
       "targetIds": [
         "s-statistics",
         "q-statistics"
@@ -1750,11 +2160,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "9e0c031d7f574fd8958171abd2aaf902abef11621c91751799669895008ac7dc",
+      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
       "binding": {
         "version": 1,
-        "fingerprint": "c8e25e15e1f6cf2fe16e9889adbf3e883cd0783ffe51792dc98f0d627f0b31f9",
-        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
+        "fingerprint": "c58c4e5cd331d13a31e516422fa2c8831a7be2fb8ccdd778cc5d2d905569811b",
+        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
       }
     }
   ]

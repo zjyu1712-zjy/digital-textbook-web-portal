@@ -82,7 +82,10 @@ def browser_double(html, report, timeout):
     ids = [c['id'] for c in course['chapters'] if c['sections']]
     names = ['all-routes-layout'] + [f'study-modes-{cid}-{width}' for cid in ids for width in (1440, 390)]
     if ids:
-        names.append('notebook-offline-reopen')
+        names.extend(('notebook-offline-reopen', 'recall-draft', 'recall-process-reopen',
+                      'browser-process-reopen', 'actual-backup-download', 'backup-import-dedupe-conflict'))
+        if course['questions']:
+            names.append('three-immutable-attempts')
     return {'status':'pass', 'browser':'test-double', 'opening':'file://', 'file':str(html.resolve()),
             'sha256':hashlib.sha256(html.read_bytes()).hexdigest(), 'scope':{'chapters':ids},
             'checks':[{'name':name,'status':'pass'} for name in names],
@@ -251,6 +254,24 @@ class ConversionTests(unittest.TestCase):
                     self.assertEqual(len(removed), 1)
                     self.assertEqual(result['status'], 'needs_attention')
                     self.assertIn(removed[0], result['message'])
+                    self.assertNotIn('artifact', result)
+
+    def test_recall_evidence_required_on_initial_and_final_html(self):
+        for phase in ('browser-preliminary', 'browser-final'):
+            for name, conflicting in [('recall-draft', False), ('recall-process-reopen', True)]:
+                with self.subTest(phase=phase, name=name):
+                    def partial(html, report, timeout):
+                        result = browser_double(html, report, timeout)
+                        if report.name == phase:
+                            if conflicting:
+                                result['checks'].append({'name': name, 'status': 'not_applicable'})
+                            else:
+                                result['checks'] = [c for c in result['checks'] if c['name'] != name]
+                        return result
+
+                    result = self.run_conversion(browser=partial)
+                    self.assertEqual(result['status'], 'needs_attention')
+                    self.assertIn(name, result['message'])
                     self.assertNotIn('artifact', result)
 
     def test_unavailable_browser_cannot_download(self):

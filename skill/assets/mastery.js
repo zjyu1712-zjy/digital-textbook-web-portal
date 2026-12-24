@@ -48,7 +48,59 @@ window.DTHMastery=(()=>{
   }catch{}
   return 'uncertain';
  }
- function attemptsByQuestion(course,attempts,events){
+ // Training snapshots are never counted as submitted questions or manual mastery.
+ function training(course,events,store){
+  const help=new Map(),seen=new Set(),rows=new Map();
+  const sorted=events.filter(e=>e.type==='active-v1'&&e.courseId===course.id&&e.key?.scope==='question'&&e.data)
+    .sort((a,b)=>a.at.localeCompare(b.at)||a.id.localeCompare(b.id));
+  for(const e of sorted){
+   const k=store?.currentKey(e.key),d=e.data;
+   if(!k)continue;
+   const id=k.target,aid=k.attempt||d.attempt;
+   if(!d.afterSubmission&&aid&&(k.kind==='hint'&&e.action==='hint'||k.kind==='steps'&&['hint','submit','reveal'].includes(e.action))){
+    const token=JSON.stringify([id,aid]);
+    if(!help.has(token))help.set(token,new Set());
+    help.get(token).add(k.kind==='hint'?'提示':'分步辅助');
+   }
+   if(course.activeVersions?.[id]!==k.version||!['steps','variant'].includes(k.kind))continue;
+   const steps=k.kind==='steps',cfg=course.active?.questions?.[id],units=steps?cfg?.steps:cfg?.variants;
+   const item=steps?(Array.isArray(d.items)&&d.items.find(v=>v?.id===d.itemId)):d;
+   const pos=units?.findIndex(s=>s.id===item?.id&&!s.questionId);
+   if(!(pos>=0)||(!steps&&k.id!==item.id))continue;
+   const spec=units[pos],token=JSON.stringify([id,k.kind,item.id]);
+   if(e.action==='reveal'){seen.add(token);continue}
+   if(!['submit','rate'].includes(e.action))continue;
+   if(!rows.has(id))rows.set(id,new Map());
+   const out=rows.get(id);
+   if(e.action==='rate'){
+    const last=out.get(token);
+    if(last&&last.status==='self'&&last.input===item.input&&['掌握','部分掌握','需重学'].includes(item.rating))last.rating=item.rating;
+    continue;
+   }
+   const answer=typeof item.input==='string'?item.input.trim():'';
+   if(!answer)continue;
+   const status=Number.isFinite(spec.expected)?DTHGrading.parseNumeric(answer.replace(/−/g,'-')):'self';
+   const result=status==='self'?'self':!status.ok?'uncertain':status.value===spec.expected?'correct':'incorrect';
+   out.set(token,{status:item.status===result?result:'uncertain',point:spec.pointId,input:answer,
+    name:(steps?'步骤':'变式')+' '+(pos+1),assistance:[seen.has(token)?'曾看参考':'',item.hints?'用过提示':''].filter(Boolean).join('、')||'首次未用提示'});
+   seen.add(token);
+  }
+  return {rows,help};
+ }
+ function partResults(q,a,status,cfg){
+  if(!a||!cfg?.parts||!['correct','incorrect'].includes(status))return [];
+  return q.parts.filter(p=>Object.hasOwn(cfg.parts,p.id)).map(p=>{
+   const rules=q.grading.rules.filter(r=>p.fields.some(f=>f.id===r.fieldId));
+   return {name:p.label||p.id,point:cfg.parts[p.id],status:DTHGrading.grade({...q,parts:[p],grading:{...q.grading,rules}},a.userAnswer).status};
+  });
+ }
+ function forPoint(detail,id){
+  const parts=detail.parts.filter(p=>p.point===id),practice=detail.practice.filter(p=>p.point===id);
+  const status=parts.length?parts.some(p=>p.status==='incorrect')?'incorrect':parts.every(p=>p.status==='correct')?'correct':'uncertain':detail.status;
+  return {...detail,parts,practice,status};
+ }
+ function attemptsByQuestion(course,attempts,events,store){
+  const {rows,help}=training(course,events,store);
   const selfMarks=new Map();
   for(const e of events){
    if(e.type!=='self-assessment'||(e.courseId&&e.courseId!==course.id))continue;
@@ -73,8 +125,11 @@ window.DTHMastery=(()=>{
    }
   }
   for(const [id,{q,attempts,history,latest:a,time}] of map){
-   const rating=a&&selfMarks.get(a.id)?.value;
-   map.set(id,{id,number:q.number,title:q.title,attempts,history,status:check(q,a),time:time??null,
+   const rating=a&&selfMarks.get(a.id)?.value,status=check(q,a);
+   const assistance=[...(help.get(JSON.stringify([id,a?.id]))||[])];
+   if(a?.viewedAnswerBeforeSubmission)assistance.push('提交前已看解析');
+   const support=!a?'':assistance.length?assistance.join('、'):a.trainingTracking===1?'本次未用提示或解析':'旧记录未跟踪提示';
+   map.set(id,{id,number:q.number,title:q.title,attempts,history,status,support,parts:partResults(q,a,status,course.active?.questions?.[id]),practice:[...(rows.get(id)?.values()||[])],time:time??null,
     rating:['掌握','部分掌握','需重学'].includes(rating)?rating:'',
     viewed:a?.viewedAnswerBeforeSubmission===true,ai:q.answer?.provenance==='ai'});
   }
@@ -93,7 +148,7 @@ window.DTHMastery=(()=>{
  }
  async function read({course,D}){
   const [records,attempts,events]=D.db?await Promise.all(['progress','attempts','events'].map(table=>D.db.list(table))):[[],[],[]];
-  const marks=states(course,records),byQuestion=attemptsByQuestion(course,attempts,events);
+  const marks=states(course,records),byQuestion=attemptsByQuestion(course,attempts,events,D.activeStore);
   const bySection=new Map(),rows=[];
   for(const q of course.questions)for(const sid of new Set(q.knowledgeIds||[])){
    if(!bySection.has(sid))bySection.set(sid,[]);
@@ -110,7 +165,7 @@ window.DTHMastery=(()=>{
    append(s,related);
    for(const point of points(course,s)){
     const ids=new Set(point.questionIds||[]);
-    append(point,related.filter(d=>ids.has(d.id)));
+    append(point,related.filter(d=>ids.has(d.id)).map(d=>forPoint(d,point.id)));
    }
   }
   return {rows,unmapped:marks};
@@ -142,9 +197,11 @@ window.DTHMastery=(()=>{
     if(!d.recent)meta.push('较早作答');
     if(d.ai)meta.push('非官方参考判定');
    }
-   if(d.viewed)meta.push('提交前已看解析');
+   if(d.support)meta.push(d.support);
+   const lines=d.parts.map(p=>[p.status,p.name+' '+descriptions[p.status]]);
+   if(d.practice.length)lines.push(['note','辅助练习 · 非官方参考判定'],...d.practice.map(p=>[p.status,p.name+' '+(p.rating?'自评 '+p.rating:descriptions[p.status])+' · '+p.assistance]));
    return '<li data-result="'+d.status+'">'+link('question/'+d.id,d.number+' · '+d.title)+
-    '<span>'+esc(meta.join(' · '))+'</span>'+(d.history||d.attempts?link('history/'+d.id,'历次作答'):'')+'</li>';
+    '<span>'+esc(meta.join(' · '))+'</span>'+lines.map(([status,v])=>'<span class="mastery-detail" data-check="'+esc(status)+'">'+esc(v)+'</span>').join('')+(d.history||d.attempts?link('history/'+d.id,'历次作答'):'')+'</li>';
   });
   return '<article class="mastery-row" data-mastery-id="'+esc(row.id)+'" data-state="'+row.state+'">'+
    '<div class="mastery-breadcrumb">'+esc(row.chapterTitle)+(isPoint?' / '+esc(row.sectionTitle)+' · 知识点':' · 小节')+'</div>'+
@@ -170,7 +227,7 @@ window.DTHMastery=(()=>{
   panel.innerHTML='<div class="mastery-tools"><label>查看章节<select id="mastery-chapter"><option value="">全书</option>'+
    course.chapters.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>').join('')+'</select></label>'+
    '<div id="mastery-filters" role="group" aria-label="按掌握情况筛选"></div></div>'+
-   '<div class="mastery-intro">自评由你决定。每道题只看当前版本的最后一次提交，取最近 '+recentLimit+' 道可判题。小节和细分知识点分别标记，关联题可以重叠。</div>'+
+   '<div class="mastery-intro">自评由你决定。每道题只看当前版本的最后一次提交，取最近 '+recentLimit+' 道可判题。小节和细分知识点分别标记，已标注的小问按对应知识点核对。辅助练习单列，未使用提示仅指本次提交。</div>'+
    '<div id="mastery-status" role="status"></div><div id="mastery-list"></div><div id="mastery-pagination"></div>'+
    (unmapped.size?'<details id="mastery-legacy"><summary>旧版标记待核对（'+unmapped.size+'）</summary>'+
     '<p>旧版编号在本版没有对应内容，保留原记录，暂不计入自评。</p><ul>'+

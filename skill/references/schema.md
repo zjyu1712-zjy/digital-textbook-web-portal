@@ -71,3 +71,7 @@ IndexedDB `digital-textbook:<book.id>`，结构版本独立于书的内容versio
 ## 2.3.0 学习映射
 
 可选的 studyPoints、anchorId、migrations.sectionAliases 和修订历史见[个人知识库](knowledge-management.md)。沿用原内容结构版本、备份版本与数据库。学习映射单独核对，不能替代资料清单。
+
+## 2.4.0 主动学习
+
+可选顶层 `active` 的配置、来源核查与有效版本见[主动学习](active-learning.md)。它不改变原题快照和内容结构版本。个人训练数据保存在独立的学习记录中。

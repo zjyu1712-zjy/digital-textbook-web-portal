@@ -25,8 +25,8 @@ class ReleaseConsistencyTests(unittest.TestCase):
         public = metadata.get("publishedVersion", version)
         # An explicitly local build must still point exclusively to real published downloads.
         if metadata.get('distribution') == 'local':
-            self.assertEqual(public, '2.2.1')
-            self.assertEqual(version, '2.3.0')
+            self.assertEqual(public, '2.3.0')
+            self.assertEqual(version, '2.4.0')
             self.assertEqual(metadata['packageFile'], f'digital-textbook-html-{version}.zip')
             self.assertIn(metadata['packageFile'], (root / 'README.md').read_text(encoding='utf-8'))
         else:

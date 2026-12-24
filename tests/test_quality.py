@@ -128,6 +128,13 @@ class QualityGateTests(unittest.TestCase):
     def test_http_cannot_substitute_for_file(self):
         self.assertEqual(self.run_mock(report_transform=lambda r:r.update(opening="http://localhost"))["status"], "fail")
 
+    def test_success_cannot_mask_remote_activity_or_page_errors(self):
+        for field, value in [('offline', False), ('remoteRequests', ['https://example.invalid/']),
+                             ('errors', ['unhandled page error'])]:
+            with self.subTest(field=field):
+                result = self.run_mock(report_transform=lambda r: r.update({field: value}))
+                self.assertEqual(result['status'], 'fail')
+
     def test_real_check_failure_preserved(self):
         result = self.run_mock(returncode=1, report_transform=lambda r:r.update(status="fail", detail="保存失败", checks=[{"name":"save", "status":"fail"}]))
         self.assertEqual(result["status"], "fail")

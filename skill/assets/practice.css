@@ -1,0 +1,82 @@
+/* A single folded entry. Content follows reading preferences and stays inside its column. */
+#main #practice{
+ margin:16px 0 22px;min-width:0;max-width:100%;color:var(--ink);
+ border:1px solid var(--line);border-radius:14px;background:var(--card);
+ overflow-wrap:anywhere;padding:0;line-height:1.65;scroll-margin-top:calc(var(--prep-bar-height, 0px) + 14px)
+}
+#practice>summary{
+ display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;list-style:none;
+ min-height:50px;padding:10px clamp(13px,2.4vw,22px);font-weight:600;color:var(--accent)
+}
+#practice>summary::-webkit-details-marker{display:none}
+#practice>summary small{color:var(--muted);font-size:13px;font-weight:450}
+#practice>summary::after{
+ content:"";flex:none;width:7px;height:7px;border:solid currentColor;
+ border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);margin-inline:auto 3px
+}
+#practice[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+#practice[open]>summary small{display:none}
+#practice[open]{border-color:var(--control)}
+#practice .pr-body{padding:0 clamp(13px,2.4vw,22px) 14px}
+#practice .pr-tabs,#practice .pr-row,#practice .pr-trail,#practice .pr-foot{
+ display:flex;gap:8px;align-items:center;flex-wrap:wrap
+}
+#practice .pr-tabs{gap:4px;border-bottom:1px solid var(--line);padding-bottom:8px}
+#practice button,#practice .pr-linked{
+ line-height:1.5;color:var(--accent);background:transparent;border:1px solid var(--line);border-radius:9px;
+ padding:8px 13px;min-height:44px;font-weight:550;font-size:15px;
+ max-width:100%;margin:0;display:inline-flex;align-items:center;justify-content:center;text-decoration:none
+}
+#practice .pr-tabs button{border-color:transparent}
+#practice button.pr-primary,#practice .pr-linked{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+#practice button[aria-pressed=true],#practice button.pr-soft{
+ color:var(--accent);background:var(--soft);border-color:transparent
+}
+#practice button:hover{border-color:var(--accent)}
+#practice :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#practice .pr-part{padding:17px 0 8px;min-width:0}
+#practice .pr-eyeline,#practice .pr-foot,#practice .pr-state,#practice small{
+ font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums
+}
+#practice .pr-eyeline{font-size:13px;letter-spacing:.025em}
+#practice .pr-foot{border-top:1px solid var(--line);padding-top:10px;margin-top:10px;justify-content:space-between}
+#practice .pr-foot a{color:var(--accent);text-underline-offset:3px}
+#practice .pr-part p,#practice .pr-hint{
+ font-size:var(--read);font-family:var(--read-face);margin:.72em 0;line-height:var(--read-leading)
+}
+#practice .pr-part p.pr-prompt{font-weight:650;line-height:1.62}
+#practice .pr-part p.pr-diff{color:var(--muted);font-size:max(.91em,14px)}
+#practice .pr-part label{display:block;margin-top:12px;font-size:15px}
+#practice .pr-part span{min-width:0}
+#practice .pr-part textarea,#practice .pr-part select{
+ display:block;font-family:var(--read-face);background:var(--card);border:1px solid var(--control);
+ border-radius:9px;color:var(--ink);font-size:max(16px,var(--read));min-height:48px;
+ line-height:1.6;width:100%;padding:10px;margin-top:6px
+}
+#practice .pr-part select{font-size:16px}
+#practice .pr-row,#practice .pr-trail{margin-top:12px}
+#practice .pr-trail{gap:6px}
+#practice .pr-trail button{border-radius:50%;min-width:44px;padding:7px 10px;font-variant-numeric:tabular-nums}
+#practice .pr-trail button:is([data-state=correct],[data-state=self]){border-color:var(--success)}
+#practice .pr-trail button[data-state=incorrect]{border-color:var(--warn)}
+#practice .pr-trail button[aria-pressed=true]{color:var(--on-accent);background:var(--accent)}
+#practice .pr-hint{border-left:3px solid var(--violet);padding-left:12px;white-space:pre-line}
+#practice .pr-hint b{font-size:14px;color:var(--violet);margin-inline-end:7px}
+#practice .pr-result{border-radius:10px;padding:15px 17px;background:var(--rail);margin:14px 0}
+#practice .pr-result>strong{color:var(--accent)}
+#practice .pr-result[data-status=correct]>strong{color:var(--success)}
+#practice .pr-result[data-status=incorrect]>strong,#practice .pr-state.pr-failed{color:var(--warn)}
+#practice .pr-result p.pr-response{white-space:pre-wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#practice .pr-state{margin:6px 0 0;color:var(--success)}
+#practice .pr-state:empty{display:none}
+#practice .katex{max-width:100%;overflow:auto;vertical-align:middle;display:inline-block}
+@media(max-width:520px){
+ #practice .pr-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #practice .pr-tabs button{padding:7px 3px}
+ #practice .pr-row button{flex:auto;min-width:0;padding:7px 10px}
+ #practice .pr-result{padding:12px}
+ #practice>summary{font-size:15px}
+ #practice>summary small{font-size:12px}
+}
+@media(max-width:375px){#practice>summary small{display:none}}
+@media print{#main #practice{display:none}}

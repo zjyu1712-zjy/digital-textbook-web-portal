@@ -2,7 +2,9 @@
 window.DTHReader=(()=>{
  'use strict';
  const get=id=>document.getElementById(id);
- function teaser(chapter,esc){
+ function teaser(chapter,esc,course,math){
+  const preview=chapter.sections.find(s=>course?.active?.sections?.[s.id]?.predict);
+  if(preview)return '<div class="chapter-hook">'+DTHActive.rich(course.active.sections[preview.id].predict.prompt,esc,math)+'</div>';
   const guide=chapter.sections.find(s=>s.teaching)?.teaching;
   return guide?'<div class="chapter-hook">'+esc(guide.question)+'</div>':'';
  }

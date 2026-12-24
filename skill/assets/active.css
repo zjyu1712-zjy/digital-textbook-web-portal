@@ -1,0 +1,15 @@
+/* Reuse the reader's palette and spacing across all themes. */
+.active-start,.active-log{border-top:1px solid var(--line);padding:.72rem 0;margin:.6rem 0;color:var(--muted);font-size:.9rem}
+.active-start summary,.active-log summary{cursor:pointer;font-weight:600;color:var(--accent);line-height:1.6;padding:.24rem 0}
+.active-start summary span,.active-log article small{font-weight:400;color:var(--muted)}
+.active-start>div{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;padding:.4rem .1rem}
+.active-start a,.active-log a{color:var(--accent);line-height:2.1;text-decoration:underline;text-underline-offset:4px}
+.active-log article{border-left:3px solid var(--accent);padding:.55rem 1rem;margin:1.15rem 0;overflow-wrap:anywhere;line-height:1.6}
+.active-log strong,.active-log small{display:block}
+.active-log p{margin:.25rem 0;white-space:pre-wrap}
+.active-log .katex{overflow:auto;max-width:100%;display:inline-block;vertical-align:middle}
+#main .active-evidence{font-size:14px;line-height:1.65;color:var(--muted);margin:.5rem 0;border-left:2px solid var(--accent);padding-left:.75rem}
+@media(max-width:460px){
+ #main .study-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+ #main .study-tools button{padding-inline:0;font-size:clamp(12px,3.55vw,14px);min-width:0;line-height:1.4;min-height:44px}
+}

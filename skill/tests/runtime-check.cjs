@@ -281,6 +281,16 @@ async function main() {
     assert.ok((await page.locator('.lesson').count())>0);
     pass('search-navigation','使用实际小节标题搜索并进入独立章节。');
   }else skip('search-navigation','实际教材没有小节标题。');
+  const recallRoute=firstSection&&'recall/'+firstSection.ch+'/'+firstSection.id;
+  const recallDraft='离线验收：写出适用条件，再核对原文。';
+  if(recallRoute&&course.activeVersions){
+    await go(page,recallRoute);
+    assert.equal(await page.locator('#rc-check').count(),0);
+    await page.fill('#rc-input',recallDraft);
+    await page.evaluate(()=>DTHRecall.flush());
+    assert.ok(await page.evaluate(async v=>(await DTH.activeStore.list()).some(e=>e.key.kind==='recall'&&e.data.input===v),recallDraft));
+    pass('recall-draft','核对前隐藏参考，主动回忆保存独立草稿。');
+  }
   const rich=course.chapters.find(ch=>JSON.stringify(ch.sections).match(/"type":"(math|matrix|table|diagram|image)"/))||course.chapters[0];
   await go(page,'chapter/'+rich.id);await screenshot(page,'desktop-chapter');
   if(await page.locator('#main details').count()){
@@ -359,6 +369,12 @@ async function main() {
   page=await context.newPage();await open(page);await poll(page,y=>Math.abs(scrollY-y)<2,storedY);
   if(selected){await assertDraft(page,expected);assert.equal(await page.locator('.attachment-image').count(),1);assert.equal(await page.evaluate(async()=>(await DTH.db.list('attempts')).length),3)}
   pass('browser-process-reopen','关闭真实浏览器进程后，以同一隔离 profile/file:// 入口恢复章节位置和适用的草稿、图片、历史。');
+  if(recallRoute&&course.activeVersions){
+    await go(page,recallRoute);
+    assert.equal(await page.inputValue('#rc-input'),recallDraft);
+    assert.equal(await page.locator('#rc-check').count(),0);
+    pass('recall-process-reopen','关闭浏览器进程后恢复未提交的回忆草稿，继续隐藏参考。');
+  }
   // A non-curricular note tests backup conflict handling even when the book has no questions.
   await page.evaluate(()=>DTH.db.put('notes',{id:'quality-check-note',text:'仅用于隔离测试 profile 的备份冲突检查'}));
   backup=await page.evaluate(()=>DTH.db.exportBackup({id:DTH.course.id,version:DTH.course.version}));
@@ -368,6 +384,7 @@ async function main() {
   const exported=path.join(scratch,'export.json');await download.saveAs(exported);
   const actualExport=JSON.parse(fs.readFileSync(exported,'utf8'));assert.equal(actualExport.course.id,course.id);
   assert.deepEqual(actualExport.tables.attempts,backup.tables.attempts);
+  assert.deepEqual(actualExport.tables.events,backup.tables.events);
   pass('actual-backup-download','通过页面下载实际 JSON，并核对历史快照。');
   secondary=await chromium.launch(options);const clean=await secondary.newContext();await instrument(clean);
   const p=await clean.newPage();await open(p,file,'backup');
