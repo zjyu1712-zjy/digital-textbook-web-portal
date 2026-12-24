@@ -70,8 +70,30 @@ function previewFormula(el){el.nextElementSibling.innerHTML=el.value?math(el.val
 async function renderAttachments(ids){const el=document.getElementById('attachment-list');if(!el)return;let result='';for(const id of ids||[]){const a=await D.db?.get('attachments',id);if(a){const data=await new Promise((resolve,reject)=>{const r=new FileReader;r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(a.blob)});result+='<figure><img class="attachment-image" src="'+esc(data)+'" alt="'+esc(a.name)+'"><figcaption>'+esc(a.name)+'</figcaption></figure>'}}el.innerHTML=result}
 async function attach(ev){const e=active;try{await save();if(e.error)throw e.error;for(const f of ev.target.files){if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type))throw Error('仅支持PNG、JPEG、WebP、GIF');const a=await D.db.addAttachment(f,f.name);e.draft.attachments.push(a.id)}await save();await renderAttachments(e.draft.attachments)}catch(err){status('图片保存失败 · 请保留原图片',true);notice(err.message)}}
 function grade(q,answers){return DTHGrading.grade(q,answers)}
-async function submit(){const e=active;if(!e||e.submitting||e.submitted)return;e.submitting=true;try{if(!canWrite())throw Error('当前不能保存，请先备份已有记录和未保存草稿');await save();await flush();if(active!==e)return;const judgment=grade(e.q,e.draft.answers);if(judgment.status==='invalid-input'){status('输入格式需调整 · 草稿已保存，未提交、未判错。'+judgment.errors.map(x=>x.message).join('；'),true);return}if(judgment.status==='unavailable'){status('判分规则待修复 · 草稿已保存，未作正确性判定。'+judgment.errors.join('；'),true);return}const a=await D.db.submit({draft:e.draft,question:e.q,judgment});e.submitted=true;e.draft.submittedAt=a.submittedAt;memoryDrafts.delete(e.q.id);unsavedDraftIds.delete(e.q.id);if(active!==e)return;const historyLink=document.getElementById('attempt-history');if(historyLink)historyLink.textContent='历次记录（'+(e.attemptCount+1)+'）';main.querySelectorAll('[data-field],#attachment').forEach(x=>x.disabled=true);status('已提交 · '+a.judgment.result+' · '+a.judgment.basis+'。本次已单独记录，旧记录保留。')}catch(err){if(active!==e)return;status('提交失败 · 未记录为成功',true);notice(err.message)}finally{e.submitting=false}}
-async function retry(){if(!active||!canWrite())return;try{await flush();const q=active.q;memoryDrafts.set(q.id,newDraft(q));await go('question/'+q.id,true)}catch(err){notice('请先导出未保存草稿或恢复保存：'+err.message)}}
+async function submit(){const e=active;if(!e||e.submitting||e.submitted||e.retrying)return;e.submitting=true;try{if(!canWrite())throw Error('当前不能保存，请先备份已有记录和未保存草稿');await save();await flush();if(active!==e)return;const judgment=grade(e.q,e.draft.answers);if(judgment.status==='invalid-input'){status('输入格式需调整 · 草稿已保存，未提交、未判错。'+judgment.errors.map(x=>x.message).join('；'),true);return}if(judgment.status==='unavailable'){status('判分规则待修复 · 草稿已保存，未作正确性判定。'+judgment.errors.join('；'),true);return}const a=await D.db.submit({draft:e.draft,question:e.q,judgment});e.submitted=true;e.draft.submittedAt=a.submittedAt;memoryDrafts.delete(e.q.id);unsavedDraftIds.delete(e.q.id);if(active!==e)return;const historyLink=document.getElementById('attempt-history');if(historyLink)historyLink.textContent='历次记录（'+(e.attemptCount+1)+'）';main.querySelectorAll('[data-field],#attachment').forEach(x=>x.disabled=true);status('已提交 · '+a.judgment.result+' · '+a.judgment.basis+'。本次已单独记录，旧记录保留。')}catch(err){if(active!==e)return;status('提交失败 · 未记录为成功',true);notice(err.message)}finally{e.submitting=false}}
+async function retry(){
+ const entry=active,form=document.getElementById('answer-form');
+ if(!entry||entry.submitting||entry.retrying||!form||!canWrite())return;
+ // The previous draft stays reachable until the position write and route swap finish.
+ // Lock its controls immediately, including when this is already a blank attempt.
+ const controls=[...form.querySelectorAll('input:enabled,textarea:enabled,button:enabled,select:enabled')];
+ entry.retrying=true;D.pending++;form.inert=true;
+ for(const el of controls)el.disabled=true;
+ try{
+  await flush();
+  if(active!==entry||!canWrite())return;
+  memoryDrafts.set(entry.q.id,newDraft(entry.q));
+  await go('question/'+entry.q.id,true);
+ }catch(err){notice('请先导出未保存草稿或恢复保存：'+err.message)}
+ finally{
+  entry.retrying=false;D.pending--;
+  if(form.isConnected){
+   form.inert=false;
+   for(const el of controls)el.disabled=false;
+   storageMode();
+  }
+ }
+}
 async function showAnswer(){const e=active,seq=sequence;if(!e)return;if(canWrite()){if(!e.submitted){e.draft.viewedAnswer=true;await save()}else await D.db.event('view-answer-after-submit',{attemptId:e.draft.id,questionId:e.q.id})}if(active!==e||seq!==sequence)return;document.getElementById('answer-slot').innerHTML='<section class="answer-content"><h2>答案与解析</h2><p class="badge">'+esc(labels[e.q.answer.provenance])+'</p>'+blocks(e.q.answer.blocks)+(e.q.answer.status!=='ready'?'<p class="warning">答案待核对，不能据此自动判定。</p>':'')+source(e.q.answer.sourceRefs)+'</section>'}
 function renderHome(){main.innerHTML=head('学习首页',course.title,course.scope.description)+'<p class="badge">'+({complete:'本次约定范围完整',excerpt:'明确节选范围',incomplete:'存在缺项，请查看覆盖说明'}[course.scope.completeness])+'</p>'+(window.DTHQuality?.progress(course)||'')+'<div class="chapter-grid">'+course.chapters.map((c,i)=>'<a class="chapter-card" href="#chapter/'+esc(c.id)+'"><span>'+String(i+1).padStart(2,'0')+'</span>'+(window.DTHExperiments?.badge(c.sections.find(s=>s.teaching?.experiment)?.teaching.experiment)||'')+'<h2>'+esc(c.title)+'</h2>'+DTHReader.teaser(c,esc)+'<p>'+c.sections.length+' 个学习小节 · '+course.questions.filter(q=>q.chapterIds.includes(c.id)).length+' 个题目条目</p>'+(window.DTHQuality?.summary(course,c.id)||'')+'</a>').join('')+'</div><section class="help"><h2>学习与记录</h2><p>每次提交单独保存。解析默认折叠；主观题、数学等价表达和分录采用参考对照或自评。记录保存在当前浏览器，不会写回本 HTML。</p><p>请定期导出完整备份。清理浏览器数据、换浏览器、换设备或改变文件使用入口后，不保证自动恢复；可使用备份导入。存储不可用时页面会明确提示。</p>'+link('backup','打开备份与恢复')+'</section>'}
 function renderChapter(id){

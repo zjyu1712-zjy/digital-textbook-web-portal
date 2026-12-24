@@ -24,7 +24,33 @@ async function shot(p,name,width){await p.setViewportSize({width,height:980});aw
  course.id='mistake-exports-'+crypto.randomUUID();course.questions.find(q=>q.id==='q-mean').title='=SUM(1,2)';course.questions.find(q=>q.id==='q-formula').prompt.push({type:'paragraph',text:'安全样例 </script><img src=x onerror="window.exportAttack=1">'});
  const first=variant(course,'first');await main.goto(pathToFileURL(first).href);await ready(main);report.browser=await main.evaluate(()=>navigator.userAgent);
  await go(main,'question/q-mean');await main.locator('[data-field=mean]').fill('999');await ready(main);await main.locator('#attachment').setInputFiles({name:'self-authored-dot.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64')});await main.waitForFunction(async()=>(await DTH.db.list('attachments')).length===1&&DTH.pending===0);await main.locator('button[type=submit]').click();await main.waitForFunction(()=>document.getElementById('question-status').textContent.startsWith('已提交'));
- await go(main,'question/q-mean');await main.locator('#retry').click();await ready(main);await main.locator('[data-field=mean]').fill('1000');await ready(main);await main.locator('button[type=submit]').click();await main.waitForFunction(()=>document.getElementById('question-status').textContent.startsWith('已提交'));
+ await go(main,'question/q-mean');
+ // Hold the outgoing position write. The previous form must not accept the next answer.
+ await main.evaluate(()=>{
+  const db=DTH.db,transaction=db.transaction,old=document.querySelector('#answer-form');
+  window.retryTest={old};
+  db.transaction=async function(names,fn){
+   if(names.length===1&&names[0]==='settings'){
+    db.transaction=transaction;
+    await new Promise(resolve=>{window.retryTest.release=resolve});
+   }
+   return transaction.call(db,names,fn);
+  };
+ });
+ await main.locator('#retry').click();
+ await main.waitForFunction(()=>!!window.retryTest.release);
+ const blockedRetry=await main.evaluate(()=>{
+  const {old,release}=window.retryTest;
+  const state={busy:!DTH.ready||DTH.pending>0,locked:!old.isConnected||old.inert||old.querySelector('[data-field]').disabled};
+  release();
+  return state;
+ });
+ assert.deepEqual(blockedRetry,{busy:true,locked:true},'Retry must protect the old form until the fresh draft is ready');
+ await ready(main);
+ assert.ok(await main.evaluate(()=>!window.retryTest.old.isConnected));
+ await main.locator('[data-field=mean]').fill('1000');await ready(main);await main.locator('button[type=submit]').click();await main.waitForFunction(()=>document.getElementById('question-status').textContent.startsWith('已提交'));
+ const pair=await main.evaluate(async()=>(await DTH.db.list('attempts')).filter(a=>a.questionId==='q-mean').map(a=>a.userAnswer.mean).sort());
+ assert.deepEqual(pair,['1000','999']);
  await answer(main,'q-formula','formula','\\frac{800+1000+1200}{3}');await go(main,'history/q-formula');await main.locator('[data-mistake-mark]').click();await main.waitForFunction(async()=>{const d=await DTH.db.notebookData();return(await DTHMistakes.collect(DTH.course,d.attempts,d.events)).length===2});await ready(main);
  const revised=structuredClone(course),mean=revised.questions.find(q=>q.id==='q-mean');mean.version='2';mean.answer.version='2';mean.title='更新后的自编平均数题';mean.answer.blocks.push({type:'paragraph',text:'第二版说明'});revised.questions=revised.questions.filter(q=>q.id!=='q-formula');const current=variant(revised,'revised');await main.goto(pathToFileURL(current).href);await ready(main);await answer(main,'q-mean','mean','998');await go(main,'mistakes');await main.locator('#mistake-filter').selectOption('all');await ready(main);await main.locator('#mistake-chapter').selectOption('ch2');await ready(main);
  assert.equal(await main.locator('[data-mistake-group]').count(),3);pass('isolated-old-new-and-removed-question-groups-created-through-learning-ui');
