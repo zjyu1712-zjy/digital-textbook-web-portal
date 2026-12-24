@@ -178,7 +178,7 @@ def run_acceptance(skill, previous, workspace, expected_system=None):
               skill/'tests/fixtures/preparation-inventory.json', prep_html)
         reading_report = evidence / 'reading/report.json'
         reading_args = [node, skill/'tests/reading-ui.cjs', demo_html, prep_html, reading_report.parent]
-        if report['previousSkillVersion'] in ('1.6.1','2.0.0'):
+        if report['previousSkillVersion'] in ('1.6.1','2.0.0','2.1.0'):
             old_prep = output / '上版备考.html'
             build('build-previous-prep',previous,previous/'tests/fixtures/preparation.json',
                   previous/'tests/fixtures/preparation-inventory.json',old_prep)

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "synthetic-competition-preparation",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "title": "数据计算 · 备考单元示例",
   "edition": "2.0 自编演示版，非官方资料",
   "scope": {
@@ -1512,8 +1512,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.1.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T14:34:36+08:00",
+      "evidence": "2.1.1 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T15:02:02+08:00",
       "targetIds": [
         "ratio",
         "weighted",
@@ -1530,11 +1530,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "575e67e9ca319e88bbb2e35658527e1d623dbf13a7d484e10051c582b3475be1",
+      "artifactSHA256": "8ff17644dde16307093f0026857dae0465c96c7a4d3a2eac6e44d84448bcd564",
       "binding": {
         "version": 1,
-        "fingerprint": "cdb52e238d866e0d1a4548212b6bd72777919f5e8f2cb466ec158ef123bf0892",
-        "rendererFingerprint": "e8e8553574a82de113b3f7cfca7a12e0ff350f47f803ffeb13a7b3aff5642c43"
+        "fingerprint": "840c3cb09ccd6dc3c93feed1492ca37ccd843ffde7a022660b2d5fb6ac25977b",
+        "rendererFingerprint": "ae26eb8f374cce1fbb612b536593064d2830aba4f4bc0f9a95646848ebf96cce"
       }
     },
     {
@@ -1543,8 +1543,8 @@
       "result": "pass",
       "reviewer": "独立截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.1.0 自编示例，验收记录写入前的渲染结果。已复查百分数换行、分组合并图与六道题。",
-      "checkedAt": "2026-12-24T14:34:36+08:00",
+      "evidence": "2.1.1 自编示例，验收记录写入前的渲染结果。已复查百分数换行、分组合并图与六道题。",
+      "checkedAt": "2026-12-24T15:02:02+08:00",
       "targetIds": [
         "ratio",
         "weighted",
@@ -1560,11 +1560,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "575e67e9ca319e88bbb2e35658527e1d623dbf13a7d484e10051c582b3475be1",
+      "artifactSHA256": "8ff17644dde16307093f0026857dae0465c96c7a4d3a2eac6e44d84448bcd564",
       "binding": {
         "version": 1,
-        "fingerprint": "cdb52e238d866e0d1a4548212b6bd72777919f5e8f2cb466ec158ef123bf0892",
-        "rendererFingerprint": "e8e8553574a82de113b3f7cfca7a12e0ff350f47f803ffeb13a7b3aff5642c43"
+        "fingerprint": "840c3cb09ccd6dc3c93feed1492ca37ccd843ffde7a022660b2d5fb6ac25977b",
+        "rendererFingerprint": "ae26eb8f374cce1fbb612b536593064d2830aba4f4bc0f9a95646848ebf96cce"
       }
     }
   ]

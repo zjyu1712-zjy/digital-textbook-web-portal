@@ -2,11 +2,11 @@
 
 使用者打开网站，选择数字教材、比赛／考试备考或学习记录复盘，上传对应资料，下载可离线学习的 HTML。无需安装 Codex、配置模型密钥或启动本机服务器。
 
-**网页端 0.8.0，随包技能 2.1.0。交付为可部署工程，尚未上线公共网站。** 网页交互、真实 HTTP 上传与下载、实际构建、离线 Chromium 和故障门禁均有测试；模型调用使用明确的测试替身。真实模型、目标服务器与公网 HTTPS 尚未实测，容器测试范围见 [验收记录](ACCEPTANCE.md)。模型测试替身只在 `tests/`，生产服务没有假转换开关。
+**网页端 0.8.0，随包技能 2.1.1。交付为可部署工程，尚未上线公共网站。** 网页交互、真实 HTTP 上传与下载、实际构建、离线 Chromium 和故障门禁均有测试；模型调用使用明确的测试替身。真实模型、目标服务器与公网 HTTPS 尚未实测，容器测试范围见 [验收记录](ACCEPTANCE.md)。模型测试替身只在 `tests/`，生产服务没有假转换开关。
 
-本版接入 [数字教材 2.1.0](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v2.1.0)。在问题导读、可点按术语、分步推导和关系图之外，新增五类离线演示。学习者可以拖动向量观察行列式与面积、切换现购与赊购核对余额、逐段对照论据、调整投资观察均衡，或改变一个样本值比较均值和中位数。仅在原资料和模型条件合适时选用。主资料的条件、证明、例题与原解仍需完整保留。已有下载文件不会自动更新，请先备份学习记录。
+本版接入 [数字教材 2.1.1](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v2.1.1)。在问题导读、可点按术语、分步推导和关系图之外，新增五类离线演示。学习者可以拖动向量观察行列式与面积、切换现购与赊购核对余额、逐段对照论据、调整投资观察均衡，或改变一个样本值比较均值和中位数。仅在原资料和模型条件合适时选用。主资料的条件、证明、例题与原解仍需完整保留。已有下载文件不会自动更新，请先备份学习记录。
 
-可以先下载自编示例试读，无需配置服务器或模型。[数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.1.0/demo-preparation.html)可拖动占比，[五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.1.0/demo-subjects.html)可试用全部新增演示和十二个小问，[记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.1.0/demo-general.html)可逐步查看推导。
+可以先下载自编示例试读，无需配置服务器或模型。[数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.1.1/demo-preparation.html)可拖动占比，[五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.1.1/demo-subjects.html)可试用全部新增演示和十二个小问，[记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.1.1/demo-general.html)可逐步查看推导。
 
 备考与学习记录复盘的题页提供吸附状态栏：滚动长题和解析时可随手标记理解状态、切换题目；题目在前台实际显示后自动记录“已看过”。已懂、仍不懂与作答对错分别保存。
 
@@ -133,7 +133,7 @@ OpenAI API 实现依据：[Responses JSON 模式](https://developers.openai.com/
 先取得经过核对的固定上游版本，在门户目录执行：
 
 ```sh
-python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref c9f4d2a7e2bfeda25c975597a64205eff1410af9
+python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref 211be13ac7ea5bcdae67f03ccc345f0e8273ec63
 python3 scripts/sync_skill.py
 python3 scripts/sync_skill.py --check-source /absolute/path/digital-textbook-html
 ```

@@ -45,11 +45,11 @@ function gather(){const a={};if(!active)return a;for(const part of active.q.part
  else a[f.id]=els[0]?.value??'';
  }return a}
 function save(){const e=active;if(!e||e.submitted)return Promise.resolve();if(!canWrite()){e.error=Error('此入口不能写入，请保持页面并导出已有记录及未保存草稿');status('保存失败 · 当前不能写入，输入未可靠保存',true);return Promise.resolve()}const answers=gather();e.draft.answers=clone(answers);memoryDrafts.set(e.q.id,clone(e.draft));unsavedDraftIds.add(e.q.id);D.pending++;status('正在保存…');
- e.chain=(e.chain||Promise.resolve()).catch(()=>{}).then(async()=>{if(!canWrite())throw Error('此入口无法保存到浏览器，请保持页面并导出未保存草稿');
+ const job=e.chain=(e.chain||Promise.resolve()).catch(()=>{}).then(async()=>{if(!canWrite())throw Error('此入口无法保存到浏览器，请保持页面并导出未保存草稿');
  const next={...e.draft,answers};try{e.draft=await D.db.saveDraft(next)}catch(err){if(err.name==='DraftConflictError'){e.draft=await D.db.saveDraft({...next,id:uid(),rev:0,forkOf:next.id});notice('检测到另一页面修改，已另存独立草稿。')}else throw err}e.error=null;
- // Keep the committed revision in the navigation cache; stale revs mimic concurrent edits.
- memoryDrafts.set(e.q.id,clone(e.draft));unsavedDraftIds.delete(e.q.id);
- }).catch(err=>{e.error=err;status('保存失败 · 当前输入未可靠保存',true);notice(err.message)}).finally(()=>{D.pending--;if(D.pending===0&&!e.error&&active===e)status('已保存 · 本次草稿');});return e.chain}
+ // Only the newest write owns the cached answers and the draft indicator. Reading events also use D.pending.
+ if(e.chain===job){memoryDrafts.set(e.q.id,clone(e.draft));unsavedDraftIds.delete(e.q.id);}
+ }).catch(err=>{e.error=err;if(e.chain===job&&active===e){status('保存失败 · 当前输入未可靠保存',true);notice(err.message)}}).finally(()=>{D.pending--;if(e.chain===job&&active===e&&!e.submitted&&!e.error&&canWrite())status('已保存 · 本次草稿');});return e.chain}
 function newDraft(q){return {id:uid(),questionId:q.id,questionVersion:q.version,answerVersion:q.answer.version,courseId:course.id,rev:0,answers:{},attachments:[],viewedAnswer:false,startedAt:new Date().toISOString()}}
 async function question(q,seq){let d=memoryDrafts.get(q.id),attempts=[];
  if(D.db){const ds=await D.db.list('drafts');attempts=(await D.db.list('attempts')).filter(a=>a.questionId===q.id);if(!d)d=ds.filter(x=>x.questionId===q.id&&x.questionVersion===q.version&&!x.submittedAt).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''))[0]}

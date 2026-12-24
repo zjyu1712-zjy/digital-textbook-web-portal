@@ -191,12 +191,38 @@ async function prepFlow(width){
  assert.equal(await p.evaluate(()=>Boolean(window.badMarkup)),false);
  assert.deepEqual(await records(p),before);pass('synthetic-escaped-text-zero-base-'+width);
 }
+async function overlappingWrites(){
+ const p=await open(prep,1280,'overlap');
+ await go(p,'question/q1');
+ await p.evaluate(()=>{
+  const commit=DTH.db.saveDraft.bind(DTH.db);
+  let count=0;
+  DTH.db.saveDraft=async d=>{
+   if(++count===2)await new Promise(resolve=>{window.releaseDraft=resolve});
+   return commit(d);
+  };
+  const options=document.querySelectorAll('#answer-form input[type=radio]');
+  options[0].click();options[1].click();
+  document.querySelector('[data-prep-state="unclear"]').click();
+ });
+ await p.waitForFunction(()=>typeof window.releaseDraft==='function');
+ assert.match(await p.innerText('#question-status'),/正在保存/);
+ await p.evaluate(()=>window.releaseDraft());
+ await ready(p);
+ assert.match(await p.innerText('#question-status'),/已保存/);
+ assert.equal(await p.getAttribute('[data-prep-state="unclear"]','aria-pressed'),'true');
+ await p.reload();await ready(p,'question/q1');
+ assert.ok(await p.locator('#answer-form input[type=radio]').nth(1).isChecked());
+ assert.equal(await p.getAttribute('[data-prep-state="unclear"]','aria-pressed'),'true');
+ assert.equal((await records(p)).drafts.length,1);
+ pass('latest-draft-and-overlapping-reading-write-restore-together');
+}
 async function migration(){
  const entry=path.join(scratch,'upgrade.html');
  fs.copyFileSync(old,entry);
  let p=await open(entry,1280,'upgrade');
  const previous=await p.evaluate(()=>DTH.course.version);
- assert.ok(['1.6.1','2.0.0'].includes(previous));
+ assert.ok(['1.6.1','2.0.0','2.1.0'].includes(previous));
  await go(p,'question/q1');await p.locator('#answer-form input[type=radio]').first().check();
  await p.click('#answer-form button[type=submit]');
  await p.waitForFunction(()=>document.querySelector('#question-status').textContent.startsWith('已提交'));
@@ -208,7 +234,7 @@ async function migration(){
  const keys=await identity();
  await context.close();context=null;
  fs.copyFileSync(prep,entry);p=await open(entry,1280,'upgrade');
- assert.equal(await p.evaluate(()=>DTH.course.version),'2.1.0');
+ assert.equal(await p.evaluate(()=>DTH.course.version),'2.1.1');
  assert.deepEqual(await identity(),keys);assert.deepEqual(await records(p),before);
  assert.equal(await p.evaluate(()=>location.hash),'#question/q2');
  assert.ok(await p.locator('#answer-form input[type=radio]').nth(1).isChecked());
@@ -219,6 +245,7 @@ async function migration(){
 }
 (async()=>{try{
  for(const width of [1440,390]){await bookFlow(width);await prepFlow(width)}
+ await overlappingWrites();
  if(old)await migration();else report.migration='unverified: previous prep HTML not supplied';
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.remoteRequests,[]);
  pass('file-offline-no-page-errors-or-remote-requests');report.status='pass';
