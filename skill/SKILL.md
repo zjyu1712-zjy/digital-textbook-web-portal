@@ -1,12 +1,14 @@
 ---
 name: digital-textbook-html
-description: "Use when making or improving offline learning HTML from textbooks, course materials, competition or exam outlines, question banks, sample papers, or learning records. 适用于数字教材、旧版记录恢复、阅读偏好、专注学习、快速复习、学科交互演示、离线图解、分步推导、比赛备考、题库全覆盖与错题/不懂题专题复习；不用于普通单题问答或普通网页修改。"
+description: "Use when making or improving offline learning HTML from textbooks, course materials, competition or exam outlines, question banks, sample papers, or learning records. 适用于数字教材、离线划线笔记、个人知识库与学习记录迁移、阅读偏好、专注学习、快速复习、学科交互演示、离线图解、分步推导、比赛备考、题库全覆盖与错题/不懂题专题复习；不用于普通单题问答或普通网页修改。"
 metadata:
-  version: "2.2.1"
+  version: "2.3.0"
   runtime: "Python 3.9+; Node.js for formula checks; Node.js 20+, Playwright and Chromium for browser verification."
 ---
 
 # 数字教材与备考学习
+
+成品内置[个人知识库](references/knowledge-management.md)。构建或升级前先核对教材身份、小节、题目和稳定的段落标识。检查旧记录兼容性、重复文本、待重定位和备份往返。细分知识点只能来自真实资料，不能替代正文、原题、小问与来源核对。
 
 把约定范围内的资料组织成可以实际学习、作答和复习的离线 HTML。教材学习保留正文与推导，比赛备考围绕知识单元和题库覆盖，记录复盘解释当前卡点。三者共用内容、作答和备份底座。原资料完整、答案可信和学习流程顺畅分别验收，不能用数量或脚本通过代替教学效果。
 

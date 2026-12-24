@@ -178,7 +178,7 @@ def run_acceptance(skill, previous, workspace, expected_system=None):
               skill/'tests/fixtures/preparation-inventory.json', prep_html)
         reading_report = evidence / 'reading/report.json'
         reading_args = [node, skill/'tests/reading-ui.cjs', demo_html, prep_html, reading_report.parent]
-        if report['previousSkillVersion'] in ('1.6.1','2.0.0','2.1.0','2.1.1','2.2.0'):
+        if report['previousSkillVersion'] in ('1.6.1','2.0.0','2.1.0','2.1.1','2.2.0','2.2.1'):
             old_prep = output / '上版备考.html'
             build('build-previous-prep',previous,previous/'tests/fixtures/preparation.json',
                   previous/'tests/fixtures/preparation-inventory.json',old_prep)
@@ -195,14 +195,14 @@ def run_acceptance(skill, previous, workspace, expected_system=None):
 
         study_report = evidence / 'study/report.json'
         study_args = [node, skill / 'tests/study-ui.cjs', demo_html, prep_html, subject_html, study_report.parent]
-        if report['previousSkillVersion'] in ('2.1.1','2.2.0'):
+        if report['previousSkillVersion'] in ('2.1.1','2.2.0','2.2.1'):
             old_book = output / '上版教材.html'
             build('build-previous-book', previous, previous / 'examples/demo-course.json',
                   previous / 'examples/demo-inventory.json', old_book)
             study_args.append(old_book)
         command('study', study_args)
         study = checked_report(study_report)
-        if report['previousSkillVersion'] in ('2.1.1','2.2.0') and not any(
+        if report['previousSkillVersion'] in ('2.1.1','2.2.0','2.2.1') and not any(
                 c.get('name') == report['previousSkillVersion'] + '-general-same-file-upgrade' and c.get('status') == 'pass'
                 for c in study['checks']):
             raise RuntimeError('Missing direct migration evidence.')
@@ -211,9 +211,13 @@ def run_acceptance(skill, previous, workspace, expected_system=None):
         extra = [
             ('continuity', {'book': demo_html, 'prep': prep_html, 'subjects': subject_html}, 10),
             ('mobile', {'book': demo_html, 'subjects': subject_html}, 7),
+            ('library', {'book':demo_html},10),
+            ('anchors', {'book':demo_html,'subjects':subject_html,'prep':prep_html},11),
+            ('mastery', {'book':demo_html,'subjects':subject_html},12),
             ('rapid', {'subjects': subject_html}, 15),
         ]
-        if report['previousSkillVersion'] == '2.2.0':
+        if report['previousSkillVersion'] == '2.2.1':
+            extra.append(('notebook-store', {'book':demo_html,'old':old_book},13))
             extra.append(('compatibility', {'book': demo_html, 'old': old_book}, 11))
         for name, sources, minimum in extra:
             dest = evidence / name / 'report.json'

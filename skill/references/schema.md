@@ -67,3 +67,7 @@ IndexedDB `digital-textbook:<book.id>`，结构版本独立于书的内容versio
 可选 `preparation` 配置题库目标集合、知识单元、先修关系和时间安排，见 [备考数据](preparation-schema.md)。不改变原课程schema、题目、答案与备份版本。新增 `prep-reading` 事件独立于提交和错题事件；当前不懂提取见 [学习记录复盘](learning-record-review.md)。
 
 小节可选 `teaching.experiment`，只允许 basis、ledger、evidence、multiplier、sample 中的一种。具体参数见[学科演示](experiments.md)。它不取代 blocks，不进入学习记录或原题数。
+
+## 2.3.0 学习映射
+
+可选的 studyPoints、anchorId、migrations.sectionAliases 和修订历史见[个人知识库](knowledge-management.md)。沿用原内容结构版本、备份版本与数据库。学习映射单独核对，不能替代资料清单。

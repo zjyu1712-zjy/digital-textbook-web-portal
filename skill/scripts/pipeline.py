@@ -99,6 +99,39 @@ def validate(d,inv):
   if a.get('status')=='ready'and not substantive(a.get('blocks',[])):e.append('ready answer lacks solution')
   refs(a.get('sourceRefs',[]),'answer '+str(q.get('id')),a.get('provenance')in ('original','teacher'))
   e.extend(validate_grading(q))
+ # Personal-study metadata never counts toward source coverage.
+ valid_id=lambda k:isinstance(k,str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,180}',k)
+ remap=d.get('migrations',{})
+ if not isinstance(remap,dict):e.append('invalid migrations');remap={}
+ aliases=remap.get('sectionAliases',{})
+ if not isinstance(aliases,dict):e.append('invalid sectionAliases');aliases={}
+ for k in aliases:
+  v=k;seen=set()
+  while valid_id(v) and v in aliases and v not in seen:seen.add(v);v=aliases[v]
+  if k in sids or not valid_id(v) or v not in sids:e.append('invalid sectionAliases target or cycle')
+ study=d.get('studyPoints',{})
+ if not isinstance(study,dict) or set(study)-sids:e.append('invalid studyPoints sections');study={}
+ groups=[]
+ for c in d.get('chapters',[]):
+  for s in c.get('sections',[]):
+   sid=s.get('id');groups.append(s.get('blocks',[]))
+   if 'knowledgePoints' in s and sid in study:e.append('conflicting knowledgePoints')
+   points=s.get('knowledgePoints',study.get(sid,[]))
+   if not isinstance(points,list):e.append('invalid knowledgePoints');continue
+   for point in points:
+    if not isinstance(point,dict):e.append('invalid knowledge point');continue
+    ident(point,'knowledge point')
+    if not isinstance(point.get('title'),str) or not point['title'].strip() or isinstance(point.get('id'),str) and point['id'] in aliases:e.append('invalid knowledge point title or reused old ID')
+    qs=point.get('questionIds',[])
+    if not isinstance(qs,list) or any(not valid_id(i) or i not in questions or sid not in questions[i].get('knowledgeIds',[]) for i in qs) or len(set(qs))!=len(qs):e.append('knowledge point question mapping invalid')
+ for q in questions.values():groups.extend([q.get('prompt',[]),q.get('answer',{}).get('blocks',[])])
+ for group in groups:
+  names=set()
+  for b in walk_blocks(group):
+   if 'anchorId' in b:
+    aid=b['anchorId']
+    if not valid_id(aid) or aid in names:e.append('invalid or duplicate anchorId')
+    else:names.add(aid)
  for b in all_blocks(d):
   t=b.get('type')
   if t not in BLOCKS:e.append('unsupported block '+str(t))
@@ -150,7 +183,7 @@ def validate(d,inv):
  return list(dict.fromkeys(e))
 def checkpoint(d):
  shared={k:d.get(k)for k in ['organization','taskContract','preparation','disciplines','disciplineChecks','sources','edition','preferencesVersion']}
- return {c['id']:hashlib.sha256(stable({'shared':shared,'chapter':c,'questions':[q for q in d.get('questions',[])if c['id']in q['chapterIds']]}).encode()).hexdigest()for c in d['chapters']}
+ return {c['id']:hashlib.sha256(stable({'shared':shared,'chapter':c,'questions':[q for q in d.get('questions',[])if c['id']in q['chapterIds']], 'studyPoints':{s['id']:d.get('studyPoints',{})[s['id']] for s in c.get('sections',[]) if s['id'] in d.get('studyPoints',{})}}).encode()).hexdigest()for c in d['chapters']}
 def changed(a,b):return sorted(k for k in a.keys()|b.keys()if a.get(k)!=b.get(k))
 def math_expressions(d):
  yield from teaching_math(d)
@@ -221,7 +254,7 @@ def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warn
    b['data']='data:'+mime+';base64,'+base64.b64encode(p.read_bytes()).decode()
  payload=json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
  modules=bundles(d['validation']['reading'])
- values={'TITLE':html.escape(d['title']),'MATH_CSS':embedded_math_css(),'MATH_JS':(SKILL/'assets/vendor/katex.min.js').read_text(encoding='utf-8'),'CSS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['style.css','mistakes.css','quality.css','preparation.css','reading.css','story.css','labs.css',*(m+'.css' for m in modules),'preferences.css','study.css','recap.css']),'DATA':payload,'JS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['storage.js','grading.js','mistakes.js','mistake_review.js','mistake_exports.js','quality.js','preparation.js','story.js','labs.js',*(m+'.js' for m in modules),'reading.js','preferences.js','study.js','recap.js','app.js'])}
+ values={'TITLE':html.escape(d['title']),'MATH_CSS':embedded_math_css(),'MATH_JS':(SKILL/'assets/vendor/katex.min.js').read_text(encoding='utf-8'),'CSS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['style.css','mistakes.css','quality.css','preparation.css','reading.css','story.css','labs.css',*(m+'.css' for m in modules),'preferences.css','study.css','recap.css','anchors.css','mastery.css','library.css']),'DATA':payload,'JS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['storage.js','grading.js','mistakes.js','mistake_review.js','mistake_exports.js','quality.js','preparation.js','story.js','labs.js',*(m+'.js' for m in modules),'reading.js','preferences.js','study.js','recap.js','anchors.js','notebook-store.js','mastery.js','library-exports.js','library.js','app.js'])}
  shell=(SKILL/'assets/shell.html').read_text(encoding="utf-8")
  shell=re.sub(r'@@([A-Z_]+)@@',lambda m:values[m[1]],shell)
  resources=analyze_html(shell,warning_bytes=warning_bytes,limit_bytes=limit_bytes)

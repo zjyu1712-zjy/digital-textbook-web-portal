@@ -2,15 +2,19 @@
 
 使用者打开网站，选择数字教材、比赛／考试备考或学习记录复盘，上传对应资料，下载可离线学习的 HTML。无需安装 Codex、配置模型密钥或启动本机服务器。
 
-**网页端 0.9.1，随包技能 2.2.1。** 网页交互、真实 HTTP 上传与下载、实际构建、离线 Chromium 和故障门禁均有测试；模型调用使用明确的测试替身。真实模型、目标服务器与公网 HTTPS 尚未实测，容器测试范围见 [验收记录](ACCEPTANCE.md)。模型测试替身只在 `tests/`，生产服务没有假转换开关。
+**网页端 0.10.0，随包技能 2.3.0。** 网页交互、真实 HTTP 上传与下载、实际构建、离线 Chromium 和故障门禁均有测试；模型调用使用明确的测试替身。真实模型、目标服务器与公网 HTTPS 尚未实测，容器测试范围见 [验收记录](ACCEPTANCE.md)。模型测试替身只在 `tests/`，生产服务没有假转换开关。
 
-本版接入 [数字教材 2.2.1](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v2.2.1)。同一个 HTML 可以按章完整学习、一次专注读一节，或按章节、薄弱点、收藏快速复习。右上角可设置五种主题、字号、段落间距和公式大小。首页能回到上次位置，查看阅读进度和未提交练习。掌握程度由学习者标记，题目对错单独记录。
+本版接入 [数字教材 2.3.0](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v2.3.0)。同一个 HTML 可以按章完整学习、一次专注读一节，或按章节、薄弱点、收藏快速复习。右上角可设置五种主题、字号、段落间距和公式大小。首页能回到上次位置，查看阅读进度和未提交练习。掌握程度由学习者标记，题目对错单独记录。
 
-本次更新改进连续阅读体验。切换模式、调整字号或旋转屏幕时尽量保留正在读的段落。快速复习记住筛选条件，从练习查看知识点后可以回到原题。小屏目录和设置面板独立滚动。复盘时会核对所选手写附件的图片格式、字节数和内容摘要，旧备份缺少这些字段时仍按实际图片校验。
+在正文选中文字即可划线、加书签、写笔记或记录疑问。[我的知识库](skill/references/knowledge-management.md)支持按标签与章节查找、返回原文、管理收藏夹和导出复习清单。可对照最近作答情况，分别为小节和有资料依据的细分知识点标记掌握度。
+
+学习记录保存在本机浏览器。换设备、换文件或更新前，请从原学习页导出完整备份。复习清单无法替代完整备份。正文发生变化时，无法唯一匹配的摘录会列入“待定位”。如两份备份各自修改了同一条笔记，先分别保留两份备份，核对版本后再整理。
+
+切换模式、调整字号或旋转屏幕时尽量保留正在读的段落。快速复习记住筛选条件，从练习查看知识点后可以回到原题。小屏目录和设置面板独立滚动。复盘时会核对所选手写附件的图片格式、字节数和内容摘要，旧备份缺少这些字段时仍按实际图片校验。
 
 保留问题导读、术语、分步推导、关系图和五类离线演示。学习者可以拖动向量观察行列式与面积、切换现购与赊购核对余额、逐段对照论据、调整投资观察均衡，或改变一个样本值比较均值和中位数。仅在原资料和模型条件合适时选用。主资料的条件、证明、例题与原解仍需完整保留。已有下载文件不会自动更新，请先备份学习记录。
 
-可以先下载自编示例试读，无需配置服务器或模型。[数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.2.1/demo-preparation.html)可拖动占比，[五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.2.1/demo-subjects.html)可切换专注学习、试用五种演示和十二个小问，[记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.2.1/demo-general.html)可逐步查看推导、收藏知识点并按标记复习。
+可以先下载自编示例试读，无需配置服务器或模型。[数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.3.0/demo-preparation.html)可拖动占比，[五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.3.0/demo-subjects.html)可切换专注学习、试用五种演示和十二个小问，[记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.3.0/demo-general.html)可逐步查看推导、收藏知识点并按标记复习。
 
 备考与学习记录复盘的题页提供吸附状态栏：滚动长题和解析时可随手标记理解状态、切换题目；题目在前台实际显示后自动记录“已看过”。已懂、仍不懂与作答对错分别保存。
 
@@ -18,12 +22,12 @@
 
 中国大陆、月预算 200 元以内的试用部署，先看 [国内上线步骤](docs/mainland-deployment.md)：阿里云账号、百炼北京模型 API、轻量服务器与域名备案。对应配置为 `.env.bailian.example`；无需使用者安装 Codex。
 
-[下载网页端 0.9.1 部署包](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/download/v0.9.1/digital-textbook-web-portal-0.9.1.zip) · [发布说明与校验值](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.9.1)
+[下载网页端 0.10.0 部署包](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/download/v0.10.0/digital-textbook-web-portal-0.10.0.zip) · [发布说明与校验值](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.10.0)
 
 解压后进入工程根目录，按所选模型服务复制配置示例为 `.env`。也可以使用 Git 获取同一版本。
 
 ```sh
-git clone --branch v0.9.1 https://github.com/zjyu1712-zjy/digital-textbook-web-portal.git
+git clone --branch v0.10.0 https://github.com/zjyu1712-zjy/digital-textbook-web-portal.git
 cd digital-textbook-web-portal
 cp .env.example .env
 ```
@@ -40,7 +44,7 @@ cp .env.example .env
 
 备考和复盘可填写学习基础、设备、天数与每天时间。题库允许单独输入，不强制附教材。学习日程保留全部目标题；超出时间预算时明确提示，不删题凑进度，也不把“看过”算作“掌握”。
 
-复盘目前接收本技能的 `digital-textbook-backup` v1 完整备份与 schema 1/2 课程。按题目和答案版本选取“仍不懂”，同时区分已提交与未提交；后续已标为懂的题不再选入。缺失快照、版本冲突、无法还原的题图或附件会说明原因，不能用当前题替换旧题。上传的 HTML 只解析内嵌课程数据，不执行其中脚本。原文件与原记录不改写；专题有独立课程身份，原答案与新增 AI 解析分开标明。旧系统的任意 JSON、截图或错题 CSV 不能替代完整备份。
+复盘目前接收本技能的 `digital-textbook-backup` v1 完整备份与 schema 1/2 课程。完整备份可能含个人笔记、划线和图片，提交前请确认可上传。若只想恢复原有记录，请在原学习页使用“备份与恢复”。按题目和答案版本选取“仍不懂”，同时区分已提交与未提交；后续已标为懂的题不再选入。缺失快照、版本冲突、无法还原的题图或附件会说明原因，不能用当前题替换旧题。上传的 HTML 只解析内嵌课程数据，不执行其中脚本。原文件与原记录不改写；专题有独立课程身份，原答案与新增 AI 解析分开标明。旧系统的任意 JSON、截图或错题 CSV 不能替代完整备份。
 
 ## 网站管理者上线
 
@@ -117,9 +121,9 @@ node skill/tests/experiments-ui.cjs /absolute/evidence/subject-flow/subjects.htm
 
 网页端到端测试说明见 `tests/portal.e2e.cjs`，使用固定自编来源、依赖注入和临时隔离目录，明确不算真实模型联调。`tests/serve_ui_fixture.py` 不会打进生产容器。
 
-新增任务可运行 `node tests/learning-ui.cjs /absolute/evidence/ui` 检查网页表单，或 `python3 tests/run_learning_browser.py /absolute/evidence/flows` 检查教材、备考和专题复盘的真实 HTTP、构建、下载与离线浏览器。后者只使用自编测试输入和模型替身，需 Node、Playwright、Chromium，并占用本机 8027 端口；结果保存在指定目录，不放入仓库。
+新增任务可运行 `node tests/learning-ui.cjs /absolute/evidence/ui` 检查网页表单，或 `python3 tests/run_learning_browser.py /absolute/evidence/flows` 检查教材、备考和专题复盘的真实 HTTP、构建、下载与离线浏览器。后者只使用自编测试输入和模型替身，需 Node、Playwright、Chromium，测试时自动选择空闲的本机端口。结果保存在指定目录，不放入仓库。另用 `python3 tests/run_subject_browser.py /absolute/evidence/subjects` 核对五学科示例及细分点与题目的关联。
 
-[阅读与学习方式](skill/references/study.md)和[快速复习](skill/references/recap.md)说明内容组织、旧记录和阅读设置。初次与最终 HTML 均会断网检查每章专注正文是否完整，以及快速复习是否覆盖全部小节并能回到原文。保存阅读偏好和标记沿用同一本书的本地存储与备份格式，换入口前请从旧 HTML 导出完整备份。
+[阅读与学习方式](skill/references/study.md)和[快速复习](skill/references/recap.md)说明内容组织、旧记录和阅读设置。初次与最终 HTML 均会断网检查每章专注正文是否完整，以及快速复习是否覆盖全部小节并能回到原文。两次构建还分别检查本书一个小节中的笔记能否在重启浏览器后定位到原文。阅读偏好和标记沿用同一本书的本地存储与备份格式，换入口前请从旧 HTML 导出完整备份。
 
 用户偏好位于 `skill/references/preferences.md`；质量策略位于 `skill/references/quality.md`，页面样式位于 `static/`，成品的阅读、图解与分步样式位于 `skill/assets/reading.css`、`skill/assets/labs.css` 和 `skill/assets/story.css`。调整偏好不要修改记录存储或稳定 ID。网页副本现在由主技能的固定版本生成，版本与全部文件摘要记录在 `skill-lock.json`；勿直接修改 `skill/`。旧网页补丁记录保留在 `evidence/quality/repair-record.json`，对应修复已包含在新版公共组件。
 
@@ -139,7 +143,7 @@ OpenAI API 实现依据：[Responses JSON 模式](https://developers.openai.com/
 先取得经过核对的固定上游版本，在门户目录执行：
 
 ```sh
-python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref 08f840d01c496869c5037ee262eeda1abb0b46f6
+python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref 00833365524306680d24323b6e9ee890f4696f37
 python3 scripts/sync_skill.py
 python3 scripts/sync_skill.py --check-source /absolute/path/digital-textbook-html
 ```

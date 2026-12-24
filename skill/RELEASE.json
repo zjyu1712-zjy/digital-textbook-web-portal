@@ -1,20 +1,19 @@
 {
   "name": "digital-textbook-html",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "contentSchemaVersion": 2,
   "backupFormatVersion": 1,
   "personalPreferencesVersion": 5,
   "privateCourseMaterialsIncluded": false,
   "changes": [
-    "Restore the selected section and reading paragraph across view changes, quick reloads and screen rotation.",
-    "Keep filtered review and the exercise return path separate when consulting a lesson.",
-    "Improve touch navigation, small-screen settings and offline storage notices.",
-    "Validate backed-up image data before import and recover unambiguous legacy reading locations without replacing local state."
+    "Bookmarks, overlapping highlights and local notes with revision history.",
+    "Personal collections, grouped search, knowledge-point practice evidence and filtered review exports.",
+    "Preserve old records, resolve moved excerpts conservatively and review ambiguous locations manually."
   ],
   "supportedContentSchemaVersions": [
     1,
     2
   ],
-  "publishedVersion": "2.2.1",
-  "packageFile": "digital-textbook-html-2.2.1.zip"
+  "publishedVersion": "2.3.0",
+  "packageFile": "digital-textbook-html-2.3.0.zip"
 }

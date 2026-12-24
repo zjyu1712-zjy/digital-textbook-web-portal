@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "synthetic-competition-preparation",
-  "version": "2.2.1",
+  "version": "2.3.0",
   "title": "数据计算 · 备考单元示例",
   "edition": "2.0 自编演示版，非官方资料",
   "scope": {
@@ -1505,6 +1505,42 @@
       }
     ]
   },
+  "studyPoints": {
+    "ratio": [
+      {
+        "id": "ratio-count",
+        "title": "百分数与实际件数",
+        "questionIds": [
+          "q1"
+        ]
+      },
+      {
+        "id": "rate-change",
+        "title": "百分点与相对增长",
+        "questionIds": [
+          "q2",
+          "q3"
+        ]
+      }
+    ],
+    "weighted": [
+      {
+        "id": "weight-equal",
+        "title": "等人数合并",
+        "questionIds": [
+          "q4"
+        ]
+      },
+      {
+        "id": "weight-unequal",
+        "title": "人数不等时的权重",
+        "questionIds": [
+          "q5",
+          "q6"
+        ]
+      }
+    ]
+  },
   "chapterChecks": [
     {
       "chapterId": "c1",
@@ -1512,8 +1548,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.2.1 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T19:06:16+08:00",
+      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-24T20:00:21+08:00",
       "targetIds": [
         "ratio",
         "weighted",
@@ -1530,11 +1566,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "cc90f5057c5f547b81869a0c03a1570543934b47af2f10f98a9650e4df433bd5",
+      "artifactSHA256": "47e6158345e60a3c85a54e7e92eef32cedbc934d06c7ba650c0870bf6256e0cc",
       "binding": {
         "version": 1,
-        "fingerprint": "38059151ee9686f0a74b5eeb8fb342d22b54fed51b730e5dff5bfe391dd83bb6",
-        "rendererFingerprint": "e3598d61f6c200e7bc50a103d685ddf3baf3055ead26e91141562abea64b512f"
+        "fingerprint": "3931966de99718372fb17d427f37479e3b57784c69870384dbd2178223b9f532",
+        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
       }
     },
     {
@@ -1543,8 +1579,8 @@
       "result": "pass",
       "reviewer": "独立截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.2.1 自编示例，验收记录写入前的渲染结果。复查了备考图解、知识标记和各题宽窄屏布局。",
-      "checkedAt": "2026-12-24T19:06:16+08:00",
+      "evidence": "2.3.0 自编示例，验收记录写入前的渲染结果。复查了备考图解、知识标记和各题宽窄屏布局。",
+      "checkedAt": "2026-12-24T20:00:21+08:00",
       "targetIds": [
         "ratio",
         "weighted",
@@ -1560,11 +1596,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "cc90f5057c5f547b81869a0c03a1570543934b47af2f10f98a9650e4df433bd5",
+      "artifactSHA256": "47e6158345e60a3c85a54e7e92eef32cedbc934d06c7ba650c0870bf6256e0cc",
       "binding": {
         "version": 1,
-        "fingerprint": "38059151ee9686f0a74b5eeb8fb342d22b54fed51b730e5dff5bfe391dd83bb6",
-        "rendererFingerprint": "e3598d61f6c200e7bc50a103d685ddf3baf3055ead26e91141562abea64b512f"
+        "fingerprint": "3931966de99718372fb17d427f37479e3b57784c69870384dbd2178223b9f532",
+        "rendererFingerprint": "238f52a2860ade56dd6083e2977562f4f8aa9a1be6e4d33ad74f2421e89c9594"
       }
     }
   ]

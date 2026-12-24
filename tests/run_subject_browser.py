@@ -85,7 +85,12 @@ class SubjectsModel(FixtureModel):
                 mapped.update(sourceItemId=inv['id'],explanationTargets=[tid],emphasisTargets=[tid])
                 learning.append(mapped)
             question['knowledgeIds'] = [section['id']]
+            points = copy.deepcopy(BOOK['studyPoints'].get(ch['sections'][0]['id'], []))
+            for point in points:
+                assert point['questionIds'] == [BOOK['questions'][n]['id']]
+                point.update(id=data['unitId']+'_'+point['id'], questionIds=[question['id']])
             return dict(sections=[section],questions=[question],learningMap=learning,coverage=coverage,
+                        studyPoints={section['id']:points} if points else {},
                         issues=[],exams=[])
         if stage.startswith('review:'):
             n = int(data['context']['unitId'][1:])
@@ -102,7 +107,7 @@ class SubjectsModel(FixtureModel):
 def run(dst):
     dst.mkdir(exist_ok=False, parents=True)
     lock=read(ROOT/'skill-lock.json')
-    assert lock['version']==BOOK['version']=='2.2.1'
+    assert lock['version']==BOOK['version']=='2.3.0'
     data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
             'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
             'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}
@@ -148,6 +153,10 @@ def run(dst):
             assert len(course['chapters'])==len(course['questions'])==5
             assert len(course['coverage'])==len(course['learningMap'])==len(course['sourceInventory']['items'])==10
             assert [s['teaching']['experiment']['kind'] for ch in course['chapters'] for s in ch['sections']]==KINDS
+            points = course['chapters'][0]['sections'][0]['knowledgePoints']
+            assert len(points)==2 and [p['title'] for p in points]==[p['title'] for p in BOOK['studyPoints']['s-math']]
+            assert all(p['questionIds']==[course['questions'][0]['id']] for p in points)
+            assert len({p['id'] for p in points})==2
             assert all(c['availability']['status']=='ready' for c in course['validation']['chapterStatus']['chapters'])
             records = {r['chapterId']: r for r in course['chapterChecks'] if r['kind']=='offline'}
             assert set(records) == {chapter['id'] for chapter in course['chapters']}

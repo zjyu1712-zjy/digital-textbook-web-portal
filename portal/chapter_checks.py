@@ -37,6 +37,9 @@ def missing_teaching_checks(course, report, html_path=None):
         chapters = scope.get('chapters') if isinstance(scope, dict) else None
         if not isinstance(chapters, list) or any(names and cid not in chapters for cid, names in required.items()):
             return ['讲解所在章节的检查范围']
+        # Global probe against one real section. Never claim it for every chapter.
+        if 'notebook-offline-reopen' not in passed:
+            return ['notebook-offline-reopen']
     return [name for names in required.values() for name in names if name not in passed]
 
 

@@ -21,6 +21,8 @@ REQUIRED_FILES = (
     "assets/contexts.js", "assets/contexts.css", "assets/multiplier.js", "assets/multiplier.css",
     "scripts/reading.py", "scripts/story.py", "scripts/labs.py", "scripts/preparation.py",
     "assets/preferences.js", "assets/preferences.css", "assets/study.js", "assets/study.css",
+    "assets/anchors.js", "assets/anchors.css", "assets/notebook-store.js", "assets/library.js", "assets/library.css",
+    "assets/library-exports.js", "assets/mastery.js", "assets/mastery.css", "references/knowledge-management.md",
     "assets/recap.js", "assets/recap.css", "assets/reading.js", "assets/reading.css", "assets/labs.js", "assets/labs.css",
     "assets/story.js", "assets/story.css", "assets/preparation.js", "assets/preparation.css",
     "assets/shell.html", "assets/style.css", "assets/storage.js", "assets/app.js",

@@ -21,7 +21,7 @@
       <div class="hero-copy">
         <p class="eyebrow"><span></span>从完整学习，到有准备地上场</p>
         <h1 id="hero-title">让知识展开，<br>让学习<span class="serif-accent">留下来。</span></h1>
-        <p class="hero-description">上传教材、备考题库或学习记录，下载一个可离线使用的 HTML。按章完整学习，专注读一节，或只复习标记过的薄弱点。</p>
+        <p class="hero-description">上传教材、备考题库或学习记录，下载一个可离线使用的 HTML。按章学习，在原文划线、记笔记，再按薄弱点复习。</p>
         <div class="hero-features"><span>完整内容与原题</span><span>答案来源可追溯</span><span>草稿与历次作答</span></div>
       </div>
       <aside class="book-visual" aria-label="成品功能说明，非实际教材预览">
@@ -58,7 +58,7 @@
           </fieldset>
           <div class="field-section">
             <div class="step-title"><span class="step-number">1</span><div><h3>添加资料</h3><p id="materials-description">一本教材就可以开始，也可以加入课件、提纲、解析或真题。</p></div></div>
-            <div id="review-upload-guide" class="review-upload-guide" hidden><strong>请上传两份对应文件</strong><ol><li>从原学习页“备份与恢复”导出的<strong>完整学习备份 JSON</strong>，类型选“学习记录”。</li><li>对应的<strong>原学习 HTML 或课程 JSON</strong>，类型选“原课程快照”。</li></ol><p>只围绕当前仍不懂的题生成独立复盘专题。两份文件都用于对照，无需主资料；原学习 HTML 不按普通文档转换，原文件和学习记录会保留。服务会核对课程与题目版本，版本不匹配时会说明原因。</p></div>
+            <div id="review-upload-guide" class="review-upload-guide" hidden><strong>请上传两份对应文件</strong><ol><li>从原学习页“备份与恢复”导出的<strong>完整学习备份 JSON</strong>，类型选“学习记录”。</li><li>对应的<strong>原学习 HTML 或课程 JSON</strong>，类型选“原课程快照”。</li></ol><p>只围绕当前仍不懂的题生成独立复盘专题。服务会核对课程与题目版本，原文件和学习记录会保留。完整备份可能含个人笔记和图片，请先确认可上传。仅要恢复记录时，直接在原学习页导入备份即可。</p></div>
             <label id="drop-zone" class="drop-zone" for="file-input">
               <svg class="upload-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M11 28H8a6 6 0 0 1-1-12 12 12 0 0 1 23-3 8 8 0 0 1 1 16h-2M20 32V16m-6 6 6-6 6 6"/></svg>
               <span class="drop-title">把资料拖到这里，或<span class="upload-action">选择文件</span></span>
@@ -104,7 +104,7 @@
         <section id="work-estimate" class="work-estimate" hidden aria-labelledby="estimate-title"><div class="estimate-top"><h3 id="estimate-title">处理量与调用记录</h3><span id="estimate-phase" class="field-note"></span></div><div id="estimate-counts" class="estimate-counts"></div><p id="estimate-range"></p><p id="estimate-budget" class="field-note"></p><p id="estimate-metrics" class="field-note"></p><p id="estimate-history" class="field-note"></p><p id="estimate-note" class="field-note"></p><p id="estimate-warning" class="inline-error" hidden></p></section>
         <div id="review-job-note" class="notice review-job-note" hidden></div>
         <div class="job-columns"><div><ol id="progress-steps" class="progress-steps" aria-label="转换步骤"></ol><div id="job-checks" class="job-checks" hidden><h3>实际检查结果</h3><ul id="check-list"></ul></div></div><div class="job-detail"><h3>处理记录</h3><p class="field-note">仅显示服务实际报告的进展。资料较多或题目较复杂时会分批处理，请耐心等待。</p><ol id="event-list" class="event-list"></ol><p id="no-events" class="subtle">等待服务报告进度。</p></div></div>
-        <div class="job-bottom"><div><p id="job-expiry" class="field-note"></p><p class="field-note">打开下载的 HTML，可在右上角调整主题和字号。学习记录保存在当前浏览器，请定期导出完整备份。</p></div><div class="job-actions"><button id="download-job" class="primary-button" type="button" hidden>下载学习 HTML <span aria-hidden="true">↓</span></button><button id="retry-job" class="secondary-button" type="button" hidden>重新尝试</button><button id="cancel-job" class="secondary-button" type="button" hidden>取消转换</button><button id="delete-job" class="danger-button" type="button">删除资料与成品</button><button id="new-job" class="text-button" type="button">准备另一组资料</button></div></div>
+        <div class="job-bottom"><div><p id="job-expiry" class="field-note"></p><p class="field-note">在下载的 HTML 中选中文字即可划线、记笔记。记录保存在当前浏览器，请定期导出完整备份。</p></div><div class="job-actions"><button id="download-job" class="primary-button" type="button" hidden>下载学习 HTML <span aria-hidden="true">↓</span></button><button id="retry-job" class="secondary-button" type="button" hidden>重新尝试</button><button id="cancel-job" class="secondary-button" type="button" hidden>取消转换</button><button id="delete-job" class="danger-button" type="button">删除资料与成品</button><button id="new-job" class="text-button" type="button">准备另一组资料</button></div></div>
       </section>
     </section>
     <section class="expectations wrap" aria-label="使用说明"><div><span>01 / 制作</span><p>篇幅与内容复杂度影响处理时间。超出服务限制或无法可靠识别时，会说明具体问题。</p></div><div><span>02 / 核对</span><p>AI 参考答案与原书答案分开标记。专业内容仍需结合原书及课程要求核对。</p></div><div><span>03 / 保留</span><p>把成品下载到自己的设备。服务到期清理后，不会删除你已经下载的文件。</p></div></section>

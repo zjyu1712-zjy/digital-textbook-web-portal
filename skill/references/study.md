@@ -40,3 +40,7 @@ node tests/mobile-ui.cjs ../current/demo-general.html ../current/demo-subjects.h
 node tests/rapid-ui.cjs ../current/demo-subjects.html ../checks/rapid
 node tests/compatibility-ui.cjs ../current/demo-general.html ../previous/demo-general.html ../checks/compatibility
 ```
+
+## 2.3.0 个人整理
+
+三种阅读视图共享[个人知识库](knowledge-management.md)。2.3.0 从 2.2.1 验收升级，保留旧小节收藏与掌握标记。

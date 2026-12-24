@@ -83,7 +83,9 @@ window.DTHRecap=(()=>{
   const prompt=recall?'<div class="recap-prompt"><span>'+(t.origin==='ai'?'AI 辅助提问':'据本节改编')+
    '</span><strong>'+esc(recall)+'</strong></div>':'';
   const selected=points(s,d);
-  const body='<div class="lesson-body recap-point">'+blocks(selected)+'</div>';
+  // Preserve source ordinals even when identical paragraphs have different roles.
+  const indices=new Map(s.blocks.map((b,i)=>[b,i]));
+  const body='<div class="lesson-body recap-point" data-block-indices="'+selected.map(b=>indices.get(b)).join(',')+'">'+blocks(selected)+'</div>';
   const check=t?.check?'<details class="recap-reflect"><summary>核对思路</summary><p>'+esc(t.check.reason)+'</p></details>':'';
   const terms=t?.terms?.length?'<details class="recap-terms"><summary>辨析术语 · '+
    t.terms.map(x=>esc(x.label)).join('、')+'</summary><dl>'+t.terms.map(x=>'<dt>'+esc(x.label)+'</dt><dd>'+esc(x.meaning)+'</dd>').join('')+

@@ -1,0 +1,32 @@
+/* Reading marks leave line boxes and touch targets unchanged. */
+[data-k-color=yellow]{--k-wash:#ffe497;--k-edge:#b07a00}
+[data-k-color=green]{--k-wash:#a9eac8;--k-edge:#218653}
+[data-k-color=blue]{--k-wash:#b1d6ff;--k-edge:#2361c2}
+[data-k-color=purple]{--k-wash:#d9c5ff;--k-edge:#834cc0}
+[data-k-color=red]{--k-wash:#ffc3c1;--k-edge:#c24342}
+[data-k-color=underline]{--k-wash:transparent;--k-edge:var(--accent)}
+#main mark.k-stroke,#main [data-k-inline]{
+ background-color:var(--k-wash);
+ background-color:color-mix(in srgb,var(--k-wash) 73%,transparent);
+ border-radius:.14em;
+ -webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+#main mark.k-stroke{color:inherit;padding:0;font:inherit}
+:root[data-theme=dark] #main :is(mark.k-stroke,[data-k-inline]){
+ background-color:color-mix(in srgb,var(--k-edge) 42%,transparent);
+}
+#main :is(mark.k-stroke,[data-k-inline]):is([data-k-overlap],[data-k-color=underline]){
+ text-decoration:underline .12em var(--k-edge);
+ text-underline-offset:.18em;
+}
+:root[data-theme=dark] #main :is(mark.k-stroke,[data-k-inline])[data-k-color=underline]{background-color:transparent}
+:root[data-theme=dark] #main :is(mark.k-stroke,[data-k-inline])[data-k-overlap]{text-decoration-color:var(--k-wash)}
+#main [data-k-anchor][data-k-color]{
+ outline:2px solid var(--k-edge);outline-offset:2px;
+}
+#main [data-k-anchor][data-k-color=underline]{outline:none;box-shadow:0 2px var(--k-edge)}
+#main [data-k-anchor][data-k-overlap]{outline-style:double;outline-width:4px}
+@media (forced-colors:active){
+ #main mark.k-stroke{text-decoration:underline}
+ #main [data-k-anchor][data-k-color]{outline:2px solid Highlight}
+}

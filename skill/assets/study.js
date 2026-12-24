@@ -39,14 +39,7 @@ window.DTHStudy=(()=>{
   if(token!==refreshToken)return;
   states.clear();
   resume=[last,position].find(r=>isReadingRoute(r?.route)&&Number.isFinite(r.y));
-  // Each property is an independent chronological stream. Imported old records never invalidate a new mark.
-  records.sort((a,b)=>String(a.at).localeCompare(String(b.at))||String(a.id).localeCompare(String(b.id)));
-  for(const row of records)if(row.kind==='knowledge-v1'&&sections.has(row.sectionId)){
-   const v=states.get(row.sectionId)||defaults();
-   if(row.property==='state'&&Object.hasOwn(labels,row.value))v.state=row.value;
-   if(row.property==='starred'&&typeof row.value==='boolean')v.starred=row.value;
-   states.set(row.sectionId,v);
-  }
+  for(const [id,v] of DTHMastery.states(course,records))if(sections.has(id))states.set(id,v);
   updateMarks();
  }
  function marks(id){
@@ -79,8 +72,8 @@ window.DTHStudy=(()=>{
    try{
     const v=states.get(id)||defaults();
     const value=prop==='state'?button.dataset.mark:!v.starred;
-    const row=await D.db.knowledge(id,prop,value);
-    const next=states.get(id)||defaults();next[prop]=row.value;states.set(id,next);
+    const row=await D.db.knowledge(id,prop,value,v[prop+'At']);
+    const next=states.get(id)||defaults();next[prop]=row.value;next[prop+'At']=row.at;states.set(id,next);
     updateMarks();status.textContent='已保存';
     if(view()==='recap')await ctx.savePosition();
    }catch(e){status.textContent='保存失败';ctx.notice('标记未保存。'+e.message)}

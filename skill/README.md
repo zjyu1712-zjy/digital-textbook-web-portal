@@ -2,7 +2,7 @@
 
 将教材、课程组合资料、比赛/考试题库或学习记录，组织成可离线阅读、作答并保存学习记录的交互 HTML。
 
-**2.2.1** · [阅读设置与学习模式](references/study.md) · [三个离线示例的重建方法](examples/README.md)
+**2.3.0** · [个人知识库](references/knowledge-management.md) · [阅读设置与学习模式](references/study.md) · [三个离线示例的重建方法](examples/README.md)
 
 在同一个 HTML 中切换完整学习、专注学习与快速复习。顶栏可调整五种主题、字号、行距、段距、宽度、字体、公式和标题比例。个人首页可直接回到上次位置，查看未完成练习、标记与收藏。
 
@@ -18,15 +18,17 @@
 
 ## 先看成品
 
-2.2.1 会在切换学习方式或旋转屏幕后尽量保留当前段落。从复习页查完知识点后，可以带着筛选条件和草稿返回。升级旧教材前，请先导出完整备份并保留原 HTML。
+选中正文即可划线、写笔记，也可以把段落和题目加入收藏夹。在“我的知识库”中按章节、标签或颜色查找摘录，点开即可回到原文。自评和练习表现分开显示，便于整理复习清单。
 
-[下载 2.2.1 安装包](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.2.1/digital-textbook-html-2.2.1.zip) · [示例重建方法](examples/README.md) · [上版 2.2.0](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v2.2.0)
+升级教材前请导出完整备份并保留原 HTML。新版沿用旧作答和阅读记录。无法唯一匹配的摘录会放进“待定位”，确认原文后可手动重新关联。
+
+[下载 2.3.0 安装包](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.3.0/digital-textbook-html-2.3.0.zip) · [示例重建方法](examples/README.md) · [上版 2.2.1](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v2.2.1)
 
 下载下面的 HTML 即可离线体验。在右上角切换阅读主题，进入小节后试试专注学习、收藏与快速复习。
 
-- [五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.2.1/demo-subjects.html) 拖动向量、比较两笔业务、点选理论材料、调整投资或样本值，再试做五道练习。
-- [教材示例 · 记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.2.1/demo-general.html) 包含两章六题，可试用公式与表格作答、错题复习、章级状态和备份恢复。
-- [备考示例 · 数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.2.1/demo-preparation.html) 包含两个单元六题，可从讲解进入练习，标记“仍不懂”后集中复习。
+- [五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.3.0/demo-subjects.html) 拖动向量、比较两笔业务、点选理论材料、调整投资或样本值，再试做五道练习。
+- [教材示例 · 记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.3.0/demo-general.html) 包含两章六题，可试用公式与表格作答、错题复习、章级状态和备份恢复。
+- [备考示例 · 数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.3.0/demo-preparation.html) 包含两个单元六题，可从讲解进入练习，标记“仍不懂”后集中复习。
 
 | 章节阅读（宽屏） | 公式作答（宽屏） | 备份与恢复（390px） |
 | --- | --- | --- |
@@ -38,7 +40,7 @@
 
 两种方式任选其一。使用生成后的 HTML 不需要 Python、Node 或安装技能。
 
-**方式一　手动安装。** 解压 digital-textbook-html-2.2.1.zip，将完整 digital-textbook-html 目录放入 AI 助手的技能目录。升级前备份已有安装，先比对本地改动。各平台目录见[跨平台说明](references/platform-compatibility.md)。
+**方式一　手动安装。** 解压 digital-textbook-html-2.3.0.zip，将完整 digital-textbook-html 目录放入 AI 助手的技能目录。升级前备份已有安装，先比对本地改动。各平台目录见[跨平台说明](references/platform-compatibility.md)。
 
 **方式二　安装仓库中的公开版本。** 安装前先核对公开仓库的版本。
 

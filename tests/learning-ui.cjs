@@ -133,6 +133,7 @@ async function screenshot(page,name) {
   assert.equal(await page.locator('#file-usage-0').inputValue(),'reference');
   assert.equal(await page.evaluate(()=>window.__uploadedHTMLExecuted),undefined);
   assert.match(await page.locator('#review-upload-guide').innerText(),/当前仍不懂的题/);
+  assert.match(await page.locator('#review-upload-guide').innerText(),/完整备份.*笔记.*图片/);
   assert.match(await page.locator('#upload-limits').innerText(),/需 2 份/);
   await changeTask(page,'textbook');
   assert.match(await page.locator('#upload-limits').innerText(),/最多 8 份/);

@@ -81,6 +81,8 @@ def browser_double(html, report, timeout):
     course = json.loads((html.parents[1] / 'course.json').read_text(encoding='utf-8'))
     ids = [c['id'] for c in course['chapters'] if c['sections']]
     names = ['all-routes-layout'] + [f'study-modes-{cid}-{width}' for cid in ids for width in (1440, 390)]
+    if ids:
+        names.append('notebook-offline-reopen')
     return {'status':'pass', 'browser':'test-double', 'opening':'file://', 'file':str(html.resolve()),
             'sha256':hashlib.sha256(html.read_bytes()).hexdigest(), 'scope':{'chapters':ids},
             'checks':[{'name':name,'status':'pass'} for name in names],
@@ -129,6 +131,19 @@ class ConversionTests(unittest.TestCase):
         stabilize_ids(a);stabilize_ids(b)
         self.assertEqual(a['questions'][0]['id'],b['questions'][0]['id'])
         self.assertEqual(a['coverage'],b['coverage'])
+    def test_stable_point_identity_survives_unit_rename_and_keeps_existing_ids(self):
+        original = json.loads((ROOT/'skill/tests/fixtures/general.json').read_text())
+        a, b = copy.deepcopy(original), copy.deepcopy(original)
+        for book, label in [(a, 'first'), (b, 'second')]:
+            section = book['chapters'][0]['sections'][0]
+            section['knowledgePoints'] = [{'id': label, 'title': '核对编号', 'questionIds': ['ex1']}]
+        stabilize_ids(original)
+        stabilize_ids(a)
+        stabilize_ids(b)
+        self.assertEqual(a, b)
+        point, = a['chapters'][0]['sections'][0].pop('knowledgePoints')
+        self.assertEqual(point['questionIds'], [original['questions'][0]['id']])
+        self.assertEqual(a, original)
     def test_bailian_provenance_in_finished_course(self):
         self.config=replace(self.config,provider='bailian',bailian_workspace_id='test-space')
         self.manifest['modelProvider']='bailian'

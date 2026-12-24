@@ -446,6 +446,32 @@ async function main() {
   assert.match(await unavailable.locator('#storage-state').innerText(),/不可用.*未保存/);
   if(selected){assert.equal(await unavailable.locator('[data-field]').first().isDisabled(),true);assert.equal(await unavailable.getByRole('button',{name:'提交本次作答',exact:true}).isDisabled(),true);assert.doesNotMatch(await unavailable.locator('#question-status').innerText(),/已保存|已提交/)}
   pass('unavailable-storage','缺少 IndexedDB 时明确显示不可用并暂停写入；不误报已保存或已提交。');
+  // Exercise a real paragraph or object from this file in an isolated profile.
+  // Keep the older record and backup conflict tests independent of this probe.
+  if(firstSection){
+    const route='chapter/'+firstSection.ch+'/'+firstSection.id;
+    await go(page,route);
+    const anchor=await page.evaluate(sid=>DTHAnchors.index().find(r=>r.anchor.scope==='section'&&r.anchor.id===sid&&r.type!=='details')?.anchor,firstSection.id);
+    assert.ok(anchor,'Actual first lesson is missing a usable source anchor');
+    const selected=await page.evaluate(a=>{
+      const el=DTHAnchors.reveal(a);
+      if(!el)return false;
+      el.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+      return !document.getElementById('lib-bar').hidden;
+    },anchor);
+    assert.ok(selected);
+    await page.locator('[data-lib-create=note]').click();
+    await page.fill('#lib-text','仅用于本书离线定位验收');
+    await page.click('#lib-save');await page.waitForSelector('#lib-dialog',{state:'hidden'});
+    await settle(page);
+    await context.close();context=await chromium.launchPersistentContext(profile,options);await instrument(context);
+    page=await context.newPage();await open(page,file,'library/note');
+    assert.equal(await page.locator('.lib-entry').count(),1);
+    assert.match(await page.innerText('.lib-entry'),/仅用于本书离线定位验收/);
+    await page.click('[data-act=jump]');await page.waitForSelector('.lib-flash');
+    assert.ok(await page.evaluate(a=>DTHAnchors.locate(a)?.classList.contains('lib-flash'),anchor));
+    pass('notebook-offline-reopen','在本书真实小节写入测试笔记，关闭浏览器进程后重新打开，核查正文位置。');
+  }else skip('notebook-offline-reopen','本次无小节可定位。');
   assert.deepEqual(report.remoteRequests,[]);assert.deepEqual(report.errors,[]);
   pass('offline-no-errors','整个动态范围无 HTTP(S) 请求、无页面异常。');
   report.status='pass';report.detail='自动浏览器检查已通过；范围见 scope。截图内容和教材语义的独立审查不由本脚本宣称通过。';

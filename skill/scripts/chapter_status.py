@@ -277,6 +277,8 @@ def chapter_binding(course, inventory, chapter_id):
                     'organization', 'taskContract', 'preparation', 'sources', 'disciplines', 'disciplineChecks',
                     'chapters', 'questions', 'exams', 'coverage', 'learningMap',
                     'semanticReviews', 'independentReview', 'issues', 'migrations')}}
+    if 'studyPoints' in course:
+        payload['studyPoints'] = course['studyPoints']
     return {'version': 1, 'fingerprint': _digest(payload),
             'rendererFingerprint': renderer_fingerprint()}
 

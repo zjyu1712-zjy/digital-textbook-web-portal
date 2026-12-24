@@ -139,6 +139,20 @@ class LearningInputsTests(unittest.TestCase):
         for path, content in before.items():
             self.assertEqual((self.root / path).read_bytes(), content)
 
+    def test_notebook_notes_and_unrelated_images_are_not_sent_for_question_review(self):
+        self.backup['tables']['notes'] = [{'id': 'nb1:private:revision', 'kind': 'notebook-v1',
+            'courseId': self.course['id'], 'record': {'kind': 'note', 'body': 'UNRELATED NOTE',
+                'related': ['q1'], 'attachments': ['note-image']}}]
+        self.backup['tables']['attachments'] = [{'id': 'note-image', 'name': 'UNRELATED IMAGE',
+            'blob': {'type': 'image/png', 'data': 'iVBORw0KGgo='}}]
+        self.backup['tables']['attempts'] = [submitted()]
+        result = self.prepare(html=True)
+        page, = result['pages']
+        self.assertEqual(json.loads(page['text'])['userAnswer'], submitted()['userAnswer'])
+        self.assertEqual(page['images'], [])
+        self.assertEqual(page['userAttachments'], [])
+        self.assertNotIn('UNRELATED', json.dumps(result, ensure_ascii=False))
+
     def test_submitted_old_snapshot_retains_answer_and_excludes_new_course_knowledge(self):
         attempt = submitted()
         self.backup["tables"]["attempts"] = [attempt]

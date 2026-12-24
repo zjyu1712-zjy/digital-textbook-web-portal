@@ -80,6 +80,82 @@ class TeachingTests(unittest.TestCase):
                                    'sha256': hashlib.sha256(content).hexdigest()}]}
         return Converter(self.config, model, browser).run(self.root, manifest, lambda *a, **k: None, lambda: False)
 
+    def test_points_keep_the_reviewed_question_links_and_anchors_after_stabilization(self):
+        observed = {}
+
+        class Points(TeachingModel):
+            def ask(self, stage, instructions, data, images=()):
+                result = super().ask(stage, instructions, data, images)
+                if stage.startswith('unit:'):
+                    observed['unit'] = instructions
+                    section = result['sections'][0]
+                    section['blocks'][0]['anchorId'] = 'record-label'
+                    point = {'id': data['unitId'] + '_fields', 'title': '标签字段',
+                             'questionIds': [q['id'] for q in result['questions']]}
+                    if data['userRequest']['learningTask'] == 'exam-prep':
+                        result['studyPoints'] = {section['id']: [point]}
+                    else:
+                        section['knowledgePoints'] = [point]
+                if stage.startswith('review:'):
+                    observed['review'] = instructions
+                    observed['points'] = copy.deepcopy(data['candidate']['sections'][0].get('knowledgePoints'))
+                return result
+
+        for mode in ('textbook', 'exam-prep', 'targeted-review'):
+            with self.subTest(task=mode):
+                observed.clear()
+                result = self.convert(Points, task=mode)
+                self.assertEqual(result['status'], 'ready', result)
+                for stage in ('unit', 'review'):
+                    self.assertIn('anchorId', observed[stage])
+                    self.assertIn('knowledgePoints', observed[stage])
+                self.assertEqual(observed['points'][0]['title'], '标签字段')
+                course = json.loads((self.root / 'course.json').read_text(encoding='utf-8'))
+                section = course['chapters'][0]['sections'][0]
+                self.assertEqual(section['blocks'][0]['anchorId'], 'record-label')
+                point, = section['knowledgePoints']
+                self.assertEqual(point['questionIds'], [q['id'] for q in course['questions']])
+                self.assertNotEqual(point['id'], observed['points'][0]['id'])
+                self.assertTrue(all(section['id'] in q['knowledgeIds'] for q in course['questions']))
+                self.assertNotIn(point['id'], course['chapterChecks'][0]['targetIds'])
+
+    def test_unmapped_or_conflicting_points_cannot_disappear_before_review(self):
+        class BadPoints(TeachingModel):
+            def ask(self, stage, instructions, data, images=()):
+                result = super().ask(stage, instructions, data, images)
+                if stage.startswith('unit:'):
+                    section = result['sections'][0]
+                    section['knowledgePoints'] = []
+                    result['studyPoints'] = {section['id'] if self.conflict else 'missing': []}
+                return result
+
+        for conflict in (False, True):
+            with self.subTest(conflict=conflict):
+                BadPoints.conflict = conflict
+                result = self.convert(BadPoints)
+                self.assertEqual(result['status'], 'needs_attention', result)
+                self.assertIn('studyPoints', result['message'])
+                self.assertNotIn('artifact', result)
+
+    def test_missing_or_contradictory_notebook_reopen_proof_blocks_both_builds(self):
+        for phase in ('browser-preliminary', 'browser-final'):
+            for conflict in (False, True):
+                with self.subTest(phase=phase, conflict=conflict):
+                    def partial(html, report, timeout):
+                        result = checked_double(html, report, timeout)
+                        if report.name == phase:
+                            name = 'notebook-offline-reopen'
+                            if conflict:
+                                result['checks'].append({'name': name, 'status': 'fail'})
+                            else:
+                                result['checks'] = [c for c in result['checks'] if c['name'] != name]
+                        return result
+
+                    result = self.convert(browser=partial)
+                    self.assertEqual(result['status'], 'needs_attention')
+                    self.assertIn('notebook-offline-reopen', result['message'])
+                    self.assertNotIn('artifact', result)
+
     def test_guidance_and_real_supplement_reach_review_and_final_build_for_all_tasks(self):
         seen = {}
 

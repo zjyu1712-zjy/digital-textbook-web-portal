@@ -172,13 +172,32 @@ def _restore_review_questions(result, pages):
     return []
 
 
+def _attach_study_points(unit):
+    """Keep the optional section map inside the reviewed and persisted unit."""
+    if 'studyPoints' not in unit:
+        return []
+    sections = {s['id']: s for s in unit['sections']}
+    mapping = unit['studyPoints']
+    if not isinstance(mapping, dict) or set(mapping) - set(sections):
+        return ['studyPoints 必须按本单元实际小节 ID 组织。']
+    if any('knowledgePoints' in sections[key] for key in mapping):
+        return ['同一小节不能同时使用 studyPoints 和 knowledgePoints。']
+    for key, points in mapping.items():
+        sections[key]['knowledgePoints'] = points
+    del unit['studyPoints']
+    return []
+
+
 def stabilize_ids(course):
     """Decouple public learning IDs from temporary model processing-unit names."""
     aliases = {}
     used = {}
-    def anchor(kind, obj, key):
-        raw = json.dumps({'kind':kind,'sourceRefs':sorted(obj.get('sourceRefs',[]),key=lambda r:json.dumps(r,sort_keys=True)),
-                          'label':obj.get(key,''),'origin':obj.get('origin','')}, ensure_ascii=False,sort_keys=True)
+    def anchor(kind, obj, key, parent=None):
+        identity = {'kind':kind,'sourceRefs':sorted(obj.get('sourceRefs',[]),key=lambda r:json.dumps(r,sort_keys=True)),
+                    'label':obj.get(key,''),'origin':obj.get('origin','')}
+        if parent is not None:
+            identity['section'] = parent
+        raw = json.dumps(identity, ensure_ascii=False,sort_keys=True)
         count = used.get(raw,0)
         used[raw] = count+1
         stable = kind + '_' + hashlib.sha256((raw+str(count)).encode()).hexdigest()[:24]
@@ -190,6 +209,14 @@ def stabilize_ids(course):
             anchor('section',s,'title')
     for q in course['questions']:
         anchor('question',q,'number')
+    # A point belongs to a stable section. Renaming a processing unit must
+    # neither lose a self-assessment nor break the links to public questions.
+    for c in course['chapters']:
+        for section in c['sections']:
+            for point in section.get('knowledgePoints', []):
+                anchor('point', point, 'title', section['id'])
+                if 'questionIds' in point:
+                    point['questionIds'] = [aliases[qid] for qid in point['questionIds']]
     for q in course['questions']:
         q['chapterIds'] = [aliases[x] for x in q['chapterIds']]
         q['knowledgeIds'] = [aliases[x] for x in q.get('knowledgeIds',[])]
@@ -407,6 +434,9 @@ studyDays和minutesPerDay是学习时间预算，不是转换运行时间，不�
                  'accounting': 'ledger', 'models': 'multiplier'}
         planned_kinds = {kinds[d] for d in plan['disciplines'] if d in kinds}
         recap = self.rules(['recap.md'])
+        # Include only the authoring section, not end-user controls or local test commands.
+        knowledge = self.rules(['knowledge-management.md']).split('\n## 阅读与整理', 1)[0]
+        recap += '\n' + knowledge
         teaching = recap + '\n' + self.rules(['reading.md', 'story.md', 'labs.md']) + '\n' + self.experiment_rules(planned_kinds)
         reviewed_units = []
         units = [(chapter, unit) for chapter in plan['chapters'] for unit in chapter['units']]
@@ -435,6 +465,8 @@ studyDays和minutesPerDay是学习时间预算，不是转换运行时间，不�
 可用 paragraph.tone 提示定义、方法、条件与易错点。完整讲解须留在 blocks。纯对照或简短小节无需强加交互。
 按单节独立阅读组织内容。完整学习、专注学习和快速复习共用正文、题库及来源，不能生成另一份精简教材。
 保留结论相邻的前提和例外。题目通过 knowledgeIds 关联真实小节，不预设学习者的掌握、收藏或作答状态。
+有明确依据时用 section.knowledgePoints 写细分点，id 加单元前缀，questionIds 仅列关联本节且实际考查该点的本单元题目。
+正文重复段落、公式与表格可用稳定的 anchorId，取材于原文位置和含义，不按临时处理顺序命名。不得生成个人笔记、划线或作答记录。
 所有section/question IDs以给定unitId加下划线前缀；题号保留原资料编号，不擅改数据或条件。
 需要的讲解、条件、推导、例题及每小问完整呈现；不要只复述目录/整页图片。图表可引用给定相对image路径并配完整可读说明；能准确结构化的转为表格/矩阵/diagram。
 每个 inventory 项恰好有一条 coverage 和 learningMap，记录实际讲解、总结与重点处理。目标必须来自本单元、可追溯到该来源且在coverage中。
@@ -476,6 +508,7 @@ page.text中的userAnswer为历史作答或草稿，空值表示未作答，不�
 你是独立核查者。对照原文、原页及先前独立清单审查已生成内容，不根据其自称完整判通过。
 逐条检查所有实质正文、条件/例外、推导、原例题、原练习所有小问、数据/符号、图表、答案来源及完整解答。
 检查快速复习引用的定义、结论、公式与适用条件是否对应，回忆问题不得泄露题目答案，仅对照资料不能充当重点。
+核查 knowledgePoints 及其关联题目的实际依据、anchorId 是否对应原文，不能以细分点替代讲解或来源覆盖。
 另核对 teaching 中导入、术语、反思、节点关系和逐步推理的依据。逐项复算图解的参数、单位与变化边界。
 遇到 experiment，在证据中写明实际核对的初值与变动结果，或逐片段说明材料、原理、论据与结论限制的对应。
 若辅助内容冒充原文、替代正文、提前泄露习题答案或图文矛盾，列出可定位的问题。无适用组件时可省略。
@@ -619,7 +652,7 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
         save_json(root / 'checks/browser-preliminary.json', browser)
         _require(browser.get('status') == 'pass', '浏览器检查未通过或工具不可用：' + str(browser.get('detail', '请查看检查报告。')))
         missing = missing_teaching_checks(course, browser, output)
-        _require(not missing, '学习模式或讲解交互检查缺失，暂不开放下载。' + '、'.join(missing[:6]))
+        _require(not missing, '学习模式、笔记定位或讲解交互检查缺失，暂不开放下载。' + '、'.join(missing[:6]))
         shots = [Path(p) for p in browser.get('screenshots', [])]
         _require(shots and all(p.is_file() and p.resolve().is_relative_to(root.resolve()) for p in shots), '缺少本任务实际浏览器截图，无法完成视觉核查。')
         emit('testing', '正在核查实际截图中的公式、表格、输入区和阅读布局。')
@@ -658,7 +691,7 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
         save_json(root / 'checks/browser-final.json', final)
         _require(final.get('status') == 'pass', '加入验收说明后的最终文件复测未通过，暂不开放下载。')
         missing = missing_teaching_checks(course, final, output)
-        _require(not missing, '最终文件学习模式或讲解交互复测缺失，暂不开放下载。' + '、'.join(missing[:6]))
+        _require(not missing, '最终文件学习模式、笔记定位或讲解交互复测缺失，暂不开放下载。' + '、'.join(missing[:6]))
         _require(not self.pipeline.inspect_html(output), '最终 HTML 仍有外部资源引用。')
         passed('最终文件复测', '实际交付版本已复测；SHA-256 ' + hashlib.sha256(output.read_bytes()).hexdigest())
         save_json(root / 'checks/result.json', {'status': 'ready', 'checks': checks})
@@ -713,6 +746,7 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
             for name in ('sections','questions','coverage','learningMap'):
                 if not isinstance(result.get(name), list):
                     return ['生成单元缺少数组 ' + name]
+            errors.extend(_attach_study_points(result))
             targets = result['sections'] + result['questions']
             if any(not str(t.get('id','')).startswith(unit['id'] + '_') for t in targets):
                 errors.append('知识点/题目 ID 未使用稳定单元前缀')

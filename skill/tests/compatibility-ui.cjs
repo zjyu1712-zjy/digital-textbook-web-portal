@@ -1,5 +1,5 @@
 /* Exercise real exports and UI imports in separate offline browser contexts.
- * Usage: node tests/compatibility-ui.cjs demo-general.html old-2.2.0/demo-general.html output-dir
+ * Usage: node tests/compatibility-ui.cjs demo-general.html old-2.2.1/demo-general.html output-dir
  */
 'use strict';
 const fs=require('node:fs'), path=require('node:path'), crypto=require('node:crypto');
@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const [book,old,out]=process.argv.slice(2).map(s=>path.resolve(s));
-if(!out)throw Error('Expected current example, 2.2.0 example, and new output directory');
+if(!out)throw Error('Expected current example, 2.2.1 example, and new output directory');
 fs.mkdirSync(out,{recursive:true});
 const digest=b=>crypto.createHash('sha256').update(b).digest('hex');
 const report={opening:'file://',offline:true,status:'unverified',checks:[],errors:[],remoteRequests:[],screenshots:[],
@@ -43,7 +43,7 @@ const table=(p,t)=>p.evaluate(t=>DTH.db.list(t),t);
 const setting=(p,key)=>p.evaluate(async key=>(await DTH.db.get('settings',key))||null,key);
 async function fixture(){
  const p=await open(old);
- assert.equal(await p.evaluate(()=>DTH.course.version),'2.2.0');
+ assert.equal(await p.evaluate(()=>DTH.course.version),'2.2.1');
  await theme(p,'paper');
  await go(p,'question/q-mean');await p.fill('[data-field="mean"]','103');
  await p.click('#answer-form button[type="submit"]');
@@ -62,14 +62,14 @@ async function fixture(){
  const [download]=await Promise.all([p.waitForEvent('download'),p.click('#export')]);
  const data=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
  assert.equal(data.formatVersion,1);
- assert.equal(data.course.version,'2.2.0');
+ assert.equal(data.course.version,'2.2.1');
  assert.equal(data.tables.attempts.length,1);
  assert.equal(data.tables.attachments[0].blob.data,dot);
  assert.equal(data.tables.attachments[0].contentHash,digest(Buffer.from(dot,'base64')));
  assert.equal(data.tables.progress.length,2);
  assert.equal(data.tables.drafts.length,2);
  await p.context().close();
- pass('2.2.0-original-ui-export-with-attempt-draft-attachment-and-settings');
+ pass('2.2.1-original-ui-export-with-attempt-draft-attachment-and-settings');
  return data;
 }
 async function migration(data){
@@ -91,7 +91,7 @@ async function migration(data){
  assert.equal(await p.locator('[data-field="records"]').first().inputValue(),'215');
  assert.equal(await p.getAttribute('.attachment-image','src'),'data:image/png;base64,'+data.tables.attachments[0].blob.data);
  await go(p,'history/q-mean');assert.match(await p.innerText('.history-card'),/103/);
- pass('2.2.0-ui-import-dedup-reload-resume-old-state-and-history');
+ pass('2.2.1-ui-import-dedup-reload-resume-old-state-and-history');
  await p.context().close();
 }
 async function integrity(data){
