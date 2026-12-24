@@ -1,21 +1,20 @@
 {
   "name": "digital-textbook-html",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "contentSchemaVersion": 2,
   "backupFormatVersion": 1,
-  "personalPreferencesVersion": 4,
+  "personalPreferencesVersion": 5,
   "privateCourseMaterialsIncluded": false,
   "changes": [
-    "Keep reading conflicts visible while checking whether a question should be marked seen.",
-    "Report the latest draft write independently of reading-state writes and retain newer unsaved input during overlapping saves.",
-    "Five optional offline experiments for determinants, single observations, posting scenarios, material analysis and investment multipliers.",
-    "Validate typed input at build time and load only the modules used in the course. Treat template placeholders in materials as text.",
-    "Keep all source content, grading, backups and progress independent of simulation state.",
-    "Include five original mini-lessons and regression tests for keyboard use, small screens, answers and migration."
+    "Add five reading themes and persistent per-book typography, spacing and layout preferences.",
+    "Switch between full lessons, single-section focus and subject-specific review on one course.",
+    "Resume at a paragraph, mark comprehension and bookmarks separately, and surface unfinished practice on the home page.",
+    "Keep the original offline storage namespace and backup format. Test upgrades with actual 2.1.1 exports and the same file path."
   ],
   "supportedContentSchemaVersions": [
     1,
     2
   ],
-  "publishedVersion": "2.1.1"
+  "publishedVersion": "2.2.0",
+  "packageFile": "digital-textbook-html-2.2.0.zip"
 }

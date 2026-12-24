@@ -32,7 +32,7 @@ function head(k,t,sub=''){return '<div class="eyebrow">'+esc(k)+'</div><h1>'+esc
 function link(r,t,attr=''){return '<a href="#'+esc(r)+'" '+attr+'>'+esc(t)+'</a>'}
 function makeNav(){document.getElementById('book-title').textContent=course.title;document.getElementById('nav').innerHTML=link('home','学习首页')+course.chapters.map((c,i)=>'<a href="#chapter/'+esc(c.id)+'">'+esc(`${String(i+1).padStart(2,'0')}  ${c.title}`)+' · '+esc(window.DTHQuality?.navStatus(course,c.id)||'待核对')+'</a>').join('')+link('exercises','例题与习题')+link('exams','试卷与样卷')+link('mistakes','错题本')+link('history','学习历史')+link('backup','备份与恢复')+link('sources','来源与覆盖')}
 async function flushDraft(){if(active?.chain)await active.chain;if(active?.error)throw active.error}
-async function flush(){await flushDraft();if(preparation)await preparation.flush()}
+async function flush(){await flushDraft();if(preparation)await preparation.flush();await DTHStudy.flush();await DTHPreferences.flush()}
 function status(text,error=false){const el=document.getElementById('question-status');if(el){el.textContent=text;el.classList.toggle('warning',error)}}
 const canWrite=()=>!!D.db&&D.db.writable;
 const readLesson=s=>DTHReader.lesson(s,esc,math,blocks);
@@ -74,7 +74,12 @@ async function submit(){const e=active;if(!e||e.submitting||e.submitted)return;e
 async function retry(){if(!active||!canWrite())return;try{await flush();const q=active.q;memoryDrafts.set(q.id,newDraft(q));await go('question/'+q.id,true)}catch(err){notice('请先导出未保存草稿或恢复保存：'+err.message)}}
 async function showAnswer(){const e=active,seq=sequence;if(!e)return;if(canWrite()){if(!e.submitted){e.draft.viewedAnswer=true;await save()}else await D.db.event('view-answer-after-submit',{attemptId:e.draft.id,questionId:e.q.id})}if(active!==e||seq!==sequence)return;document.getElementById('answer-slot').innerHTML='<section class="answer-content"><h2>答案与解析</h2><p class="badge">'+esc(labels[e.q.answer.provenance])+'</p>'+blocks(e.q.answer.blocks)+(e.q.answer.status!=='ready'?'<p class="warning">答案待核对，不能据此自动判定。</p>':'')+source(e.q.answer.sourceRefs)+'</section>'}
 function renderHome(){main.innerHTML=head('学习首页',course.title,course.scope.description)+'<p class="badge">'+({complete:'本次约定范围完整',excerpt:'明确节选范围',incomplete:'存在缺项，请查看覆盖说明'}[course.scope.completeness])+'</p>'+(window.DTHQuality?.progress(course)||'')+'<div class="chapter-grid">'+course.chapters.map((c,i)=>'<a class="chapter-card" href="#chapter/'+esc(c.id)+'"><span>'+String(i+1).padStart(2,'0')+'</span>'+(window.DTHExperiments?.badge(c.sections.find(s=>s.teaching?.experiment)?.teaching.experiment)||'')+'<h2>'+esc(c.title)+'</h2>'+DTHReader.teaser(c,esc)+'<p>'+c.sections.length+' 个学习小节 · '+course.questions.filter(q=>q.chapterIds.includes(c.id)).length+' 个题目条目</p>'+(window.DTHQuality?.summary(course,c.id)||'')+'</a>').join('')+'</div><section class="help"><h2>学习与记录</h2><p>每次提交单独保存。解析默认折叠；主观题、数学等价表达和分录采用参考对照或自评。记录保存在当前浏览器，不会写回本 HTML。</p><p>请定期导出完整备份。清理浏览器数据、换浏览器、换设备或改变文件使用入口后，不保证自动恢复；可使用备份导入。存储不可用时页面会明确提示。</p>'+link('backup','打开备份与恢复')+'</section>'}
-function renderChapter(id,target){const c=course.chapters.find(x=>x.id===id);if(!c)throw Error('章节不存在');main.innerHTML=(returnTo?'<button id="back-question" class="secondary">返回原题</button>':'')+head('章节阅读',c.title)+(c.pending?'<p class="warning">待补：'+esc(c.pending.reason)+'</p>':'')+(window.DTHQuality?.chapter(course,id)||'')+'<nav class="in-chapter">'+c.sections.map(s=>link('chapter/'+id+'/'+s.id,s.title)).join('')+'</nav>'+c.sections.map(s=>'<section class="lesson" id="'+esc(s.id)+'"><h2>'+esc(s.title)+'</h2>'+readLesson(s)+source(s.sourceRefs)+'<div class="related">'+course.questions.filter(q=>q.knowledgeIds.includes(s.id)).map(q=>link('question/'+q.id,q.number+' · '+q.title)).join('')+'</div></section>').join('');if(returnTo)document.getElementById('back-question').onclick=()=>{const r=returnTo;returnTo=null;go(r)}}
+function renderChapter(id){
+ const c=course.chapters.find(x=>x.id===id);if(!c)throw Error('章节不存在');
+ main.innerHTML=(c.sections.length?DTHStudy.tools('full'):'')+head('章节阅读',c.title)+
+  (c.pending?'<p class="warning">待补：'+esc(c.pending.reason)+'</p>':'')+(DTHQuality.chapter(course,id)||'')+
+  '<nav class="in-chapter">'+c.sections.map(s=>link('chapter/'+id+'/'+s.id,s.title)).join('')+'</nav>'+c.sections.map(DTHStudy.lesson).join('');
+}
 function renderPaper(id){const e=course.exams.find(e=>e.id===id);if(!e)throw Error('试卷不存在');main.innerHTML=head('EXAM PAPER',e.title)+blocks(e.instructions)+e.questionIds.map(id=>{const q=qmap.get(id);return '<article class="paper-question lesson"><h2>'+esc(q.number+' · '+q.title)+'</h2>'+blocks(q.prompt)+q.parts.map(p=>'<p>'+esc(p.label)+'</p>').join('')+source(q.sourceRefs)+link('question/'+q.id,'进入此题作答')+'</article>'}).join('')}
 function questionList(qs){return '<div class="question-list">'+qs.map(q=>'<a href="#question/'+esc(q.id)+'"><span class="badge">'+esc(q.number)+'</span><strong>'+esc(q.title)+'</strong><small>'+esc({textbook_example:'教材例题',textbook_exercise:'教材原题',exam:'原试卷',teacher_exercise:'课件练习',auxiliary_exercise:'辅助资料题',ai_supplement:'AI自编辅助题'}[q.origin])+'</small></a>').join('')+'</div>'}
 function answerDisplay(q,a){return q.parts.map(p=>'<h4>'+esc(p.label)+'</h4>'+p.fields.map(f=>{const v=a?.[f.id];if(Array.isArray(v)&&Array.isArray(v[0]))return blocks([{type:'table',columns:f.columns.map(c=>typeof c==='object'?c.label:c),rows:v}]);if(f.kind==='formula')return '<p>'+esc(f.label)+'</p>'+math(v||'');return '<p><b>'+esc(f.label)+'：</b>'+esc(Array.isArray(v)?v.join('、'):v??'未填写')+'</p>'}).join('')).join('')}
@@ -109,10 +114,10 @@ async function mistakes(seq){
  await bindHistory(data.events,seq);
 }
 function download(data,name){const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)}
-function backupView(){main.innerHTML=head('BACKUP & RESTORE','备份与恢复','完整备份含草稿、每次作答、图片、题目及答案快照。请把备份妥善保存在本机。')+'<p>备份仅用于同一本教材。相同记录重复导入会跳过；同 ID 内容冲突会停止整次导入并保留现有记录。不会自动写回教材 HTML。</p><div class="actions"><button id="export">导出完整备份</button><button id="emergency" class="secondary">导出未保存草稿</button></div><label>选择完整备份<input type="file" id="import-file" accept="application/json,.json"></label><div id="import-result" role="status"></div><button id="confirm-import" disabled>确认导入</button>';
- document.getElementById('export').onclick=async()=>{try{await active?.chain?.catch(()=>{});if(!D.db)throw Error('存储不可用，不能声称完整备份；请导出未保存草稿');download(await D.db.exportBackup({id:course.id,version:course.version}),'学习记录-'+course.id+'.json');if(unsavedDraftIds.size)notice('已导出浏览器中保存的记录；当前未保存输入请另点“导出未保存草稿”。')}catch(e){notice(e.message)}};
+function backupView(){main.innerHTML=head('BACKUP & RESTORE','备份与恢复','完整备份含草稿、每次作答、图片、题目及答案快照、阅读设置、个人标记和收藏。已有本机阅读设置和位置优先保留。请把备份妥善保存在本机。')+'<p>备份仅用于同一本教材。相同记录重复导入会跳过；同 ID 内容冲突会停止整次导入并保留现有记录。不会自动写回教材 HTML。</p><div class="actions"><button id="export">导出完整备份</button><button id="emergency" class="secondary">导出未保存草稿</button></div><label>选择完整备份<input type="file" id="import-file" accept="application/json,.json"></label><div id="import-result" role="status"></div><button id="confirm-import" disabled>确认导入</button>';
+ document.getElementById('export').onclick=async()=>{try{await active?.chain?.catch(()=>{});await DTHStudy.flush();await DTHPreferences.flush();if(!D.db)throw Error('存储不可用，不能声称完整备份；请导出未保存草稿');download(await D.db.exportBackup({id:course.id,version:course.version}),'学习记录-'+course.id+'.json');if(unsavedDraftIds.size)notice('已导出浏览器中保存的记录；当前未保存输入请另点“导出未保存草稿”。')}catch(e){notice(e.message)}};
  document.getElementById('emergency').onclick=()=>download({format:'digital-textbook-unsaved-drafts',courseId:course.id,at:new Date().toISOString(),warning:'仅内存草稿；不是完整备份，供人工恢复',drafts:[...memoryDrafts.values()]},'未保存草稿-'+course.id+'.json');
- let incoming=null;const result=document.getElementById('import-result'),button=document.getElementById('confirm-import');document.getElementById('import-file').onchange=async ev=>{button.disabled=true;try{if(!canWrite())throw Error('当前为只读或不可用状态，不能导入；已有记录可先导出备份');incoming=JSON.parse(await ev.target.files[0].text());const info=await D.db.inspectBackup(incoming);if(info.conflicts.length||info.missingAttachments.length)throw Error('备份存在冲突或缺失附件，导入停止。');result.textContent='预检查通过：'+Object.entries(info.counts).map(([k,v])=>k+' '+v).join('；')+'。重复项 '+info.duplicates.length;button.disabled=false}catch(e){incoming=null;result.textContent='未导入：'+e.message}};button.onclick=async()=>{button.disabled=true;try{if(!canWrite())throw Error('当前不能写入，导入未开始');const x=await D.db.importBackup(incoming);result.textContent='导入完成：新增 '+x.added+'，跳过 '+x.skipped+'。'}catch(e){result.textContent='导入失败：'+e.message}};storageMode();
+ let incoming=null;const result=document.getElementById('import-result'),button=document.getElementById('confirm-import');document.getElementById('import-file').onchange=async ev=>{button.disabled=true;try{if(!canWrite())throw Error('当前为只读或不可用状态，不能导入；已有记录可先导出备份');incoming=JSON.parse(await ev.target.files[0].text());const info=await D.db.inspectBackup(incoming);if(info.conflicts.length||info.missingAttachments.length)throw Error('备份存在冲突或缺失附件，导入停止。');result.textContent='预检查通过：'+Object.entries(info.counts).map(([k,v])=>k+' '+v).join('；')+'。重复项 '+info.duplicates.length;button.disabled=false}catch(e){incoming=null;result.textContent='未导入：'+e.message}};button.onclick=async()=>{button.disabled=true;try{if(!canWrite())throw Error('当前不能写入，导入未开始');const x=await D.db.importBackup(incoming);await DTHStudy.reload();await DTHPreferences.boot();result.textContent='导入完成：新增 '+x.added+'，跳过 '+x.skipped+'。'}catch(e){result.textContent='导入失败：'+e.message}};storageMode();
 }
 function contractView(){
  const c=course.taskContract;if(!c)return '<p>此版本尚未记录结构化的资料用途约定；原有资料说明保留如下。</p>';
@@ -133,17 +138,75 @@ function integrationView(){
  return '<h2>资料如何融入学习</h2><p>融合位置与当前审校状态分别记录；位置已登记不代表内容已经复核通过。</p><div class="table-scroll"><table><thead><tr><th>来源条目</th><th>处理</th><th>讲解或对照位置</th><th>总结处理</th><th>重点处理</th><th>依据</th></tr></thead><tbody>'+course.learningMap.map(x=>'<tr><td>'+esc(x.sourceItemId)+'</td><td>'+esc(status[x.disposition]||x.disposition)+'</td><td>'+targetLinks(x.explanationTargets)+'</td><td>'+targetLinks(x.summaryTargets)+'<p>'+esc(x.summaryNote)+'</p></td><td>'+targetLinks(x.emphasisTargets)+'<p>'+esc(x.emphasisNote)+'</p></td><td>'+esc(x.evidence)+'</td></tr>').join('')+'</tbody></table></div>';
 }
 function sourcesView(){main.innerHTML=head('SOURCES & COVERAGE','来源与覆盖',course.scope.description)+'<p>资料模式：'+esc(course.organization.mode)+'；'+esc(course.organization.reason)+'。学科策略：'+esc(course.disciplines.join('、'))+'</p>'+contractView()+(window.DTHQuality?.overview(course)||'')+assuranceView()+integrationView()+'<h2>资料</h2>'+course.sources.map(s=>'<article><h3>'+esc(s.title)+'</h3><p>'+esc(s.role)+' · '+esc(s.identity)+' · '+esc(s.locator)+'</p><small>SHA-256 '+esc(s.sha256)+'</small></article>').join('')+'<h2>按类型分别统计</h2>'+blocks([{type:'table',columns:['类别','题目条目数'],rows:Object.entries(course.validation.counts)}])+'<p>'+esc(course.validation.note)+'</p><h2>覆盖清单</h2>'+blocks([{type:'table',columns:['原资料项目','来源定位','状态','对应内容'],rows:course.sourceInventory.items.map(i=>{const c=course.coverage.find(c=>c.sourceItemId===i.id);return[i.id,i.locator,c?.status||'missing',(c?.targets||[]).join('、')]})}])+'<h2>审查记录原文</h2><p>以下保留原审查说明，是否仍适用于当前内容以上方状态为准。</p>'+(course.semanticReviews||[]).map(r=>'<p>'+esc(r.targetIds.join('、'))+'：'+esc(r.method)+'；'+esc(r.result)+'；依据 '+esc(r.evidence)+'</p>').join('')+'<h2>待核对与限制</h2>'+blocks([{type:'list',items:[...(course.issues||[]).map(i=>typeof i==='string'?i:i.description),...(course.validation.structuralErrors||[]),...(course.scope.excluded||[])]}])+(course.acceptance?'<h2>本次验收</h2>'+blocks(course.acceptance):'')}
-async function savePosition(){clearTimeout(positionTimer);if(canWrite()&&route)try{await D.db.transaction(['settings'],t=>{const st=t.objectStore('settings'),y=window.scrollY;st.put({id:'position',route,y,at:new Date().toISOString()});st.put({id:'scroll:'+route,y})})}catch(e){notice('学习位置未保存：'+e.message)}}
-async function go(next,force=false){const seq=++sequence;preparation?.leaveQuestion();await savePosition();try{await flush()}catch(e){notice('存在未保存内容，请在备份区导出未保存草稿。')}
+async function savePosition(){
+ clearTimeout(positionTimer);
+ if(!route||!D.ready)return;
+ const anchor=DTHStudy.capture(),record={id:'position',route,y:scrollY,anchor,nav:DTHStudy.navigation(),backQuestion:main.querySelector('#back-question')?returnTo:null,at:new Date().toISOString()};
+ DTHStudy.remember(record);
+ if(!canWrite())return;
+ try{
+  await D.db.transaction(['settings'],t=>{
+   const st=t.objectStore('settings');
+   st.put(record);st.put({...record,id:'scroll:'+route});
+   if(DTHStudy.isReadingRoute(route))st.put({...record,id:'study:last'});
+  });
+ }catch(e){notice('学习位置未保存。'+e.message)}
+}
+async function go(next,force=false,options={}){
+ const seq=++sequence;
+ await savePosition();
+ if(seq!==sequence)return;
+ DTHStudy.leaving(next||'home');
+ preparation?.leaveQuestion();
+ try{await flush()}catch(e){notice('存在未保存内容，请在备份区导出未保存草稿。')}
  if(seq!==sequence)return;D.ready=false;clearTimeout(positionTimer);active=null;route=next||'home';if(location.hash.slice(1)!==route)historyReplace(route);main.innerHTML='<p>正在打开…</p>';const [type,id,target]=route.split('/');DTHReader.begin(type,id);
- try{if(type==='chapter')renderChapter(id,target);else if(type==='prep-unit'&&preparation)await preparation.renderUnit(id,seq);else if(type==='prep-queue'&&preparation)await preparation.renderQueue(id,seq);else if(type==='question'){const q=qmap.get(id);if(!q)throw Error('旧题ID未映射到当前题库，请在学习历史查看快照。');await question(q,seq)}else if(type==='exercises')main.innerHTML=head('PRACTICE','例题与习题')+questionList(course.questions.filter(q=>q.origin!=='exam'));else if(type==='exam')renderPaper(id);else if(type==='exams')main.innerHTML=head('EXAM PAPERS','试卷与样卷')+(course.exams.length?course.exams.map(e=>'<article><h2>'+link('exam/'+e.id,e.title)+'</h2>'+blocks(e.instructions)+'<p>'+e.questionIds.length+' 道父题 · '+link('exam/'+e.id,'打开整卷视图')+'</p></article>').join(''):'<p>本次资料没有提供试卷或样卷。</p>');else if(type==='history')await history(id,seq);else if(type==='mistakes')await mistakes(seq);else if(type==='backup')backupView();else if(type==='sources')sourcesView();else if(preparation)await preparation.renderHome(seq);else renderHome();
- if(seq!==sequence)return;DTHReader.mount(main);main.focus({preventScroll:true});if(target&&type==='chapter')Array.from(main.querySelectorAll('section.lesson')).find(el=>el.id===target)?.scrollIntoView();if(!target){const pos=D.db?await D.db.get('settings','scroll:'+route):null;if(seq!==sequence)return;window.scrollTo(0,pos?.y||0)}await savePosition();D.ready=true;preparation?.questionReady();if(notebookUpdate&&/^(mistakes|history)(\/|$)/.test(route)){notebookUpdate=false;queueMicrotask(()=>go(route,true))}
+ try{if(type==='chapter')renderChapter(id);else if(type==='focus')DTHStudy.focus(id,target);else if(type==='recap')DTHStudy.recap(id,target);else if(type==='prep-unit'&&preparation)await preparation.renderUnit(id,seq);else if(type==='prep-queue'&&preparation)await preparation.renderQueue(id,seq);else if(type==='question'){const q=qmap.get(id);if(!q)throw Error('旧题ID未映射到当前题库，请在学习历史查看快照。');await question(q,seq)}else if(type==='exercises')main.innerHTML=head('PRACTICE','例题与习题')+questionList(course.questions.filter(q=>q.origin!=='exam'));else if(type==='exam')renderPaper(id);else if(type==='exams')main.innerHTML=head('EXAM PAPERS','试卷与样卷')+(course.exams.length?course.exams.map(e=>'<article><h2>'+link('exam/'+e.id,e.title)+'</h2>'+blocks(e.instructions)+'<p>'+e.questionIds.length+' 道父题 · '+link('exam/'+e.id,'打开整卷视图')+'</p></article>').join(''):'<p>本次资料没有提供试卷或样卷。</p>');else if(type==='history')await history(id,seq);else if(type==='mistakes')await mistakes(seq);else if(type==='backup')backupView();else if(type==='sources')sourcesView();else if(preparation)await preparation.renderHome(seq);else renderHome();
+ if(seq!==sequence)return;
+ if(type==='home'){
+  const progress=main.querySelector('[data-learning-progress]');
+  if(progress&&!preparation&&course.scope.completeness!=='incomplete'&&!course.validation?.chapterStatus?.learningRange?.blockingItemCount){
+   const info=document.createElement('details');info.className='study-info';
+   info.innerHTML='<summary>教材信息与质量 · 查看收录范围</summary>';
+   main.querySelector('.chapter-grid').after(info);info.append(progress);
+  }
+  await DTHStudy.home(seq);
+ }
+ if(seq!==sequence)return;
+ DTHStudy.attach();DTHReader.mount(main);
+ const restore=options.resume||(!options.atStart&&!target&&type!=='recap');
+ const pos=restore&&D.db?await D.db.get('settings','scroll:'+route):null;
+ if(seq!==sequence)return;
+ if(options.resume&&pos?.route===route){
+  DTHStudy.resumeNavigation(pos.nav);
+  const back=pos.backQuestion;
+  if(typeof back==='string'&&back.startsWith('question/')&&qmap.has(back.slice(9)))returnTo=back;
+ }
+ DTHStudy.returnLink();
+ if(returnTo&&['chapter','focus','recap'].includes(type)){
+  const back=document.createElement('button');back.id='back-question';back.className='secondary';back.textContent='返回原题';
+  const toolbar=main.querySelector('.study-tools');if(toolbar)toolbar.after(back);else main.prepend(back);
+  back.onclick=()=>{const r=returnTo;returnTo=null;go(r)};
+ }else if(!['chapter','focus','recap'].includes(type))returnTo=null;
+ main.focus({preventScroll:true});
+ await Promise.all([document.fonts.ready,...Array.from(main.querySelectorAll('img'),img=>img.decode().catch(()=>{}))]);
+ if(seq!==sequence)return;
+ if(options.anchor)DTHStudy.restore(options.anchor);
+ else if(pos&&Number.isFinite(pos.y))DTHStudy.restore(pos.anchor&&Number.isFinite(pos.anchor.y)?pos.anchor:{y:pos.y});
+ else if(target&&type!=='focus')DTHStudy.aim(target);
+ else scrollTo(0,0);
+ D.ready=true;
+ await savePosition();
+ if(seq!==sequence)return;
+ preparation?.questionReady();
+if(notebookUpdate&&/^(mistakes|history)(\/|$)/.test(route)){notebookUpdate=false;queueMicrotask(()=>go(route,true))}
  }catch(e){if(seq!==sequence)return;main.innerHTML='<p class="warning">'+esc(e.message)+'</p>';notice(e.message)}}
 function historyReplace(r){window.history.replaceState(null,'','#'+r)}
 document.addEventListener('click',ev=>{const a=ev.target.closest('a[href^="#"]');if(a){ev.preventDefault();if(a.dataset.knowledge)returnTo='question/'+a.dataset.knowledge;go(a.getAttribute('href').slice(1))}});
 window.addEventListener('scroll',()=>{if(!D.ready)return;clearTimeout(positionTimer);positionTimer=setTimeout(()=>{if(D.ready)savePosition()},200)},{passive:true});
+window.addEventListener('pagehide',savePosition);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')savePosition()});
 window.addEventListener('hashchange',()=>go(location.hash.slice(1)));window.addEventListener('beforeunload',ev=>{if(D.pending||active?.error){ev.preventDefault();ev.returnValue='尚有未保存内容'}});
 document.getElementById('search').oninput=ev=>{const s=ev.target.value.trim().toLowerCase(),found=[];if(s){for(const c of course.chapters)for(const k of c.sections)if((k.title+' '+JSON.stringify([k.blocks,k.teaching])).toLowerCase().includes(s))found.push(link('chapter/'+c.id+'/'+k.id,k.title));for(const q of course.questions)if((q.title+' '+JSON.stringify(q.prompt)).toLowerCase().includes(s))found.push(link('question/'+q.id,q.number+' · '+q.title))}document.getElementById('search-results').innerHTML=found.slice(0,50).join('')};
-window.addEventListener('study-storage-readonly',ev=>{if(ev.detail?.courseId!==course.id)return;storageMode();notice('本地写入已暂停；已有记录仍可尝试查看和导出。'+ev.detail.message)});
-makeNav();DTHReader.setup(course,esc);(async()=>{try{D.db=await StudyStore.open(course.id);if(D.db.channel)D.db.channel.onmessage=ev=>{if(ev.data?.tables?.some(t=>['events','attempts'].includes(t))&&/^(mistakes|history)(\/|$)/.test(route)){if(D.ready)go(route,true);else notebookUpdate=true}};if(D.db.writeError)notice('本地写入不可用，已有记录可尝试查看和导出。'+D.db.writeError.message)}catch(e){D.db=null;notice(e.message)}storageMode();let pos=null;try{pos=D.db?await D.db.get('settings','position'):null}catch(e){notice('读取学习位置失败：'+e.message)}await go(location.hash.slice(1)||pos?.route||'home')})();
+window.addEventListener('study-storage-readonly',ev=>{if(ev.detail?.courseId!==course.id)return;storageMode();DTHStudy.updateMarks();notice('本地写入已暂停；已有记录仍可尝试查看和导出。'+ev.detail.message)});
+makeNav();DTHReader.setup(course,esc);DTHStudy.setup({main,D,savePosition,course,esc,link,source,readLesson,blocks,go,canWrite,notice,route:()=>route,isCurrent:seq=>sequence===seq});(async()=>{try{D.db=await StudyStore.open(course.id);if(D.db.channel)D.db.channel.onmessage=ev=>{if(ev.data?.tables?.includes('progress'))DTHStudy.reload().then(()=>{if(route==='home'&&D.ready)go('home',true)}).catch(e=>notice(e.message));if(ev.data?.tables?.some(t=>['events','attempts'].includes(t))&&/^(mistakes|history)(\/|$)/.test(route)){if(D.ready)go(route,true);else notebookUpdate=true}};if(D.db.writeError)notice('本地写入不可用，已有记录可尝试查看和导出。'+D.db.writeError.message)}catch(e){D.db=null;notice(e.message)}storageMode();await DTHPreferences.boot();try{await DTHStudy.reload()}catch(e){notice('学习标记读取失败。'+e.message)}let pos=null;try{pos=D.db?await D.db.get('settings','position'):null}catch(e){notice('读取学习位置失败：'+e.message)}await go(location.hash.slice(1)||(typeof pos?.route==='string'&&pos.route)||'home',false,{resume:true})})();
 })();

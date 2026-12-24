@@ -78,17 +78,7 @@ window.DTHReader=(()=>{
    if(e.key==='Escape'&&document.body.classList.contains('nav-open')){menu(false);get('reader-menu').focus()}
   });
   get('main').addEventListener('click',()=>menu(false));
-  const zoom=get('read-zoom'),zoomKey='dth:reader:zoom:'+course.id;
-  // A tab-only presentation preference. No study records are written here.
-  function size(large){
-   document.documentElement.classList.toggle('reader-large',large);
-   zoom.setAttribute('aria-pressed',String(large));
-  }
-  try{size(sessionStorage.getItem(zoomKey)==='1')}catch{}
-  zoom.onclick=()=>{
-   const large=!document.documentElement.classList.contains('reader-large');
-   size(large);try{sessionStorage.setItem(zoomKey,large?'1':'0')}catch{}
-  };
+  DTHPreferences.setup(course.id,()=>menu(false));
  }
  function begin(type,id){
   menu(false);
@@ -110,7 +100,7 @@ window.DTHReader=(()=>{
   }
   const first=root.querySelector('.lesson .big-idea');
   const grid=root.querySelector('.chapter-grid'),progress=root.querySelector('[data-learning-progress]');
-  if(grid&&progress&&grid.querySelector('.chapter-hook')&&DTH.course.scope.completeness!=='incomplete'&&DTH.course.chapters.length<=6)grid.after(progress);
+  if(grid&&progress&&!progress.closest('details.study-info')&&grid.querySelector('.chapter-hook')&&DTH.course.scope.completeness!=='incomplete'&&DTH.course.chapters.length<=6)grid.after(progress);
   if(first&&first.closest('.lesson')===root.querySelector('.lesson'))first.closest('.lesson').classList.add('reader-opener');
  }
  return {setup,begin,lesson,paragraph,mount,teaser,motif};

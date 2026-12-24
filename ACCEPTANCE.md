@@ -2,6 +2,14 @@
 
 本页区分当前升级检查和历史验收，历史容器测试不自动代表新版容器已经通过。
 
+## 网页端 0.9.0 · 数字教材 2.2.0
+
+内置 [数字教材 2.2.0 的固定提交](https://github.com/zjyu1712-zjy/digital-textbook-html/commit/953ee43c5e6dbcd66e54bacfe79740b66aef11fa)。[锁定清单](skill-lock.json)记录 205 个文件的校验值。网页工程沿用同一套生成和浏览器检查工具。
+
+新增测试发现，只检查可选讲解组件会漏掉没有图解的章节。现在每个含正文的章节都要在 1440 和 390 像素下核对专注学习与完整学习的正文，并逐页检查快速复习的所有小节和原文链接。初次生成和写入验收信息后分别核对文件摘要、章节范围和通过证据。缺任一宽度的证据会暂停交付。
+
+网页端 221 项 Python 测试通过。真实 HTTP 测试使用自编样本和模型替身，检查教材、备考、专题复盘和五学科成品的下载文件。浏览器检查只证明实际覆盖的交互与布局，不能代替对原资料的语义复核。完整测试范围与安装包校验值见 [本版发布说明](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.9.0)，远程检查见 [GitHub Actions](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/actions)。
+
 ## 网页端 0.8.0 · 数字教材 2.1.1
 
 [固定的上游提交](https://github.com/zjyu1712-zjy/digital-textbook-html/commit/dd2e9b4a7be5435fe01cd488e4345e0d3acbf9d1)包含 196 个文件。三种学习任务在编写内容时根据学科加载演示说明，在审校时按实际使用的组件核对。

@@ -53,13 +53,11 @@ def checked_double(html, report, timeout):
     result = browser_double(html, report, timeout)
     course = json.loads((html.parents[1] / 'course.json').read_text(encoding='utf-8'))
     ids = [c['id'] for c in course['chapters']]
-    result.update(opening='file://', browser='test-double', file=str(html.resolve()),
-                  sha256=hashlib.sha256(html.read_bytes()).hexdigest(), scope={'chapters': ids})
-    names = ['all-routes-layout'] + [f'interactive-{cid}-{width}' for cid in ids for width in (1440, 390)]
+    names = [f'interactive-{cid}-{width}' for cid in ids for width in (1440, 390)]
     names.extend(f"experiment-{s['id']}-{width}" for chapter in course['chapters']
                  for s in chapter['sections'] if 'experiment' in s.get('teaching', {})
                  for width in (1440, 390))
-    result['checks'] = [{'name': name, 'status': 'pass'} for name in names]
+    result['checks'].extend({'name': name, 'status': 'pass'} for name in names)
     return result
 
 
@@ -100,6 +98,10 @@ class TeachingTests(unittest.TestCase):
                     self.assertIn(token, prompt)
                 self.assertNotIn('demandSlope', seen['plan'][0][0])
                 self.assertIn('teaching', seen['review'][0][0])
+                for stage in ('unit', 'review'):
+                    self.assertIn('快速复习', seen[stage][0][0])
+                    self.assertIn('teaching.check.prompt', seen[stage][0][0])
+                    self.assertIn('reference-only', seen[stage][0][0])
                 self.assertIn('图解', seen['visual-review'][0][0])
                 section = seen['review'][0][1]['candidate']['sections'][0]
                 self.assertIn('blocks', section)

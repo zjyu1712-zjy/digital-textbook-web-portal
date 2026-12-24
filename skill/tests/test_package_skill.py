@@ -23,7 +23,14 @@ class ReleaseConsistencyTests(unittest.TestCase):
         metadata = json.loads((root / "RELEASE.json").read_text(encoding="utf-8"))
         version = metadata["version"]
         public = metadata.get("publishedVersion", version)
-        self.assertEqual(public, version)
+        # An explicitly local build must still point exclusively to real published downloads.
+        if metadata.get('distribution') == 'local':
+            self.assertEqual(public, '2.1.1')
+            self.assertEqual(version, '2.2.0')
+            self.assertEqual(metadata['packageFile'], f'digital-textbook-html-{version}.zip')
+            self.assertIn(metadata['packageFile'], (root / 'README.md').read_text(encoding='utf-8'))
+        else:
+            self.assertEqual(public, version)
         frontmatter = (root / "SKILL.md").read_text(encoding="utf-8").split("---", 2)[1]
         self.assertIn(f'version: "{version}"', frontmatter)
         listed = json.loads((root / "PACKAGE_FILES.json").read_text(encoding="utf-8"))
@@ -32,7 +39,8 @@ class ReleaseConsistencyTests(unittest.TestCase):
             self.assertEqual(json.loads((root / sample).read_text(encoding="utf-8"))["version"], version)
         for doc in ["README.md", "examples/README.md"]:
             markdown = (root / doc).read_text(encoding="utf-8")
-            self.assertIn(version, markdown)
+            self.assertIn(version, markdown.splitlines()[0] if doc.startswith('examples/') else markdown.splitlines()[4])
+            self.assertIn(public, markdown)
             self.assertIn("subjects-course.json" if doc.startswith("examples/") else "references/experiments.md", markdown)
             downloads = set(re.findall(r"/releases/download/([^\s)]+)", markdown))
             assets = {"demo-general.html", "demo-preparation.html", "demo-subjects.html"}

@@ -44,7 +44,7 @@ jobs:
             "$CHECK_IMAGE" python -m unittest discover -s skill/tests -p 'test_*.py' -v \
             2>&1 | tee container-logs/skill-tests.log
 
-      - name: Exercise all three learning tasks through HTTP and offline Chromium
+      - name: Verify full, focused and recap views in all three HTTP downloads using offline Chromium
         run: |
           docker run --rm --network none --shm-size=256m \
             --mount "type=bind,source=$PWD/tests,target=/app/tests,readonly" \

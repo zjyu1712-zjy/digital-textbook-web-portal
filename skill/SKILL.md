@@ -1,8 +1,8 @@
 ---
 name: digital-textbook-html
-description: "Use when making or improving offline learning HTML from textbooks, course materials, competition or exam outlines, question banks, sample papers, or learning records. 适用于数字教材、学科交互演示、离线图解、分步推导、比赛备考、题库全覆盖与错题/不懂题专题复习；不用于普通单题问答或普通网页修改。"
+description: "Use when making or improving offline learning HTML from textbooks, course materials, competition or exam outlines, question banks, sample papers, or learning records. 适用于数字教材、阅读偏好、专注学习、快速复习、学科交互演示、离线图解、分步推导、比赛备考、题库全覆盖与错题/不懂题专题复习；不用于普通单题问答或普通网页修改。"
 metadata:
-  version: "2.1.1"
+  version: "2.2.0"
   runtime: "Python 3.9+; Node.js for formula checks; Node.js 20+, Playwright and Chromium for browser verification."
 ---
 
@@ -34,7 +34,11 @@ metadata:
 
 这些是学习任务，不替换 `organization.mode` 的教材/课件/提纲/组合资料主次。备考和专题通过可选 `preparation` 配置启用公共组件；没有配置时保持原教材界面。已确认的基础、设备、全覆盖要求、时间预算和资料用途直接沿用，不重复问。备考没有教材时，从实际提纲和题目重建必要知识主线，并标明自编讲解。
 
-## 2.1 阅读与图解
+## 2.2 阅读与学习方式
+
+[阅读偏好、个人首页与记录兼容](references/study.md)和[分学科快速复习](references/recap.md)适用于三种学习任务。在同一 HTML 里提供完整学习、单节专注和快速复习。三者共用原数据、来源、题目和记录。保持章节和小节 ID 稳定，给有依据的定义、条件、方法、关联、易错点标注完整段落的 tone。每条复习要点都能返回对应正文，条件、例外或来源不清时展示原段供核对。备考、复盘仍覆盖约定的全部原题。复习视图不能用来抵扣正文覆盖。
+
+## 阅读与图解
 
 新建或改版时先读 [讲解与视觉规则](references/reading.md)。沿用原目录与完整讲解，在关键小节通过 `section.teaching` 设置问题、具体情境、可按需打开的术语和思考提示。先引导观察，再说明原理、条件、推导和易错处，最后连接原例题与练习。数值变化可选 [离线模型](references/labs.md)，逻辑或运算可选 [关系图与分步推导](references/story.md)。按原资料选择，不能改动数值来迁就组件。AI 辅助与原文分标，主正文始终保留。没有合适图解的小节仍须清楚分段和排版。
 

@@ -99,6 +99,15 @@ def main():
                     guides = [s["teaching"] for ch in course["chapters"] for s in ch["sections"] if s.get("teaching")]
                     assert any(g["origin"] == "ai" and g["story"]["kind"] == "chain"
                                and g["terms"] and g["check"] for g in guides), "Missing interactive guide"
+                    records = {r['chapterId']: r for r in course['chapterChecks'] if r['kind'] == 'offline'}
+                    for chapter in course['chapters']:
+                        if not chapter['sections']:
+                            continue
+                        row = records[chapter['id']]
+                        assert row['result'] == 'pass'
+                        assert all(s['id'] in row['targetIds'] for s in chapter['sections'])
+                        for width in (1440, 390):
+                            assert f"study-modes-{chapter['id']}-{width}" in row['checks']
                     chapters = course['validation']['chapterStatus']['chapters']
                     assert chapters and all(c['availability']['status'] == 'ready' for c in chapters), [
                         c['availability'] for c in chapters]

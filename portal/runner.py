@@ -406,7 +406,8 @@ studyDays和minutesPerDay是学习时间预算，不是转换运行时间，不�
         kinds = {'math': 'basis', 'statistics': 'sample', 'theory': 'evidence',
                  'accounting': 'ledger', 'models': 'multiplier'}
         planned_kinds = {kinds[d] for d in plan['disciplines'] if d in kinds}
-        teaching = self.rules(['reading.md', 'story.md', 'labs.md']) + '\n' + self.experiment_rules(planned_kinds)
+        recap = self.rules(['recap.md'])
+        teaching = recap + '\n' + self.rules(['reading.md', 'story.md', 'labs.md']) + '\n' + self.experiment_rules(planned_kinds)
         reviewed_units = []
         units = [(chapter, unit) for chapter in plan['chapters'] for unit in chapter['units']]
         for n, (chapter, unit) in enumerate(units, 1):
@@ -432,6 +433,8 @@ studyDays和minutesPerDay是学习时间预算，不是转换运行时间，不�
 单节按原资料核对假设、数值、单位、业务和论据。不要为演示补造观测值、凭证或材料。假设变化与原始条件明确区分。
 示例只说明字段格式，不能照搬示例数字、情境或题目。范围不匹配时保留真实精度和条件，用原图或逐步说明。
 可用 paragraph.tone 提示定义、方法、条件与易错点。完整讲解须留在 blocks。纯对照或简短小节无需强加交互。
+按单节独立阅读组织内容。完整学习、专注学习和快速复习共用正文、题库及来源，不能生成另一份精简教材。
+保留结论相邻的前提和例外。题目通过 knowledgeIds 关联真实小节，不预设学习者的掌握、收藏或作答状态。
 所有section/question IDs以给定unitId加下划线前缀；题号保留原资料编号，不擅改数据或条件。
 需要的讲解、条件、推导、例题及每小问完整呈现；不要只复述目录/整页图片。图表可引用给定相对image路径并配完整可读说明；能准确结构化的转为表格/矩阵/diagram。
 每个 inventory 项恰好有一条 coverage 和 learningMap，记录实际讲解、总结与重点处理。目标必须来自本单元、可追溯到该来源且在coverage中。
@@ -469,9 +472,10 @@ page.text中的userAnswer为历史作答或草稿，空值表示未作答，不�
                 actual_kinds = {s['experiment'] for s in reading['sections'] if s['experiment']}
                 if actual_kinds:
                     diagram_rules += '\n' + self.experiment_rules(actual_kinds)
-                review = model.ask(f"review:{unit['id']}:{attempt}", common + '\n' + discipline + '\n' + diagram_rules + '''
+                review = model.ask(f"review:{unit['id']}:{attempt}", common + '\n' + discipline + '\n' + recap + '\n' + diagram_rules + '''
 你是独立核查者。对照原文、原页及先前独立清单审查已生成内容，不根据其自称完整判通过。
 逐条检查所有实质正文、条件/例外、推导、原例题、原练习所有小问、数据/符号、图表、答案来源及完整解答。
+检查快速复习引用的定义、结论、公式与适用条件是否对应，回忆问题不得泄露题目答案，仅对照资料不能充当重点。
 另核对 teaching 中导入、术语、反思、节点关系和逐步推理的依据。逐项复算图解的参数、单位与变化边界。
 遇到 experiment，在证据中写明实际核对的初值与变动结果，或逐片段说明材料、原理、论据与结论限制的对应。
 若辅助内容冒充原文、替代正文、提前泄露习题答案或图文矛盾，列出可定位的问题。无适用组件时可省略。
@@ -615,12 +619,13 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
         save_json(root / 'checks/browser-preliminary.json', browser)
         _require(browser.get('status') == 'pass', '浏览器检查未通过或工具不可用：' + str(browser.get('detail', '请查看检查报告。')))
         missing = missing_teaching_checks(course, browser, output)
-        _require(not missing, '讲解交互检查缺失，暂不开放下载。' + '、'.join(missing[:6]))
+        _require(not missing, '学习模式或讲解交互检查缺失，暂不开放下载。' + '、'.join(missing[:6]))
         shots = [Path(p) for p in browser.get('screenshots', [])]
         _require(shots and all(p.is_file() and p.resolve().is_relative_to(root.resolve()) for p in shots), '缺少本任务实际浏览器截图，无法完成视觉核查。')
         emit('testing', '正在核查实际截图中的公式、表格、输入区和阅读布局。')
         visual = model.ask('visual-review', '''
 检查实际浏览器截图中可见的中文、公式、矩阵、长表、折叠区域、输入控件、宽屏和窄屏布局。
+若截图中可见学习模式、收藏或阅读设置，检查它们是否遮挡内容、是否可以辨认。
 对可见的图解、图例、步骤、术语和正文层次，检查标记是否清晰、数值与单位是否易读、控件是否遮挡内容。
 检查可见的学科演示中坐标、借贷方向、材料与论证、滑块和复位按钮。操作是否执行以浏览器检查为准。
 只评价截图真实可见范围，不声称所有页已目测。若截断、溢出、乱码、遮挡、原始JSON或未渲染公式，判失败。
@@ -653,7 +658,7 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
         save_json(root / 'checks/browser-final.json', final)
         _require(final.get('status') == 'pass', '加入验收说明后的最终文件复测未通过，暂不开放下载。')
         missing = missing_teaching_checks(course, final, output)
-        _require(not missing, '最终文件讲解交互复测缺失，暂不开放下载。' + '、'.join(missing[:6]))
+        _require(not missing, '最终文件学习模式或讲解交互复测缺失，暂不开放下载。' + '、'.join(missing[:6]))
         _require(not self.pipeline.inspect_html(output), '最终 HTML 仍有外部资源引用。')
         passed('最终文件复测', '实际交付版本已复测；SHA-256 ' + hashlib.sha256(output.read_bytes()).hexdigest())
         save_json(root / 'checks/result.json', {'status': 'ready', 'checks': checks})

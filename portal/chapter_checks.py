@@ -5,10 +5,13 @@ from pathlib import Path
 
 
 def _teaching_checks(chapter):
-    sections = [s for s in chapter['sections'] if 'teaching' in s]
-    if not sections:
+    if not chapter['sections']:
         return []
-    names = [f"interactive-{chapter['id']}"]
+    # All nonempty chapters have three views, including lessons without optional teaching.
+    names = [f"study-modes-{chapter['id']}"]
+    sections = [s for s in chapter['sections'] if 'teaching' in s]
+    if sections:
+        names.append(f"interactive-{chapter['id']}")
     names.extend(f"experiment-{s['id']}" for s in sections if 'experiment' in s['teaching'])
     return [f'{name}-{width}' for name in names for width in (1440, 390)]
 
@@ -21,7 +24,10 @@ def _matches_file(report, path):
 
 def missing_teaching_checks(course, report, html_path=None):
     """Only the pinned browser run can confirm a configured interaction."""
-    passed = {row.get('name') for row in report.get('checks', []) if row.get('status') == 'pass'}
+    checks = report.get('checks', [])
+    passed = {row.get('name') for row in checks if row.get('status') == 'pass'}
+    # A second, contradictory result must never be masked by a pass with the same name.
+    passed.difference_update(row.get('name') for row in checks if row.get('status') != 'pass')
     required = {ch['id']: _teaching_checks(ch) for ch in course['chapters']}
     if html_path is not None and any(required.values()):
         # A valid preliminary check cannot attest to different final bytes.
@@ -67,7 +73,7 @@ def browser_chapter_records(pipeline, course, inventory, report, html_path):
         section_ids = [s['id'] for s in chapter['sections']] if chapter_id in selected['chapters'] else []
         interactive = _teaching_checks(chapter) if section_ids else []
         if missing.intersection(interactive):
-            raise ValueError('本章未完成宽窄屏讲解交互检查，无法记录通过。')
+            raise ValueError('本章未完成宽窄屏学习模式或讲解交互检查，无法记录通过。')
         question_ids = sorted(qid for qid in selected['questions']
                               if chapter_id in questions[qid]['chapterIds'])
         targets = section_ids + question_ids
@@ -77,7 +83,8 @@ def browser_chapter_records(pipeline, course, inventory, report, html_path):
         rows.append({
             'chapterId': chapter_id, 'kind': 'offline', 'result': 'pass',
             'reviewer': '浏览器自动检查 / ' + str(report['browser']),
-            'method': 'file:// 断网环境中逐章、逐题打开；1440/390 像素核对章节小节、作答控件、公式、图片及横向布局。',
+            'method': ('file:// 断网环境中逐章、逐题打开。1440/390 像素核对章节小节、作答控件、公式、图片及横向布局。'
+                       + ('核对完整与专注正文一致、复习小节列表和原文入口。' if section_ids else '')),
             'evidence': ('本章实际检查 ' + str(len(section_ids)) + ' 个小节和 ' + str(len(question_ids))
                          + ' 道题的页面结构与布局。实际输入并刷新恢复仅覆盖题目：'
                          + ('、'.join(exercised) if exercised else '无')

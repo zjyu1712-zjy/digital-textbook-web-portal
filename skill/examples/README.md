@@ -1,8 +1,10 @@
-# 2.1.1 离线示例
+# 2.2.0 离线示例
+
+使用下方命令重建本版示例。以下下载链接均指向 2.2.0。历史截图供界面对照。用新版“阅读设置”切换主题，再标记一个小节并在快速复习里按收藏筛选。
 
 ## 五门课，五个小实验
 
-[下载五学科交互示例](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.1.1/demo-subjects.html)
+[下载五学科交互示例](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.2.0/demo-subjects.html)
 
 用文末命令从[原始自编案例](subjects-source.txt)、[课程数据](subjects-course.json)和[条目清单](subjects-inventory.json)生成 demo-subjects.html。五个小节含五道练习、十二个小问。试着把向量调到共线，切换采购结算方式，检查材料论据，降低投资，或增大等候时间。演示可复位，练习单独作答。全为 AI 自编，不含真实课程资料。
 
@@ -12,13 +14,13 @@
 
 ## 教材示例
 
-[下载《记录与测量》](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.1.1/demo-general.html)。两章六题，涵盖文字、数值、单选、公式和表格输入。可查看历次记录、筛选错题，导出 Markdown、CSV 或独立复习页。公式与表格题采用对照自评。示例检查了表格合计 800 + 1000 + 1200 = 3000。
+[下载《记录与测量》](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.2.0/demo-general.html)。两章六题，涵盖文字、数值、单选、公式和表格输入。可查看历次记录、筛选错题，导出 Markdown、CSV 或独立复习页。公式与表格题采用对照自评。示例检查了表格合计 800 + 1000 + 1200 = 3000。
 
 原文为本项目自编：[标签与记录](../tests/fixtures/general-source.txt)、[课堂编号案例](../tests/fixtures/fusion-supplement.txt)、[旧模板对照](../tests/fixtures/fusion-reference.txt)、[测量与平均值](measurement-source.txt)。数据在[demo-course.json](demo-course.json)，独立清单在[demo-inventory.json](demo-inventory.json)。
 
 ## 备考示例
 
-[下载《数据计算》](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.1.1/demo-preparation.html)。先读“比例变化”或“分组合并”的讲解，再做三道对应练习。全套共六题。滚动时可通过状态栏标记“看懂了”或“仍不懂”，返回首页按状态筛选。“已看过”随浏览记录，理解状态由学习者选择，答题对错单独保留。
+[下载《数据计算》](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.2.0/demo-preparation.html)。先读“比例变化”或“分组合并”的讲解，再做三道对应练习。全套共六题。滚动时可通过状态栏标记“看懂了”或“仍不懂”，返回首页按状态筛选。“已看过”随浏览记录，理解状态由学习者选择，答题对错单独保留。
 
 [自编题库及答案](../tests/fixtures/preparation-source.txt)与 AI 补充的解析、变式分别标明。参见[备考数据](../tests/fixtures/preparation.json)和[来源清单](../tests/fixtures/preparation-inventory.json)。
 
@@ -51,5 +53,6 @@ python3 scripts/pipeline.py build examples/demo-course.json --inventory examples
 python3 scripts/pipeline.py build tests/fixtures/preparation.json --inventory tests/fixtures/preparation-inventory.json --out /工作目录/demo-preparation.html
 node tests/demo.cjs /工作目录/demo-general.html /工作目录/checks/demo
 node tests/preparation-ui.cjs /工作目录/demo-preparation.html /工作目录/checks/preparation
+node tests/study-ui.cjs /工作目录/demo-general.html /工作目录/demo-preparation.html /工作目录/demo-subjects.html /工作目录/checks/study
 node tests/reading-ui.cjs /工作目录/demo-general.html /工作目录/demo-preparation.html /工作目录/checks/reading
 ```

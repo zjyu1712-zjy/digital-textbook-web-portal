@@ -1,0 +1,52 @@
+/* A short reading column, with the same font controls and theme as the main text. */
+.recap{min-width:0;overflow-wrap:anywhere}
+.recap-heading{margin-bottom:22px}
+.recap-picker{display:grid;grid-template-columns:minmax(0,1fr) minmax(11em,35%) auto;align-items:end;gap:16px;max-width:100%;padding:16px 19px;background:var(--rail);border-radius:14px}
+.recap-picker label{min-width:0;font-size:13px;line-height:1.6;font-weight:550;color:var(--muted)}
+.recap-picker select{display:block;max-width:100%;font-size:15px;font-weight:500;line-height:1.5;height:44px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;margin-top:6px;padding:7px 10px}
+.recap-picker select:focus-visible,.recap summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#recap-count,.recap-pages span{font-size:14px;font-weight:600;color:var(--muted);line-height:44px}
+.recap-note{font-size:14px;line-height:1.7;color:var(--muted);margin:13px 0 8px}
+#recap-list{outline:none}
+#recap-list,.recap-item{scroll-margin-top:calc(var(--reading-top,var(--top)) + 80px)}
+.recap-item{padding:28px 0 30px;margin:0;min-width:0}
+.recap-item+.recap-item{border-top:1px solid var(--line)}
+.recap-meta,.recap-practice,.recap-pages{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 18px}
+.recap-meta{font-size:14px;line-height:1.65;color:var(--muted);justify-content:space-between}
+.recap-original{display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;min-height:30px}
+.recap-original:after{content:'↗';font-size:15px}
+.recap-original:hover{text-decoration:underline}
+.recap-item>h2{margin:5px 0 7px;color:var(--ink);font-size:calc(clamp(22px,2.1vw,27px) * var(--read-heading,1));line-height:1.5}
+.recap-guide{margin:0;color:var(--accent);font-size:14px;line-height:1.65}
+.recap-prompt{display:flex;align-items:baseline;gap:5px 14px;flex-wrap:wrap;margin:17px 0;padding:14px 18px;background:var(--soft,var(--rail));color:var(--ink);border-radius:12px}
+.recap-prompt span,.recap-practice span{font-size:13px;color:var(--muted)}
+.recap-prompt strong{font:600 var(--read)/1.7 var(--read-face,inherit)}
+.recap-item .lesson-body{font-size:var(--read);margin:14px 0}
+.recap-item .recap-point>.callout{margin:14px 0}
+.recap-item .recap-point>.formula{margin:12px 0}
+.recap-item .recap-point>.formula+.formula{margin-top:-8px}
+.recap-item .recap-point>.formula>.katex-display{margin:5px 0}
+.recap-item .recap-reflect p,.recap-terms dl{font-family:var(--read-face);font-size:var(--read);line-height:var(--read-leading,1.9);color:var(--ink)}
+.recap-terms dt{font-weight:600}
+.recap-terms dd{margin:0 0 var(--read-space,16px)}
+.recap-item details:not(.lesson-body details){border:0;border-top:1px dashed var(--line);background:transparent;margin:0;padding:10px 0}
+.recap-item summary{font-weight:550;color:var(--accent);font-size:15px}
+.recap-item .source summary{font-size:14px;font-weight:500;color:var(--muted)}
+.recap-practice{padding:13px 0;border-top:1px dashed var(--line)}
+.recap-practice span{font-weight:600}
+.recap-exercise{font-size:15px;line-height:1.75}
+.recap-pages{align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:16px}
+.recap-pages button{padding:8px 16px;font-size:15px;min-height:44px}
+@media(max-width:760px){
+ .recap-picker{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 9px;padding:12px 13px}
+ .recap-picker select{padding-inline:6px;margin-top:3px;font-size:15px}
+ #recap-count{grid-column:1/-1;line-height:1.55}
+ .recap-item{padding-block:20px}
+ .recap-prompt{padding:10px 13px}
+ .recap-practice{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+ .recap-pages{gap:6px}
+ .recap-pages button{padding-inline:10px}
+ .recap-meta{gap:3px 12px}
+}
+@media(max-width:370px){.recap-picker{grid-template-columns:minmax(0,1fr)}}
+@media print{.recap-picker,.recap-pages{display:none}}

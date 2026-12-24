@@ -78,7 +78,13 @@ def browser_double(html, report, timeout):
     report.mkdir(parents=True, exist_ok=True)
     shot = report/'test.png'
     shot.write_bytes(b'test-only-not-a-real-screenshot')
-    return {'status':'pass','checks':[{'name':'injected browser test double','status':'pass'}], 'screenshots':[str(shot)], 'detail':'TEST DOUBLE'}
+    course = json.loads((html.parents[1] / 'course.json').read_text(encoding='utf-8'))
+    ids = [c['id'] for c in course['chapters'] if c['sections']]
+    names = ['all-routes-layout'] + [f'study-modes-{cid}-{width}' for cid in ids for width in (1440, 390)]
+    return {'status':'pass', 'browser':'test-double', 'opening':'file://', 'file':str(html.resolve()),
+            'sha256':hashlib.sha256(html.read_bytes()).hexdigest(), 'scope':{'chapters':ids},
+            'checks':[{'name':name,'status':'pass'} for name in names],
+            'screenshots':[str(shot)], 'detail':'TEST DOUBLE'}
 
 
 class ConversionTests(unittest.TestCase):
@@ -105,7 +111,11 @@ class ConversionTests(unittest.TestCase):
         self.assertEqual(load_pipeline(self.config.skill_dir).audit_reviews(course,json.loads((self.root/'source-inventory.json').read_text()))['status'],'pass')
         self.assertTrue(all(r.get('binding') for r in course['semanticReviews']))
         self.assertEqual(load_pipeline(self.config.skill_dir).audit_independent(course,json.loads((self.root/'source-inventory.json').read_text()),required=True)['status'],'sampled-pass')
-        self.assertEqual(course['chapterChecks'], [], 'Unscoped browser double cannot certify chapter verification')
+        self.assertEqual(len(course['chapterChecks']), len(course['chapters']))
+        for row in course['chapterChecks']:
+            self.assertIn('test-double', row['reviewer'])
+            for width in (1440, 390):
+                self.assertIn(f"study-modes-{row['chapterId']}-{width}", row['checks'])
         self.assertEqual(course['scope']['completeness'],'excerpt')
         self.assertTrue(course['version'].startswith('v-'))
         self.assertTrue((self.root/'full-source-inventory.json').exists())
@@ -199,6 +209,35 @@ class ConversionTests(unittest.TestCase):
                 if stage.startswith('review:'):result['reviewedItemIds'].pop()
                 return result
         self.assertEqual(self.run_conversion(Review)['status'],'needs_attention')
+    def test_unscoped_browser_double_cannot_certify_plain_lesson(self):
+        def unscoped(*args):
+            result = browser_double(*args)
+            result.pop('scope')
+            return result
+        result = self.run_conversion(browser=unscoped)
+        self.assertEqual(result['status'], 'needs_attention')
+        self.assertNotIn('artifact', result)
+        self.assertFalse(json.loads((self.root / 'course.json').read_text()).get('chapterChecks'))
+
+    def test_plain_section_mode_checks_required_before_and_after_acceptance(self):
+        for phase in ('browser-preliminary', 'browser-final'):
+            for width in (1440, 390):
+                with self.subTest(phase=phase, width=width):
+                    removed = []
+                    def partial(html, report, timeout):
+                        result = browser_double(html, report, timeout)
+                        if report.name == phase:
+                            row = next(c for c in result['checks'] if c['name'].startswith('study-modes-')
+                                       and c['name'].endswith(f'-{width}'))
+                            result['checks'].remove(row)
+                            removed.append(row['name'])
+                        return result
+                    result = self.run_conversion(browser=partial)
+                    self.assertEqual(len(removed), 1)
+                    self.assertEqual(result['status'], 'needs_attention')
+                    self.assertIn(removed[0], result['message'])
+                    self.assertNotIn('artifact', result)
+
     def test_unavailable_browser_cannot_download(self):
         result=self.run_conversion(browser=lambda *a:{'status':'unverified','detail':'missing browser'})
         self.assertEqual(result['status'],'needs_attention')

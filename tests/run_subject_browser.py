@@ -102,7 +102,7 @@ class SubjectsModel(FixtureModel):
 def run(dst):
     dst.mkdir(exist_ok=False, parents=True)
     lock=read(ROOT/'skill-lock.json')
-    assert lock['version']=='2.1.1'
+    assert lock['version']==BOOK['version']=='2.2.0'
     data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
             'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
             'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}
@@ -148,7 +148,14 @@ def run(dst):
             assert len(course['coverage'])==len(course['learningMap'])==len(course['sourceInventory']['items'])==10
             assert [s['teaching']['experiment']['kind'] for ch in course['chapters'] for s in ch['sections']]==KINDS
             assert all(c['availability']['status']=='ready' for c in course['validation']['chapterStatus']['chapters'])
+            records = {r['chapterId']: r for r in course['chapterChecks'] if r['kind']=='offline'}
+            assert set(records) == {chapter['id'] for chapter in course['chapters']}
             for n,(chapter,q) in enumerate(zip(course['chapters'],course['questions'])):
+                row = records[chapter['id']]
+                assert row['result']=='pass' and chapter['sections'][0]['id'] in row['targetIds']
+                for width in (1440, 390):
+                    assert f"study-modes-{chapter['id']}-{width}" in row['checks']
+                    assert f"experiment-{chapter['sections'][0]['id']}-{width}" in row['checks']
                 sample=BOOK['questions'][n]
                 assert q['prompt']==sample['prompt'] and q['parts']==sample['parts']
                 assert q['answer']['blocks']==sample['answer']['blocks'] and q['answer']['provenance']=='ai'

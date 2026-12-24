@@ -87,9 +87,25 @@ async function readFields(p) {
 }
 async function assertDraft(p,expected){assert.deepEqual(await readFields(p),expected)}
 async function savePosition(p) {
+  // ResizeObserver updates the sticky toolbar after a viewport change. Do not
+  // sample a transitional scroll range before its height has been applied.
+  await p.evaluate(async()=>{
+    await document.fonts.ready;
+    const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+    await frame(); await frame();
+    let last=document.documentElement.scrollHeight;
+    for(let i=0;i<12;i++){
+      await frame();
+      const next=document.documentElement.scrollHeight;
+      if(last===next)return;
+      last=next;
+    }
+    throw Error('阅读区域高度在视口变化后未稳定');
+  });
   const max=await p.evaluate(()=>Math.max(0,document.documentElement.scrollHeight-innerHeight));
   await p.evaluate(y=>scrollTo(0,y),Math.min(max,500));
   const y=await p.evaluate(()=>scrollY);
+  assert.ok(Math.abs(y-Math.min(max,500))<2,'实际滚动位置必须抵达指定位置');
   await poll(p,async target=>Math.abs((await DTH.db.get('settings','position'))?.y-target)<1,y);
   return y;
 }
@@ -202,6 +218,37 @@ async function main() {
         pass('interactive-'+ch.id+'-'+width,'检查教学导入、正文可见性、当前章节配置的图解、术语和思考控件。');
       }
       await layout(page,`chapter ${ch.id} ${width}`);
+      if(ch.sections.length){
+        // Compare the complete teaching blocks rather than trusting a mode label or a non-empty card.
+        const ordinary=await page.locator('section.lesson .lesson-body').evaluateAll(es=>es.map(el=>el.textContent));
+        assert.equal(ordinary.length,ch.sections.length);
+        await go(page,'recap/'+ch.id);
+        const observed=await page.evaluate(async()=>{
+          const ids=[];
+          for(let n=0;n<=DTH.course.chapters.reduce((count,c)=>count+c.sections.length,0);n++){
+            const list=[...document.querySelectorAll('.recap-item')];
+            for(const el of list){
+              const a=el.querySelector('a.recap-original');
+              if(!a||a.hash!=='#chapter/'+el.dataset.chapterId+'/'+el.dataset.sectionId)throw Error('复习条目未指向原文');
+              ids.push(el.dataset.sectionId);
+            }
+            const next=document.querySelector('[data-recap-page="1"]');
+            if(!next||next.disabled)break;
+            next.click();
+          }
+          return ids;
+        });
+        assert.deepEqual(observed,ch.sections.map(s=>s.id));
+        await layout(page,'recap '+ch.id);
+        for(const [i,s] of ch.sections.entries()){
+          await go(page,'focus/'+ch.id+'/'+s.id);
+          assert.equal(await page.locator('section.lesson').count(),1);
+          assert.equal(await page.locator('.lesson-body').textContent(),ordinary[i]);
+          assert.equal(await page.locator('.knowledge [data-star]').count(),1);
+          await layout(page,'focus '+s.id);
+        }
+        pass('study-modes-'+ch.id+'-'+width,'专注正文与完整正文一致，快速复习分页覆盖本章小节，原文入口对应。');
+      }
       if(width===1440)report.scope.chapters.push(ch.id);
     }
     for(const q of course.questions) {

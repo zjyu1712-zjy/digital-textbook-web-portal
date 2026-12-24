@@ -21,7 +21,8 @@ class ChapterCheckTests(unittest.TestCase):
             {'version':1,'fingerprint':chapter,'rendererFingerprint':'test-only'})
         self.report = {'status':'pass','opening':'file://','file':str(self.path.resolve()),
             'browser':'test-only-process-double','sha256':hashlib.sha256(self.path.read_bytes()).hexdigest(),
-            'checks':[{'name':'all-routes-layout','status':'pass'}],
+            'checks':[{'name':name,'status':'pass'} for name in
+                      ('all-routes-layout', 'study-modes-ch1-1440', 'study-modes-ch1-390')],
             'scope':{'chapters':['ch1'],'questions':['q1'],'exercisedQuestions':['q1']}}
 
     def tearDown(self):
@@ -38,6 +39,16 @@ class ChapterCheckTests(unittest.TestCase):
         self.assertEqual(rows[0]['kind'], 'offline')
         self.assertEqual(rows[0]['artifactSHA256'], self.report['sha256'])
         self.assertIn('q1', rows[0]['evidence'])
+
+    def test_plain_sections_require_full_focus_and_recap_checks_at_both_widths(self):
+        for width in (1440, 390):
+            name = f'study-modes-ch1-{width}'
+            with self.subTest(width=width):
+                self.assertIn(name, self.records()[0]['checks'])
+                report = copy.deepcopy(self.report)
+                next(c for c in report['checks'] if c['name'] == name)['status'] = 'fail'
+                with self.assertRaisesRegex(ValueError, '学习模式'):
+                    self.records(report)
 
     def test_question_only_check_does_not_certify_chapter_sections(self):
         self.report['scope']['chapters'] = []

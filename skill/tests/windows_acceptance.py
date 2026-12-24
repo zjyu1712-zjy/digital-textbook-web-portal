@@ -178,7 +178,7 @@ def run_acceptance(skill, previous, workspace, expected_system=None):
               skill/'tests/fixtures/preparation-inventory.json', prep_html)
         reading_report = evidence / 'reading/report.json'
         reading_args = [node, skill/'tests/reading-ui.cjs', demo_html, prep_html, reading_report.parent]
-        if report['previousSkillVersion'] in ('1.6.1','2.0.0','2.1.0'):
+        if report['previousSkillVersion'] in ('1.6.1','2.0.0','2.1.0','2.1.1'):
             old_prep = output / '上版备考.html'
             build('build-previous-prep',previous,previous/'tests/fixtures/preparation.json',
                   previous/'tests/fixtures/preparation-inventory.json',old_prep)
@@ -192,6 +192,20 @@ def run_acceptance(skill, previous, workspace, expected_system=None):
         experiments = evidence / 'experiments/report.json'
         command('experiments', [node, skill/'tests/experiments-ui.cjs', subject_html, experiments.parent])
         checked_report(experiments)
+
+        study_report = evidence / 'study/report.json'
+        study_args = [node, skill / 'tests/study-ui.cjs', demo_html, prep_html, subject_html, study_report.parent]
+        if report['previousSkillVersion'] == '2.1.1':
+            old_book = output / '上版教材.html'
+            build('build-previous-book', previous, previous / 'examples/demo-course.json',
+                  previous / 'examples/demo-inventory.json', old_book)
+            study_args.append(old_book)
+        command('study', study_args)
+        study = checked_report(study_report)
+        if report['previousSkillVersion'] == '2.1.1' and not any(
+                c.get('name') == '2.1.1-general-same-file-upgrade' and c.get('status') == 'pass'
+                for c in study['checks']):
+            raise RuntimeError('Missing direct 2.1.1 migration evidence.')
 
         partial_dir = inputs / 'partial-fixture'
         command('build-partial', [sys.executable, skill / 'tests/make_partial.py', partial_dir])
