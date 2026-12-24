@@ -50,13 +50,15 @@ def main():
                            ("name", "role", "primary", "usage")} |
                           {"data": base64.b64encode((inputs / item["path"]).read_bytes()).decode()}
                           for item in review["files"]]
-        config = replace(Config(), data_dir=destination / "jobs", min_free_bytes=0,
-                         api_key="synthetic-not-a-key", model="explicit-test-double",
-                         public_origin="http://127.0.0.1:8027", browser_timeout=240)
-        app = create_app(config, converter_factory=lambda cfg: Converter(cfg, TeachingModel))
-        with make_server("127.0.0.1", 8027, app, server_class=ThreadedServer,
+        # Bind first so concurrent source and archive tests never share an origin.
+        with make_server("127.0.0.1", 0, None, server_class=ThreadedServer,
                          handler_class=QuietHandler) as server:
             base = "http://127.0.0.1:" + str(server.server_port)
+            config = replace(Config(), data_dir=destination / "jobs", min_free_bytes=0,
+                             api_key="synthetic-not-a-key", model="explicit-test-double",
+                             public_origin=base, browser_timeout=240)
+            app = create_app(config, converter_factory=lambda cfg: Converter(cfg, TeachingModel))
+            server.set_app(app)
             thread = threading.Thread(target=server.serve_forever, daemon=True)
             thread.start()
             def request(path, payload=None, token=None):
