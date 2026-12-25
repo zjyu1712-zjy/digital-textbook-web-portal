@@ -22,6 +22,61 @@ def _matches_file(report, path):
             and report.get('browser'))
 
 
+def training_targets(course):
+    """Independent chapter/kind coverage expectation for the pinned sampler."""
+    activities = course.get("active", {})
+    groups = {}
+    sections = {}
+    def add(kind, cid, target):
+        groups.setdefault(kind, {}).setdefault(cid, set()).add(target)
+    for chapter in course["chapters"]:
+        for section in chapter["sections"]:
+            sid, cid = section["id"], chapter["id"]
+            sections[sid] = cid
+            config = activities.get("sections", {}).get(sid, {})
+            kind = "recall" if config.get("recall") else ("reflection" if section.get("teaching", {}).get("check") else "source")
+            add(kind, cid, (sid, None))
+            if config.get("predict"):
+                add("predict", cid, (sid, None))
+    for item in course.get("recallItems", []):
+        add("point", sections[item["sectionId"]], (item["sectionId"], item["id"]))
+    for question in course["questions"]:
+        qid = question["id"]
+        config = activities.get("questions", {}).get(qid, {})
+        for cid in question["chapterIds"]:
+            add("cause", cid, (qid, None))
+            if config.get("hints"):
+                add("hint", cid, (qid, None))
+            for step in config.get("steps", []):
+                add("steps", cid, (qid, step["id"]))
+            for v in config.get("variants", []):
+                add("linked" if v.get("questionId") else "variant", cid, (qid, v["id"]))
+    expected = {}
+    for kind, rows in groups.items():
+        ids = [ch["id"] for ch in course["chapters"] if ch["id"] in rows]
+        for cid in (ids[0], ids[len(ids)//2], ids[-1]):
+            expected[kind, cid] = rows[cid]
+    return expected
+
+
+def check_training(course, browser, html_path):
+    expected = training_targets(course)
+    if not expected:
+        return 0
+    report = browser.get("training")
+    if (not isinstance(report, dict) or report.get("status") != "pass" or report.get("offline") is not True
+            or report.get("errors") or report.get("remoteRequests") or not _matches_file(report, Path(html_path).resolve())):
+        raise ValueError("训练抽检未执行或报告与当前文件不符。")
+    for check in report.get("checks", []):
+        item = check.get("sample", {})
+        key = (item.get("kind"), item.get("ch"))
+        if check.get("status") != "pass" or (item.get("id"), item.get("item")) not in expected.pop(key, set()):
+            raise ValueError("训练抽检出现失败或目标不属于该章节。")
+    if expected:
+        raise ValueError("训练抽检缺少适用类型或章节。")
+    return len(report["checks"])
+
+
 def missing_teaching_checks(course, report, html_path=None):
     """Only the pinned browser run can confirm a configured interaction."""
     checks = report.get('checks', [])

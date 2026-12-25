@@ -146,6 +146,20 @@ window.DTHStudy=(()=>{
  function isReadingRoute(route){
   if(typeof route!=='string')return false;
   const [type,id,target,...extra]=route.split('/');
+  if(type==='recall'&&extra.length){
+   if(!id||!target)return false;
+   if(extra.at(-1)==='!new')extra.pop();
+   if(!extra.length)return id==='personal'?/^[a-f\d-]{36}$/.test(target):sections.get(target)?.c.id===id;
+   if(sections.get(target)?.c.id!==id)return false;
+   const items=course.recallItems||[],point=extra.shift();
+   let child=items.find(item=>item.sectionId===target&&item.id===point);
+   if(!child||extra.length&&(extra.shift()!=='!from'||!extra.length))return false;
+   for(const ancestor of extra){
+    child=items.find(item=>item.id===ancestor&&item.prerequisites?.includes(child.id));
+    if(!child)return false;
+   }
+   return true;
+  }
   if(extra.length||id===''||target==='')return false;
   if(type==='question')return !target&&course.questions.some(q=>q.id===id);
   if(type==='prep-unit')return !target&&!!course.preparation?.units.some(u=>u.id===id);

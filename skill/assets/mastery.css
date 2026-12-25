@@ -66,3 +66,11 @@
  .mastery-row li span{width:100%}
  .mastery-row li+li{border-top:1px solid var(--line)}
 }
+
+#mastery-causes:empty{display:none}
+#mastery-causes{font-size:14px;line-height:1.7;padding:10px 14px;background:var(--rail);border-radius:9px;margin:12px 0 0}
+.mastery-evidence{margin:10px 0;padding:10px 14px;background:var(--rail);border-radius:10px}
+.mastery-evidence div{display:grid;grid-template-columns:4.5em 1fr;gap:10px;padding:6px 0;font-size:15px}
+.mastery-evidence dt{color:var(--accent);font-weight:600}
+.mastery-evidence dd{margin:0;min-width:0}
+#main .mastery-row p.mastery-caption{font-size:14px;color:var(--muted);margin-bottom:14px}

@@ -100,7 +100,19 @@ class SubjectsModel(FixtureModel):
                     if 'pointId' in activity:
                         activity['pointId'] = data['unitId']+'_'+activity['pointId']
                 unit[group] = {target['id']:item}
-            return dict(sections=[section],questions=[question],learningMap=learning,coverage=coverage,active=unit,
+            prefix = data['unitId']+'_'
+            recalls = []
+            for raw in BOOK['recallItems']:
+                if raw['sectionId'] != ch['sections'][0]['id']:
+                    continue
+                row = copy.deepcopy(raw)
+                del row['review']
+                row.update(id=prefix+raw['id'],sectionId=section['id'],pointId=prefix+raw['pointId'],
+                           sourceRefs=section['sourceRefs'])
+                if 'prerequisites' in row:
+                    row['prerequisites'] = [prefix+key for key in raw['prerequisites']]
+                recalls.append(row)
+            return dict(sections=[section],questions=[question],learningMap=learning,coverage=coverage,active=unit,recallItems=recalls,
                         studyPoints={section['id']:points} if points else {},
                         issues=[],exams=[])
         if stage.startswith('review:'):
@@ -116,6 +128,11 @@ class SubjectsModel(FixtureModel):
                 for field in ['predict','recall','hints']:
                     assert activity.get(field)==expected.get(field)
                 checks[target] = '合成核查响应，仅测试传递。'+expected['review']['evidence']
+            for row in data['candidate']['recallItems']:
+                assert n == 0 and 'review' not in row
+                original = next(x for x in BOOK['recallItems'] if row['id']=='u0_'+x['id'])
+                assert row['reason']==original['reason']
+                checks['@'+row['id']] = '合成核查响应，仅测试传递。'+original['review']['evidence']
             return dict(activeReviews=checks,reviewedItemIds=[i['id'] for i in data['context']['inventory']],
                         evidence='模型替身仅核对随包测试稿 '+KINDS[n]+' 的组件与小问传递。', issues=[], **{'pass':True})
         result = super().ask(stage, instructions, data, images)
@@ -127,7 +144,7 @@ class SubjectsModel(FixtureModel):
 def run(dst):
     dst.mkdir(exist_ok=False, parents=True)
     lock=read(ROOT/'skill-lock.json')
-    assert lock['version']==BOOK['version']=='2.4.0'
+    assert lock['version']==BOOK['version']=='2.5.0'
     data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
             'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
             'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}
@@ -170,12 +187,19 @@ def run(dst):
             assert course['generator']['skillFingerprint']==lock['fingerprint']
             assert course['generator']['skillVersion']==lock['version']
             assert course['sources'][0]['sha256']==hashlib.sha256(RAW).hexdigest()
-            assert course['validation']['active']=={'predict':5,'recall':5,'steps':13,'hints':10,'aiVariants':6}
+            assert course['validation']['active']=={'predict':5,'recall':5,'steps':13,'hints':10,'aiVariants':6,'recallItems':2}
             assert len(course['active']['sections'])==len(course['active']['questions'])==5
             assert len(course['chapters'])==len(course['questions'])==5
             assert len(course['coverage'])==len(course['learningMap'])==len(course['sourceInventory']['items'])==10
             assert [s['teaching']['experiment']['kind'] for ch in course['chapters'] for s in ch['sections']]==KINDS
             points = course['chapters'][0]['sections'][0]['knowledgePoints']
+            first, second = course['recallItems']
+            assert second['prerequisites']==[first['id']]
+            for point,row in zip(points,course['recallItems']):
+                assert row['pointId']==point['id']
+                assert row['sectionId']==course['chapters'][0]['sections'][0]['id']
+                assert row['version']=='1:'+row['review']['fingerprint'][:32]
+            assert any(c['name']=='训练抽检' and c['status']=='pass' for c in job['checks'])
             assert len(points)==2 and [p['title'] for p in points]==[p['title'] for p in BOOK['studyPoints']['s-math']]
             assert all(p['questionIds']==[course['questions'][0]['id']] for p in points)
             assert len({p['id'] for p in points})==2

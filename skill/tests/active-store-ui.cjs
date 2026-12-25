@@ -1,5 +1,5 @@
 /* Offline v1 migration, immutable active history and backup checks.
- * node tests/active-store-ui.cjs demo-general.html old-2.3.0/demo-general.html out
+ * node tests/active-store-ui.cjs demo-general.html old-2.4.0/demo-general.html out
  */
 'use strict';
 const assert=require('node:assert/strict');
@@ -7,7 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const [book,old,out]=process.argv.slice(2).map(f=>path.resolve(f));
-if(!out)throw Error('Expected current general demo, 2.3.0 general demo, output directory.');
+if(!out)throw Error('Expected current general demo, 2.3.0 or 2.4.0 general demo, output directory.');
 fs.mkdirSync(out,{recursive:true});
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const report={status:'unverified',opening:'file://',offline:true,checks:[],errors:[],remoteRequests:[],
@@ -39,9 +39,7 @@ const dot='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCA
 const qKey={scope:'question',kind:'steps',id:'steps',target:'q-mean',version:'qv1'};
 const item={id:'add',input:'111',prompt:'求和',status:'draft',hints:0,revealed:false,rating:''};
 const snapshot={items:[item],index:0,itemId:'add'};
-async function migrate(){
- const legacy=await open(old);
- assert.equal(await legacy.evaluate(()=>DTH.course.version),'2.3.0');
+async function seedOld(legacy){
  const original=await legacy.evaluate(async dot=>{
   const db=DTH.db,notebook=await DTHNotebookStore.open(db,DTH.course);
   const anchor={scope:'section',id:'k1',quote:''};
@@ -56,9 +54,16 @@ async function migrate(){
   return note;
  },dot);
  const before=await backup(legacy);
+ return {original,before};
+}
+async function migrate(){
+ const legacy=await open(old);
+ const older=await legacy.evaluate(()=>DTH.course.version);assert.ok(['2.3.0','2.4.0'].includes(older));
+ const {original,before}=await seedOld(legacy);
  assert.equal(before.formatVersion,1);
  assert.equal(before.tables.attempts.length,1);
- assert.equal('trainingTracking' in before.tables.attempts[0],false);
+ if(older==='2.3.0')assert.equal('trainingTracking' in before.tables.attempts[0],false);
+ else assert.equal(before.tables.attempts[0].trainingTracking,1);
  const p=await open(book,legacy.context());
  assert.equal(await p.evaluate(()=>DTH.db.db.version),1);
  const fresh=await open();
@@ -70,10 +75,10 @@ async function migrate(){
   assert.deepEqual(await list(page),[]);
  }
  await legacy.close();await fresh.context().close();
- pass('2.3.0-v1-preserves-note-highlight-image-submission-and-draft-in-place-and-after-import');
- return {p,original,before};
+ pass(older+'-v1-preserves-note-highlight-image-submission-and-draft-in-place-and-after-import');
+ return {p,original,before,older};
 }
-async function training(p,original,before){
+async function seedTraining(p,original,before){
  const card={scope:'note',kind:'card',target:original.id,version:original.revision,id:'card'};
  const predict={...recall,kind:'predict',id:'predict'};
  const cause={...qKey,id:'cause',kind:'cause',attempt:'old-submitted'};
@@ -100,6 +105,10 @@ async function training(p,original,before){
  assert.equal(new Set(all.map(r=>r.key.kind)).size,7);
  for(const t of ['progress','notes','attempts','drafts','attachments'])
   assert.deepEqual((await backup(p)).tables[t],before.tables[t]);
+ return {all,e};
+}
+async function training(p,original,before){
+ const {all,e}=await seedTraining(p,original,before);
  pass('seven-kinds-eight-actions-versioned-without-changing-any-original-attempt-or-note');
  const context=p.context();await p.close();
  const reopened=await open(book,context);
@@ -310,8 +319,46 @@ async function manyDrafts(){
  pass('thousand-revision-backup-deduplicates-and-resumes-at-the-latest-saved-draft');
  await p.context().close();
 }
+// Exercise a real 2.4 writer, including the previous revision links and an image.
+// A separate profile keeps this history independent of the empty-store migration.
+async function testPreviousTraining(){
+ const p=await open(old);
+ const {original,before}=await seedOld(p);
+ const {all,e}=await seedTraining(p,original,before);
+ assert.ok(all.every(r=>r.edition==='2.4.0'));
+ const snapshot24=await backup(p);
+ const ctx=p.context();
+ await p.close();
+ const inplace=await open(book,ctx);
+ const imported=await open();
+ await restore(imported,snapshot24);
+ assert.equal((await restore(imported,snapshot24)).added,0);
+ for (const p of [inplace,imported]){
+  assert.equal(await p.evaluate(()=>DTH.course.version),'2.5.0');
+  assert.deepEqual(await list(p),all);
+  assert.deepEqual(await load(p,recall),e);
+  assert.deepEqual((await load(p,qKey)).data,snapshot);
+  const next=await save(p,recall,{...e.data,rating:'遗漏部分'},'rate',e);
+  assert.equal(next.edition,'2.5.0');assert.equal(next.previous,e.id);
+  assert.equal((await restore(p,snapshot24)).added,0);
+  assert.deepEqual(await load(p,recall),next);
+  const after=await backup(p);
+  for(const t of ['progress','notes','attempts','drafts','attachments','versions'])
+   assert.deepEqual(after.tables[t],before.tables[t]);
+  const fresh=await open();
+  await restore(fresh,after);
+  assert.equal((await restore(fresh,after)).added,0);
+  assert.deepEqual(await list(fresh),[...all,next]);
+  assert.deepEqual(await load(fresh,recall),next);
+  assert.equal((await backup(fresh)).tables.attachments[0].blob.data,dot);
+  await fresh.context().close();
+  pass('2.4.0-to-2.5.0-'+(p===inplace?'inplace':'import')+'-new-rate-preserves-parent-and-12-old-snapshots-and-image-without-rollback');
+  await p.context().close();
+ }
+}
 async function test(){
- const {p,original,before}=await migrate();
+ const {p,original,before,older}=await migrate();
+ if(older==='2.4.0')await testPreviousTraining();
  const {newest,e}=await training(p,original,before);
  await rejectMalformed(newest);await forks(newest,e);await aliases(newest);
  await concurrency();await quota();await manyDrafts();

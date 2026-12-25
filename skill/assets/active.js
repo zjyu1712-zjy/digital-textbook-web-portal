@@ -41,16 +41,18 @@ window.DTHActive=(()=>{
   const list=host.querySelector('.active-items'),button=host.querySelector('button');
   function render({r,k}){
    const data=r.data,key=r.key,id=k?.target,q=qs.get(id),section=ss.get(id),personal=key.scope==='note';
-   const outdated=!personal&&(!k||course.activeVersions?.[id]!==key.version);
+   const point=key.kind==='recall'&&key.id.startsWith('item:');
+   const match=point&&course.recallItems?.find(i=>i.sectionId===id&&'item:'+i.id===key.id);
+   const outdated=!personal&&(!k||(point?match?.version:course.activeVersions?.[id])!==key.version);
    const step=Array.isArray(data.items)?data.items.find(item=>item?.id===data.itemId):null;
    const label=plain(data.questionLabel)||(!outdated&&q?q.number+' · '+q.title:!outdated&&section?section.s.title:'');
    const prompt=plain(step?.prompt)||plain(data.prompt);
    const input=plain(step?.input)||plain(data.input)||plain(data.detail);
    const state=plain(step?.status||data.status),result={correct:'符合参考值 · 非官方参考判定',incorrect:'与参考值不同 · 非官方参考判定',self:'自评对照'};
    const details=[r.action==='submit'&&Object.hasOwn(result,state)&&result[state],input&&'我的回答　'+input,plain(data.choice)&&'预测　'+plain(data.choice),key.kind==='predict'&&plain(data.reason)&&'理由　'+plain(data.reason),
-    plain(step?.rating||data.rating),plain(data.cause),r.action==='hint'&&'已用提示 '+(plain(step?.hints)||plain(data.hints)||plain(data.hintCount)||1)].filter(Boolean);
+    plain(step?.rating||data.rating),plain(data.cause),plain(data.targetLabel),r.action==='hint'&&'已用提示 '+(plain(step?.hints)||plain(data.hints)||plain(data.hintCount)||1)].filter(Boolean);
    const jump=outdated?'旧版记录 · 未计入当前训练':personal?link('library','回到知识库'):
-    q?link('question/'+q.id,'回到题目'):section?link((key.kind==='predict'?'predict/':'recall/')+section.c.id+'/'+id,'返回训练'):'';
+    q?link('question/'+q.id,'回到题目'):section?link((key.kind==='predict'?'predict/':'recall/')+section.c.id+'/'+id+(match?'/'+match.id:''),'返回训练'):'';
    return '<article><small>'+esc(names[key.kind])+' · '+esc(actions[r.action])+'　'+esc(new Date(r.at).toLocaleString('zh-CN'))+'</small>'+
     '<strong>'+esc(label)+'</strong>'+(prompt?'<div>'+rich(prompt,esc,math)+'</div>':'')+
     details.map(text=>'<p>'+rich(text,esc,math)+'</p>').join('')+'<small>'+jump+'</small></article>';
@@ -69,7 +71,7 @@ window.DTHActive=(()=>{
   const a=course.validation?.active;
   if(!a||!Object.keys(a).length)return '';
   return '<details class="active-start"><summary>主动学习 · 训练范围与来源</summary><p>根据相应小节与原题制作的 AI 辅助训练，使用时无需联网。'+
-   '预测 '+(a.predict||0)+' 项，专项回忆 '+(a.recall||0)+' 项，原题提示 '+(a.hints||0)+' 条，分步练习共 '+(a.steps||0)+' 步，关联已有题 '+(a.linked||0)+' 次，AI 自编变式 '+(a.aiVariants||0)+' 道。未配置专项回忆的小节仍可按原文自评。训练不计入原题覆盖和正式提交。</p></details>';
+   '预测 '+(a.predict||0)+' 项，专项回忆 '+(a.recall||0)+' 项，知识点回忆 '+(a.recallItems||0)+' 项，原题提示 '+(a.hints||0)+' 条，分步练习共 '+(a.steps||0)+' 步，关联已有题 '+(a.linked||0)+' 次，AI 自编变式 '+(a.aiVariants||0)+' 道。未配置专项回忆的小节仍可按原文自评。训练不计入原题覆盖和正式提交。</p></details>';
  }
  function support(a,events){
   const usage=new Set();

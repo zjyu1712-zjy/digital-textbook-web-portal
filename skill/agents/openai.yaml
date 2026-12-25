@@ -1,4 +1,4 @@
 interface:
   display_name: "数字教材与备考"
-  short_description: "适配教材、比赛题库与学习记录的离线学习HTML，支持个人知识库、主动回忆、分步练习与学科图解"
+  short_description: "适配教材、比赛题库与学习记录的离线学习HTML，支持今日学习、间隔复习、主动回忆、混合练习与独立检测"
   default_prompt: "用 $digital-textbook-html，按我的基础与目标，将教材、备考资料或学习记录组织成正文完整、讲解清晰、能按学科动手验证关键结论并可选主动回忆与分步练习的离线 HTML，并检查内容与实际学习流程。"

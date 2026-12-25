@@ -1,8 +1,8 @@
 ---
 name: digital-textbook-html
-description: "Use when making or improving offline learning HTML from textbooks, course materials, competition or exam outlines, question banks, sample papers, or learning records. 适用于数字教材、主动回忆与分步训练、离线划线笔记、个人知识库与学习记录迁移、阅读偏好、专注学习、快速复习、学科交互演示、离线图解、分步推导、比赛备考、题库全覆盖与错题/不懂题专题复习；不用于普通单题问答或普通网页修改。"
+description: "Use when making or improving offline learning HTML from textbooks, course materials, competition or exam outlines, question banks, sample papers, or learning records. 适用于数字教材、今日学习与间隔复习、混合练习与独立检测、主动回忆与分步训练、离线划线笔记、个人知识库与学习记录迁移、阅读偏好、专注学习、快速复习、学科交互演示、离线图解、分步推导、比赛备考、题库全覆盖与错题/不懂题专题复习；不用于普通单题问答或普通网页修改。"
 metadata:
-  version: "2.4.0"
+  version: "2.5.0"
   runtime: "Python 3.9+; Node.js for formula checks; Node.js 20+, Playwright and Chromium for browser verification."
 ---
 
@@ -38,7 +38,13 @@ metadata:
 
 这些是学习任务，不替换 `organization.mode` 的教材/课件/提纲/组合资料主次。备考和专题通过可选 `preparation` 配置启用公共组件；没有配置时保持原教材界面。已确认的基础、设备、全覆盖要求、时间预算和资料用途直接沿用，不重复问。备考没有教材时，从实际提纲和题目重建必要知识主线，并标明自编讲解。
 
-## 2.2 阅读与学习方式
+## 2.5 个性化复习
+
+沿用完整教材和原题。只对有依据的要点增加[分知识点回忆和前置关系](references/recall-training.md)。将错因补练指向实际小问对应的知识点、步骤或改变条件的题目。缺少匹配时明说，不自动代入无关变式。保留用户自评和没有记录辅助情况的旧提交。
+
+按[今日学习与间隔复习](references/planning.md)核对本地日程、知识点版本和跨日记录。按[混合练习与独立检测](references/quiz.md)检验题干、共同材料、小问和答案隐藏。使用首页现有入口，新增设置与报告默认收起。没有时间预算或考试日期时照常制作。成书后额外运行 `node "$DTH_SKILL/tests/training-runtime.cjs" "$DTH_WORK/output/学习教材.html" "$DTH_WORK/checks/training"`，受改动的章 ID 可追加到命令尾部。记录实际抽测范围和结果，保留原有逐章、逐题及离线复测要求。
+
+## 阅读与学习方式
 
 [阅读偏好、个人首页与记录兼容](references/study.md)和[分学科快速复习](references/recap.md)适用于三种学习任务。在同一 HTML 里提供完整学习、单节专注和快速复习。三者共用原数据、来源、题目和记录。保留旧阅读位置、复习筛选、个人标记和原题往返路径。以 2.2.1 的[连续学习与兼容验收](references/study.md#221-连续学习与兼容验收)核对第二节、末节、窄屏转向和旧备份。保持章节和小节 ID 稳定，给有依据的定义、条件、方法、关联、易错点标注完整段落的 tone。每条复习要点都能返回对应正文，条件、例外或来源不清时展示原段供核对。备考、复盘仍覆盖约定的全部原题。复习视图不能用来抵扣正文覆盖。
 

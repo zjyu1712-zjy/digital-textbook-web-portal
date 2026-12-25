@@ -86,7 +86,14 @@ def browser_double(html, report, timeout):
                       'browser-process-reopen', 'actual-backup-download', 'backup-import-dedupe-conflict'))
         if course['questions']:
             names.append('three-immutable-attempts')
-    return {'status':'pass', 'browser':'test-double', 'opening':'file://', 'file':str(html.resolve()),
+    from portal.chapter_checks import training_targets
+    probes = []
+    for (kind,cid), options in training_targets(course).items():
+        target, item = next(iter(options))
+        probes.append(dict(status='pass', sample=dict(kind=kind,ch=cid,id=target,item=item)))
+    training = dict(status='pass',offline=True,file=str(html.resolve()),browser='test-double',
+                    sha256=hashlib.sha256(html.read_bytes()).hexdigest(),opening='file://',checks=probes)
+    return {'status':'pass', 'training':training, 'browser':'test-double', 'opening':'file://', 'file':str(html.resolve()),
             'sha256':hashlib.sha256(html.read_bytes()).hexdigest(), 'scope':{'chapters':ids},
             'checks':[{'name':name,'status':'pass'} for name in names],
             'screenshots':[str(shot)], 'detail':'TEST DOUBLE'}

@@ -43,7 +43,7 @@ window.DTHActiveStore=(()=>{
   function fields(r){
    check(obj(r),'步骤内容有误。');
    for(const n of ['input','prompt','reason','solution','choice','round','rating','id','attempt','questionLabel',
-                   'pointId','helpAttempt','hint','cause','detail','itemId','change','method','kind','status']){
+                   'pointId','targetLabel','targetKey','partId','sectionId','helpAttempt','hint','cause','detail','itemId','change','method','kind','status']){
     if(Object.hasOwn(r,n))check(typeof r[n]==='string','请核对 '+n+'。');
    }
    for(const n of ['hints','hintCount','gapStart','gapEnd','index']){

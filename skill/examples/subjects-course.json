@@ -3,7 +3,7 @@
   "id": "dth-subjects-guide",
   "title": "五门课，五个小实验",
   "edition": "AI 自编教学示例",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "scope": {
     "description": "动手改变一个条件，观察结果，再用一道新题检验理解。五个独立片段与五道练习均为 AI 自编。",
     "completeness": "excerpt",
@@ -1921,6 +1921,55 @@
       }
     }
   },
+  "recallItems": [
+    {
+      "id": "vector-normal",
+      "sectionId": "s-math",
+      "pointId": "math-vector",
+      "version": "1",
+      "prompt": "取非零第一列 $(a,c)$ 为底边。把它逆时针旋转直角后得到哪个向量？如何核对它的方向和长度？",
+      "reason": "旋转得到 $(-c,a)$。与原向量的点积 $-ac+ca=0$，长度仍为 $\\sqrt{a^2+c^2}$。把 $(1,0)$ 代入，会得到向上的 $(0,1)$，可核对旋转方向。",
+      "hints": [
+        "先想想水平向右的单位向量旋转后指向哪里。"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "src",
+          "locator": "第 1 节 · 讲解"
+        }
+      ],
+      "review": {
+        "reviewer": "AI 对照自编资料核查",
+        "evidence": "据第 1 节法向量推导，核对垂直、等长与逆时针方向。",
+        "fingerprint": "361c5dc9351eac27e8a85e1b8f02f8d1fcad83a0e6411c6f789a13544a6e236d"
+      }
+    },
+    {
+      "id": "vector-area",
+      "sectionId": "s-math",
+      "pointId": "math-area",
+      "version": "1",
+      "prompt": "两列为 $(a,c)$ 和 $(b,d)$，第一列非零。怎样用旋转后的向量算有向面积？第一列为零时又怎样处理？",
+      "reason": "第一列逆时针旋转直角得到 $(-c,a)$。与第二列点乘得 $ad-bc$，即底长乘有向高。几何面积取绝对值。若第一列为零，不能再用它指定底边方向，图形退化，行列式与面积都为零。",
+      "hints": [
+        "先判断能否指定底边方向，再检查投影的符号。"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "src",
+          "locator": "第 1 节 · 讲解"
+        }
+      ],
+      "prerequisites": [
+        "vector-normal"
+      ],
+      "review": {
+        "reviewer": "AI 对照自编资料核查",
+        "evidence": "对读第 1 节行列式与面积，核对点积顺序、取绝对值及首列为零的分支。",
+        "fingerprint": "f46bd6ec5ff22b24d4796ee7dcbed4a9e7081b6b88b037377bc871cf391302c4"
+      }
+    }
+  ],
   "chapterChecks": [
     {
       "chapterId": "math",
@@ -1928,8 +1977,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T20:35:05+08:00",
+      "evidence": "2.5.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-25T11:07:01+08:00",
       "targetIds": [
         "s-math",
         "q-math"
@@ -1940,11 +1989,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
+      "artifactSHA256": "5ae9c63c6a8647b7b518bd9ce4915cd80315264aa59fa33df5a317da345615fc",
       "binding": {
         "version": 1,
-        "fingerprint": "8f549c3a611f17a6d78626e40a6d43eda9ae3cc1cbb4b09c05455aea732ed3a5",
-        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
+        "fingerprint": "3131f4d570e1e820199857c9f265466559a9a91836eb9e6e971a479a89ff987c",
+        "rendererFingerprint": "184454f980220d3c2809a63e06cc1b2f07533c55f2612c76605b2aaa26ee0bbc"
       }
     },
     {
@@ -1953,8 +2002,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-24T20:35:05+08:00",
+      "evidence": "2.5.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-25T11:07:01+08:00",
       "targetIds": [
         "s-math",
         "q-math"
@@ -1964,11 +2013,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
+      "artifactSHA256": "5ae9c63c6a8647b7b518bd9ce4915cd80315264aa59fa33df5a317da345615fc",
       "binding": {
         "version": 1,
-        "fingerprint": "8f549c3a611f17a6d78626e40a6d43eda9ae3cc1cbb4b09c05455aea732ed3a5",
-        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
+        "fingerprint": "3131f4d570e1e820199857c9f265466559a9a91836eb9e6e971a479a89ff987c",
+        "rendererFingerprint": "184454f980220d3c2809a63e06cc1b2f07533c55f2612c76605b2aaa26ee0bbc"
       }
     },
     {
@@ -1977,8 +2026,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T20:35:05+08:00",
+      "evidence": "2.5.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-25T11:07:01+08:00",
       "targetIds": [
         "s-accounting",
         "q-accounting"
@@ -1989,11 +2038,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
+      "artifactSHA256": "5ae9c63c6a8647b7b518bd9ce4915cd80315264aa59fa33df5a317da345615fc",
       "binding": {
         "version": 1,
-        "fingerprint": "5f1a2b47c4d9f5d9aa34f89c0ba38c5d54550ee3858482881bc39ffd65018e92",
-        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
+        "fingerprint": "e863bac89cd26a32a594d87cb93c6ff896cc5557bbbd941ffd653bc11bc8b885",
+        "rendererFingerprint": "184454f980220d3c2809a63e06cc1b2f07533c55f2612c76605b2aaa26ee0bbc"
       }
     },
     {
@@ -2002,8 +2051,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-24T20:35:05+08:00",
+      "evidence": "2.5.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-25T11:07:01+08:00",
       "targetIds": [
         "s-accounting",
         "q-accounting"
@@ -2013,11 +2062,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
+      "artifactSHA256": "5ae9c63c6a8647b7b518bd9ce4915cd80315264aa59fa33df5a317da345615fc",
       "binding": {
         "version": 1,
-        "fingerprint": "5f1a2b47c4d9f5d9aa34f89c0ba38c5d54550ee3858482881bc39ffd65018e92",
-        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
+        "fingerprint": "e863bac89cd26a32a594d87cb93c6ff896cc5557bbbd941ffd653bc11bc8b885",
+        "rendererFingerprint": "184454f980220d3c2809a63e06cc1b2f07533c55f2612c76605b2aaa26ee0bbc"
       }
     },
     {
@@ -2026,8 +2075,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T20:35:05+08:00",
+      "evidence": "2.5.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-25T11:07:01+08:00",
       "targetIds": [
         "s-theory",
         "q-theory"
@@ -2038,11 +2087,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
+      "artifactSHA256": "5ae9c63c6a8647b7b518bd9ce4915cd80315264aa59fa33df5a317da345615fc",
       "binding": {
         "version": 1,
-        "fingerprint": "7565b5bf1f8f3aa75aa2dfe973185462d815c5d9804bfa3b27ce924f3aaa0638",
-        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
+        "fingerprint": "5d75f3cb668798312bb9551f27fdca3eff8ab8c3f4daad8569d51fc36af283d1",
+        "rendererFingerprint": "184454f980220d3c2809a63e06cc1b2f07533c55f2612c76605b2aaa26ee0bbc"
       }
     },
     {
@@ -2051,8 +2100,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-24T20:35:05+08:00",
+      "evidence": "2.5.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-25T11:07:01+08:00",
       "targetIds": [
         "s-theory",
         "q-theory"
@@ -2062,11 +2111,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
+      "artifactSHA256": "5ae9c63c6a8647b7b518bd9ce4915cd80315264aa59fa33df5a317da345615fc",
       "binding": {
         "version": 1,
-        "fingerprint": "7565b5bf1f8f3aa75aa2dfe973185462d815c5d9804bfa3b27ce924f3aaa0638",
-        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
+        "fingerprint": "5d75f3cb668798312bb9551f27fdca3eff8ab8c3f4daad8569d51fc36af283d1",
+        "rendererFingerprint": "184454f980220d3c2809a63e06cc1b2f07533c55f2612c76605b2aaa26ee0bbc"
       }
     },
     {
@@ -2075,8 +2124,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T20:35:05+08:00",
+      "evidence": "2.5.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-25T11:07:01+08:00",
       "targetIds": [
         "s-models",
         "q-models"
@@ -2087,11 +2136,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
+      "artifactSHA256": "5ae9c63c6a8647b7b518bd9ce4915cd80315264aa59fa33df5a317da345615fc",
       "binding": {
         "version": 1,
-        "fingerprint": "8f17900cf0d7e2bd092ce4c95418766573ccd2e46dd75949a14a884e77f8fa71",
-        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
+        "fingerprint": "8a90ae25a7d814ed46e6a243447139c6b0a7fc671b43cd0c97c3754a5e798c10",
+        "rendererFingerprint": "184454f980220d3c2809a63e06cc1b2f07533c55f2612c76605b2aaa26ee0bbc"
       }
     },
     {
@@ -2100,8 +2149,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-24T20:35:05+08:00",
+      "evidence": "2.5.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-25T11:07:01+08:00",
       "targetIds": [
         "s-models",
         "q-models"
@@ -2111,11 +2160,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
+      "artifactSHA256": "5ae9c63c6a8647b7b518bd9ce4915cd80315264aa59fa33df5a317da345615fc",
       "binding": {
         "version": 1,
-        "fingerprint": "8f17900cf0d7e2bd092ce4c95418766573ccd2e46dd75949a14a884e77f8fa71",
-        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
+        "fingerprint": "8a90ae25a7d814ed46e6a243447139c6b0a7fc671b43cd0c97c3754a5e798c10",
+        "rendererFingerprint": "184454f980220d3c2809a63e06cc1b2f07533c55f2612c76605b2aaa26ee0bbc"
       }
     },
     {
@@ -2124,8 +2173,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T20:35:05+08:00",
+      "evidence": "2.5.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-25T11:07:01+08:00",
       "targetIds": [
         "s-statistics",
         "q-statistics"
@@ -2136,11 +2185,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
+      "artifactSHA256": "5ae9c63c6a8647b7b518bd9ce4915cd80315264aa59fa33df5a317da345615fc",
       "binding": {
         "version": 1,
-        "fingerprint": "c58c4e5cd331d13a31e516422fa2c8831a7be2fb8ccdd778cc5d2d905569811b",
-        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
+        "fingerprint": "882456d776969c2aac1ed1c4cc6606169049f98e6625177c1b7058e0a5ee967e",
+        "rendererFingerprint": "184454f980220d3c2809a63e06cc1b2f07533c55f2612c76605b2aaa26ee0bbc"
       }
     },
     {
@@ -2149,8 +2198,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-24T20:35:05+08:00",
+      "evidence": "2.5.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-25T11:07:01+08:00",
       "targetIds": [
         "s-statistics",
         "q-statistics"
@@ -2160,11 +2209,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "0e455d5358616e1c63898a984f57ae51e71c444e4add05a5e4f2b77176a29f2a",
+      "artifactSHA256": "5ae9c63c6a8647b7b518bd9ce4915cd80315264aa59fa33df5a317da345615fc",
       "binding": {
         "version": 1,
-        "fingerprint": "c58c4e5cd331d13a31e516422fa2c8831a7be2fb8ccdd778cc5d2d905569811b",
-        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
+        "fingerprint": "882456d776969c2aac1ed1c4cc6606169049f98e6625177c1b7058e0a5ee967e",
+        "rendererFingerprint": "184454f980220d3c2809a63e06cc1b2f07533c55f2612c76605b2aaa26ee0bbc"
       }
     }
   ]

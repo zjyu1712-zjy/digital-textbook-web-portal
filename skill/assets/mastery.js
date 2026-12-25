@@ -50,7 +50,7 @@ window.DTHMastery=(()=>{
  }
  // Training snapshots are never counted as submitted questions or manual mastery.
  function training(course,events,store){
-  const help=new Map(),seen=new Set(),rows=new Map();
+  const help=new Map(),seen=new Set(),rows=new Map(),causes=new Map();
   const sorted=events.filter(e=>e.type==='active-v1'&&e.courseId===course.id&&e.key?.scope==='question'&&e.data)
     .sort((a,b)=>a.at.localeCompare(b.at)||a.id.localeCompare(b.id));
   for(const e of sorted){
@@ -62,7 +62,13 @@ window.DTHMastery=(()=>{
     if(!help.has(token))help.set(token,new Set());
     help.get(token).add(k.kind==='hint'?'提示':'分步辅助');
    }
-   if(course.activeVersions?.[id]!==k.version||!['steps','variant'].includes(k.kind))continue;
+   if(course.activeVersions?.[id]!==k.version)continue;
+   if(k.kind==='cause'&&e.action==='mark'&&aid&&DTHPractice.validCause(d.cause)){
+    if(!causes.has(id))causes.set(id,new Map());
+    const point=d.partId?course.active?.questions?.[id]?.parts?.[d.partId]:d.pointId;
+    causes.get(id).set(aid,{id:e.id,at:e.at,cause:d.cause,point,section:d.sectionId});
+   }
+   if(!['steps','variant'].includes(k.kind))continue;
    const steps=k.kind==='steps',cfg=course.active?.questions?.[id],units=steps?cfg?.steps:cfg?.variants;
    const item=steps?(Array.isArray(d.items)&&d.items.find(v=>v?.id===d.itemId)):d;
    const pos=units?.findIndex(s=>s.id===item?.id&&!s.questionId);
@@ -81,11 +87,11 @@ window.DTHMastery=(()=>{
    if(!answer)continue;
    const status=Number.isFinite(spec.expected)?DTHGrading.parseNumeric(answer.replace(/−/g,'-')):'self';
    const result=status==='self'?'self':!status.ok?'uncertain':status.value===spec.expected?'correct':'incorrect';
-   out.set(token,{status:item.status===result?result:'uncertain',point:spec.pointId,input:answer,
+   out.set(token,{status:item.status===result?result:'uncertain',point:spec.pointId,variant:!steps,input:answer,
     name:(steps?'步骤':'变式')+' '+(pos+1),assistance:[seen.has(token)?'曾看参考':'',item.hints?'用过提示':''].filter(Boolean).join('、')||'首次未用提示'});
    seen.add(token);
   }
-  return {rows,help};
+  return {rows,help,causes};
  }
  function partResults(q,a,status,cfg){
   if(!a||!cfg?.parts||!['correct','incorrect'].includes(status))return [];
@@ -94,20 +100,83 @@ window.DTHMastery=(()=>{
    return {name:p.label||p.id,point:cfg.parts[p.id],status:DTHGrading.grade({...q,parts:[p],grading:{...q.grading,rules}},a.userAnswer).status};
   });
  }
+ function localDay(time){
+  const date=new Date(time);
+  return [date.getFullYear(),date.getMonth()+1,date.getDate()].join('-');
+ }
+ // Use the last valid submission on a local calendar day. Same-day repetitions
+ // do not lengthen the run. Unknown help history cannot count as independent.
+ function trajectory(samples,id){
+  let day='',streak=0,latest='unknown';
+  for(let i=0;i<samples.length;i++){
+   const sample=samples[i],parts=id?sample.parts.filter(p=>p.point===id):[];
+   const correct=parts.length?parts.every(p=>p.status==='correct'):sample.status==='correct';
+   latest=sample.support;
+   const date=localDay(sample.time),next=samples[i+1];
+   const tied=next?.time===sample.time||samples[i-1]?.time===sample.time;
+   if(tied)latest='unknown';
+   if(next&&localDay(next.time)===date)continue;
+   if(tied||!correct||latest!=='independent')streak=0;
+   else if(day!==date)streak++;
+   day=date;
+  }
+  return {mode:latest,retainedDays:streak};
+ }
  function forPoint(detail,id){
   const parts=detail.parts.filter(p=>p.point===id),practice=detail.practice.filter(p=>p.point===id);
   const status=parts.length?parts.some(p=>p.status==='incorrect')?'incorrect':parts.every(p=>p.status==='correct')?'correct':'uncertain':detail.status;
-  return {...detail,parts,practice,status};
+  return {...detail,parts,practice,status,causes:detail.causes.filter(c=>c.point===id),...trajectory(detail.samples,id)};
+ }
+ function recallEvidence(course,events,store){
+  const byTarget=new Map(),units=new Map(),last=new Map();
+  for(const unit of course.recallItems||[])units.set('item:'+unit.id,unit);
+  for(const e of events){
+   if(e.type!=='active-v1'||e.courseId!==course.id||e.key?.kind!=='recall'||e.action!=='rate')continue;
+   const k=store?.currentKey(e.key),d=e.data;
+   if(!k||!d?.round||!d.ready||d.skipped||!['完整想起','遗漏部分','提示后想起','没想起来'].includes(d.rating))continue;
+   const unit=units.get(k.id);
+   if(unit?unit.sectionId!==k.target||unit.version!==k.version:
+      k.id!=='recall'||course.activeVersions?.[k.target]!==k.version)continue;
+   const token=JSON.stringify([k.target,k.id,d.round]);
+   if(!last.has(token)||last.get(token).at<e.at)last.set(token,{at:e.at,section:k.target,point:unit?.pointId,
+    rating:d.rating,hinted:d.hintCount>0});
+  }
+  for(const r of last.values())for(const id of [r.section,r.point].filter(Boolean)){
+   const entry=byTarget.get(id)||{count:0,hinted:0};
+   entry.count++;if(r.hinted)entry.hinted++;
+   if(!entry.latest||entry.latest.at<r.at)entry.latest=r;
+   byTarget.set(id,entry);
+  }
+  return byTarget;
+ }
+ function causeCounts(entries,limit=10){
+  const ordered=[...new Map(entries.map(c=>[c.id,c])).values()].sort((a,b)=>b.at.localeCompare(a.at)||a.id.localeCompare(b.id));
+  const totals=new Map();
+  for(const {cause} of ordered.slice(0,limit))totals.set(cause,(totals.get(cause)||0)+1);
+  return [...totals].sort((a,b)=>b[1]-a[1]);
+ }
+ function dimensions(items,recall,id){
+  const graded=items.filter(d=>['correct','incorrect'].includes(d.status));
+  const variants=items.flatMap(d=>d.practice.filter(r=>r.variant));
+  return {
+   recallCount:recall?.count||0,lastRecall:recall?.latest.rating||'',hintedRecall:recall?.hinted||0,
+   independent:graded.filter(d=>d.mode==='independent'&&d.status==='correct').length,
+   assisted:graded.filter(d=>d.mode==='assisted').length,unknown:graded.filter(d=>d.mode==='unknown').length,
+   retained:graded.filter(d=>d.retainedDays>=2).length,
+   tested:variants.length,transfer:variants.filter(v=>v.status==='correct').length,
+   variantSelf:variants.filter(v=>v.status==='self').length,
+   causes:causeCounts(items.flatMap(d=>d.causes.filter(c=>!c.section||c.section===id||c.point===id)))
+  };
  }
  function attemptsByQuestion(course,attempts,events,store){
-  const {rows,help}=training(course,events,store);
+  const {rows,help,causes}=training(course,events,store);
   const selfMarks=new Map();
   for(const e of events){
    if(e.type!=='self-assessment'||(e.courseId&&e.courseId!==course.id))continue;
    const prev=selfMarks.get(e.attemptId);
    if(!prev||e.at>prev.at||e.at===prev.at&&e.id>prev.id)selfMarks.set(e.attemptId,e);
   }
-  const map=new Map(course.questions.map(q=>[q.id,{q,attempts:0,history:0}]));
+  const map=new Map(course.questions.map(q=>[q.id,{q,attempts:0,history:0,samples:[]}]));
   const aliases=course.migrations?.questionAliases||{},stable=DTHMistakes.stable;
   // Only the latest submitted snapshot of each question can enter the recent window.
   // Compare full snapshots, including links and rules, even if a version bump was missed.
@@ -120,16 +189,20 @@ window.DTHMastery=(()=>{
     !Number.isFinite(time)||stable(a.questionSnapshot)!==(item.snapshot??=stable(q))||
     stable(a.referenceAnswer)!==(item.reference??=stable(q.answer))){item.history++;continue}
    item.attempts++;
+   const result=check(q,a),helped=a.viewedAnswerBeforeSubmission===true||help.has(JSON.stringify([q.id,a.id]));
+   const support=helped?'assisted':a.trainingTracking===1&&a.viewedAnswerBeforeSubmission===false?'independent':'unknown';
+   item.samples.push({time,status:result,support,parts:partResults(q,a,result,course.active?.questions?.[q.id])});
    if(!item.latest||time>item.time||time===item.time&&a.id>item.latest.id){
     item.latest=a;item.time=time;
    }
   }
-  for(const [id,{q,attempts,history,latest:a,time}] of map){
+  for(const [id,{q,attempts,history,latest:a,time,samples}] of map){
+   samples.sort((a,b)=>a.time-b.time);
    const rating=a&&selfMarks.get(a.id)?.value,status=check(q,a);
    const assistance=[...(help.get(JSON.stringify([id,a?.id]))||[])];
    if(a?.viewedAnswerBeforeSubmission)assistance.push('提交前已看解析');
-   const support=!a?'':assistance.length?assistance.join('、'):a.trainingTracking===1?'本次未用提示或解析':'旧记录未跟踪提示';
-   map.set(id,{id,number:q.number,title:q.title,attempts,history,status,support,parts:partResults(q,a,status,course.active?.questions?.[id]),practice:[...(rows.get(id)?.values()||[])],time:time??null,
+   const support=!a?'':assistance.length?assistance.join('、'):a.trainingTracking===1&&a.viewedAnswerBeforeSubmission===false?'本次未用提示或解析':'旧记录未跟踪提示';
+   map.set(id,{id,samples,...trajectory(samples),causes:[...(causes.get(id)?.values()||[])],number:q.number,title:q.title,attempts,history,status,support,parts:partResults(q,a,status,course.active?.questions?.[id]),practice:[...(rows.get(id)?.values()||[])],time:time??null,
     rating:['掌握','部分掌握','需重学'].includes(rating)?rating:'',
     viewed:a?.viewedAnswerBeforeSubmission===true,ai:q.answer?.provenance==='ai'});
   }
@@ -144,12 +217,12 @@ window.DTHMastery=(()=>{
    history:items.reduce((n,d)=>n+d.history,0),graded:recent.length,errors,correct:recent.length-errors,
    viewed:recent.filter(d=>d.viewed).length,ai:recent.filter(d=>d.ai).length,
    self:count('self'),rated:details.filter(d=>d.status==='self'&&d.rating).length,uncertain:count('uncertain'),unanswered:count('unanswered'),
-   details:details.map(d=>({...d,recent:recent.includes(d)}))};
+   details:details.map(({samples,...d},i)=>({...d,recent:recent.includes(details[i])}))};
  }
  async function read({course,D}){
   const [records,attempts,events]=D.db?await Promise.all(['progress','attempts','events'].map(table=>D.db.list(table))):[[],[],[]];
   const marks=states(course,records),byQuestion=attemptsByQuestion(course,attempts,events,D.activeStore);
-  const bySection=new Map(),rows=[];
+  const bySection=new Map(),rows=[],recalls=recallEvidence(course,events,D.activeStore);
   for(const q of course.questions)for(const sid of new Set(q.knowledgeIds||[])){
    if(!bySection.has(sid))bySection.set(sid,[]);
    bySection.get(sid).push(byQuestion.get(q.id));
@@ -159,7 +232,7 @@ window.DTHMastery=(()=>{
    function append({id,title},items){
     const mark=marks.get(id)||empty();
     rows.push({id,sectionId:s.id,chapterId:c.id,title,sectionTitle:s.title,chapterTitle:c.title,
-     ...mark,weak:weak(mark.state),...summarize(items)});
+     ...mark,weak:weak(mark.state),dimensions:dimensions(items,recalls.get(id),id),...summarize(items)});
     marks.delete(id);
    }
    append(s,related);
@@ -168,7 +241,7 @@ window.DTHMastery=(()=>{
     append(point,related.filter(d=>ids.has(d.id)).map(d=>forPoint(d,point.id)));
    }
   }
-  return {rows,unmapped:marks};
+  return {rows,unmapped:marks,byQuestion};
  }
  const rows=async ctx=>(await read(ctx)).rows;
  function evidence(row){
@@ -183,6 +256,22 @@ window.DTHMastery=(()=>{
   if(row.unanswered)parts.push(row.unanswered+' 道未提交。');
   if(row.history)parts.push(row.history+' 次历史提交与当前题目或答案不符，另存于学习历史。');
   return parts.join('');
+ }
+ function causeLine(causes){
+  return causes.map(([name,n])=>name+' '+n+' 次').join(' · ');
+ }
+ function panelSummary(row,esc){
+  const d=row.dimensions;
+  const lines=[
+   ['理解',labels[row.state]+'（我的自评）'],
+   ['回忆',d.recallCount?'已自评 '+d.recallCount+' 轮，最近一次「'+d.lastRecall+'」'+(d.hintedRecall?'，其中 '+d.hintedRecall+' 轮用过提示':''):'尚未自评回忆'],
+   ['独立作答',d.independent+' 道独立答对，'+d.assisted+' 道使用辅助'+(d.unknown?'，'+d.unknown+' 道记录不全':'')],
+   ['变式应用',d.tested?'练过 '+d.tested+' 道，符合参考值 '+d.transfer+' 道'+(d.variantSelf?'，另有 '+d.variantSelf+' 道自评题':'')+'（辅助训练）':'暂无变式作答记录'],
+   ['跨日保持',d.retained?d.retained+' 道在不同日期独立答对':'还没有跨日连续独立答对的记录']
+  ];
+  if(d.causes.length)lines.push(['近期错因',causeLine(d.causes)]);
+  return '<dl class="mastery-evidence">'+lines.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>'+
+   '<p class="mastery-caption">独立作答只看每道可判题本版最后一次提交，有完整记录且未用提示、分步辅助或解析。跨日按本机日期、每题每天最后一次提交核对。AI 答案仅供非官方参考。</p>';
  }
  function card(row,{D,esc,link,canWrite}){
   const sid=row.sectionId,isPoint=sid!==row.id;
@@ -212,14 +301,15 @@ window.DTHMastery=(()=>{
    (hint?'<p class="mastery-cue">'+hint+'</p>':'')+'</div></div>'+
    '<div class="mastery-links">'+link('chapter/'+row.chapterId+'/'+sid,'复习知识点')+
    (review?link('history/'+review.id,'查看错题'):'')+(next?link('question/'+next.id,'继续练习'):'')+'</div>'+
-   (links.length&&D.db?'<details><summary>逐题查看（'+links.length+'）</summary><ul>'+links.join('')+'</ul></details>':'')+'</article>';
+   (D.db?'<details><summary>学习证据'+(links.length?' · 逐题查看（'+links.length+'）':'')+'</summary>'+panelSummary(row,esc)+
+    (links.length?'<ul>'+links.join('')+'</ul>':'')+'</details>':'')+'</article>';
  }
  async function mount(host,ctx){
   const {course,D,esc,link,canWrite,notice}=ctx;
   const panel=document.createElement('section');
   panel.id='mastery-panel';panel.setAttribute('aria-label','知识点掌握度');
   host.replaceChildren(panel);
-  const {rows,unmapped}=await read(ctx);
+  const {rows,unmapped,byQuestion}=await read(ctx);
   if(!host.contains(panel))return;
   let filter=Object.hasOwn(filters,ctx.masteryFilter)?ctx.masteryFilter:'all',page=0;
   const matches=(r,key)=>key==='all'||key==='weak'&&r.weak||key==='errors'&&r.errors>0||
@@ -228,7 +318,7 @@ window.DTHMastery=(()=>{
    course.chapters.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>').join('')+'</select></label>'+
    '<div id="mastery-filters" role="group" aria-label="按掌握情况筛选"></div></div>'+
    '<div class="mastery-intro">自评由你决定。每道题只看当前版本的最后一次提交，取最近 '+recentLimit+' 道可判题。小节和细分知识点分别标记，已标注的小问按对应知识点核对。辅助练习单列，未使用提示仅指本次提交。</div>'+
-   '<div id="mastery-status" role="status"></div><div id="mastery-list"></div><div id="mastery-pagination"></div>'+
+   '<p id="mastery-causes"></p><div id="mastery-status" role="status"></div><div id="mastery-list"></div><div id="mastery-pagination"></div>'+
    (unmapped.size?'<details id="mastery-legacy"><summary>旧版标记待核对（'+unmapped.size+'）</summary>'+
     '<p>旧版编号在本版没有对应内容，保留原记录，暂不计入自评。</p><ul>'+
     [...unmapped].map(([id,v])=>'<li>'+esc(id)+' · '+labels[v.state]+(v.starred?' · 已收藏':'')+'</li>').join('')+'</ul></details>':'')+
@@ -237,6 +327,10 @@ window.DTHMastery=(()=>{
   if(ctx.masteryChapter&&course.chapters.some(c=>c.id===ctx.masteryChapter))chapter.value=ctx.masteryChapter;
   const draw=()=>{
    const current=rows.filter(r=>!chapter.value||r.chapterId===chapter.value);
+   const ids=new Set(current.flatMap(r=>r.questionIds));
+   const sectionIds=new Set(current.map(r=>r.sectionId));
+   const causes=causeCounts([...ids].flatMap(id=>byQuestion.get(id).causes.filter(c=>!c.section||sectionIds.has(c.section))));
+   el('causes').textContent=causes.length?'最近 '+causes.reduce((n,p)=>n+p[1],0)+' 次标记的错因（同次作答取最后确认）　'+causeLine(causes):'';
    el('filters').innerHTML=Object.entries(filters).map(([key,label])=>
     '<button type="button" data-mastery-filter="'+key+'" aria-pressed="'+(filter===key)+'"'+
      (!D.db&&key!=='all'?' disabled':'')+'>'+label+(D.db?' '+current.filter(r=>matches(r,key)).length:'')+'</button>').join('');

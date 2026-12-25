@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "digital-textbook-public-demo",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "title": "记录与测量 · 交互教材示例",
   "edition": "项目自编演示节选",
   "scope": {
@@ -1811,6 +1811,110 @@
       }
     }
   },
+  "recallItems": [
+    {
+      "id": "label-check",
+      "sectionId": "k1",
+      "pointId": "label-fields",
+      "version": "1",
+      "prompt": "登记表缺了采集日期，相邻两份记录的日期相同。你会怎样填这一格？",
+      "reason": "先标明日期缺失，回查采集笔记。相邻的记录即使同一天采集，也不能证明这一份的日期。",
+      "hints": [
+        "能从相邻记录直接确认这一份的采集时间吗？"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "s1",
+          "locator": "第1页/1.1"
+        },
+        {
+          "sourceId": "s2",
+          "locator": "第1页/两件S01的课堂案例"
+        }
+      ],
+      "review": {
+        "reviewer": "AI 对照自编资料核查",
+        "evidence": "对读标本记录节选 1.1 和课堂案例。缺日期须注明缺失、回查原记录。",
+        "fingerprint": "fdecd5ba9f7ac7881e9d751614f2874261fa37fa23edd09d54dba23fd4878f62"
+      }
+    },
+    {
+      "id": "label-identity",
+      "sectionId": "k1",
+      "pointId": "label-conflict",
+      "version": "1",
+      "prompt": "两件标本都写着 S01，一件采于 3 月 1 日，另一件采于 4 月 1 日。可以直接合并吗？",
+      "reason": "先分开保留。代号相同可能来自不同批次，应按日期、观察者及采集笔记核对记录范围，确认前不能合并。",
+      "hints": [
+        "标本代号在哪个范围内有效？"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "s1",
+          "locator": "第1页/1.1"
+        },
+        {
+          "sourceId": "s2",
+          "locator": "第1页/两件S01的课堂案例"
+        }
+      ],
+      "prerequisites": [
+        "label-check"
+      ],
+      "review": {
+        "reviewer": "AI 对照自编资料核查",
+        "evidence": "课堂案例的相同代号与两次采集日期已核准，结合 1.1 核对字段。",
+        "fingerprint": "cbff72381c7873d7279f883e77cd90048048aef862027c1d5c15e2ce3cc556e3"
+      }
+    },
+    {
+      "id": "valid-count",
+      "sectionId": "k-mean",
+      "pointId": "mean-count",
+      "version": "1",
+      "prompt": "一张测量表里有未记录的空格。求平均值时，为什么不能把表格行数直接当分母？",
+      "reason": "分母只计有效观测次数。空格没有给出观测值，把它算进分母而分子不变，就相当于把缺失当成零。",
+      "hints": [
+        "分母里的每一份在分子里都有对应的数吗？"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "s4",
+          "locator": "2.1与示例记录"
+        }
+      ],
+      "review": {
+        "reviewer": "AI 对照自编资料核查",
+        "evidence": "对读测量节选 2.1，缺失值不可视作零，也不计入有效次数。",
+        "fingerprint": "6564437b8c5f272bc25060cc0c81cc83ad33d5f08efb8c4fb8b478de2a74c830"
+      }
+    },
+    {
+      "id": "mean-units",
+      "sectionId": "k-mean",
+      "pointId": "mean-calc",
+      "version": "1",
+      "prompt": "三次有效观测为 800、1000、1200 毫米。平均值是多少？单位怎样确定？",
+      "reason": "对象与测量口径一致，三次有效观测合计 3000 毫米。用 3000 除以 3 得 1000 毫米，单位和原观测值相同。",
+      "hints": [
+        "先确定哪些次数参与求和，再核对分母和单位。"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "s4",
+          "locator": "2.1与示例记录"
+        }
+      ],
+      "prerequisites": [
+        "valid-count"
+      ],
+      "review": {
+        "reviewer": "AI 对照自编资料核查",
+        "evidence": "测量节选 2.1 三项读数逐项相加得 3000，除以 3 得 1000 毫米。",
+        "fingerprint": "7e51dcd5525b1e09db36864a91b03fd4892c8c33849ee91eab5c63c25b0a3c81"
+      }
+    }
+  ],
   "chapterChecks": [
     {
       "chapterId": "ch1",
@@ -1818,8 +1922,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T20:34:15+08:00",
+      "evidence": "2.5.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-25T11:07:01+08:00",
       "targetIds": [
         "k1",
         "k-recap",
@@ -1833,11 +1937,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "ab5148a51e1707df9975d87e801ac48f2e8e9e78bd5e369fadc54a22061681f6",
+      "artifactSHA256": "af565c103fb1247f764b7cd18d8074f1c8ff86253ccd621b9df83cff0b1694cc",
       "binding": {
         "version": 1,
-        "fingerprint": "9ccb028038d3078833b9270d56da5bc0cd05ca79162d02be840b2db116703aa7",
-        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
+        "fingerprint": "08500b77dd9fe7ea98f1d239dc8f1cd39f5d2a7896991009b9458c58c2285e94",
+        "rendererFingerprint": "184454f980220d3c2809a63e06cc1b2f07533c55f2612c76605b2aaa26ee0bbc"
       }
     },
     {
@@ -1846,8 +1950,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-24T20:34:15+08:00",
+      "evidence": "2.5.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-25T11:07:01+08:00",
       "targetIds": [
         "k1",
         "k-recap",
@@ -1860,11 +1964,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "ab5148a51e1707df9975d87e801ac48f2e8e9e78bd5e369fadc54a22061681f6",
+      "artifactSHA256": "af565c103fb1247f764b7cd18d8074f1c8ff86253ccd621b9df83cff0b1694cc",
       "binding": {
         "version": 1,
-        "fingerprint": "9ccb028038d3078833b9270d56da5bc0cd05ca79162d02be840b2db116703aa7",
-        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
+        "fingerprint": "08500b77dd9fe7ea98f1d239dc8f1cd39f5d2a7896991009b9458c58c2285e94",
+        "rendererFingerprint": "184454f980220d3c2809a63e06cc1b2f07533c55f2612c76605b2aaa26ee0bbc"
       }
     },
     {
@@ -1873,8 +1977,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T20:34:15+08:00",
+      "evidence": "2.5.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-25T11:07:01+08:00",
       "targetIds": [
         "k-mean",
         "k-mean-recap",
@@ -1889,11 +1993,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "ab5148a51e1707df9975d87e801ac48f2e8e9e78bd5e369fadc54a22061681f6",
+      "artifactSHA256": "af565c103fb1247f764b7cd18d8074f1c8ff86253ccd621b9df83cff0b1694cc",
       "binding": {
         "version": 1,
-        "fingerprint": "f6745c9a6e747f2244de7e8a9c8de556ccd6aa5e175a2ad1153b8e1638b59b24",
-        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
+        "fingerprint": "0c746bae2e29292b9d500777ac9c0063a596f957abb7d1c3e2d7f90935f14971",
+        "rendererFingerprint": "184454f980220d3c2809a63e06cc1b2f07533c55f2612c76605b2aaa26ee0bbc"
       }
     },
     {
@@ -1902,8 +2006,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-24T20:34:15+08:00",
+      "evidence": "2.5.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-25T11:07:01+08:00",
       "targetIds": [
         "k-mean",
         "k-mean-recap",
@@ -1917,11 +2021,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "ab5148a51e1707df9975d87e801ac48f2e8e9e78bd5e369fadc54a22061681f6",
+      "artifactSHA256": "af565c103fb1247f764b7cd18d8074f1c8ff86253ccd621b9df83cff0b1694cc",
       "binding": {
         "version": 1,
-        "fingerprint": "f6745c9a6e747f2244de7e8a9c8de556ccd6aa5e175a2ad1153b8e1638b59b24",
-        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
+        "fingerprint": "0c746bae2e29292b9d500777ac9c0063a596f957abb7d1c3e2d7f90935f14971",
+        "rendererFingerprint": "184454f980220d3c2809a63e06cc1b2f07533c55f2612c76605b2aaa26ee0bbc"
       }
     }
   ]

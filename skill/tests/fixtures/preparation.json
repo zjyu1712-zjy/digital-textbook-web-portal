@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "synthetic-competition-preparation",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "title": "数据计算 · 备考单元示例",
   "edition": "2.0 自编演示版，非官方资料",
   "scope": {
@@ -1691,6 +1691,105 @@
       }
     }
   },
+  "recallItems": [
+    {
+      "id": "ratio-unit",
+      "sectionId": "ratio",
+      "pointId": "ratio-count",
+      "version": "1",
+      "prompt": "80 件物品中 25% 为红色。先把比例写成小数，再解释为何用乘法。",
+      "reason": "每 100 份里取 25 份，对应 0.25。总数乘以这个比例得到部分量，80 × 0.25 = 20 件。",
+      "hints": [
+        "25% 表示每一百份中的多少份？"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "prep-source",
+          "locator": "提纲A"
+        }
+      ],
+      "review": {
+        "reviewer": "AI 对照自编资料核查",
+        "evidence": "提纲 A 的百分比定义及讲解中 80 件的自编示例，复算 80 × 0.25。",
+        "fingerprint": "e543de74fcd55db8ff9404455b8c631815ee9a9dde07277fe89bcd129b03f4ba"
+      }
+    },
+    {
+      "id": "ratio-base",
+      "sectionId": "ratio",
+      "pointId": "rate-change",
+      "version": "1",
+      "prompt": "合格率从 20% 升到 25%。有人说增加了 5%，你会怎样澄清？",
+      "reason": "合格率相差 5 个百分点。若比较相对增幅，原值是 20%，所以相对增加 5 ÷ 20 = 25%。原值为零时，这样的相对增幅无定义。",
+      "hints": [
+        "说相对增加时，基数是哪一次的合格率？"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "prep-source",
+          "locator": "提纲A"
+        }
+      ],
+      "prerequisites": [
+        "ratio-unit"
+      ],
+      "review": {
+        "reviewer": "AI 对照自编资料核查",
+        "evidence": "提纲 A 的直接差与相对增幅已核对，保留原值非零条件。",
+        "fingerprint": "abfdabe7f9fe03a5d31b4cd90fb2a104f41af5eb1f3d696cdb29031c0895ec81"
+      }
+    },
+    {
+      "id": "weight-uneven",
+      "sectionId": "weighted",
+      "pointId": "weight-unequal",
+      "version": "1",
+      "prompt": "甲组 1 人平均 10 分，乙组 3 人平均 20 分。两组人数各占多少？总体平均分是多少？",
+      "reason": "甲组占 1/4，乙组占 3/4，权重相加等于 1。按每人等权计算，总分为 10 + 3 × 20 = 70 分，除以 4 得 17.5 分。",
+      "hints": [
+        "先将每组人数换算为占总人数的比例。"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "prep-source",
+          "locator": "提纲B"
+        }
+      ],
+      "prerequisites": [
+        "ratio-unit"
+      ],
+      "review": {
+        "reviewer": "AI 对照自编资料核查",
+        "evidence": "对读提纲 B 和自编两组均值例题，权重分别为 0.25、0.75，总分 70。",
+        "fingerprint": "ef55b976eb2c994ec851ed3a437149821b77640445d311c8356587f11255a287"
+      }
+    },
+    {
+      "id": "weight-even",
+      "sectionId": "weighted",
+      "pointId": "weight-equal",
+      "version": "1",
+      "prompt": "两组人数相同，为什么可以直接取两个均分的算术平均？",
+      "reason": "每人等权、统计口径一致且两组人数相同，两个组各占总人数的一半，所以加权平均就是两组均分之和除以 2。",
+      "hints": [
+        "每一组在总人数中占多少？"
+      ],
+      "sourceRefs": [
+        {
+          "sourceId": "prep-source",
+          "locator": "提纲B"
+        }
+      ],
+      "prerequisites": [
+        "weight-uneven"
+      ],
+      "review": {
+        "reviewer": "AI 对照自编资料核查",
+        "evidence": "提纲 B 的等量特例，核对两个权重均为 0.5。",
+        "fingerprint": "1880b2155e7f7152eb7abfba4bde5bc3e9da031c77bf8cf93483df3796160a88"
+      }
+    }
+  ],
   "chapterChecks": [
     {
       "chapterId": "c1",
@@ -1698,8 +1797,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-24T20:34:15+08:00",
+      "evidence": "2.5.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-25T11:07:01+08:00",
       "targetIds": [
         "ratio",
         "weighted",
@@ -1716,11 +1815,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "8e5e02af2a02b21977bb399ea838c6baaba3b73954425a3ca3a22c3bab9c2c29",
+      "artifactSHA256": "aa80e3924f477d282a944e8f725102cd765e1b5a8de6f7f64516f086212a49e3",
       "binding": {
         "version": 1,
-        "fingerprint": "64437f2c79e2a5a92ec7decd4e6a7a31fdbd29dcb2b5059dcd8152a570b7c929",
-        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
+        "fingerprint": "4ad7ed322a56ef9248faff3a0b67b2a366f2e93b68ccab757707da46484363bd",
+        "rendererFingerprint": "184454f980220d3c2809a63e06cc1b2f07533c55f2612c76605b2aaa26ee0bbc"
       }
     },
     {
@@ -1729,8 +1828,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.4.0 自编示例，验收记录写入前的渲染结果。复查了备考图解、知识标记和各题宽窄屏布局。",
-      "checkedAt": "2026-12-24T20:34:15+08:00",
+      "evidence": "2.5.0 自编示例，验收记录写入前的渲染结果。复查了备考图解、知识标记和各题宽窄屏布局。",
+      "checkedAt": "2026-12-25T11:07:01+08:00",
       "targetIds": [
         "ratio",
         "weighted",
@@ -1746,11 +1845,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "8e5e02af2a02b21977bb399ea838c6baaba3b73954425a3ca3a22c3bab9c2c29",
+      "artifactSHA256": "aa80e3924f477d282a944e8f725102cd765e1b5a8de6f7f64516f086212a49e3",
       "binding": {
         "version": 1,
-        "fingerprint": "64437f2c79e2a5a92ec7decd4e6a7a31fdbd29dcb2b5059dcd8152a570b7c929",
-        "rendererFingerprint": "654f4320f4f6684847d54360b30319875819a91bc7ac926e4ce7fd8638762c33"
+        "fingerprint": "4ad7ed322a56ef9248faff3a0b67b2a366f2e93b68ccab757707da46484363bd",
+        "rendererFingerprint": "184454f980220d3c2809a63e06cc1b2f07533c55f2612c76605b2aaa26ee0bbc"
       }
     }
   ]

@@ -35,10 +35,19 @@ class GuidedModel(TeachingModel):
                 'prompt':'遇到标签或记录上的冲突，应保留什么？',
                 'hints':['先找出信息来自哪两处。'],
                 'reason':'保留两份记录，标出冲突并回查采集笔记。'}}}}
+            common = dict(sectionId=sid, version='1', sourceRefs=result['sections'][0]['sourceRefs'])
+            first = data['unitId'] + '_fields'
+            result['recallItems'] = [
+                dict(common, id=first, prompt='核查标签时要找哪三个字段？', reason='代号、采集日期、观察者。'),
+                dict(common, id=data['unitId']+'_gap', prerequisites=[first],
+                     prompt='记录缺失采集日期，能引用前一条吗？', reason='不能推断日期，需要回查原始记录。')]
         if stage.startswith('review:'):
             sid = data['candidate']['sections'][0]['id']
             assert data['candidate']['active']['sections'][sid]['recall']['hints']
             result['activeReviews'] = {sid:'自编样本核查替身，核对标本代号冲突与回查。'}
+            for row in data['candidate']['recallItems']:
+                assert 'review' not in row
+                result['activeReviews']['@'+row['id']] = '合成核查替身，核对标签与来源。' + row['reason']
         return result
 
 
@@ -119,6 +128,12 @@ def main():
                     assert any(g["origin"] == "ai" and g["story"]["kind"] == "chain"
                                and g["terms"] and g["check"] for g in guides), "Missing interactive guide"
                     assert course['validation']['active']['recall'] > 0
+                    assert course['validation']['active']['recallItems'] == 2
+                    first, second = course['recallItems']
+                    assert second['prerequisites'] == [first['id']]
+                    assert all(row['sectionId'] in course['active']['sections'] and
+                               row['version']=='1:'+row['review']['fingerprint'][:32] for row in (first,second))
+                    assert any(c['name']=='训练抽检' and c['status']=='pass' for c in job['checks'])
                     assert all(v['review']['evidence'] for v in course['active']['sections'].values())
                     records = {r['chapterId']: r for r in course['chapterChecks'] if r['kind'] == 'offline'}
                     for chapter in course['chapters']:

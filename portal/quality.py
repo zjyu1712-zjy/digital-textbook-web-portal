@@ -13,6 +13,7 @@ import shutil
 import signal
 import subprocess
 import tempfile
+import time
 
 
 def _result(status: str, detail: str) -> dict:
@@ -33,12 +34,33 @@ def run_browser(html_path: Path, report_dir: Path, timeout: int = 180) -> dict:
     # Every invocation gets a fresh path; a stale successful report cannot pass.
     run_dir = Path(tempfile.mkdtemp(prefix="browser-", dir=report_dir))
     output = run_dir / "runtime-report.json"
-    script = Path(__file__).resolve().parents[1] / "tests" / "runtime-check.cjs"
     expected_hash = hashlib.sha256(html_path.read_bytes()).hexdigest()
+    script = Path(__file__).resolve().parents[1] / "tests" / "runtime-check.cjs"
+    deadline = time.monotonic() + timeout
+    report = _probe(node, script, html_path, output, expected_hash, timeout)
+    scope = report.get("scope")
+    # Keep a separate, file-bound sample report. No chapter inherits a global sample pass.
+    if (report["status"] == "pass" and isinstance(scope, dict)
+            and (scope.get("chapters") or scope.get("questions"))):
+        probe = script.parents[1] / "skill/tests/training-runtime.cjs"
+        dest = run_dir / "training"
+        dest.mkdir()
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            return _result("unverified", "训练抽检未在时限内完成。")
+        training = _probe(node, probe, html_path, dest / "report.json", expected_hash, remaining, training=True)
+        report["training"] = training
+        if training["status"] != "pass":
+            report.update(status=training["status"], detail="训练抽检未通过。"+training.get("detail", "请核对检查记录。"))
+    return report
+
+
+def _probe(node, script, html_path, output, expected_hash, timeout, training=False):
+    run_dir = output.parent
     timed_out = False
     try:
         process = subprocess.Popen(
-            [node, str(script), str(html_path), str(output)],
+            [node, str(script), str(html_path), str(run_dir if training else output)],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
             start_new_session=(os.name == "posix"),
         )
@@ -86,13 +108,22 @@ def run_browser(html_path: Path, report_dir: Path, timeout: int = 180) -> dict:
         if report["status"] == "pass":
             valid = (process.returncode == 0 and report["checks"]
                      and report.get("opening") == "file://" and report.get("browser")
-                     and report.get("offline", True) is True
+                     and report.get("offline", not training) is True
                      and not report.get("remoteRequests") and not report.get("errors")
                      and not any(c["status"] in {"fail", "unverified"} for c in report["checks"])
                      and report["screenshots"])
+            if training:
+                checks = report["checks"]
+                samples = report.get("coverage", {}).get("sample")
+                valid = (valid and isinstance(samples, list) and len(checks) == len(samples) == len(report["screenshots"])
+                         and len(set(report["screenshots"])) == len(samples)
+                         and all(c["status"] == "pass" and isinstance(s,dict) and c.get("sample")==s
+                                 and c["name"] == f"training-{s.get('kind')}-{i}"
+                                 and c.get("width") in (390,1440)
+                                 for i,(c,s) in enumerate(zip(checks, samples), 1)))
             if not valid:
                 raise ValueError("cannot accept success")
-    except (OSError, ValueError, TypeError, AssertionError):
+    except (OSError, ValueError, TypeError, AttributeError, AssertionError):
         return _result("fail", "浏览器未产生有效且对应当前 HTML 的检查报告，不能交付为已通过。")
     report["reportPath"] = str(output)
     report.setdefault("detail", "仅覆盖报告列出的真实浏览器检查；内容学术与视觉语义需单独核查。")

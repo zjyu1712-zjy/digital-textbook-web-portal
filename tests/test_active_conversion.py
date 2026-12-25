@@ -46,6 +46,25 @@ class ActiveModel(LearningModel):
         return result
 
 
+class PointsModel(ActiveModel):
+    def ask(self, stage, instructions, data, images=()):
+        result = super().ask(stage, instructions, data, images)
+        if stage.startswith('unit:'):
+            section = result['sections'][0]
+            first, second = (data['unitId'] + suffix for suffix in ('_identify', '_solve'))
+            common = dict(sectionId=section['id'], version='1', sourceRefs=section['sourceRefs'],
+                          pointId=data['unitId'] + '_conflict')
+            result['recallItems'] = [
+                dict(common, id=first, prompt='哪处标记需要比较？', reason='同时看实物标签和登记表。'),
+                dict(common, id=second, prompt='两处不一致时如何处理？', reason='记下两个代号并回查原始笔记。',
+                     prerequisites=[first])]
+        elif stage.startswith('review:'):
+            for item in data['candidate']['recallItems']:
+                assert 'review' not in item
+                result['activeReviews']['@' + item['id']] = '测试替身核对实物与登记表的记录要求。' + item['reason']
+        return result
+
+
 class ActiveTests(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
@@ -53,7 +72,7 @@ class ActiveTests(unittest.TestCase):
         self.root = Path(temp.name)
         self.config = Config(api_key='test-only', model='synthetic')
 
-    def convert(self, model=ActiveModel, task='textbook'):
+    def convert(self, model=ActiveModel, task='textbook', browser=browser_double):
         if task == 'targeted-review':
             _, _, manifest = review_inputs(self.root)
         else:
@@ -63,7 +82,7 @@ class ActiveTests(unittest.TestCase):
                         'files': [{'id': 's1', 'name': 'input.txt', 'path': 'input.txt', 'primary': True,
                                    'role': 'textbook' if task == 'textbook' else 'question_bank',
                                    'sha256': hashlib.sha256(content).hexdigest()}]}
-        return Converter(self.config, model, browser_double).run(self.root, manifest, lambda *a, **k: None, lambda: False)
+        return Converter(self.config, model, browser).run(self.root, manifest, lambda *a, **k: None, lambda: False)
 
     def test_stable_public_targets_and_bound_evidence_across_workflows(self):
         pipeline = load_pipeline(self.config.skill_dir)
@@ -166,3 +185,80 @@ class ActiveTests(unittest.TestCase):
                     data['candidate']['active']['sections']['u01_k1']['predict']['correct'] = 0
                 return result
         self.assertIn('不能绑定核查证据', self.convert(Changed)['message'])
+
+    def test_point_recall_preserves_source_links_preconditions_and_independent_bindings(self):
+        pipeline = load_pipeline(self.config.skill_dir)
+        for task in ['textbook', 'exam-prep', 'targeted-review']:
+            with self.subTest(task=task):
+                result = self.convert(PointsModel, task)
+                self.assertEqual(result['status'], 'ready', result)
+                book = json.loads((self.root/'course.json').read_text())
+                first, second = book['recallItems']
+                sec = book['chapters'][0]['sections'][0]
+                self.assertEqual(second['prerequisites'], [first['id']])
+                for row in (first, second):
+                    self.assertTrue(row['id'].startswith('recall_'))
+                    self.assertEqual(row['sectionId'], sec['id'])
+                    self.assertEqual(row['pointId'], sec['knowledgePoints'][0]['id'])
+                    self.assertEqual(row['sourceRefs'], sec['sourceRefs'])
+                    self.assertEqual(row['review']['fingerprint'], pipeline.active_learning.bindings(book)['@'+row['id']])
+                self.assertEqual(len(book['questions']), 2)
+                second['reason'] += '变更'
+                self.assertIn('recallItems review missing or stale',str(pipeline.active_learning.validate(book)))
+
+    def test_unreviewed_point_cannot_borrow_other_evidence_or_vanish_on_repair(self):
+        class Drop(PointsModel):
+            def ask(self, stage, *args):
+                result = super().ask(stage, *args)
+                if stage.startswith('review:'):
+                    result['activeReviews'].pop('@u01_solve')
+                if stage.startswith('unit:') and not stage.endswith(':0'):
+                    result['recallItems'].pop()
+                return result
+        self.assertIn('不得删除', self.convert(Drop)['message'])
+
+    def test_bad_point_rejected_before_reviewer(self):
+        for invalid in (dict(sectionId='ghost'),dict(pointId='wrong'),dict(prerequisites=['u01_solve']),
+                        dict(sourceRefs=[]),dict(review={}),dict(prompt=r'$\badmacro$')):
+            with self.subTest(invalid=invalid):
+                class Invalid(PointsModel):
+                    def ask(self, stage, *args):
+                        if stage.startswith('review:'):
+                            raise AssertionError('Invalid recall reached semantic review')
+                        result = super().ask(stage, *args)
+                        if stage.startswith('unit:'):
+                            result['recallItems'][0].update(invalid)
+                        return result
+                self.assertEqual(self.convert(Invalid)['status'], 'needs_attention')
+
+    def test_receipt_covers_recall_items_even_without_active(self):
+        unit = dict(sections=[{'id':'s1'}], questions=[], coverage=[], learningMap=[],
+                    recallItems=[{'id':'r1','sectionId':'s1','reason':'test'}])
+        course = dict(chapters=[{'sections':unit['sections']}], questions=[], coverage=[],
+                      learningMap=[], exams=[], taskContract={})
+        _merge_active(course,unit)
+        receipt = _unit_receipt(unit,{})
+        _verify_reviewed_units(course,[receipt])
+        with self.assertRaisesRegex(QualityProblem,'重复'):
+            _merge_active(course,unit)
+        course['recallItems'][0]['reason']='changed'
+        with self.assertRaisesRegex(QualityProblem, '审校后改变'):
+            _verify_reviewed_units(course,[receipt])
+
+    def test_training_cannot_use_another_file_or_drop_the_point_sample(self):
+        for phase in ('browser-preliminary','browser-final'):
+            for defect in ('wrong-file','missing-point'):
+                with self.subTest(phase=phase,defect=defect):
+                    def faulty(html, report, timeout):
+                        result = browser_double(html,report,timeout)
+                        if report.name == phase:
+                            training = result['training']
+                            if defect == 'wrong-file':
+                                training['sha256'] = '0'*64
+                            else:
+                                training['checks'] = [c for c in training['checks'] if c['sample']['kind']!='point']
+                        return result
+                    result = self.convert(PointsModel,browser=faulty)
+                    self.assertEqual(result['status'], 'needs_attention')
+                    self.assertIn('训练抽检', result['message'])
+                    self.assertNotIn('artifact', result)

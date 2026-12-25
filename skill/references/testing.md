@@ -66,7 +66,7 @@ review-binding只计算指纹，不能创建pass；review-state不能替代完�
 ## 讲解与交互
 
 - 每本新书运行 tests/runtime-check.cjs，检查它实际配置的图解、术语、反思与正文。结合源材料对读图示的轴、量纲、分母、有效区间、边界和条件。单独核算图形随参数变化的结果。自动检查不承担这部分工作。
-- 改动公共组件后，按 examples/README.md 重建三个自编示例并运行 tests/reading-ui.cjs。连续切换选项并标注阅读状态时，最后一次写入完成前不能显示成功，刷新后两项都要恢复。可在命令最后追加 2.3.0、2.2.1、2.2.0、2.1.1、2.1.0、2.0.0 或 1.6.1 的 demo-preparation.html，验证同一文件位置的旧版历史、草稿和理解标记。缺少旧文件时单列升级未验证。
+- 改动公共组件后，按 examples/README.md 重建三个自编示例并运行 tests/reading-ui.cjs。连续切换选项并标注阅读状态时，最后一次写入完成前不能显示成功，刷新后两项都要恢复。可在命令最后追加 2.4.0、2.3.0、2.2.1、2.2.0、2.1.1、2.1.0、2.0.0 或 1.6.1 的 demo-preparation.html，验证同一文件位置的旧版历史、草稿和理解标记。缺少旧文件时单列升级未验证。
 - 桌面与窄屏分别试用键盘、预设、复位、字号、导航、回到习题和从头读完正文。查看截图中的分栏、公式、表格数字、图例、题目反馈与答案，确认未因折叠、重排或增加图解而丢失内容。另核查未配置新组件的旧结构。
 - 新增讲解的边界和非法输入见 test_reading.py、test_story.py 与 test_labs.py。更改渲染器后，按新文件复测再更新章节证据。
 
@@ -86,4 +86,22 @@ review-binding只计算指纹，不能创建pass；review-state不能替代完�
 
 ## 2.4.0 主动学习
 
-运行 tests/test_active.py，以及 tests/{practice,recall}-ui.cjs（依次传教材、五学科、备考 HTML 和输出目录）、tests/active-store-ui.cjs（依次传当前与 2.3.0 教材 HTML、输出目录）、tests/precision-ui.cjs（传五学科 HTML 和输出目录）。检查每个报告的输入摘要、错误、远程请求、实际浏览器和截图。无适用内容或未运行时单独说明。
+运行 tests/test_active.py，以及 tests/{practice,recall}-ui.cjs（依次传教材、五学科、备考 HTML 和输出目录）、tests/active-store-ui.cjs（依次传当前与旧版通用教材 HTML、输出目录。2.3.0 验证尚无提示跟踪的历史，2.4.0 还要验证七类训练的原位恢复、备份往返和追加自评，两版分别跑）、tests/precision-ui.cjs（传五学科 HTML 和输出目录）。检查每个报告的输入摘要、错误、远程请求、实际浏览器和截图。无适用内容或未运行时单独说明。
+
+## 2.5.0 复习和检测
+
+使用包内的三份自编示例以及 2.4.0 正式版通用示例。测试输出保存在技能目录以外。先跑原有全量回归，再运行新增用例。以下命令在技能目录执行，BOOK、SUBJECTS、PREP 和 OLD 分别为重建的通用、五学科、备考 HTML 及原版通用 HTML，OUT 为新建的独立输出目录。
+
+```sh
+node tests/plan.cjs
+node tests/plan-ui.cjs "$BOOK" "$OLD" "$OUT/plan"
+node tests/evidence-ui.cjs "$SUBJECTS" "$OUT/evidence"
+node tests/recall-items-ui.cjs "$BOOK" "$SUBJECTS" "$PREP" "$OUT/points"
+node tests/quiz-ui.cjs "$BOOK" "$SUBJECTS" "$PREP" "$OUT/quiz"
+node tests/long-book.cjs "$BOOK" "$OUT/large"
+node tests/training-runtime.cjs "$BOOK" "$OUT/general"
+node tests/training-runtime.cjs "$PREP" "$OUT/prep"
+node tests/training-runtime.cjs "$SUBJECTS" "$OUT/subjects" accounting
+```
+
+实际成书也运行 training-runtime.cjs。它按存在的训练类型选取前、中、后章节，可追加变化章节 ID 核对样本，记录题目与范围；没有适用训练须说明。核对前隐藏状态、真实写入、路线、报告和截图。数学条件、解释与原题的关系仍要对照资料检查。原阅读、全书内容、可作答性和资料来源等验收全部保留。大书脚本仅用自编样本外壳和合成记录测量耗时，不能替代实际教材复测。更换设备或浏览器后使用独立配置和完整备份实测恢复。

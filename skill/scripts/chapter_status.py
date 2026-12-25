@@ -279,6 +279,8 @@ def chapter_binding(course, inventory, chapter_id):
                     'semanticReviews', 'independentReview', 'issues', 'migrations')}}
     if 'active' in course:
         payload['active'] = course['active']
+    if 'recallItems' in course:
+        payload['recallItems'] = course['recallItems']
     if 'studyPoints' in course:
         payload['studyPoints'] = course['studyPoints']
     return {'version': 1, 'fingerprint': _digest(payload),

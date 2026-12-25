@@ -249,21 +249,38 @@ def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warn
  root=Path(asset_root).resolve()
  output_paths={Path(dest).resolve()}
  if size_report is not None:output_paths.add(Path(size_report).resolve())
+ # Share bytes while retaining per-occurrence paths, captions, anchors and source checks.
+ image_pool={}; d.pop('imagePool',None)
  for b in all_blocks(d):
   if b['type']=='image':
+   b.pop('imageRef',None)
    p=(root/b['path']).resolve()
    if not p.is_relative_to(root):raise ValueError('asset outside approved input root')
    if p in output_paths:raise ValueError('输出HTML或体积报告不能覆盖输入图片：'+str(b['path']))
    mime=mimetypes.guess_type(str(p))[0]
    if mime not in ('image/png','image/jpeg','image/webp','image/gif'):raise ValueError('image must be local raster; use structured diagram for SVG')
    if d.get('schemaVersion')==2 and sha(p)!=b.get('sha256'):raise ValueError('image content changed: update image sha256 and re-review '+str(b['path']))
-   b['data']='data:'+mime+';base64,'+base64.b64encode(p.read_bytes()).decode()
+   raw=p.read_bytes()
+   uri='data:'+mime+';base64,'+base64.b64encode(raw).decode()
+   image_pool.setdefault(uri,[]).append(b)
+ for uri,placements in image_pool.items():
+  if len(placements)==1:
+   placements[0]['data']=uri
+   continue
+  pool=d.setdefault('imagePool',[])
+  index=len(pool)
+  pool.append(dict(type='image',path=placements[0]['path'],data=uri,sha256=placements[0].get('sha256')))
+  for b in placements:
+   b.pop('data',None)
+   b['imageRef']=index
  payload=json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
  modules=bundles(d['validation']['reading'])
- values={'TITLE':html.escape(d['title']),'MATH_CSS':embedded_math_css(),'MATH_JS':(SKILL/'assets/vendor/katex.min.js').read_text(encoding='utf-8'),'CSS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['style.css','mistakes.css','quality.css','preparation.css','reading.css','story.css','labs.css',*(m+'.css' for m in modules),'preferences.css','study.css','recap.css','anchors.css','mastery.css','library.css','active.css','recall.css','practice.css']),'DATA':payload,'JS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['storage.js','grading.js','mistakes.js','mistake_review.js','mistake_exports.js','quality.js','preparation.js','story.js','labs.js',*(m+'.js' for m in modules),'reading.js','preferences.js','study.js','recap.js','anchors.js','notebook-store.js','mastery.js','library-exports.js','library.js','active-store.js','active.js','recall.js','practice.js','app.js'])}
+ values={'TITLE':html.escape(d['title']),'MATH_CSS':embedded_math_css(),'MATH_JS':(SKILL/'assets/vendor/katex.min.js').read_text(encoding='utf-8'),'CSS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['style.css','mistakes.css','quality.css','preparation.css','reading.css','story.css','labs.css',*(m+'.css' for m in modules),'preferences.css','study.css','recap.css','anchors.css','mastery.css','library.css','active.css','recall.css','practice.css','plan.css','quiz.css']),'DATA':payload,'JS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['storage.js','grading.js','mistakes.js','mistake_review.js','mistake_exports.js','quality.js','preparation.js','story.js','labs.js',*(m+'.js' for m in modules),'reading.js','preferences.js','study.js','recap.js','anchors.js','notebook-store.js','mastery.js','library-exports.js','library.js','active-store.js','active.js','recall.js','practice.js','quiz.js','plan.js','app.js'])}
  shell=(SKILL/'assets/shell.html').read_text(encoding="utf-8")
  shell=re.sub(r'@@([A-Z_]+)@@',lambda m:values[m[1]],shell)
  resources=analyze_html(shell,warning_bytes=warning_bytes,limit_bytes=limit_bytes)
+ if d.get('imagePool'):
+  resources['sharedImages']=[dict(index=i,paths=[b['path'] for b in image_pool[item['data']]],savedURIBytes=(len(image_pool[item['data']])-1)*len(item['data'])) for i,item in enumerate(d['imagePool'])]
  if size_report is not None:write(size_report,resources)
  enforce_budget(resources)
  dest=Path(dest);dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(shell.encode("utf-8"))

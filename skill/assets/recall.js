@@ -33,12 +33,45 @@ window.DTHRecall=(()=>{
   ctx.main.innerHTML='<section id="recall-view"><h1>主动回忆</h1><p>'+ctx.esc(message)+'</p>'+
    ctx.link(personal?'library':'home',personal?'打开我的知识库':'回到学习首页')+'</section>';
  }
- const route=(item,mode)=>item.note?'recall/personal/'+item.note.id:mode+'/'+item.c.id+'/'+item.s.id;
+ const route=(item,mode)=>item.note?'recall/personal/'+item.note.id:
+  mode+'/'+item.c.id+'/'+item.s.id+(item.point?'/'+item.point.id:'');
+ const fallbackPrompt='请回想这一节讲了什么，试着说出一个要点、它的条件和一个例子。';
+ function sectionRows(course){
+  return course.chapters.flatMap((c,i)=>c.sections.map((s,j)=>({s,c,i,j,unit:course.active?.sections?.[s.id]})));
+ }
+ function catalog(course){
+  const perSection=new Map();
+  for(const point of course.recallItems||[]){
+   if(!perSection.has(point.sectionId))perSection.set(point.sectionId,[]);
+   perSection.get(point.sectionId).push(point);
+  }
+  const rows=[];
+  for(const row of sectionRows(course)){
+   const {s,c}=row;
+   const titles=new Map((s.knowledgePoints||course.studyPoints?.[s.id]||[]).map(p=>[p.id,p.title]));
+   const add=(point,n)=>{
+    const key={kind:'recall',scope:'section',target:s.id,id:point?'item:'+point.id:'recall',
+     version:point?.version||course.activeVersions?.[s.id]||String(s.version||course.version)};
+    rows.push({key,route:route({...row,point},'recall'),sectionId:s.id,chapterId:c.id,pointId:point?.pointId,
+     title:point?(titles.get(point.pointId)||s.title)+' · 第 '+(n+1)+' 问':s.title,
+     prompt:point?.prompt||row.unit?.recall?.prompt||s.teaching?.check?.prompt||fallbackPrompt});
+   };
+   add(null,0);
+   (perSection.get(s.id)||[]).forEach(add);
+  }
+  return rows;
+ }
  async function render(ctx){
   const {course,D,esc,main,link,store,type,id,target}=ctx;
   const predicting=type==='predict',personal=type==='recall'&&id==='personal'&&(!target||!course.chapters.some(c=>c.id===id&&c.sections.some(s=>s.id===target)));
   const kind=personal?'card':type;
-  const sections=course.chapters.flatMap((c,i)=>c.sections.map((s,j)=>({s,c,i,j,unit:course.active?.sections?.[s.id]})));
+  const sections=sectionRows(course);
+  const path=(ctx.route||location.hash.slice(1)).split('/').slice(3);
+  const blind=path.at(-1)==='!new';
+  if(blind)path.pop();
+  const pointId=path.shift();
+  const backIds=path[0]==='!from'?path.slice(1):[];
+  const items=course.recallItems||[];
   let queue,index;
   if(personal){
    const records=DTHLibrary.recallSources(),latest=new Map();
@@ -68,12 +101,30 @@ window.DTHRecall=(()=>{
    }
    if(!queue[index])return empty(ctx,predicting?'此处暂无可核对的预测。可以直接打开原文学习。':'当前没有对应的小节，请核对所用教材版本。');
   }
-  const row=queue[index],{s,note,unit}=row;
-  const config=personal?{}:unit?.[kind]||s.teaching?.check||{};
+  const siblings=!personal&&!predicting?items.filter(x=>x.sectionId===queue[index].s.id):[];
+  if(pointId){
+   const base=queue[index];
+   queue=siblings.map(point=>({...base,point}));
+   index=queue.findIndex(t=>t.point.id===pointId);
+   if(index<0)return empty(ctx,'此回忆题已变更，请回到本节查看。旧记录保留在学习历史。');
+  }
+  const row=queue[index],{s,note,unit,point}=row;
+  // Only follow prerequisites explicitly configured and checked at build time.
+  const parents=[];
+  if(point){
+   let child=point;
+   for(const prev of backIds){
+    const parent=items.find(r=>r.id===prev&&r.prerequisites?.includes(child.id));
+    if(!parent)break;
+    parents.push(parent);
+    child=parent;
+   }
+  }
+  const config=personal?{}:point||unit?.[kind]||s.teaching?.check||{};
   const fallback=!personal&&!config.prompt;
-  const prompt=personal?defaultPrompt(note):config.prompt||'请回想这一节讲了什么，试着说出一个要点、它的条件和一个例子。';
-  const key={kind,id:kind,scope:personal?'note':'section',target:personal?note.id:s.id,
-   version:personal?note.revision:D.activeVersion(s)};
+  const prompt=personal?defaultPrompt(note):config.prompt||fallbackPrompt;
+  const key={kind,id:point?'item:'+point.id:kind,scope:personal?'note':'section',target:personal?note.id:s.id,
+   version:personal?note.revision:point?.version||D.activeVersion(s)};
   const token=JSON.stringify(key),previous=await store.load(key);
   if(!ctx.isCurrent(ctx.seq))return;
   const unsaved=drafts.get(token),raw=unsaved?.data||previous?.data||{};
@@ -86,8 +137,17 @@ window.DTHRecall=(()=>{
   if(!choices(config).includes(data.choice))data.choice='';
   if(self.includes(raw.rating))data.rating=raw.rating;
   if(data.hintCount>hints(config).length)data.hintCount=0;
-  const view={ctx,personal,predicting,queue,index,row,key,data,config,previous:unsaved?unsaved.previous:previous,
+  if(blind&&personal&&!data.enrolled)return empty(ctx,'这张回忆卡已移出或笔记已修订，请先到知识库核对。',true);
+  const view={ctx,blind,siblings,parents,personal,predicting,queue,index,row,key,data,config,previous:unsaved?unsaved.previous:previous,
     fallback,token,count:0,serial:0,error:unsaved?.error||''};
+  // A fresh round stays in memory until the learner actually interacts.
+  // Loading a plan must not write a reset, consume a due date or erase a draft.
+  if(blind&&data.ready&&!unsaved){
+   view.data={...fresh(data.prompt),gapStart:data.gapStart,gapEnd:data.gapEnd,enrolled:data.enrolled};
+   view.masked=true;
+  }else if(blind&&!data.ready&&(data.input||data.hintCount)){
+   view.resumed=true;
+  }
   const modes=personal?'':DTHStudy.tools(predicting?'predict':'recall');
   main.innerHTML=modes+'<section id="recall-view" aria-label="'+(personal?'个人回忆卡':predicting?'预测与验证':'主动回忆')+'"></section>';
   view.el=main.querySelector('#recall-view');
@@ -102,9 +162,10 @@ window.DTHRecall=(()=>{
   const readonly=!v.ctx.canWrite();
   el.classList.toggle('rc-error',!!v.error||readonly);
   el.textContent=v.error?'未保存。'+v.error+' 请在备份区导出未保存内容。':readonly?'仅供本次练习，存储不可用。':
-    v.count?'保存中…':v.previous?'已保存到本机':'训练记录与原题提交分开保存';
+    v.count?'保存中…':v.masked?'新一轮 · 先独立回忆':v.previous?'已保存到本机':'训练记录与原题提交分开保存';
  }
  function save(v,action){
+  v.masked=false;v.resumed=false;v.el.querySelector('.rc-last')?.remove();
   const snapshot=structuredClone(v.data);
   pending++;v.count++;
   status(v);
@@ -197,19 +258,44 @@ window.DTHRecall=(()=>{
  }
 
 
+ function extras(v){
+  const {ctx,row:{s,c,point},parents,siblings,personal,predicting,data:d}=v;
+  if(personal||predicting||!siblings.length)return '';
+  const {link,course}=ctx;
+  if(!point)return '<details class="rc-items"><summary>分知识点练习 · '+siblings.length+' 问</summary><div>'+
+   siblings.map((item,i)=>link(route({c,s,point:item},'recall')+'/!new','第 '+(i+1)+' 问','data-rc-item')).join('')+
+   '</div></details>';
+  const locate=(item,stack,again)=>{
+   const ch=course.chapters.find(ch=>ch.sections.some(t=>t.id===item.sectionId));
+   return 'recall/'+ch.id+'/'+item.sectionId+'/'+item.id+(stack.length?'/!from/'+stack.join('/'):'')+(again?'/!new':'');
+  };
+  const chain=parents.map(item=>item.id);
+  const back=parents.length?link(locate(parents[0],chain.slice(1),false),'← 返回刚才的问题','id="rc-back"'):'';
+  const links=(point.prerequisites||[]).map((dep,i)=>{
+   const item=course.recallItems.find(r=>r.id===dep);
+   const pointTitle=sid=>(course.studyPoints?.[sid]||course.chapters.flatMap(ch=>ch.sections).find(t=>t.id===sid)?.knowledgePoints||[]);
+   const title=d.ready&&pointTitle(item.sectionId).find(p=>p.id===item.pointId)?.title;
+   return link(locate(item,[point.id,...chain],true),title||'先练基础题 '+(i+1),'data-rc-pre');
+  }).join('');
+  const source=d.ready?'<small>依据　'+point.sourceRefs.map(ref=>ctx.esc((course.sources.find(t=>t.id===ref.sourceId)?.title||ref.sourceId)+' · '+ref.locator)).join('、')+'</small>':'';
+  return '<div class="rc-items">'+source+'<div>'+back+links+link('recall/'+c.id+'/'+s.id,'本节回忆')+'</div></div>';
+ }
  function draw(v){
   const {el,ctx,personal,predicting,row:{s,note,c,i,j},data:d,queue,index}=v;
   const editing=personal&&!d.enrolled;
-  const caption=personal?'个人回忆卡':predicting?'先预测，再验证':'主动回忆';
-  const move=(other,k,label)=>other?ctx.link(route(other,predicting?'predict':'recall'),label,'id="rc-'+k+'"'):'';
+  const caption=v.row.point?'知识点回忆':personal?'个人回忆卡':predicting?'先预测，再验证':'主动回忆';
+  const move=(other,k,label)=>other?ctx.link(route(other,predicting?'predict':'recall')+(v.blind?'/!new':''),label,'id="rc-'+k+'"'):'';
   const top='<div class="rc-head">'+icon+'<b>'+caption+'</b><span>'+ (index+1)+' / '+queue.length+'</span>'+
    (personal?ctx.link('recall','教材回忆'):ctx.link('recall/personal','我的回忆卡'))+'</div>';
   const tag=personal?'我的'+labels[note.kind]:'第 '+(i+1)+' 章 · 第 '+(j+1)+' 节　'+
-   (v.fallback?'原文对照':v.row.unit?.[ctx.type]?'AI 辅助训练':'本节反思');
+   (v.fallback?'原文对照':(v.row.point||v.row.unit?.[ctx.type])?'AI 辅助训练':'本节反思');
   el.dataset.hidden=String(!editing&&!d.ready);
   el.innerHTML=top+'<div class="rc-sheet"><small>'+tag+'</small>'+
    (editing?cardEditor(v):'<h1>'+rich(d.prompt,ctx)+'</h1>'+
+    (v.resumed?'<small>已接续尚未核对的练习，保留本轮输入与提示。</small>':'')+
     (personal?gap(v):'')+(d.ready?compare(v):question(v)))+
+   (v.masked?ctx.link(route(v.row,ctx.type),'查看上次核对','class="rc-last"'):'')+
+   extras(v)+
    '<small id="rc-alert" role="alert"></small><small id="rc-status" role="status"></small></div>'+
    (editing?'':'<div class="rc-line rc-jumps">'+move(queue[index-1],'prev','← 上一项')+
     (personal?action('source',note.anchor.scope==='answer'?'查看原解析':'回到原文','rc-text'):
@@ -300,5 +386,5 @@ window.DTHRecall=(()=>{
   const focus=el.querySelector(d.ready&&id!=='reset'?'#rc-check':'h1');
   focus.tabIndex=-1;focus.focus({preventScroll:true});focus.scrollIntoView({block:focus.id==='rc-check'?'start':'nearest'});
  }
- return {render,mount,flush,dirty:()=>pending>0};
+ return {render,mount,flush,catalog,dirty:()=>pending>0};
 })();

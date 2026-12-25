@@ -59,3 +59,8 @@ body:has(#recall-view[data-hidden="true"]) #nav a[href^="#prep-unit/"] b:after{c
  .rc-pick{grid-template-columns:minmax(0,1fr)}
  .rc-mine,.rc-hint,.rc-cloze,.rc-quote{padding:.75rem .84rem}
 }
+#recall-view .rc-items{margin-top:1.15rem;border-top:1px solid var(--line);padding-top:.74rem;font-size:.92rem}
+.rc-items>summary{font-weight:600;color:var(--muted);cursor:pointer;padding-block:.38rem}
+.rc-items>div{display:flex;gap:.4rem 1.25rem;flex-wrap:wrap;align-items:center}
+.rc-items a,.rc-last{display:inline-flex;align-items:center;min-height:44px;line-height:1.5;max-width:100%;overflow-wrap:anywhere}
+.rc-last{margin-block-start:.45rem;font-size:.9rem}

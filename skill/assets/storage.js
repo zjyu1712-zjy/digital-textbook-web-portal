@@ -5,6 +5,11 @@
  function validateRecord(table,v,courseId){
   if(!object(v)||typeof v.id!=='string'||!v.id)throw Error('备份记录格式无效');
   if(v.courseId&&v.courseId!==courseId)throw Error('记录属于其他教材');
+  if((v.id.startsWith('plan1:')&&v.type!=='plan-v1')||(v.id.startsWith('quiz1:')&&v.type!=='quiz-v1'))throw Error('计划或检测编号与类型不匹配。');
+  if(v.type==='plan-v1'||v.type==='quiz-v1'){
+   if(table!=='events')throw Error('复习或检测记录位置无效');
+   (v.type==='plan-v1'?window.DTHPlan:window.DTHQuiz).validate(v,courseId);
+  }
   if(window.DTHActiveStore?.isRow(v)){
    if(table!=='events')throw Error('训练记录不属于当前表。');
    window.DTHActiveStore.validateRow(v,courseId);
@@ -111,6 +116,9 @@
    // Fetch the existing history once. Thousands of revisions should not cause thousands
    // of separate IndexedDB transactions during preview.
    const notes=new Map(),existingNotes=new Map(),images=new Map(),incomingImages=new Map();
+   const cached=new Map();
+   for(const t of ['progress','drafts','attempts','versions','settings'])if(data.tables[t]?.length>32)
+    cached.set(t,new Map((await this.list(t)).map(r=>[r.id,r])));
    if(data.tables.notes?.length)for(const row of await this.list('notes'))existingNotes.set(row.id,row);
    for(const a of await this.list('attachments'))images.set(a.id,a);
    for(const [table,records] of Object.entries(data.tables)){
@@ -127,7 +135,7 @@
       continue;
      }
      seen.set(v.id,serialized);
-     const old=table==='notes'?existingNotes.get(v.id):table==='attachments'?images.get(v.id):table==='events'?events.get(v.id):await this.get(table,v.id);
+     const old=table==='notes'?existingNotes.get(v.id):table==='attachments'?images.get(v.id):table==='events'?events.get(v.id):cached.has(table)?cached.get(table).get(v.id):await this.get(table,v.id);
      if(old){
       if(syncKey(await normalize(table,old))===serialized)duplicates.push({table,id:v.id});
       else if(table!=='settings')conflicts.push({table,id:v.id,reason:'本地记录与备份内容不同'});
@@ -136,6 +144,12 @@
      if(table==='notes'&&notebook?.isRow(row))notes.set(row.id,row);
      if(table==='events'&&active?.isRow(row))training.push(row);
     }
+   }
+   const quizzes=(data.tables.events||[]).filter(v=>v.type==='quiz-v1');
+   if(quizzes.length){
+    const issue=window.DTHQuiz.checkMerge([],quizzes)||window.DTHQuiz.checkMerge([...events.values()],quizzes);
+    if(issue)conflicts.push(issue);
+    for(const q of quizzes)for(const id of q.attachments||[])if(!incomingImages.has(id))missingAttachments.push({recordId:q.id,attachmentId:id});
    }
    if(training.length){
     const problem=active.checkMerge([],training)||active.checkMerge([...events.values()],training);
@@ -195,6 +209,10 @@
     const notes=new Map(),events=new Map();
     if(packed.events.length){
      const rows=await req(tx.objectStore('events').getAll());
+     if(packed.events.some(e=>e.type==='quiz-v1')){
+      const error=window.DTHQuiz.checkMerge(rows,packed.events);
+      if(error)throw named('BackupConflictError','检测导入冲突。'+error.reason);
+     }
      if(window.DTHActiveStore&&packed.events.some(window.DTHActiveStore.isRow)){
       const issue=window.DTHActiveStore.checkMerge(rows,packed.events);
       if(issue)throw named('BackupConflictError','导入期间发生冲突。'+issue.reason);
@@ -210,8 +228,9 @@
     for(const table of TABLES){
      const store=tx.objectStore(table);
      const pending=[];
+     const records=table==='notes'?notes:table==='events'?events:
+      packed[table].length>32?new Map((await req(store.getAll())).map(r=>[r.id,r])):null;
      for(const v of packed[table]){
-      const records=table==='notes'?notes:table==='events'?events:null;
       const old=records?records.get(v.id):await req(store.get(v.id));
       if(old){
        if(table==='attachments'&&!old.contentHash&&legacy.has(old.id))old.contentHash=legacy.get(old.id).contentHash;

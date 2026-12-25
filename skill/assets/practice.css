@@ -80,3 +80,8 @@
 }
 @media(max-width:375px){#practice>summary small{display:none}}
 @media print{#main #practice{display:none}}
+
+#practice .pr-focus{margin-top:5px;font-size:14px;color:var(--muted)}
+#practice .pr-result .pr-gap{font-size:15px;color:var(--warn)}
+#practice .pr-part select{max-width:100%;text-overflow:ellipsis}
+#practice button[data-pr-other]{font-size:14px;border:0;padding-inline:0;text-decoration:underline;text-underline-offset:4px}

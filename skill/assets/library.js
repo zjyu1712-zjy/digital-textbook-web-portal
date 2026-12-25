@@ -486,19 +486,22 @@ let searchRun=0;
    }
   }
   const matches=[];
-  function hit(type,text,anchor,row){
-   const i=text.toLowerCase().indexOf(term);if(i<0)return;
-   const clip=type==='公式'?E.excerpt(anchor,ctx):(i>16?'…':'')+esc(text.slice(Math.max(i-16,0),i))+'<mark>'+esc(text.slice(i,i+term.length))+'</mark>'+esc(text.slice(i+term.length,i+term.length+30))+(text.length>i+term.length+30?'…':'');
-   matches.push({type,anchor,row,clip});
+  function hit(type,text,anchor,row,normalized){
+   const i=(normalized??text.toLowerCase()).indexOf(term);if(i<0)return;
+   matches.push({type,anchor,row,text,i});
   }
-  for(const r of catalog)hit(r.type,r.text,r.anchor);
+  function snippet({type,text,anchor,i}){
+   const clip=type==='公式'?E.excerpt(anchor,ctx):(i>16?'…':'')+esc(text.slice(Math.max(i-16,0),i))+'<mark>'+esc(text.slice(i,i+term.length))+'</mark>'+esc(text.slice(i+term.length,i+term.length+30))+(text.length>i+term.length+30?'…':'');
+   return clip;
+  }
+  for(const r of catalog)hit(r.type,r.text,r.anchor,null,r.normalized??=r.text.toLowerCase());
   for(const r of live())if(r.anchor)hit(names[r.kind],[r.title,r.body,...(r.tags||[]),r.anchor.scope==='answer'?'':r.anchor.quote].join(' '),r.anchor,r);
   out.innerHTML='<div class="lib-row"><select aria-label="搜索范围">'+options({'':'全部结果',...Object.fromEntries([...new Set(matches.map(x=>x.type))].map(t=>[t,t]))})+'</select><small role="status"></small></div><div id="lib-found"></div>';
   const select=out.querySelector('select');let start=0,shown=[];
   function show(){
    shown=matches.filter(x=>!select.value||x.type===select.value);
    out.querySelector('small').textContent=shown.length+' 项';
-   $('lib-found').innerHTML=shown.slice(start,start+15).map((r,i)=>'<a data-hit="'+(start+i)+'" href="#'+esc(r.row?'library/'+r.row.kind:routeOf(r.anchor))+'"><small>'+esc(r.type+' · '+short(label(r.anchor),22))+'</small><span>'+r.clip+'</span></a>').join('')+
+   $('lib-found').innerHTML=shown.slice(start,start+15).map((r,i)=>'<a data-hit="'+(start+i)+'" href="#'+esc(r.row?'library/'+r.row.kind:routeOf(r.anchor))+'"><small>'+esc(r.type+' · '+short(label(r.anchor),22))+'</small><span>'+snippet(r)+'</span></a>').join('')+
     (start?button('上一页','data-step="-15"'):'')+(shown.length>start+15?button('下一页','data-step="15"'):'');
   }
   select.onchange=()=>{start=0;show()};show();

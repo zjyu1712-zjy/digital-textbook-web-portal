@@ -7,7 +7,7 @@ window.DTHPractice=(()=>{
  const ratings=['掌握','部分掌握','需重学'];
  const reasons=new Map([
   ['概念混淆',['对照定义，写出两个概念的区别，再试着说明这道题属于哪一种。','source']],
-  ['忽略条件',['先圈出会影响结论的条件，再试一次改变条件的题目。','condition']],
+  ['忽略条件',['先圈出会影响结论的条件，试着说明少了这个条件会怎样。','condition']],
   ['方法选择',['比较已知量和目标量。哪个条件支持你选择的方法？','reverse']],
   ['公式记忆',['遮住解析，写出公式和成立条件，再与章节原文核对。','source']],
   ['推导步骤',['从第一个拿不准的步骤重新写起，并解释这一步的依据。','steps']],
@@ -55,6 +55,31 @@ window.DTHPractice=(()=>{
   const cfg=course.active?.questions?.[q.id]||{};
   const {hints=[],steps=[],variants=[]}=cfg;
   const tabs=Object.keys(names).filter(k=>({steps:steps.length,hint:hints.length,variant:variants.length,cause:true})[k]);
+  // Only explicit material links qualify. Do not infer a point from a part's position.
+  const sources=[],topics=new Map();
+  for(const c of course.chapters)for(const section of c.sections){
+   if(!q.knowledgeIds?.includes(section.id))continue;
+   const source={chapter:c.id,section:section.id,title:section.title};
+   sources.push(source);
+   for(const point of section.knowledgePoints||course.studyPoints?.[section.id]||[]){
+    if(point.questionIds?.includes(q.id))topics.set(point.id,{...source,point:point.id,title:point.title});
+   }
+  }
+  const targets=new Map();
+  if(q.parts.length>1)for(const part of q.parts){
+   const point=topics.get(cfg.parts?.[part.id]);
+   targets.set(part.id,{...point,partId:part.id,label:(part.label||part.id)+(point?' · '+point.title:'')});
+  }
+  // Include points without mapped parts, and disambiguate several linked sections.
+  for(const t of topics.values())if(![...targets.values()].some(v=>v.point===t.point)){
+   targets.set('point/'+t.point,{...t,label:t.title});
+  }
+  if(sources.length>1)for(const t of sources)targets.set('section/'+t.section,{...t,label:t.title});
+  function targetData(token){
+   const target=targets.get(token);
+   return {targetKey:target?token:'',partId:target?.partId||'',pointId:target?.point||'',
+    sectionId:target?.section||'',targetLabel:target?.label||''};
+  }
   const rich=value=>text(value).split(/(\$[^$\n]+\$)/g).map((s,i)=>i%2?math(s.slice(1,-1),false):esc(s)).join('');
   const label=q.number+' · '+q.title;
   const box=document.createElement('details');
@@ -64,6 +89,7 @@ window.DTHPractice=(()=>{
    '<div class="pr-body"><div class="pr-panel"></div><p class="pr-state" role="status" aria-live="polite"></p></div>';
   form.after(box);
   const panel=box.querySelector('.pr-panel'),message=box.querySelector('.pr-state');
+  let choosing=false;
   let tab=tabs[0],variant=0,state=null,busy=false,opened=false,causeAttempt='',recent=[];
   const cache=new Map(),unmasked=new WeakSet();
   const version=course.activeVersions?.[q.id]||cfg.version||D.activeVersion?.(q)||q.version+'|'+q.answer.version;
@@ -91,6 +117,7 @@ window.DTHPractice=(()=>{
    else{
     data.cause=reasons.has(old.cause)?old.cause:'';
     data.detail=text(old.detail);
+    Object.assign(data,targetData(text(old.targetKey)));
    }
    return {data,key,latest};
   }
@@ -179,6 +206,8 @@ window.DTHPractice=(()=>{
     '</div><p class="pr-prompt">'+rich(s.prompt)+'</p>'+(masked?previousResult():worked(s,selected()));
   }
   function variantView(masked){
+   if(choosing)return '<div class="pr-eyeline">其他变式 · 请选择练习类型</div><div class="pr-row">'+
+    variants.map((v,i)=>button('variant',(i+1)+' · '+kinds[v.kind]+(topics.has(v.pointId)?' · '+topics.get(v.pointId).title:''),'','data-index="'+i+'"')).join('')+'</div>';
    const s=spec(),linked=course.questions.find(v=>v.id===s.questionId);
    let html='<div class="pr-eyeline">'+(linked?'关联题库':'AI 自编辅助题')+' · '+kinds[s.kind]+'变式</div>';
    if(variants.length>1)html+='<div class="pr-row" role="group" aria-label="选择变式">'+
@@ -195,15 +224,23 @@ window.DTHPractice=(()=>{
   }
   function recommendation(){
    const [suggestion,want]=reasons.get(state.data.cause);
-   const idx=variants.findIndex(v=>v.kind===want);
-   const related=q.knowledgeIds?.[0];
-   const chapter=course.chapters.find(c=>c.sections.some(s=>s.id===related));
-   const next=want==='source'&&chapter?link('chapter/'+chapter.id+'/'+related,'复习原文','class="pr-linked" data-knowledge="'+esc(q.id)+'"'):
-    variants.length&&want!=='steps'?button('target','练一道变式','pr-primary','data-pr-target="variant" data-index="'+Math.max(0,idx)+'"'):
-    steps.length?button('target','分步核对','pr-primary','data-pr-target="steps"'):
-    chapter?link('chapter/'+chapter.id+'/'+related,'复习原文','class="pr-linked" data-knowledge="'+esc(q.id)+'"'):
-    button('back','回到作答','pr-primary');
-   return '<div class="pr-result"><strong>建议这样补练</strong><p>'+esc(suggestion)+'</p>'+next+'</div>';
+   const target=targets.get(state.data.targetKey),point=target?.point;
+   const source=target?.section?target:sources.length===1?sources[0]:null;
+   const exact=unit=>!target||(point?unit.pointId===point:target.partId?false:topics.get(unit.pointId)?.section===target.section);
+   const variantIndex=variants.findIndex(v=>v.kind===want&&exact(v));
+   const matching=steps.map((step,i)=>exact(step)?i:-1).filter(i=>i>=0);
+   const unavailable=Object.hasOwn(kinds,want)&&variantIndex<0;
+   const stepLinks=matching.length?matching.map(i=>button('target',matching.length===1?'分步核对':'第 '+(i+1)+' 步','',
+    'data-pr-target="steps" data-index="'+i+'"')).join(''):'';
+   const toSource=t=>link('chapter/'+t.chapter+'/'+t.section,'复习原文'+(sources.length>1?' · '+t.title:''),'class="pr-linked" data-knowledge="'+esc(q.id)+'"');
+   const sourceLinks=source?toSource(source):sources.map(toSource).join('');
+   const next=variantIndex>=0?button('target','练一道'+kinds[want]+'变式','pr-primary','data-pr-target="variant" data-index="'+variantIndex+'"'):
+    want==='source'?sourceLinks||stepLinks:stepLinks||sourceLinks;
+   const gap=unavailable?'没有匹配的'+kinds[want]+'变式。':want==='steps'&&!stepLinks?'没有匹配的分步练习。':'';
+   return '<div class="pr-result"><strong>建议这样补练</strong>'+(target?'<div class="pr-focus">'+esc(target.label)+'</div>':'')+
+    '<p>'+esc(suggestion)+'</p>'+(gap?'<p class="pr-gap">'+gap+(stepLinks?'先核对推理过程。':sourceLinks?'请回到相关原文。':'')+'</p>':'')+
+    '<div class="pr-row">'+(next||button('back','回到作答','pr-primary'))+'</div></div>'+
+    (unavailable&&variants.length?button('target','自行选择其他变式','','data-pr-target="variant" data-pr-other'):'');
   }
   function causeView(){
    const {cause,detail}=state.data;
@@ -211,6 +248,9 @@ window.DTHPractice=(()=>{
    return '<div class="pr-eyeline">由你判断 · 仅记录本次复盘</div>'+
     (previous.length?'<label>对应哪次作答<select data-pr-attempt><option value="">当前作答</option>'+
       previous.map(a=>'<option value="'+esc(a.id)+'" '+(a.id===causeAttempt?'selected':'')+'>'+esc(new Date(a.submittedAt).toLocaleString('zh-CN'))+' · '+esc(a.judgment?.result)+'</option>').join('')+
+      '</select></label>':'')+
+    (targets.size?'<label>问题出在哪一问或哪一处？<select data-pr-part><option value="">整题或暂时不确定</option>'+
+      [...targets].map(([id,t])=>'<option value="'+esc(id)+'"'+(state.data.targetKey===id?' selected':'')+'>'+esc(t.label)+'</option>').join('')+
       '</select></label>':'')+
     '<label>卡在哪一步？<select data-pr-cause><option value="">选择最接近的一项</option>'+
     [...reasons.keys()].map(k=>'<option '+(cause===k?'selected':'')+'>'+k+'</option>').join('')+'</select></label>'+
@@ -257,6 +297,10 @@ window.DTHPractice=(()=>{
       .sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt));
     }
     await load();
+    choosing=false;
+    if(name==='steps'&&Number.isInteger(index)&&steps[index]){
+     state.data.index=index;state.data.itemId=steps[index].id;
+    }
    }catch(error){
     // A failed read must never leave controls bound to a different activity.
     ({tab,variant,causeAttempt,recent}=previous);
@@ -286,9 +330,10 @@ window.DTHPractice=(()=>{
    if(!live()||busy||!state)return;
    if(e.target.matches('[data-pr-input]'))selected().input=e.target.value;
    else if(e.target.matches('[data-pr-detail]'))state.data.detail=e.target.value;
+   else if(e.target.matches('[data-pr-part]'))Object.assign(state.data,targetData(e.target.value));
    else if(e.target.matches('[data-pr-cause]'))state.data.cause=e.target.value;
    else return;
-   if(tab==='cause')panel.querySelector('.pr-result')?.remove();
+   if(tab==='cause')panel.querySelectorAll('.pr-result,[data-pr-other]').forEach(node=>node.remove());
    save('draft');
   };
   panel.onchange=e=>{
@@ -309,6 +354,7 @@ window.DTHPractice=(()=>{
     if(prTab||prTarget||cmd==='variant'){
      const dest=prTab||prTarget||'variant';
      await show(dest,index==null?undefined:Number(index));
+     if(trigger.hasAttribute('data-pr-other')){choosing=true;render()}
      requestFocus('[data-pr-tab="'+dest+'"]');
      return;
     }
@@ -352,5 +398,5 @@ window.DTHPractice=(()=>{
    });
   };
  }
- return {mount,flush,dirty:()=>!!pending||!!errors.size,unsaved:()=>structuredClone([...errors.values()])};
+ return {mount,flush,validCause:value=>reasons.has(value),dirty:()=>!!pending||!!errors.size,unsaved:()=>structuredClone([...errors.values()])};
 })();

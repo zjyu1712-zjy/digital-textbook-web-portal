@@ -1,19 +1,19 @@
 {
   "name": "digital-textbook-html",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "contentSchemaVersion": 2,
   "backupFormatVersion": 1,
   "personalPreferencesVersion": 5,
   "privateCourseMaterialsIncluded": false,
   "changes": [
-    "可选的先预测、主动回忆与个人摘录遮挡练习。",
-    "分步核对、渐进提示、题目变式与错因复盘。",
-    "按小问和步骤查看掌握情况，主动学习记录随本书备份迁移。"
+    "今日学习、间隔复习、动态备考安排和本地学习报告。",
+    "分知识点回忆、前置知识、掌握证据及错因补练。",
+    "混合练习与独立检测，保留原有内容、作答、笔记和主动学习历史。"
   ],
   "supportedContentSchemaVersions": [
     1,
     2
   ],
-  "publishedVersion": "2.4.0",
-  "packageFile": "digital-textbook-html-2.4.0.zip"
+  "publishedVersion": "2.5.0",
+  "packageFile": "digital-textbook-html-2.5.0.zip"
 }
