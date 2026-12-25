@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
   "repository": "https://github.com/zjyu1712-zjy/digital-textbook-html",
-  "upstreamRef": "50985d659a95d0e34a27cdc6e908d00b86cdac3c",
+  "upstreamRef": "ab33e0b1e4d2fb30af104c73ffa6e06f31d5ec12",
   "version": "2.5.0",
   "contentSchemaVersion": 2,
-  "fingerprint": "d826a12cf59977300a60144870dd7ff12619cf4cabce4c6be6b0a6e1a4c1f222",
+  "fingerprint": "8fe967ecdd8ab94193e79dccbfe1f9c4dc936fc8aea98010c4fe2eacc8ba0709",
   "files": {
     ".github/workflows/offline-windows.yml": "1dbfdb0b063d382476d23a788b377468f50a24d77cd29b2eba6be8f3dc18fcfd",
     ".gitignore": "8ca96c1f13d3e63c7c9b735f17c264641a27240a97081b73551623641e7c4c8e",
@@ -212,7 +212,7 @@
     "tests/mobile-ui.cjs": "201c13006950470aab54e8db7b62d20c937798f92e0ce11a99346e4f50dc9716",
     "tests/navigation.cjs": "28b0d393f1d762659dd9f1e06defce7ae60f24eeee63178234bba75e3100e7cb",
     "tests/notebook-store-ui.cjs": "c4a66c57b7366424e3ec5055f4a84a93dcbb34159dc3b9310b11a0af203a1b70",
-    "tests/plan-ui.cjs": "b0d28c4bead945adfc46af38ddd1d098b0afd4e32ffd4337ae0bbc3ae44c2028",
+    "tests/plan-ui.cjs": "34a7142baa7118befc24f4d1dd0b5dd46ae7fe287ffa4129082472c37e01334f",
     "tests/plan.cjs": "8e430f119fcce97e34d3d0b04ac0631a282518b1a547cca217c5380d11dbbb73",
     "tests/practice-ui.cjs": "beb4fedd39f1eaccbf04d1fe9d1178061fabf23f9b627312b86c39283d030dfb",
     "tests/precision-ui.cjs": "b2294aecd269418d994c271662465fe4b3f8908fa86e2f17af9364b4bd730743",

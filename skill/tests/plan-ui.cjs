@@ -32,9 +32,11 @@ async function rate(p,index){
 }
 const link='.day-list a[href="#recall/ch1/k1/!new"]';
 async function run(){
- browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE});report.browser=browser.version();
+ browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE});report.browserVersion=browser.version();
  const f=path.join(out,'same-book.html');fs.copyFileSync(old,f);
  let p=await page(f,'2026-03-01');
+ report.browser=await p.evaluate(()=>navigator.userAgent);
+ assert.match(report.browser,/Mozilla\/.*(?:Chrome|Chromium)\//);
  assert.equal(await p.evaluate(()=>DTH.course.version),'2.4.0');
  await go(p,'recall/ch1/k1');await rate(p,0);
  await go(p,'question/q-mean');await p.fill('[data-field]','777');await saved(p);
