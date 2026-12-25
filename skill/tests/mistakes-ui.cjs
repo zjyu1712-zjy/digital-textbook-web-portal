@@ -13,7 +13,21 @@ const launch=profile=>chromium.launchPersistentContext(path.join(scratch,profile
 const variant=(course,name)=>{const p=path.join(scratch,name+'.html');fs.writeFileSync(p,source.replace(/(<script\b[^>]*id=["']course-data["'][^>]*>)[\s\S]*?(<\/script>)/i,(_,a,b)=>a+JSON.stringify(course).replace(/</g,'\\u003c')+b));return p};
 const observe=p=>{p.on('pageerror',e=>report.errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))report.remoteRequests.push(r.url())})};
 async function go(p,route){await p.evaluate(r=>DTH.go(r),route);await ready(p);assert.equal(await p.evaluate(()=>location.hash),'#'+route)}
-async function filter(p,state='all',chapter='all'){await p.locator('#mistake-filter').selectOption(state);await ready(p);await p.locator('#mistake-chapter').selectOption(chapter);await ready(p)}
+async function filter(p,state='all',chapter='all'){
+ // go() persists the previous reading position before clearing ready. Wait for
+ // the actual new controls so a busy disk cannot expose the prior chapter's list.
+ for(const [id,value] of [['mistake-filter',state],['mistake-chapter',chapter]]){
+  const control=p.locator('#'+id);
+  const previous=await control.elementHandle();
+  try{
+   await control.selectOption(value);
+   await p.waitForFunction(old=>!old.isConnected,previous,{timeout:12000});
+   await ready(p);
+   assert.equal(await control.inputValue(),value);
+  }finally{await previous.dispose()}
+ }
+ assert.equal(await p.locator('#mistake-filter').inputValue(),state);
+}
 async function answer(p,id,field,value){await go(p,'question/'+id);await p.locator('[data-field="'+field+'"]').fill(value);await ready(p);await p.locator('button[type=submit]').click();await p.waitForFunction(()=>document.getElementById('question-status').textContent.startsWith('已提交'));return p.evaluate(async()=>(await DTH.db.list('attempts')).sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt))[0])}
 async function groups(p){return p.evaluate(async()=>{const d=await DTH.db.notebookData();return DTHMistakes.collect(DTH.course,d.attempts,d.events)})}
 async function shot(p,name,width){await p.setViewportSize({width,height:980});await p.locator('#notice').waitFor({state:'hidden',timeout:12000});await p.evaluate(()=>scrollTo(0,0));await p.evaluate(()=>document.fonts.ready);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));const dest=path.join(output,name+'-'+width+'.png');const height=await p.evaluate(()=>document.documentElement.scrollHeight);await p.setViewportSize({width,height});await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await p.screenshot({path:dest,fullPage:false,animations:'disabled'});await p.setViewportSize({width,height:980});report.screenshots.push(dest)}
@@ -30,7 +44,16 @@ async function shot(p,name,width){await p.setViewportSize({width,height:980});aw
  const subjective=await answer(p,'q-formula','formula','\\frac{800+1000+1200}{3}');assert.equal((await groups(p)).length,1);await go(p,'history/q-formula');await p.locator('[data-mistake-mark]').click();await p.waitForFunction(async()=>{const d=await DTH.db.notebookData();return (await DTHMistakes.collect(DTH.course,d.attempts,d.events)).length===2});await ready(p);await go(p,'mistakes');await filter(p,'all');assert.equal((await groups(p)).find(g=>g.questionId==='q-formula').manualCount,1);pass('subjective-answer-enters-only-after-user-marks-it');
  await go(p,'history/q-formula');await p.locator('[data-mistake-mark]').click();await p.waitForFunction(async()=>{const d=await DTH.db.notebookData();return (await DTHMistakes.collect(DTH.course,d.attempts,d.events)).length===1});await ready(p);await p.locator('[data-mistake-mark]').click();await p.waitForFunction(async()=>{const d=await DTH.db.notebookData();return (await DTHMistakes.collect(DTH.course,d.attempts,d.events)).length===2});await ready(p);pass('manual-mark-can-be-revoked-without-deleting-submission');
  await go(p,'history/q-mean');await p.locator('[data-mistake-mark]').first().click();await ready(p);await p.locator('[data-mistake-mark]').first().click();await ready(p);assert.equal((await groups(p)).find(g=>g.questionId==='q-mean').wrongAttempts.length,2);pass('revoking-manual-mark-does-not-remove-automatic-error');
- await go(p,'mistakes');await filter(p,'all','ch1');assert.equal(await p.locator('[data-mistake-group]').count(),0);await filter(p,'all','ch2');assert.equal(await p.locator('[data-mistake-group]').count(),2);pass('chapter-and-state-filters');
+ await go(p,'mistakes');
+ await p.evaluate(()=>{
+  const db=DTH.db,tx=db.transaction;
+  db.transaction=async function(tables,...args){
+   if(tables.length===1&&tables[0]==='settings')await new Promise(done=>setTimeout(done,180));
+   return tx.call(this,tables,...args);
+  };
+  window.restoreFilterIO=()=>{db.transaction=tx};
+ });
+ await filter(p,'all','ch1');assert.equal(await p.locator('[data-mistake-group]').count(),0);await filter(p,'all','ch2');assert.equal(await p.locator('[data-mistake-group]').count(),2);await p.evaluate(()=>window.restoreFilterIO());pass('chapter-and-state-filters');
  for(const width of[1440,390]){await shot(p,'notebook',width);await go(p,'history/q-formula');await shot(p,'history-marking',width);await go(p,'mistakes');await filter(p,'all','ch2')}
  const waitExport=p.waitForEvent('download');await p.locator('#export-mistakes').click();const exported=await waitExport,exportFile=path.join(scratch,'mistakes.json');await exported.saveAs(exportFile);const notebook=JSON.parse(fs.readFileSync(exportFile));assert.equal(notebook.format,'digital-textbook-mistakes');assert.equal(notebook.entries.length,2);assert.equal(notebook.tables.attempts.length,4);assert.equal(notebook.tables.attachments.length,1);assert.equal(notebook.tables.attachments[0].blob.__studyBlob,true);assert.deepEqual(notebook.tables.attempts.find(a=>a.id===original.id),original);pass('filtered-notebook-download-keeps-answers-versions-and-images');
  const second=await context.newPage();observe(second);await second.goto(pathToFileURL(first).href+'#mistakes');await ready(second);await filter(second,'all');await p.setViewportSize({width:1440,height:980});const key=(await groups(p)).find(g=>g.questionId==='q-mean').groupKey;await p.locator('[data-mistake-state="'+key+'"]').click();await ready(p);await second.waitForFunction(key=>document.querySelector('[data-mistake-group="'+key+'"] [data-state]')?.dataset.state==='mastered',key);await second.close();pass('another-tab-receives-new-review-state');

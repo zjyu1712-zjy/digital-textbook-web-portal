@@ -4,7 +4,7 @@
 
 ## 网页端 0.12.0 · 数字教材 2.5.0
 
-[锁定清单](skill-lock.json)包含 256 个文件，逐一对照[数字教材 2.5.0 的固定提交](https://github.com/zjyu1712-zjy/digital-textbook-html/commit/ab33e0b1e4d2fb30af104c73ffa6e06f31d5ec12)。[本版发布记录](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.12.0)列出正式压缩包校验值、实际用例数和自动检查链接。
+[锁定清单](skill-lock.json)包含 256 个文件，逐一对照[数字教材 2.5.0 的固定提交](https://github.com/zjyu1712-zjy/digital-textbook-html/commit/6c5b63a6ca0cb95c0d2e437cb20589533c7c18bc)。[本版发布记录](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.12.0)列出正式压缩包校验值、实际用例数和自动检查链接。
 
 本版分两次验收，分别使用仓库源码和正式 ZIP 解压目录。教材、备考、专题复盘和五学科样本使用自编材料与模拟模型响应，通过本地 HTTP 提交资料并下载 HTML。核查正文、原题、全部小问和知识点的对应关系，辅助回忆题独立计数。对初稿与最终文件分别核对浏览器报告、文件摘要和训练抽查记录。
 

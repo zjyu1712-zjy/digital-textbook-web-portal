@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
   "repository": "https://github.com/zjyu1712-zjy/digital-textbook-html",
-  "upstreamRef": "ab33e0b1e4d2fb30af104c73ffa6e06f31d5ec12",
+  "upstreamRef": "6c5b63a6ca0cb95c0d2e437cb20589533c7c18bc",
   "version": "2.5.0",
   "contentSchemaVersion": 2,
-  "fingerprint": "8fe967ecdd8ab94193e79dccbfe1f9c4dc936fc8aea98010c4fe2eacc8ba0709",
+  "fingerprint": "e6752cc49b458b404169415ee58bfe474f5539ff4695b0ec91c067269e1e8535",
   "files": {
     ".github/workflows/offline-windows.yml": "1dbfdb0b063d382476d23a788b377468f50a24d77cd29b2eba6be8f3dc18fcfd",
     ".gitignore": "8ca96c1f13d3e63c7c9b735f17c264641a27240a97081b73551623641e7c4c8e",
@@ -207,7 +207,7 @@
     "tests/mastery-ui.cjs": "483808c6efdb22898682295c00f6aef98f7bff97c817b9f4df6df4c6562f96b1",
     "tests/mistake-exports-ui.cjs": "2854f46d68193ccf712a8c6d3eb4880b77f2a15076922ed859c69f472cfd386c",
     "tests/mistake-exports.cjs": "42207d60f78ab1902586ed801de55b8a167f4237b9a9693f31cacf16a1e91323",
-    "tests/mistakes-ui.cjs": "e35bcf7d8705606efb8a2362742d0892627b6b04a456e810ee30ae9bb2861eb4",
+    "tests/mistakes-ui.cjs": "d89274dd2961db3d75915ff2ef18ce7b6faf5261b1afbb33d7c3695fbee0dc8b",
     "tests/mistakes.cjs": "a9b1ef4ae351e9584e37dca1b02ebebe48376367640a859c0784ff7f18e17f23",
     "tests/mobile-ui.cjs": "201c13006950470aab54e8db7b62d20c937798f92e0ce11a99346e4f50dc9716",
     "tests/navigation.cjs": "28b0d393f1d762659dd9f1e06defce7ae60f24eeee63178234bba75e3100e7cb",
