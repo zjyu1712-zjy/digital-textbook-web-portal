@@ -20,7 +20,7 @@ from portal.config import Config
 from portal.runner import Converter
 from portal.server import create_app
 from portal.__main__ import ThreadedServer
-from run_learning_browser import QuietHandler
+from run_learning_browser import QuietHandler, verify_part_conclusions
 from test_conversion import FixtureModel, synthetic_evidence
 
 DIR = ROOT / 'skill/examples'
@@ -43,11 +43,14 @@ class SubjectsModel(FixtureModel):
             for n,r in enumerate(SOURCE):
                 chapter = BOOK['chapters'][n//2]['title']
                 assert chapter in text
+                item = {'kind':r['kind'], 'label':r['locator'], 'chapterHint':chapter,
+                        'summary':'测试替身，依据公开样本 '+chapter+' '+r['locator'],
+                        'expectedParts':r['expectedParts']}
                 if r['kind']=='exercise':
-                    assert data['questionCandidates'][n//2]['label']=='练习'+str(1+n//2)
-                rows.append({'candidateLine':data['questionCandidates'][n//2]['line'] if r['kind']=='exercise' else None, 'kind':r['kind'], 'label':r['locator'], 'chapterHint':chapter,
-                    'summary':'测试替身，依据公开样本 '+chapter+' '+r['locator'],
-                    'expectedParts':r['expectedParts']})
+                    candidate = data['questionCandidates'][n//2]
+                    assert candidate['label']=='练习'+str(1+n//2)
+                    item['candidateLine'] = candidate['line']
+                rows.append(item)
             return {'readability':'clear','pageKind':'teaching','reason':'自编五学科节选',
                     'issues':[],'items':rows}
         if stage == 'plan':
@@ -119,7 +122,17 @@ class SubjectsModel(FixtureModel):
             guide.pop('links',None)  # This fixture sends only one section in each unit.
             guide['sourceRefs'] = section['sourceRefs']
             parts = copy.deepcopy(BOOK['partSolutions'][BOOK['questions'][n]['id']])
+            locations = {prefix+pid:dict(copy.deepcopy(loc), sectionId=section['id'])
+                         for pid,loc in BOOK['pointLocations'].items() if loc['sectionId']==ch['sections'][0]['id']}
+            rules = []
+            for original in BOOK['disciplineChecks']:
+                if original['target']['targetId'] == BOOK['questions'][n]['id']:
+                    rule = copy.deepcopy(original)
+                    rule['id'] = prefix + original['id']
+                    rule['target']['targetId'] = question['id']
+                    rules.append(rule)
             return dict(sections=[section],questions=[question],learningMap=learning,coverage=coverage,active=unit,recallItems=recalls,
+                        pointLocations=locations, disciplineChecks=rules,
                         deepReading={section['id']:guide},partSolutions={question['id']:parts},
                         studyPoints={section['id']:points} if points else {},
                         issues=[],exams=[])
@@ -141,7 +154,16 @@ class SubjectsModel(FixtureModel):
                 original = next(x for x in BOOK['recallItems'] if row['id']=='u0_'+x['id'])
                 assert row['reason']==original['reason']
                 checks['@'+row['id']] = '合成核查响应，仅测试传递。'+original['review']['evidence']
+            locations = data['candidate'].get('pointLocations', {})
+            assert len(locations) == (2 if n==0 else 0)
+            if n == 1:
+                rule, = data['candidate']['disciplineChecks']
+                assert rule['kind'] == 'journal_entries'
+                assert rule['target']['targetId'] == data['candidate']['questions'][0]['id']
+                assert rule['entries'] == BOOK['disciplineChecks'][0]['entries']
             return dict(partReviews=synthetic_evidence(data['candidate']),
+                        pointReviews={pid:'合成样本的知识点映射核查，匹配知识点别名和对应的讲解层。'+loc['aliases'][0]+' '+loc['layer']
+                                      for pid,loc in locations.items()},
                         deepReviews={data['candidate']['sections'][0]['id']:'合成核查响应，核对参数关联。'+KINDS[n]},
                         activeReviews=checks,reviewedItemIds=[i['id'] for i in data['context']['inventory']],
                         evidence='模型替身仅核对随包测试稿 '+KINDS[n]+' 的组件与小问传递。', issues=[], **{'pass':True})
@@ -154,7 +176,7 @@ class SubjectsModel(FixtureModel):
 def run(dst):
     dst.mkdir(exist_ok=False, parents=True)
     lock=read(ROOT/'skill-lock.json')
-    assert lock['version']==BOOK['version']=='2.6.0'
+    assert lock['version']==BOOK['version']=='2.7.0'
     data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
             'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
             'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}
@@ -199,7 +221,13 @@ def run(dst):
             assert course['sources'][0]['sha256']==hashlib.sha256(RAW).hexdigest()
             assert course['validation']['sourceIntegrity']['status']=='pass'
             assert course['validation']['sourceIntegrity']['verifiedParts']==12
+            verify_part_conclusions(course, 12)
             assert len(course['deepReading'])==5
+            assert course['validation']['disciplineChecks']['status'] == 'pass'
+            assert course['validation']['disciplineChecks']['passedCount'] == 1
+            rule, = course['disciplineChecks']
+            assert rule['kind'] == 'journal_entries' and rule['target']['targetId'] == course['questions'][1]['id']
+            assert rule['entries'] == BOOK['disciplineChecks'][0]['entries']
             assert course['validation']['active']=={'predict':5,'recall':5,'steps':13,'hints':10,'aiVariants':6,'recallItems':2}
             assert len(course['active']['sections'])==len(course['active']['questions'])==5
             assert len(course['chapters'])==len(course['questions'])==5
@@ -214,6 +242,10 @@ def run(dst):
                 assert row['version']=='1:'+row['review']['fingerprint'][:32]
             assert any(c['name']=='训练抽检' and c['status']=='pass' for c in job['checks'])
             assert len(points)==2 and [p['title'] for p in points]==[p['title'] for p in BOOK['studyPoints']['s-math']]
+            assert set(course['pointLocations']) == {p['id'] for p in points}
+            for point, original in zip(points, BOOK['studyPoints']['s-math']):
+                expected = dict(BOOK['pointLocations'][original['id']], sectionId=course['chapters'][0]['sections'][0]['id'])
+                assert course['pointLocations'][point['id']] == expected
             assert all(p['questionIds']==[course['questions'][0]['id']] for p in points)
             assert len({p['id'] for p in points})==2
             assert all(c['availability']['status']=='ready' for c in course['validation']['chapterStatus']['chapters'])
@@ -233,6 +265,7 @@ def run(dst):
                     assert cfg['steps'][2]['pointId']==points[1]['id']
                     assert cfg['variants'][1]['pointId']==points[0]['id']
                 sample=BOOK['questions'][n]
+                assert course['partSolutions'][q['id']] == BOOK['partSolutions'][sample['id']]
                 assert q['prompt']==sample['prompt'] and q['parts']==sample['parts']
                 assert q['answer']['blocks']==sample['answer']['blocks'] and q['answer']['provenance']=='ai'
                 assert q['grading']==sample['grading'] and q['origin']=='ai_supplement'

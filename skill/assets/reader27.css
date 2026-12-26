@@ -1,0 +1,32 @@
+/* 2.7 · Keep the main reading column open. Controls stay inside existing views. */
+#main #study-home .study-lead{border-radius:18px;background:linear-gradient(115deg,var(--soft),var(--card));border:1px solid var(--line);padding:clamp(16px,3.2vw,34px);gap:1em}
+#main #study-home .study-lead h2{font-weight:650;letter-spacing:.01em;margin:.28em 0 .8em;text-wrap:balance}
+#main #study-home .study-kicker{color:var(--accent);font-size:.84em}
+#main #study-home .study-actions{gap:.65em 1.1em}
+#main #study-home .study-actions a{font-size:.91em;text-decoration:none}
+#main #study-home .study-actions a:hover{text-decoration:underline}
+#main #study-home .plan-entry{margin:.85em 0 .4em}
+#main #study-home .plan-entry a{font-size:.9em;border:0;background:transparent;padding:.48em .5em}
+#main #study-home .plan-entry .plan-main{background:var(--soft);padding-inline:.9em}
+#main #study-home .study-read{margin-top:.7em}
+#main #study-home .study-lists{gap:.15em 1.05em}
+#main #study-home .study-lists>span:has(b[data-zero]){display:none}
+#main .chapter-card h2{text-wrap:balance}
+#main .lesson-body>p{max-width:38em;text-wrap:pretty}
+#main .lesson-body>.formula{margin-block:1.15em}
+#main .history-pages,.table-bar{display:flex;flex-wrap:wrap;gap:.65em;align-items:center}
+#main .history-pages{justify-content:space-between;font-size:.91em;margin-block:1.3em}
+#main .solution-jump,#main .expand-table{font:inherit;font-size:.87em;line-height:1.5;border:1px solid var(--line);background:var(--soft);color:var(--accent);padding:.33em .72em;margin:.2em .45em;border-radius:.6em;cursor:pointer}
+#main .solution-focus{outline:2px solid var(--accent);outline-offset:3px;background:var(--soft);border-radius:.35em}
+::highlight(answer-conclusion){background:#ffe3a3;color:#402500}
+.table-dialog{width:min(95vw,1100px);max-height:93dvh;padding:1em;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink)}
+.table-dialog::backdrop{background:#12223c88}
+.table-bar{justify-content:end;margin-bottom:.65em}
+.table-dialog .table-scroll{max-height:68dvh;overflow:auto;max-width:100%}
+.table-dialog table{width:max-content;min-width:100%;white-space:pre-wrap;table-layout:auto}
+.table-dialog :is(td,th){max-width:26em;min-width:5em;padding:.6em .9em;overflow-wrap:anywhere}
+#main .table-scroll.tall-table{max-height:min(56vh,36rem);overflow:auto;overscroll-behavior-inline:contain}
+.tall-table .expand-table{position:sticky;left:.5em}
+#main .tall-table th,.table-dialog th{position:sticky;top:0;z-index:1;background:var(--soft);color:var(--ink);box-shadow:0 1px var(--line)}
+@media(max-width:480px){#main #study-home .study-lead{gap:0}#main #study-home .study-actions{font-size:.93em;gap:.5em .86em}#main #study-home .study-actions button{flex-basis:100%}#main .history-pages{gap:.4em}#main .history-pages button{padding:.55em}#main .solution-jump{margin-inline:.25em}}
+@media print{#main .table-scroll.tall-table{overflow:visible;max-height:none}.expand-table,.solution-jump,.history-pages{display:none}}

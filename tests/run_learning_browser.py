@@ -26,6 +26,32 @@ from test_learning_conversion import review_inputs
 from test_teaching import TeachingModel
 
 
+def verify_part_conclusions(course, count):
+    # Inspect the downloaded payload independently of the generator's reported count.
+    integrity = course['validation']['sourceIntegrity']
+    assert course['sourceIntegrity'] == {'required': True, 'profile': '2.7'}
+    assert integrity['profile'] == '2.7' and integrity['parts'] == integrity['verifiedParts'] == count
+    found = 0
+    assert set(course['partSolutions']) == {q['id'] for q in course['questions']}
+    for q in course['questions']:
+        rows = course['partSolutions'][q['id']]
+        assert set(rows) == {p['id'] for p in q['parts']}
+        spans = set()
+        for p in q['parts']:
+            row = rows[p['id']]
+            target = row['conclusion']
+            assert row['status'] == 'ready' and target['block'] in row['blocks']
+            block = q['answer']['blocks'][target['block']]
+            if block['type'] == 'paragraph':
+                assert target['quote'].strip() and block['text'].count(target['quote']) == 1
+            # None of these synthetic questions have a shared final conclusion.
+            key = (target['block'], target.get('quote'))
+            assert key not in spans
+            spans.add(key)
+            found += 1
+    assert found == count
+
+
 class GuidedModel(TeachingModel):
     def ask(self, stage, instructions, data, images=()):
         result = super().ask(stage, instructions, data, images)
@@ -103,6 +129,7 @@ def main():
                     return response.read()
             try:
                 lock = json.loads((ROOT / "skill-lock.json").read_text(encoding="utf-8"))
+                assert lock['version'] == '2.7.0'
                 assert json.loads(request("/api/config"))["skillVersion"] == lock["version"]
                 for payload in (textbook, exam, review):
                     payload.update(title="合成流程检查", mode="auto", scope="", learner="零基础",
@@ -134,6 +161,7 @@ def main():
                                and g["terms"] and g["check"] for g in guides), "Missing interactive guide"
                     assert course['validation']['sourceIntegrity']['status']=='pass'
                     assert course['validation']['sourceIntegrity']['verifiedParts']==3
+                    verify_part_conclusions(course, 3)
                     assert len(course['deepReading'])==1
                     assert course['validation']['active']['recall'] > 0
                     assert course['validation']['active']['recallItems'] == 2

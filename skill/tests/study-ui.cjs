@@ -507,7 +507,7 @@ async function migration(){
  fs.copyFileSync(old,entry);
  let p=await open(entry,1280,'upgrade');
  const previous=await p.evaluate(()=>DTH.course.version);
- assert.ok(['2.1.1','2.2.0','2.2.1','2.3.0','2.4.0','2.5.0'].includes(previous));
+ assert.ok(['2.1.1','2.2.0','2.2.1','2.3.0','2.4.0','2.5.0','2.6.0'].includes(previous));
  const identity=page=>page.evaluate(()=>[DTH.course.id,DTH.course.questions.map(q=>[q.id,q.version,q.answer.version])]);
  const keys=await identity(p);
  await go(p,'question/q-mean');
@@ -530,7 +530,7 @@ async function migration(){
  await close();
  fs.copyFileSync(book,entry);
  p=await open(entry,1280,'upgrade');
- assert.equal(await p.evaluate(()=>DTH.course.version),'2.6.0');
+ assert.equal(await p.evaluate(()=>DTH.course.version),'2.7.0');
  assert.deepEqual(await identity(p),keys);
  assert.deepEqual(await data(p),before);
  assert.equal(await p.evaluate(()=>location.hash),'#question/q-table');

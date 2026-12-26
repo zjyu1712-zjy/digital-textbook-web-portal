@@ -159,9 +159,19 @@ async function check(name,src,width,height,fn,blocked=false){
  await check('menu-keyboard-and-internal-scroll',subjects,568,320,async p=>{
   await go(p,'focus/math/s-math');await p.tap('#reader-menu');await frame(p);
   await shot(p,'menu-568');
+  // Wait for the drawer to own the touch point. A compositor scroll can
+  // update the main-thread offset after the gesture has ended under load.
+  await p.waitForFunction(()=>{
+   const menu=document.getElementById('reader-side');
+   return document.getElementById('reader-menu').getAttribute('aria-expanded')==='true'&&
+     menu.contains(document.elementFromPoint(180,280))&&menu.scrollHeight-menu.clientHeight>50;
+  });
   const initial=await p.evaluate(()=>scrollY);
+  assert.equal(await p.evaluate(()=>document.getElementById('reader-side').scrollTop),0);
   await gesture(p,180,280,-145);
+  await p.waitForFunction(()=>document.querySelector('#reader-side').scrollTop>50);
   assert.ok(await p.evaluate(()=>document.querySelector('#reader-side').scrollTop>50));
+  report.menuScroll=await p.evaluate(y=>({pixels:document.querySelector('#reader-side').scrollTop,background:scrollY-y}),initial);
   assert.ok(Math.abs(await p.evaluate(()=>scrollY)-initial)<2);
   await p.keyboard.press('Escape');await ready(p,'focus/math/s-math');
   assert.equal(await p.getAttribute('#reader-menu','aria-expanded'),'false');

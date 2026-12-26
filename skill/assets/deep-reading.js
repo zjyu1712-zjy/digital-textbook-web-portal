@@ -38,7 +38,7 @@ window.DTHDeepReading=(()=>{
   if(!book?.deepReading||!Object.hasOwn(book.deepReading,sid)||!sections.has(sid))return '';
   const g=book.deepReading[sid],{c}=sections.get(sid);
   const steps=g.layers.map(l=>'<div class="deep-layer" data-topic="'+esc(l.kind)+'"><b>'+layerLabels[l.kind]+
-    '</b><div>'+esc(l.text)+(l.tex?'<div class="deep-math" tabindex="0" role="region" aria-label="推导公式">'+math(l.tex,true)+'</div>':'')+'</div></div>').join('');
+    '</b><div><span class="deep-text">'+esc(l.text)+'</span>'+(l.tex?'<div class="deep-math" tabindex="0" role="region" aria-label="推导公式">'+math(l.tex,true)+'</div>':'')+'</div></div>').join('');
   const kind=g.explore?.kind;
   const badgeText=section.teaching?.experiment?.kind==='evidence'?'找依据':kind?'跟着算':'想一想';
   const controls=kind==='missingMean'?'<div class="deep-switch" role="group" aria-label="末行的记录">'+

@@ -165,3 +165,138 @@ class SourceGuardTests(unittest.TestCase):
         result=self.convert(FalsePositive)
         self.assertEqual(result['status'],'needs_attention')
         self.assertIn('练习3',result['message'])
+
+    def test_27_binds_observations_and_every_conclusion(self):
+        self.data += '\n定义：采集日期用来区分批次。\n注：同日不等于同批。'.encode()
+        class Bind(FixtureModel):
+            def ask(self,stage,instructions,data,images=()):
+                result=super().ask(stage,instructions,data,images)
+                if stage.startswith('inventory:'):
+                    fragments=data['fragmentCandidates']
+                    assert [f['kind'] for f in fragments]==['定义','注']
+                    result['items'][0]['fragmentLines']=[f['line'] for f in fragments]
+                if stage.startswith('unit:'):
+                    assert 'conclusion' in instructions and 'pointLocations' in instructions
+                return result
+        result=self.convert(Bind)
+        self.assertEqual(result['status'],'ready',result)
+        book=json.loads((self.root/'course.json').read_text())
+        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='2.7'))
+        inv=json.loads((self.root/'source-inventory.json').read_text())
+        ev=inv['pageEvidence'][0]
+        self.assertEqual(ev['scanVersion'],2)
+        self.assertEqual([r['sourceItemId'] for r in ev['fragments']],[inv['items'][0]['id']]*2)
+        self.assertEqual(len([item['conclusion'] for rows in book['partSolutions'].values() for item in rows.values()]),3)
+
+    def test_missing_fragment_rejected_before_authoring(self):
+        self.data += '\n证明：样本推理。\n图1：两个标记的关系。'.encode()
+        class NoAuthor(FixtureModel):
+            def ask(self,stage,*args):
+                assert not stage.startswith('unit:')
+                return super().ask(stage,*args)
+        result=self.convert(NoAuthor)
+        self.assertEqual(result['status'],'needs_attention')
+        self.assertIn('证明',result['message'])
+
+    def test_two_figures_need_two_actual_blocks(self):
+        self.data += '\n图1：方向。\n图2：大小。'.encode()
+        class OneFigure(FixtureModel):
+            def ask(self,stage,instructions,data,images=()):
+                result=super().ask(stage,instructions,data,images)
+                if stage.startswith('inventory:'):
+                    result['items'][0]['fragmentLines']=[f['line'] for f in data['fragmentCandidates']]
+                if stage.startswith('unit:'):
+                    result['sections'][0]['blocks'].append(dict(type='diagram',caption='方向',alt='方向',
+                        lines=[dict(points=[[20,30],[180,150]])],labels=[dict(x=20,y=30,text='A')]))
+                return result
+        result=self.convert(OneFigure)
+        self.assertEqual(result['status'],'needs_attention')
+        self.assertIn('图表数量',result['message'])
+        class Repair(OneFigure):
+            def ask(self,stage,instructions,data,images=()):
+                result=super().ask(stage,instructions,data,images)
+                if stage.startswith('unit:') and data['repairErrors']:
+                    assert '图表数量' in str(data['repairErrors'])
+                    result['sections'][0]['blocks'].append(dict(type='diagram',caption='大小',alt='大小',
+                        lines=[dict(points=[[20,50],[180,50]])],labels=[dict(x=30,y=50,text='B')]))
+                if stage.startswith('review:'):
+                    assert len(data['context']['pageFragments'])==2
+                    assert len([b for b in data['candidate']['sections'][0]['blocks'] if b['type']=='diagram'])==2
+                return result
+        result=self.convert(Repair)
+        self.assertEqual(result['status'],'ready',result)
+
+    def test_duplicate_or_wrong_page_fragment_bindings_rejected(self):
+        from portal.source_checks import attach_pages
+        pages=[dict(id='p'+str(i),sourceId='s',locator='页'+str(i),image=None,text='test') for i in range(2)]
+        audits=[dict(pageId=p['id'],pageKind='teaching',items=[dict(kind='lesson',label='字段',id=str(i))])
+                for i,p in enumerate(pages)]
+        plan=dict(taskContract=dict(sourceUses=[dict(sourceId='s',usage='primary')]),
+                  chapters=[dict(units=[dict(id='u',itemIds=['0','1'])])])
+        scan=load_pipeline(ROOT/'skill').source_integrity.scan_pages('s','正文\f定义：缺项'.encode())
+        for misplaced in [True,False]:
+            edited=copy.deepcopy(audits)
+            edited[0 if misplaced else 1]['items'][0]['fragmentLines']=[1] if misplaced else [1,1]
+            with self.assertRaisesRegex(ValueError,'原页|片段'):
+                attach_pages([copy.deepcopy(scan)],pages,edited,plan)
+
+    def test_unnumbered_page_chain_cannot_change_label_or_part(self):
+        from portal.source_checks import attach_pages
+        pages=[dict(id='p'+str(i),sourceId='s',locator='页'+str(i),image=None,text='test') for i in range(3)]
+        audits=[dict(pageId=p['id'],items=[dict(kind='exercise',label='讨论',id=str(i),
+                expectedParts=['a','b'],continuesFromPrevious=i>0,continuesOnNext=i<2)])
+                for i,p in enumerate(pages)]
+        plan=dict(taskContract=dict(sourceUses=[dict(sourceId='s',usage='primary')]),
+                  chapters=[dict(units=[dict(id='u',itemIds=['0','1','2'])])])
+        scan=load_pipeline(ROOT/'skill').source_integrity.scan_pages('s','讨论：问题一。\f条件。\f问题二。'.encode())
+        for changes in [dict(label='另一个问题'),dict(expectedParts=['a'])]:
+            edited=copy.deepcopy(audits)
+            edited[1]['items'][0].update(changes)
+            with self.assertRaisesRegex(ValueError,'跨页'):
+                attach_pages([copy.deepcopy(scan)],pages,edited,plan)
+
+    def test_missing_wrong_or_reused_conclusion_stops_output(self):
+        for mode in ('wrong','reuse','missing'):
+            class Broken(FixtureModel):
+                def ask(self,stage,*args):
+                    result=super().ask(stage,*args)
+                    if stage.startswith('unit:'):
+                        rows=result['partSolutions']['u01_q1']
+                        if mode=='wrong': rows['a']['conclusion'],rows['b']['conclusion']=rows['b']['conclusion'],rows['a']['conclusion']
+                        if mode=='reuse': rows['b']['conclusion']=rows['a']['conclusion']
+                        if mode=='missing': del rows['b']['conclusion']
+                    return result
+            with self.subTest(mode=mode):
+                result=self.convert(Broken)
+                self.assertEqual(result['status'],'needs_attention')
+                self.assertIn('结论',result['message'])
+                self.assertFalse((self.root/'output/学习教材.html').exists())
+
+    def test_location_remap_review_and_repair_boundary(self):
+        def model(mode):
+            class Located(FixtureModel):
+                def ask(self,stage,instructions,data,images=()):
+                    result=super().ask(stage,instructions,data,images)
+                    if stage.startswith('unit:'):
+                        section=result['sections'][0]
+                        section['blocks'][0]['anchorId']='field'
+                        key='u01_label'
+                        section['knowledgePoints']=[dict(id=key,title='代号冲突',questionIds=['u01_ex1'])]
+                        if mode!='drop' or not data['repairErrors']:
+                            result['pointLocations']={key:dict(sectionId=section['id'],aliases=['样本编号'],
+                                    anchorId='field' if mode in ('ok','unreviewed') else 'missing')}
+                        if mode=='nested': section['pointLocations']={}
+                    if stage.startswith('review:') and mode=='unreviewed':
+                        result.pop('pointReviews',None)
+                    return result
+            return Located
+        for mode in ('invalid','drop','nested','unreviewed'):
+            with self.subTest(mode=mode):
+                self.assertEqual(self.convert(model(mode))['status'],'needs_attention')
+        result=self.convert(model('ok'))
+        self.assertEqual(result['status'],'ready',result)
+        book=json.loads((self.root/'course.json').read_text())
+        section=book['chapters'][0]['sections'][0]
+        point=section['knowledgePoints'][0]['id']
+        self.assertNotEqual(point,'u01_label')
+        self.assertEqual(book['pointLocations'],{point:dict(sectionId=section['id'],aliases=['样本编号'],anchorId='field')})

@@ -78,3 +78,11 @@
  body:has(#lib-print)>:not(#lib-print){display:none!important}
  #lib-print{display:block}
 }
+/* Topic practice is optional, without duplicating question content. */
+#main .point-practice{font:inherit;font-size:.9em;margin:0;min-width:0;border:0;background:none;padding:0;overflow-wrap:anywhere}
+#main .point-practice summary{color:var(--accent);font-weight:500;line-height:1.6;cursor:pointer;padding:6px 0}
+#main .point-practice div{display:grid;gap:6px;padding:5px 0 10px}
+#main .point-practice a{max-width:100%;line-height:1.6;overflow-wrap:anywhere}
+#main .deep-text{display:block}
+#main .deep-layer+.point-practice{margin-top:-7px;padding-left:calc(4.8em + 14px)}
+@media(max-width:540px){#main .deep-layer+.point-practice{padding-left:0}}

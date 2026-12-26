@@ -1,6 +1,6 @@
 # 明确配置的学科检查
 
-`course.disciplineChecks` 是 schema v2 的可选规则数组，v1 也能读取。不根据课程名、`disciplines`、表头或单位猜测规则。未配置或数组为空时报告 `not-configured`，不表示已通过全学科认证。规则只检查当前课程里的实际内容块；不接受另复制一份数据或手填的通过结论。
+`course.disciplineChecks` 是 schema v2 的可选规则数组，v1 也能读取。不根据课程名、`disciplines`、表头或单位猜测规则。未配置或数组为空时报告 `not-configured`，不表示已通过全学科认证。规则只检查当前课程里的实际内容块；原始数据直接指向成品的表格和矩阵。会计核对另需按题设独立确认预期科目及金额，禁止从待查表倒填依据。
 
 ## 实际内容定位
 
@@ -72,6 +72,23 @@
 - `matrix_values` 的 `target` 和 `result` 定位矩阵，`operation` 可为 `add`、`multiply`（二者要给 `other`）、`transpose` 或 `determinant`（结果为一阶矩阵）。可用乘积复核代回结果。
 - `statistic` 取表中 `column` 列、`indices` 各行。选 `mean`、`sample_variance` 或 `population_variance`，用 `expected` 定位另一实际单元格。核查样本、总体、缺失值与单位。
 - `relation` 取同表 `row` 行的 `columns` 各列。余额 `balance` 依次选期初、增加、减少、期末。已确认简单两部门模型及 0 ≤ c < 1 时，`multiplier` 选 c 和乘数，`equilibrium` 选自主支出 A、c 与均衡收入 Y，核对 Y = A/(1−c)。原题假设不符时不要套用。
+
+## 2.7 专项核查
+
+沿用上述实际定位。仅选用原题确实涉及且可以从资料核准的规则。非结构化题面、文字公式和图片仍要逐项回看，不能为了启用规则擅改原题。
+
+- `journal_entries` 检查一组已核准的分录。以下示例为偿还已入账欠款中的 650 元。按题设独立确定基准，逐笔核对科目、借贷方向与金额，允许行序变化。仅原表用空白表示未发生的一侧时设 `blankAsZero:true`，只接受空字符串。对期初、连续业务和期末余额另用 `balance` 或回看账户，检查借贷方向。借贷相等不能证明处理正确。
+
+```json
+{"id":"pay","kind":"journal_entries","target":{"targetId":"q-accounting","area":"answer.blocks","blockPath":[1]},
+ "accountColumn":0,"debitColumn":1,"creditColumn":2,"blankAsZero":true,
+ "entries":[{"account":"应付账款","side":"debit","amount":"650"},{"account":"银行存款","side":"credit","amount":"650"}]}
+```
+
+- `matrix_values` 使用独立的结果矩阵，以下操作均不舍入。`solve` 核对 target × result = other，`inverse` 代回检查单位矩阵，`row_equivalent` 对比行最简形（矩阵最多 24 行、24 列），`add_row` 核实第 `targetRow` 行加上第 `sourceRow` 行的 `factor` 倍。复算通过后仍要审查前提、参数分支、解集完备性和各步合法性。
+- `statistic` 增加 `median`、`weighted_mean`（另给不同的 `weightColumn`）、`sample_sd`、`population_sd`。标准差无法精确表示时必须给出 `decimalPlaces`（0 至 12）。核对缺失值、分母、权重含义和结果解释。
+- `relation` 以指定 `row` 行的 `columns` 顺序取值，末列为待核结果。`standard_score` 依次取观测值、均值、标准差、标准分。`margin_lower` 与 `margin_upper` 取估计值、标准误、正临界值、下限或上限。`unit_scale` 取原值、正换算系数、结果。`output_change` 取原投资、新投资、边际消费倾向、产出变化，`planned_spending` 取自主消费、边际消费倾向、投资、产出、计划支出。这两个经济模型仅用于已确认适用的简单两部门模型，另核实坐标、移动方向和假设。
+- `argument_chain` 在真实表格中用 `row` 和四个不同的 `columns` 对应原理、适用条件、材料事实和论证结论。只检查四项非空及没有原样重复。仍要逐段解释事实如何支持结论，处理反例与条件限制。主观题不据此自动判分。
 
 ## 报告与构建
 

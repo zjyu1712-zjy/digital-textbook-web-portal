@@ -88,7 +88,8 @@ window.DTHMastery=(()=>{
    const status=Number.isFinite(spec.expected)?DTHGrading.parseNumeric(answer.replace(/−/g,'-')):'self';
    const result=status==='self'?'self':!status.ok?'uncertain':status.value===spec.expected?'correct':'incorrect';
    out.set(token,{status:item.status===result?result:'uncertain',point:spec.pointId,variant:!steps,input:answer,
-    name:(steps?'步骤':'变式')+' '+(pos+1),assistance:[seen.has(token)?'曾看参考':'',item.hints?'用过提示':''].filter(Boolean).join('、')||'首次未用提示'});
+    name:(steps?'步骤':'变式')+' '+(pos+1),assistance:[seen.has(token)?'曾看参考':'',item.hints?'用过提示':''].filter(Boolean).join('、')||'首次未用提示',
+    blind:!seen.has(token)&&!item.hints});
    seen.add(token);
   }
   return {rows,help,causes};
@@ -159,11 +160,15 @@ window.DTHMastery=(()=>{
   const graded=items.filter(d=>['correct','incorrect'].includes(d.status));
   const variants=items.flatMap(d=>d.practice.filter(r=>r.variant));
   return {
-   recallCount:recall?.count||0,lastRecall:recall?.latest.rating||'',hintedRecall:recall?.hinted||0,
+   lastHinted:!!recall?.latest?.hinted,recallCount:recall?.count||0,lastRecall:recall?.latest.rating||'',hintedRecall:recall?.hinted||0,
    independent:graded.filter(d=>d.mode==='independent'&&d.status==='correct').length,
    assisted:graded.filter(d=>d.mode==='assisted').length,unknown:graded.filter(d=>d.mode==='unknown').length,
    retained:graded.filter(d=>d.retainedDays>=2).length,
    tested:variants.length,transfer:variants.filter(v=>v.status==='correct').length,
+   blindTransfer:variants.filter(v=>v.status==='correct'&&v.blind).length,
+   incorrectVariants:variants.filter(v=>v.status==='incorrect').length,
+   incorrect:graded.filter(d=>d.status==='incorrect').length,
+   helpedCorrect:graded.filter(d=>d.mode==='assisted'&&d.status==='correct').length,
    variantSelf:variants.filter(v=>v.status==='self').length,
    causes:causeCounts(items.flatMap(d=>d.causes.filter(c=>!c.section||c.section===id||c.point===id)))
   };
@@ -260,13 +265,29 @@ window.DTHMastery=(()=>{
  function causeLine(causes){
   return causes.map(([name,n])=>name+' '+n+' 次').join(' · ');
  }
+ // A recommendation explains its evidence. It never edits the learner's marks.
+ function suggestion(row){
+  const d=row.dimensions;
+  if(d.incorrect||d.incorrectVariants||d.lastRecall==='没想起来'||row.weak)
+    return ['需要巩固',d.incorrect?'回看错问，尝试无提示复测。':d.incorrectVariants?'比较变式改变的条件，再独立尝试。':'回看条件，再做一次回忆。'];
+  if(d.helpedCorrect)return ['辅助完成','遮住解析后再独立做一次。'];
+  if(d.retained)return ['跨日保持','已有跨日独立答对的原题，仍需核对其他知识点。'];
+  if(d.independent&&d.blindTransfer)return ['独立完成并尝试迁移','原题和首次未用提示的变式均有答对记录。隔日再试。'];
+  if(d.independent)return ['独立完成','换个条件试试，隔日再独立复测。'];
+  if(d.unknown)return ['独立性待核对','旧记录缺少辅助使用信息。'];
+  if(d.lastRecall==='完整想起'&&!d.lastHinted)return ['回忆自评完整','用一道原题检验理解。'];
+  if(row.self||row.rated)return ['自评题','保留你的自评，对照原文复核。'];
+  if(row.state!=='unread'||row.attempts||d.tested||d.recallCount)return ['已接触','先回忆定义和条件，再试一道题。'];
+  return ['未见学习证据','可从正文开始。'];
+ }
  function panelSummary(row,esc){
   const d=row.dimensions;
   const lines=[
+   ['下一步',suggestion(row).join(' · ')],
    ['理解',labels[row.state]+'（我的自评）'],
    ['回忆',d.recallCount?'已自评 '+d.recallCount+' 轮，最近一次「'+d.lastRecall+'」'+(d.hintedRecall?'，其中 '+d.hintedRecall+' 轮用过提示':''):'尚未自评回忆'],
    ['独立作答',d.independent+' 道独立答对，'+d.assisted+' 道使用辅助'+(d.unknown?'，'+d.unknown+' 道记录不全':'')],
-   ['变式应用',d.tested?'练过 '+d.tested+' 道，符合参考值 '+d.transfer+' 道'+(d.variantSelf?'，另有 '+d.variantSelf+' 道自评题':'')+'（辅助训练）':'暂无变式作答记录'],
+   ['变式应用',d.tested?'练过 '+d.tested+' 道，符合参考值 '+d.transfer+' 道，首次无提示答对 '+d.blindTransfer+' 道'+(d.variantSelf?'，另有 '+d.variantSelf+' 道自评题':'')+'（辅助训练）':'暂无变式作答记录'],
    ['跨日保持',d.retained?d.retained+' 道在不同日期独立答对':'还没有跨日连续独立答对的记录']
   ];
   if(d.causes.length)lines.push(['近期错因',causeLine(d.causes)]);
@@ -277,6 +298,7 @@ window.DTHMastery=(()=>{
   const sid=row.sectionId,isPoint=sid!==row.id;
   const hint=row.errors&&row.state==='mastered'?'你已标为掌握。建议对照错题，检查是否遗漏了条件。':'';
   const review=row.details.find(d=>d.recent&&d.status==='incorrect');
+  const retry=row.details.find(d=>d.status==='incorrect'||d.status==='correct'&&d.mode==='assisted');
   const next=row.details.find(d=>d.status==='unanswered')||review||row.details.at(-1);
   const descriptions={unanswered:'未提交',self:'需自评',uncertain:'待核对',incorrect:'答错',correct:'答对'};
   const links=row.details.map(d=>{
@@ -287,6 +309,8 @@ window.DTHMastery=(()=>{
     if(d.ai)meta.push('非官方参考判定');
    }
    if(d.support)meta.push(d.support);
+   if(d.status==='correct'&&d.mode==='assisted')meta.push('待独立复测');
+   if(d.retainedDays>1)meta.push('跨日独立答对 '+d.retainedDays+' 天');
    const lines=d.parts.map(p=>[p.status,p.name+' '+descriptions[p.status]]);
    if(d.practice.length)lines.push(['note','辅助练习 · 非官方参考判定'],...d.practice.map(p=>[p.status,p.name+' '+(p.rating?'自评 '+p.rating:descriptions[p.status])+' · '+p.assistance]));
    return '<li data-result="'+d.status+'">'+link('question/'+d.id,d.number+' · '+d.title)+
@@ -302,6 +326,7 @@ window.DTHMastery=(()=>{
    '<div class="mastery-links">'+link('chapter/'+row.chapterId+'/'+sid,'复习知识点')+
    (review?link('history/'+review.id,'查看错题'):'')+(next?link('question/'+next.id,'继续练习'):'')+'</div>'+
    (D.db?'<details><summary>学习证据'+(links.length?' · 逐题查看（'+links.length+'）':'')+'</summary>'+panelSummary(row,esc)+
+    (retry?link('quiz/quick/'+retry.id,'无提示复测 · '+retry.number):'')+
     (links.length?'<ul>'+links.join('')+'</ul>':'')+'</details>':'')+'</article>';
  }
  async function mount(host,ctx){

@@ -13,7 +13,7 @@ const pass=name=>report.checks.push({name,status:'pass'});
 async function ready(page,route){await page.waitForFunction(r=>window.DTH?.ready&&DTH.pending===0&&(!r||location.hash==='#'+r),route)}
 async function go(page,route){await page.evaluate(r=>DTH.go(r),route);await ready(page);assert.equal(await page.evaluate(()=>location.hash),'#'+route)}
 async function state(page,value){await page.locator('[data-prep-state="'+value+'"]').click();await page.waitForFunction(v=>document.querySelector('[data-prep-state="'+v+'"]')?.getAttribute('aria-pressed')==='true'&&DTH.pending===0,value)}
-async function clickQuestion(page,id){await page.locator('main a[href="#question/'+id+'"]').first().click();await ready(page,'question/'+id)}
+async function clickQuestion(page,id){const link=page.locator('#prep-unit .prep-question-list a[href="#question/'+id+'"]').first();assert.ok(await link.isVisible(),'the unit question must be visible outside collapsed recommendations');await link.click();await ready(page,'question/'+id)}
 async function shot(page,name,width){await page.evaluate(()=>document.fonts.ready);const dest=path.join(out,name+'-'+width+'.png');await page.screenshot({path:dest,fullPage:true,animations:'disabled'});report.screenshots.push(dest);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page overflow '+name+' '+width)}
 async function expectState(page,value){await page.waitForFunction(v=>document.querySelector('[data-prep-state="'+v+'"]')?.getAttribute('aria-pressed')==='true'&&DTH.pending===0,value,{timeout:5000})}
 // Simulate browser visibility input inside a real page; do not label this an iPad/device test.

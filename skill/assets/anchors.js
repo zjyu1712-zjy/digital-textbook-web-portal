@@ -111,13 +111,26 @@ window.DTHAnchors=(()=>{
    counts.set(d.digest,(counts.get(d.digest)||0)+1);
   }
   for(const d of entries.values())if(counts.get(d.blockId?identity(d):d.digest)>1)d.repeated=true;
+  // Keep the previous group fingerprint intact for saved 2.3–2.6 notes,
+  // including identical paragraphs. Layer kind is unique within its lesson.
+  const guide=g.scope==='section'&&course.deepReading?.[g.id];
+  if(guide){
+   for(const layer of guide.layers){
+    const path='deep.'+layer.kind;
+    add(path,'paragraph',layer.text,null,path);
+    if(layer.tex)add(path+'.math','math',layer.tex,null,path,true);
+   }
+   g.guideDigest=signature(stable(guide.layers));
+  }
   return g;
  }
+ const isGuide=path=>path?.startsWith('deep.');
+ const groupHash=(g,path)=>isGuide(path)?g.guideDigest:g.digest;
  const title=g=>({scope:g.scope,id:g.id,quote:''});
  function make(d,start=0,end=d.text.length){
   const {g,path,type,digest,blockId}=d;
   const a={scope:g.scope,id:g.id,quote:d.text.slice(start,end),version:String(course.version),
-   path,type,digest,group:g.digest,start,end,whole:start===0&&end===d.text.length,
+   path,type,digest,group:groupHash(g,path),start,end,whole:start===0&&end===d.text.length,
    before:d.text.slice(Math.max(0,start-36),start),after:d.text.slice(end,end+36)};
   if(g.scope!=='section')a.sourceVersion=String(g.obj.version);
   if(blockId)a.blockId=blockId;
@@ -128,12 +141,22 @@ window.DTHAnchors=(()=>{
   }
   return a;
  }
- function index(){
-  const hits=[];
+ function* searchIndex(){
   for(const g of groups.values())if(g.scope!=='answer'){
-   for(const d of catalogue(g).entries.values())hits.push({anchor:make(d),text:d.text,type:d.type});
+   for(const d of catalogue(g).entries.values()){
+    yield {scope:g.scope,id:g.id,path:d.path,type:d.type,text:d.text,formulas:d.formulas,anchor:()=>make(d)};
+   }
   }
-  return hits;
+ }
+ function index(){
+  return Array.from(searchIndex(),d=>({anchor:d.anchor(),text:d.text,type:d.type}));
+ }
+ function point(sid,pid){
+  const ref=course.pointLocations?.[pid],g=groups.get('section/'+sid);
+  if(!g||!ref||ref.sectionId!==sid)return null;
+  const entries=catalogue(g).entries;
+  const d=ref.layer?entries.get('deep.'+ref.layer):ref.anchorId&&[...entries.values()].find(d=>d.blockId===ref.anchorId);
+  return d?make(d):null;
  }
  function current(scope,id){
   const aliases=course.migrations?.[scope==='section'?'sectionAliases':'questionAliases']||{},seen=new Set();
@@ -153,14 +176,15 @@ window.DTHAnchors=(()=>{
   const status=g.id===a.id?'exact':'moved';
   if(!a.quote)return {status,anchor:title(g)};
   const entries=catalogue(g).entries;
-  const matches=d=>d&&d.type===a.type&&(!a.blockId||d.blockId===a.blockId);
+  const matches=d=>d&&d.type===a.type&&(!a.blockId||d.blockId===a.blockId)&&
+    (isGuide(a.path)?a.path===d.path:!isGuide(d.path));
   const same=d=>{
    if(!matches(d)||d.digest!==a.digest||d.atomic&&!a.whole)return false;
    const b=make(d,a.start,a.end);
    return b.quote===a.quote&&b.before===a.before&&b.after===a.after&&b.whole===a.whole&&
     JSON.stringify(b.inlineMath)===JSON.stringify(a.inlineMath);
   };
-  if(g.digest===a.group){
+  if(groupHash(g,a.path)===a.group){
    const d=entries.get(a.path);
    return same(d)?{status,anchor:make(d,a.start,a.end)}:orphan();
   }
@@ -219,6 +243,11 @@ window.DTHAnchors=(()=>{
    const indices=slot.dataset.blockIndices?.split(',').map(Number);
    bindBlocks(g,g.obj.blocks,[...slot.children],'b',indices);
   }
+  for(const layer of box.querySelectorAll('.deep-guide .deep-layer')){
+   const path='deep.'+layer.dataset.topic;
+   bind(g,layer.querySelector('.deep-text'),path);
+   bind(g,layer.querySelector('.deep-math'),path+'.math');
+  }
   if(!g.obj.teaching)return;
   for(const [path,selector] of Object.entries({
    ask:'.tutorial>.big-idea',lead:'.tutorial>.tutorial-lead',experiment:'.tutorial>.experiment',
@@ -241,7 +270,7 @@ window.DTHAnchors=(()=>{
     if(answer){
      const h=catalogue(groups.get('answer/'+id));
      bind(h,answer.querySelector(':scope>h2'));
-     bindBlocks(h,h.obj.blocks,[...answer.children].slice(2,2+h.obj.blocks.length));
+     bindBlocks(h,h.obj.blocks,[...answer.children].filter(child=>!child.matches(".part-sources")).slice(2,2+h.obj.blocks.length));
     }
    }
   }
@@ -388,5 +417,5 @@ window.DTHAnchors=(()=>{
    if(!hidden&&lines.length)strokes(el,bindings.get(el),lines);
   }
  }
- return {setup,mount,valid,anchor,selection,resolve,locate,reveal,paint,index};
+ return {setup,mount,valid,anchor,selection,resolve,locate,reveal,paint,index,searchIndex,point};
 })();

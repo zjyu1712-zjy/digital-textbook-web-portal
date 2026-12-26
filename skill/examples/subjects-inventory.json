@@ -91,6 +91,8 @@
   ],
   "pageEvidence": [
     {
+      "scanVersion": 2,
+      "fragments": [],
       "sourceId": "src",
       "sha256": "d90d6d54bce41c62609053c3638c9fc88f8f0a5cf2d482342d091c9a64f14b65",
       "first": 1,
@@ -183,7 +185,7 @@
           "questionId": "q-statistics"
         }
       ],
-      "scanDigest": "17b7cfe9a01d9c94f439067ca570ed6a8ec434287fe2d95433f41f9383f44e01"
+      "scanDigest": "103f5e0a68db0239d0a664b75fecab4127548faa31904da01b22929600eb3eb2"
     }
   ]
 }

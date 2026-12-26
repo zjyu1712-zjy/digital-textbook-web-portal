@@ -31,14 +31,52 @@ def scan_sources(pipeline, root, manifest, sources, pages):
     return observations
 
 
-def scan_index(scans, pages):
+def scan_index(scans, pages, key='candidates'):
     """Never send a whole private scan or other sources' contents with a single page."""
     by_id = {}
     for scan in scans:
         local = [p for p in pages if p['sourceId'] == scan['sourceId']]
         for p, info in zip(local,scan['pages']):
-            by_id[p['id']] = [copy.deepcopy(c) for c in scan['candidates'] if c['page'] == info['page']]
+            by_id[p['id']] = [copy.deepcopy(c) for c in scan[key] if c['page'] == info['page']]
     return by_id
+
+
+def _bind_fragments(page, audit, fragments, excluded, reference):
+    """Require explicit same-page decisions for every independent observation."""
+    label = page['locator'] + ' 原页片段'
+    if reference:
+        for entry in fragments:
+            entry['excludedReason'] = '本资料已由使用者指定为仅作对照。'
+        return
+    by_line = {entry['line']:entry for entry in fragments}
+    decided = set()
+    for item in audit['items']:
+        lines = item.get('fragmentLines', [])
+        _require(isinstance(lines, list), label + '行号须为数组。')
+        for line in lines:
+            _require(type(line) is int and line in by_line and line not in decided,
+                     label + '行号无效或有重复归属。')
+            entry = by_line[line]
+            decided.add(line)
+            if item['id'] in excluded:
+                entry['excludedReason'] = excluded[item['id']]
+            else:
+                entry['sourceItemId'] = item['id']
+    for key, field in [('nonTeachingFragments','excludedReason'), ('sharedFigures','sharedReason')]:
+        for decision in audit.get(key, []):
+            line, reason = decision.get('line'), decision.get('reason')
+            _require(type(line) is int and line in by_line and isinstance(reason,str) and reason.strip(),
+                     label + '缺少已识别的行号或具体理由。')
+            entry = by_line[line]
+            if field == 'sharedReason':
+                _require(entry['kind'] in ('图','表','图表') and entry.get('sourceItemId') and field not in entry,
+                         label + '共享图表须先核对归属。')
+            else:
+                _require(line not in decided, label + '不能同时排除和收录同一行。')
+                decided.add(line)
+            entry[field] = reason
+    for line, entry in by_line.items():
+        _require(line in decided, label + f"第 {line} 行的{entry['kind']}没有对应同页条目或明确排除依据。")
 
 
 def attach_pages(scans, pages, audits, plan):
@@ -50,8 +88,13 @@ def attach_pages(scans, pages, audits, plan):
     for scan in scans:
         sid = scan['sourceId']
         local = [p for p in pages if p['sourceId']==sid]
+        _require(scan.get('scanVersion') == 2 and len(local) == len(scan['pages']), '原页观察版本或分页不符。')
+        fragments = {}
+        for fragment in scan['fragments']:
+            fragments.setdefault(fragment['page'], []).append(fragment)
         for i,(p,info) in enumerate(zip(local,scan['pages'])):
             audit = decisions[p['id']]
+            _bind_fragments(p,audit,fragments.get(info['page'],[]),excluded,sid in reference)
             info['itemIds'] = [r['id'] for r in audit['items'] if r['id'] not in excluded]
             if not info['itemIds'] and audit['items']:
                 info['checkedReason'] = '本页在约定范围外。' + '；'.join(excluded[r['id']] for r in audit['items'])
@@ -71,8 +114,13 @@ def attach_pages(scans, pages, audits, plan):
                         if not row.get(flag):
                             continue
                         j = i + delta
-                        _require(0<=j<len(local) and any(r.get(other) and unit.get(r['id'])==unit[row['id']]
-                            for r in decisions[local[j]['id']]['items']),p['locator']+' 跨页条目没有在同一单元完整接续。')
+                        linked = [r for r in decisions[local[j]['id']]['items']
+                                  if r.get(other) and r['label']==row['label'] and r['kind']==row['kind']
+                                  and r.get('expectedParts')==row.get('expectedParts')
+                                  and unit.get(r['id'])==unit[row['id']]] if 0<=j<len(local) else []
+                        _require(len(linked)==1,p['locator']+' 跨页条目须使用相同标签、类型及小问，并在同一单元唯一接续。')
+                        if row['kind'] in ('example','exercise') and delta==1:
+                            row['continuedBy'] = linked[0]['id']
         for c in scan['candidates']:
             p = local[c['page']-1]
             label = p['locator'] + ' ' + c['label']
@@ -104,15 +152,15 @@ def attach_pages(scans, pages, audits, plan):
                 _require(isinstance(reason,str) and reason.strip(),label+' 需核对编号跳跃和小问顺序。')
                 c['checkedReason'] = reason
             c['sourceItemId'] = item['id']
+            prior = item
             for n in range(c['page'],c['lastPage']):
                 later = decisions[local[n]['id']]
-                continuation = [r for r in later['items'] if r.get('continuesFromPrevious') and
-                                unit.get(r['id']) == unit[item['id']] and r['label'] == item['label']]
-                _require(len(continuation)==1 and item.get('continuesOnNext'),label+' 跨页小问没有归入同一题。')
-                _require(set(continuation[0]['expectedParts'])==set(item['expectedParts']),
-                         label+' 跨页小问列表不一致。')
-                c.setdefault('continuationItemIds',[]).append(continuation[0]['id'])
-                scan['pages'][n]['itemIds'].append(item['id'])
+                continuation = [r for r in later['items'] if r['id']==prior.get('continuedBy')]
+                _require(len(continuation)==1,label+' 跨页小问没有归入同一题。')
+                prior = continuation[0]
+                c.setdefault('continuationItemIds',[]).append(prior['id'])
+                if item['id'] not in scan['pages'][n]['itemIds']:
+                    scan['pages'][n]['itemIds'].append(item['id'])
 
 
 def bind_candidates(scans, course):
@@ -126,6 +174,31 @@ def bind_candidates(scans, course):
                 _require(all(questions.intersection(coverage.get(i,[]))==ids for i in row.get('continuationItemIds',[])),
                          row['label']+' 跨页题被拆成了不同的父题。')
                 row['questionId'] = next(iter(ids))
+
+
+def check_figures(pipeline, unit, fragments):
+    """Catch figure loss during unit repair, before the independent whole-book audit."""
+    content = {s['id']:s['blocks'] for s in unit['sections']}
+    content.update({q['id']:q.get('prompt',[])+q['answer']['blocks'] for q in unit['questions']})
+    coverage = {r['sourceItemId']:r['targets'] for r in unit['coverage'] if r.get('status')=='covered'}
+    eligible = {'图':{'diagram','image'},'表':{'table','image'},'图表':{'diagram','table','image'}}
+    used, errors = set(), []
+    for fragment in fragments:
+        kind = fragment['kind']
+        if kind not in eligible:
+            continue
+        sid = fragment['sourceId']
+        targets = coverage.get(fragment['sourceItemId'],[])
+        matches = [(sid,tid,i) for tid in targets
+                   for i,b in enumerate(pipeline.source_integrity._walk(content.get(tid,[])))
+                   if b.get('type') in eligible[kind] and pipeline.source_integrity._content(b)]
+        fresh = next((key for key in matches if key not in used),None)
+        if fresh is not None:
+            used.add(fresh)
+        elif not matches or not fragment.get('sharedReason'):
+            missing = '图表数量不足' if matches else '缺少图形或表格内容'
+            errors.append(f"{sid} 第{fragment['page']}页第{fragment['line']}行 {kind} {missing}，请逐项核对原图表。")
+    return errors
 
 
 def check_answers(pipeline, unit, sources, items):
@@ -142,11 +215,14 @@ def check_answers(pipeline, unit, sources, items):
             errors.append(item['label']+' 必须对应同一完整父题。')
             continue
         q = questions[next(iter(linked))]
-        if ({p['id'] for p in q['parts']}!=set(item['expectedParts']) or
+        next_item = item.get('continuedBy')
+        if next_item and set(targets.get(next_item,[])) & questions.keys() != linked:
+            errors.append(item['label']+' 跨页条目必须归入同一完整父题。')
+        if ([p['id'] for p in q['parts']]!=item['expectedParts'] or
                 not any(r['sourceId']==item['sourceId'] for r in q['sourceRefs'])):
             errors.append(item['label']+' 小问或来源与原题不一致。')
     pipeline.source_integrity._parts(unit.get('partSolutions',{}), questions,
-        {s['id']:s for s in sources}, {'verifiedParts':0}, lambda msg,*_:errors.append(msg))
+        {s['id']:s for s in sources}, {'verifiedParts':0}, lambda msg,*_:errors.append(msg), advanced=True)
     return errors
 
 
@@ -160,6 +236,8 @@ def review_extras(unit, review, reviewer):
     if not isinstance(proofs,dict) or set(proofs)!=set(expected) or any(
             not complete(proofs[qid],parts) for qid,parts in expected.items()):
         return ['独立核查缺少逐小问解答、条件或来源证据。']
+    if not complete(review.get('pointReviews',{}),unit.get('pointLocations',{})):
+        return ['独立核查缺少知识点原文位置或别名证据。']
     guides = unit.get('deepReading',{})
     texts = review.get('deepReviews',{})
     if not complete(texts,guides):
@@ -173,6 +251,9 @@ def remap(course, aliases):
     for name in ('deepReading','partSolutions'):
         if name in course:
             course[name] = {aliases[k]:v for k,v in course[name].items()}
+    if 'pointLocations' in course:
+        course['pointLocations'] = {aliases[pid]:dict(loc,sectionId=aliases[loc['sectionId']])
+                                    for pid,loc in course['pointLocations'].items()}
     for entry in course.get('deepReading',{}).values():
         for edge in entry.get('links',[]):
             edge['sectionId'] = aliases[edge['sectionId']]

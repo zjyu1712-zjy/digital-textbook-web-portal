@@ -48,3 +48,5 @@
 #day-plan meter{width:100%;accent-color:var(--accent)}
 #day-plan .time-opt{display:flex;align-items:center;gap:.5em;margin-top:.8em}
 #day-plan .time-opt input{width:auto}
+#day-plan #day-overrides{padding:10px 0 16px;border:none}
+#day-plan .week-row .week-forecast{display:block;white-space:normal;margin:0;background:none;color:var(--muted);padding:0}

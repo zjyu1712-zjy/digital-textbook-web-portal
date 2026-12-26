@@ -198,7 +198,7 @@ window.DTHStudy=(()=>{
   const wrong=groups.filter(g=>g.state==='review').length;
   const unsubmitted=new Set(drafts.filter(x=>!x.submittedAt).map(x=>x.questionId));
   const pending=course.questions.filter(q=>unsubmitted.has(q.id));
-  const number=(k,n)=>'<b data-count="'+k+'">'+n+'</b>';
+  const number=(k,n)=>'<b data-count="'+k+'"'+(n===0?' data-zero':'')+'>'+n+'</b>';
   const more=(k,n,title,items)=>n?'<details><summary>'+title+' '+number(k,n)+'</summary>'+items+'</details>':
    '<span>'+title+' '+number(k,0)+'</span>';
   const started=isReadingRoute(resume?.route);

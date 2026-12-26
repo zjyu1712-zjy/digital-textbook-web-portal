@@ -43,7 +43,8 @@ class LearningModel(FixtureModel):
                 # The trusted snapshot must restore even an incorrect model paraphrase.
                 q['prompt'] = [{'type': 'paragraph', 'text': '这是应被原快照替换的测试文字'}]
                 q['answer'] = {'version': 'new', 'provenance': 'ai', 'status': 'ready', 'sourceRefs': [],
-                    'blocks': [{'type': 'paragraph', 'text': '本次补充解析（测试替身）：由原始字段核查缺失信息，保留未知项并回查。'}]}
+                    'blocks': [{'type': 'paragraph', 'text': ('本次补充解析（测试替身）：由原始字段核查缺失信息，保留未知项并回查。'
+                                if len(q['parts']) == 1 else '（1）样本代号、采集日期、观察者。（2）不能。相邻记录不证明采集日期相同，应明确标注缺失并核查原始笔记。')}]}
                 questions.append(q)
                 coverage.append({'sourceItemId': item['id'], 'targets': [sid, q['id']], 'status': 'covered'})
                 maps.append({'sourceItemId': item['id'], 'disposition': 'integrated',
@@ -140,6 +141,19 @@ class LearningConversionTests(unittest.TestCase):
             self.assertEqual(q['answer']['provenance'], 'ai')
             self.assertEqual(q['answer']['blocks'][-1]['blocks'][1:], old['answer']['blocks'])
         self.assertEqual(before, [(self.root / f['path']).read_bytes() for f in manifest['files']])
+
+        # A model cannot point at the reference appendix the portal adds after generation.
+        class CitesOldAnswer(LearningModel):
+            def ask(self, stage, *args):
+                response = super().ask(stage, *args)
+                if stage.startswith('unit:'):
+                    q = response['questions'][0]
+                    row = response['partSolutions'][q['id']][q['parts'][0]['id']]
+                    row['conclusion'] = {'block': len(q['answer']['blocks'])}
+                return response
+        result = self.run_conversion(manifest, CitesOldAnswer)
+        self.assertEqual(result['status'], 'needs_attention', result)
+        self.assertIn('本次补充解析', result['message'])
 
     def test_orphan_review_section_is_repaired_before_review_or_blocks_download(self):
         attempts = []

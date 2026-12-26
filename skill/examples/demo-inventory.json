@@ -94,6 +94,8 @@
   ],
   "pageEvidence": [
     {
+      "scanVersion": 2,
+      "fragments": [],
       "sourceId": "s1",
       "sha256": "2dc18a77faebcf6d12a873a478c7e9d1ee42359f10370baab3f576403cb6075d",
       "first": 1,
@@ -135,9 +137,11 @@
           "questionId": "q1"
         }
       ],
-      "scanDigest": "d9d936e8ed6eea73554ad3d9d1865a4043de19dc68221e8df003cb07f9662e9d"
+      "scanDigest": "b00c159dd27f593ad045cfee4ba58472aedc92b810971954ee1077a7d8d07f56"
     },
     {
+      "scanVersion": 2,
+      "fragments": [],
       "sourceId": "s2",
       "sha256": "6509128a3e003e76a6c84f2abc5938a13ccb188ed528edff054eb980b3b02fc1",
       "first": 1,
@@ -153,9 +157,11 @@
         }
       ],
       "candidates": [],
-      "scanDigest": "1ae2a5714ef94eeb3b75eeac854c327428e45cb66b4222abc477767c92c88fe8"
+      "scanDigest": "71fb6d419a1eb80c7ab55485533e19e95cfb2930e499f894348a78261382364f"
     },
     {
+      "scanVersion": 2,
+      "fragments": [],
       "sourceId": "s3",
       "sha256": "2cc4bea9689b44ff05eefafc52b482fd2063093ae745d49d3e4bf7ef5babc6fd",
       "first": 1,
@@ -171,9 +177,11 @@
         }
       ],
       "candidates": [],
-      "scanDigest": "6889cb14e33aa6170b0ae2dbf38b81691a4754a53ed8d8801978b791d5820e12"
+      "scanDigest": "d2d2bee4012cafb9c0fa5ee8ea43c771f031e9f543263c21d2cbfe1ca11edcfc"
     },
     {
+      "scanVersion": 2,
+      "fragments": [],
       "sourceId": "s4",
       "sha256": "53cd0d8cf05a52fabd928bdf5f90f524175445159a5d95f512fb526cf764ed77",
       "first": 1,
@@ -235,7 +243,7 @@
           "questionId": "q-table"
         }
       ],
-      "scanDigest": "2c3c1f2068dfd7ad024a484cd0d585fc66f41bb8ad3409b5c3d8de6f0922be9d"
+      "scanDigest": "b0511527fe7d97e1904bdbb75b9733789d47840d30d149f45a9593e3a9146ded"
     }
   ]
 }

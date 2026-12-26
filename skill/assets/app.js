@@ -48,7 +48,7 @@ function blocks(bs){return(bs||[]).map(b=>{
  case 'list':return '<ul>'+(b.items||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
  case 'math':return '<div class="formula">'+math(b.tex,b.display!==false)+'</div>';
  case 'matrix':return '<div class="formula">'+math(matrixTex(b.rows))+'</div>';
- case 'table':return '<div class="table-scroll"><table><thead><tr>'+(b.columns||[]).map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+(b.rows||[]).map(r=>'<tr>'+r.map(x=>'<td>'+esc(x).replace(/=(?=[+−-]?\d)/g,'<wbr>=')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ case 'table':return '<div class="table-scroll'+((b.rows||[]).length>10?' tall-table':'')+'">'+(((b.rows||[]).length>10||(b.columns||[]).length>5)?'<button type="button" class="expand-table" data-k-skip aria-label="放大查看本表">放大表格</button>':'')+'<table><thead><tr>'+(b.columns||[]).map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+(b.rows||[]).map(r=>'<tr>'+r.map(x=>'<td>'+esc(x).replace(/=(?=[+−-]?\d)/g,'<wbr>=')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
  case 'image':return /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(b.data||'')?'<figure><img decoding="async" src="'+b.data+'" alt="'+esc(b.alt)+'"><figcaption>'+esc(b.caption||b.alt)+'</figcaption></figure>':'<p class="warning">图片资源缺失，待核对。</p>';
  case 'details':return '<details><summary>'+esc(b.title)+'</summary>'+blocks(b.blocks)+'</details>';
  case 'diagram':return diagram(b);
@@ -143,11 +143,42 @@ async function bindHistory(events,seq){
  storageMode();
  for(const el of main.querySelectorAll('[data-attachments]'))for(const id of JSON.parse(el.dataset.attachments)){const a=await D.db?.get('attachments',id);if(seq!==sequence)return;if(a){const u=URL.createObjectURL(a.blob),im=document.createElement('img');im.src=u;im.alt=a.name;im.className='attachment-image';im.onload=()=>URL.revokeObjectURL(u);im.onerror=()=>URL.revokeObjectURL(u);el.append(im)}}
 }
-async function history(qid,seq){const data=D.db?await D.db.notebookData():{attempts:[],events:[]},drafts=D.db?await D.db.list('drafts'):[];if(seq!==sequence)return;const selected=data.attempts.filter(a=>!qid||a.questionId===qid||DTHMistakes.resolveCurrent(course,a.questionId).question?.id===qid).sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt));main.innerHTML=head('LEARNING HISTORY','学习历史','每次尝试保留当时题目与答案版本；更新教材不会改写旧记录。')+link('mistakes','打开错题本')+'　'+link('quiz','混合练习与检测记录')+'　'+link('today','复习安排')+selected.map(a=>historyCard(a,data.events)).join('')+(!selected.length?'<p>还没有提交记录。</p>':'')+'<details><summary>未提交草稿与旧版草稿（'+drafts.filter(d=>!d.submittedAt).length+'）</summary>'+drafts.filter(d=>!d.submittedAt).map(d=>'<article><b>'+esc(d.questionId)+' · '+esc(d.questionVersion)+'</b><p>'+esc(Object.values(d.answers||{}).map(v=>Array.isArray(v)?v.map(r=>Array.isArray(r)?r.join(' | '):r).join('\n'):v).join('\n'))+'</p>'+currentLink(d.questionId,'打开当前版本')+'</article>').join('')+'</details>';
+async function history(qid,seq){const data=D.db?await D.db.notebookData():{attempts:[],events:[]},drafts=D.db?await D.db.list('drafts'):[];if(seq!==sequence)return;const selected=data.attempts.filter(a=>!qid||a.questionId===qid||DTHMistakes.resolveCurrent(course,a.questionId).question?.id===qid).sort((a,b)=>b.submittedAt.localeCompare(a.submittedAt));let page=0;
+ const perPage=25;
+ const layout=async()=>{
+ main.innerHTML=head('LEARNING HISTORY','学习历史','每次尝试保留当时题目与答案版本；更新教材不会改写旧记录。')+link('mistakes','打开错题本')+'　'+link('quiz','混合练习与检测记录')+'　'+link('today','复习安排')+(selected.length>perPage?'<div class="history-pages"><button class="secondary" id="history-prev" '+(page===0?'disabled':'')+'>上一页</button><span aria-live="polite">第 '+(page+1)+' / '+Math.ceil(selected.length/perPage)+' 页 · '+selected.length+' 次</span><button class="secondary" id="history-next" '+((page+1)*perPage>=selected.length?'disabled':'')+'>下一页</button></div>':'')+selected.slice(page*perPage,(page+1)*perPage).map(a=>historyCard(a,data.events)).join('')+(!selected.length?'<p>还没有提交记录。</p>':'')+'<details><summary>未提交草稿与旧版草稿（'+drafts.filter(d=>!d.submittedAt).length+'）</summary>'+drafts.filter(d=>!d.submittedAt).map(d=>'<article><b>'+esc(d.questionId)+' · '+esc(d.questionVersion)+'</b><p>'+esc(Object.values(d.answers||{}).map(v=>Array.isArray(v)?v.map(r=>Array.isArray(r)?r.join(' | '):r).join('\n'):v).join('\n'))+'</p>'+currentLink(d.questionId,'打开当前版本')+'</article>').join('')+'</details>';
  const activity=data.events.filter(e=>e.type==='active-v1').sort((a,b)=>a.at.localeCompare(b.at)||a.id.localeCompare(b.id));
  DTHActive.journal(context(seq,'history',qid),qid,activity);
  await bindHistory(data.events,seq);
+ if(seq!==sequence)return;
+ for(const [id,delta] of [['history-prev',-1],['history-next',1]]){
+  const btn=document.getElementById(id);
+  if(btn)btn.onclick=async()=>{page+=delta;await layout();if(seq===sequence)main.querySelector('.history-pages')?.scrollIntoView({block:'center'})};
+ }
+ };
+ await layout();
 }
+document.addEventListener('click',e=>{
+ const btn=e.target.closest?.('button.expand-table');
+ if(!btn)return;
+ const modal=document.createElement('dialog');
+ modal.className='table-dialog';
+ modal.setAttribute('aria-label','查看完整表格');
+ const bar=document.createElement('div'),pane=document.createElement('div');
+ modal.append(bar,pane);bar.className='table-bar';pane.className='table-scroll';
+ const grid=btn.parentElement.querySelector('table').cloneNode(true);
+ pane.append(grid);pane.tabIndex=0;
+ let size=120;
+ for(const [label,change] of [['缩小',-20],['放大',20],['关闭',0]]){
+  const b=document.createElement('button');b.type='button';b.textContent=label;
+  b.onclick=()=>{if(!change){modal.close();return}
+   size=Math.max(80,Math.min(220,size+change));grid.style.fontSize=size+'%';
+  };bar.append(b);
+ }
+ grid.style.fontSize=size+'%';
+ modal.addEventListener('close',()=>{modal.remove();btn.focus({preventScroll:true})},{once:true});
+ document.body.append(modal);modal.showModal();
+});
 function filteredMistakes(groups){return groups.filter(g=>(mistakeFilters.state==='all'||g.state===mistakeFilters.state)&&(mistakeFilters.chapter==='all'||g.chapterIds.includes(mistakeFilters.chapter)))}
 async function mistakes(seq){
  const data=D.db?await D.db.notebookData():{attempts:[],events:[]},groups=await DTHMistakes.collect(course,data.attempts,data.events);if(seq!==sequence)return;
@@ -279,6 +310,7 @@ async function go(next,force=false,options={}){
  else if(pos&&Number.isFinite(pos.y))DTHStudy.restore(pos.anchor&&Number.isFinite(pos.anchor.y)?pos.anchor:{y:pos.y});
  else if(target&&type!=='focus')DTHStudy.aim(target);
  else scrollTo(0,0);
+ DTHLibrary.followPoint?.(route);
  D.ready=true;
  await savePosition();
  if(seq!==sequence)return;

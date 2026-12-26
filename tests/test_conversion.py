@@ -21,8 +21,19 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def synthetic_parts(questions):
     # The uploaded test chapter contains exactly one complete answer block per question.
-    return {q['id']:{p['id']:dict(status='ready',blocks=[0],provenance=q['answer']['provenance'],
-                     sourceRefs=copy.deepcopy(q['answer']['sourceRefs'])) for p in q['parts']} for q in questions}
+    rows = {}
+    for q in questions:
+        text = q['answer']['blocks'][0]['text']
+        if len(q['parts']) == 1:
+            quotes = [text]
+        else:
+            boundary = text.index('（2）')
+            quotes = [text[:boundary], text[boundary:]]
+        assert len(quotes) == len(q['parts'])
+        rows[q['id']] = {p['id']:dict(status='ready',blocks=[0],provenance=q['answer']['provenance'],
+                        sourceRefs=copy.deepcopy(q['answer']['sourceRefs']),conclusion=dict(block=0,quote=quote))
+                        for p,quote in zip(q['parts'],quotes)}
+    return rows
 
 
 def synthetic_evidence(unit):
@@ -65,7 +76,9 @@ class FixtureModel:
                                     'emphasisNote':'按用户学习目标解释字段和冲突，不推测考纲','evidence':'合成来源条目进入对应讲解或完整原题'} for row in fixture['coverage']],
                     'exams':[],'issues':[]}
         if stage.startswith('review:'):
-            return {'pass':True,'partReviews':synthetic_evidence(data['candidate']),'reviewedItemIds':[i['id'] for i in data['context']['inventory']], 'evidence':'测试替身：核查三项来源，仅用于测试流程', 'issues':[]}
+            return {'pass':True,'partReviews':synthetic_evidence(data['candidate']),
+                    'pointReviews':{k:'合成替身对照小节位置及别名' for k in data['candidate'].get('pointLocations',{})},
+                    'reviewedItemIds':[i['id'] for i in data['context']['inventory']], 'evidence':'测试替身：核查三项来源，仅用于测试流程', 'issues':[]}
         if stage == 'global-review':
             return {'pass':True,'evidence':'测试替身：索引完整', 'issues':[]}
         if stage.startswith('independent-source:'):

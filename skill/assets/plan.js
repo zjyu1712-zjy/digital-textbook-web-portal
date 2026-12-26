@@ -9,6 +9,19 @@
  const local=s=>datestr(new Date(s));
  const order=(a,b)=>a.at.localeCompare(b.at)||String(a.id).localeCompare(String(b.id));
  const defaults=()=>({minutes:30,exam:'',chapters:[],focus:'all'});
+ const validBudget=m=>Number.isInteger(m)&&m>=5&&m<=240;
+ const weekend=d=>[0,6].includes(new Date(d+'T00:00:00Z').getUTCDay());
+ const baseBudget=(c,d)=>weekend(d)?c.weekendMinutes??c.minutes:c.minutes;
+ const budgetFor=(c,d)=>c.dateMinutes?.[d]??baseBudget(c,d);
+ // Compute inclusive capacity without walking a potentially huge date interval.
+ function capacity(c,first,last){
+  if(!last||last<first)return 0;
+  const n=days(first,last)+1;
+  let total=Math.floor(n/7)*(5*c.minutes+2*(c.weekendMinutes??c.minutes));
+  for(let i=0;i<n%7;i++)total+=baseBudget(c,dateAdd(first,i));
+  for(const [d,m] of Object.entries(c.dateMinutes||{}))if(d>=first&&d<=last)total+=m-baseBudget(c,d);
+  return total;
+ }
  const settings=['all','review','practice','new'];
  const keys=['config','pause','defer','resume','done','skip','pin','undo'];
  const token=k=>JSON.stringify([k.kind,k.target,k.id,k.version]);
@@ -20,7 +33,11 @@
   if(v.reviews!==undefined&&(v.action!=='undo'||!Number.isSafeInteger(v.reviews)||v.reviews<0))fail();
   if(v.action==='config'){
    const c=v.config;
-   if(!c||!Number.isInteger(c.minutes)||c.minutes<5||c.minutes>240||!(c.exam===''||validDay(c.exam))||
+   if(!c||!validBudget(c.minutes)||
+    c.weekendMinutes!==undefined&&!validBudget(c.weekendMinutes)||
+    c.dateMinutes!==undefined&&(!c.dateMinutes||typeof c.dateMinutes!=='object'||Array.isArray(c.dateMinutes)||
+     Object.entries(c.dateMinutes).some(([d,m])=>!validDay(d)||!validBudget(m)))||
+    !(c.exam===''||validDay(c.exam))||
     (c.timeStudy!==undefined&&typeof c.timeStudy!=='boolean')||!settings.includes(c.focus)||!Array.isArray(c.chapters)||!c.chapters.every(validId)||new Set(c.chapters).size!==c.chapters.length)fail();
   }else if(typeof v.key!=='string'||v.key.length>4096||!v.key||!Number.isInteger(v.minutes)||v.minutes<1||v.minutes>240||
    (v.action==='defer'&&(!validDay(v.until)||v.until<=v.day)))fail();
@@ -59,12 +76,37 @@
   const middle=(a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/120;
   return Math.max(1,Math.round(Math.min(1.6*base,Math.max(.6*base,.35*base+.65*middle))));
  }
- function select(list,budget){
-  const seen=new Set(),result=[];
-  for(const r of [...list].sort((a,b)=>b.score-a.score||(a.due||'').localeCompare(b.due||''))){
-   if(result.length===12)break;
-   if(seen.has(r.key)||r.minutes>budget)continue;
-   result.push(r);seen.add(r.key);budget-=r.minutes;
+ // Prioritize explicit dependencies only when both tasks are available now.
+ // Iterative traversal avoids stack exhaustion in long dependency chains.
+ function ordered(list){
+  const pool=new Map(list.map(t=>[t.key,t])),seen=new Set(),out=[];
+  for(const task of [...list].sort((a,b)=>b.score-a.score||(a.due||'').localeCompare(b.due||''))){
+   const stack=[[task,false]];
+   while(stack.length){
+    const [item,output]=stack.pop();
+    if(output){out.push(item);continue}
+    if(!item||seen.has(item.key))continue;
+    seen.add(item.key);stack.push([item,true]);
+    for(const k of [...(item.requires||[])].reverse())stack.push([pool.get(k),false]);
+   }
+  }
+  return out;
+ }
+ function select(list,budget,daily=budget){
+  const result=[],waiting=new Set();
+  for(const r of ordered(list)){
+   if(result.length===12||budget<=0)break;
+   if(r.requires?.some(k=>waiting.has(k))){waiting.add(r.key);continue}
+   if(r.minutes>budget){
+    waiting.add(r.key);
+    if(r.minutes>daily&&['new','practice'].includes(r.kind)){
+     const why=r.kind==='new'?'先读 '+budget+' 分钟，停在段落末。读完本节再标记。':
+      (r.resume?'接着上次草稿':'先读共同材料，按小问推进')+' · 本次 '+budget+' 分钟，整题约 '+r.minutes+' 分钟。中途返回可续做，完成整题再提交。';
+     result.push({...r,minutes:budget,partial:true,why});break;
+    }
+    continue;
+   }
+   result.push(r);budget-=r.minutes;
   }
   return result;
  }
@@ -132,7 +174,7 @@
    seen.add(q.id);
   }
   const unfinished=new Set(drafts.filter(d=>!d.submittedAt&&qmap.get(d.questionId)?.version===d.questionVersion).map(d=>d.questionId));
-  const tests=new Map();
+  const tests=new Map(),ongoing=window.DTHQuiz?.continuations?.(course,events)||new Set();
   for(const r of DTHQuiz.results(course,events)){
    if(r.mode!=='test')continue;
    if(local(r.at)>today){prefs.future=true;continue}
@@ -149,10 +191,13 @@
    noteLookup.set(n.id,{key,route:'recall/personal/'+n.id,title:'个人卡 · '+(e.data.prompt||'回想摘录').slice(0,54),
      chapterId:section?.chapterId||q?.chapterIds?.[0],sectionId:section?.sectionId});
   }
+  const recallKeys=new Map(catalog.map(r=>[r.key.id,token(r.key)]));
+  const prereqs=new Map((course.recallItems||[]).map(t=>['item:'+t.id,
+    (t.prerequisites||[]).map(id=>recallKeys.get('item:'+id)).filter(Boolean)]));
   for(const item of [...catalog,...noteLookup.values()]){
    const k=item.key,key=token(k),e=last.get(key),s=intervals.get(key),mark=marks.get(item.pointId||item.sectionId);
    const weak=['practice','unclear'].includes(mark?.state),card=k.kind==='card';
-   const t={key,title:item.title,chapter:item.chapterId,route:item.route+'/!new',kind:'recall',minutes:2};
+   const t={key,requires:card?[]:prereqs.get(k.id),title:item.title,chapter:item.chapterId,route:item.route+'/!new',kind:'recall',minutes:2};
    const draft=e&&!e.data.ready&&!!e.data.input;
    if(s){
     stats.reviewed++;if(s.step>1)stats.retained++;else stats.unverified++;
@@ -176,7 +221,10 @@
    const t={key,kind:'practice',hasEvidence:!!(a||s),title:q.number+' · '+q.title,minutes:estimateQuestion(q),chapter:q.chapterIds?.[0],chapters:q.chapterIds,
     route:'quiz/quick/'+q.id};
    if(unfinished.has(q.id)){
-    all.push({...t,score:106,due:today,why:'原题有未提交草稿',route:'question/'+q.id});continue;
+    all.push({...t,resume:true,score:106,due:today,why:'原题有未提交草稿',route:'question/'+q.id});continue;
+   }
+   if(ongoing.has(q.id)){
+    all.push({...t,resume:true,hasEvidence:false,score:105,due:today,why:'继续未交的单题检测'});continue;
    }
    if(s&&s.day===today||attemptedToday.has(q.id))complete.set(key,t);
    const cause=s?'上次独立检测'+(grades.at(-1).rating==='完整想起'?'已核对':'仍需巩固'):
@@ -187,7 +235,9 @@
   }
   for(const [sid,r] of sections){
    const state=marks.get(sid)?.state;
-   const lesson={key:'read:'+token(r.key),title:r.title,chapter:r.chapterId,kind:'new',score:primary.size&&!primary.has(sid)?28:50,due:today,
+   const requires=(course.deepReading?.[sid]?.links||[]).filter(x=>x.kind==='requires'&&sections.has(x.sectionId))
+     .map(x=>'read:'+token(sections.get(x.sectionId).key));
+   const lesson={requires,key:'read:'+token(r.key),title:r.title,chapter:r.chapterId,kind:'new',score:primary.size&&!primary.has(sid)?28:50,due:today,
     why:'尚未标记阅读',minutes:8,route:'focus/'+r.chapterId+'/'+sid};
    if(state&&state!=='unread'){
     stats.read++;
@@ -236,12 +286,16 @@
    eligible.push({...task,score});
   }
   const used=done.reduce((n,t)=>n+(prefs.done.get(t.key)?.minutes||t.minutes),0);
-  const budget=Math.max(0,config.minutes-used),tasks=select(eligible,budget);
-  if(budget>0&&(!tasks.length||config.focus==='new'&&!tasks.some(t=>t.kind==='new'))){
-   const first=eligible.filter(t=>t.kind==='new').sort((a,b)=>b.score-a.score)[0];
-   if(first&&first.minutes>budget&&(!tasks.length||first.score>tasks[0].score))tasks.splice(0,tasks.length,{...first,minutes:budget,partial:true,why:'先读 '+budget+' 分钟，停在段落末。读完本节再标记。'});
+  const daily=budgetFor(config,today);
+  const budget=Math.max(0,daily-used),tasks=select(eligible,budget,daily);
+  if(budget>0&&!tasks.length){
+   const first=ordered(eligible).find(t=>t.kind==='new');
+   if(first)tasks.push({...first,minutes:budget,partial:true,why:'先读 '+budget+' 分钟，停在段落末。读完本节再标记。'});
   }
-  const forecast=Array.from({length:7},(_,i)=>({date:dateAdd(today,i),minutes:0,count:0}));
+  const forecast=Array.from({length:7},(_,i)=>{
+   const date=dateAdd(today,i);
+   return {date,minutes:0,count:0,capacity:i?budgetFor(config,date):budget,planned:0,finished:0};
+  });
   let examWork=0,afterExam=0;
   for(const t of [...eligible,...future,...held.filter(t=>t.until)]){
    const d=t.until&&t.until>t.due?t.until:t.due||today;
@@ -250,7 +304,19 @@
    if(!config.exam||d<=config.exam)examWork+=t.minutes;
    if(config.exam&&t.until>config.exam&&t.due<=config.exam)afterExam++;
   }
-  return {tasks,eligible,held,future:future.sort((a,b)=>a.due.localeCompare(b.due)),done,used,remaining,forecast,examWork,afterExam};
+  // Forecast the known queue without writing synthetic completions or moving due dates.
+  const open=new Map(eligible.map(t=>[t.key,t]));
+  for(const t of [...future,...held.filter(t=>t.until)])open.set(t.key,{...t,due:t.until&&t.until>t.due?t.until:t.due});
+  for(const [i,f] of forecast.entries()){
+   const scheduled=i?select([...open.values()].filter(t=>!t.due||t.due<=f.date),f.capacity):tasks;
+   for(const t of scheduled){
+    const old=open.get(t.key);if(!old)continue;
+    f.planned+=t.minutes;
+    if(old.minutes<=t.minutes){f.finished++;open.delete(t.key)}
+    else open.set(t.key,{...old,minutes:old.minutes-t.minutes,score:Math.max(105,old.score)});
+   }
+  }
+  return {daily,tasks,eligible,held,future:future.sort((a,b)=>a.due.localeCompare(b.due)),done,used,remaining,forecast,examWork,afterExam};
 
  }
 
@@ -361,7 +427,7 @@
     const open='<a class="day-open" data-task="'+i+'" href="#'+esc(t.route)+'">'+esc(t.title)+'</a>';
     return '<li><span class="day-index">'+String(i+1).padStart(2,'0')+'</span><div class="day-copy"><small>'+label[t.kind]+' · 约 '+t.minutes+' 分钟</small>'+open+
      '<span>'+esc(t.why)+'</span></div><details><summary aria-label="调整第 '+(i+1)+' 项">调整</summary><div class="day-actions">'+
-     choice('done','今日完成',t)+choice('defer','明天再学',t)+choice('pause','暂停',t)+choice('skip','今天跳过',t)+
+     (t.partial?'':choice('done','今日完成',t))+choice('defer',t.partial?'明天继续':'明天再学',t)+choice('pause','暂停',t)+choice('skip','今天跳过',t)+
      (i?choice('pin','先学这项',t):'')+'</div></details></li>';
    }
    const mini=(items,title,line,act,text)=>{
@@ -372,22 +438,22 @@
      (items.length>30?'<small>先列前 30 项，调整后顺次递补。</small>':'')+'</div></details>';
    };
    const plan=remaining===null||remaining<0?'':(()=>{
-    const capacity=remaining*cfg.minutes+Math.max(0,cfg.minutes-used),work=view.examWork;
-    return '<p class="day-note">按当前范围，今天到考试日还可安排约 '+capacity+' 分钟。考前已知待办约 '+work+' 分钟。'+(view.afterExam?view.afterExam+' 项已延期至考后。':'')+
-     (work>capacity?'时间可能不足，可调整每日时长或范围。':'')+
+    const available=capacity(cfg,today,cfg.exam)-Math.min(used,view.daily),work=view.examWork;
+    return '<p class="day-note">按当前范围，今天到考试日还可安排约 '+available+' 分钟。考前已知待办约 '+work+' 分钟。'+(view.afterExam?view.afterExam+' 项已延期至考后。':'')+
+     (work>available?'时间可能不足，可调整每日时长或范围。':'')+
      (remaining<=3?'临考优先安排独立检测和回忆。':'')+'后续新到期的内容会在打开时重新计算。</p>';
    })();
    const week='<details class="day-panel" id="day-week"><summary>未来七天 · 已知任务</summary>'+
-    view.forecast.map((x,i)=>'<div class="week-row"><span>'+(i?x.date.slice(5):'今天')+'</span><span class="week-track" aria-hidden="true"><span style="width:'+(100*x.minutes/Math.max(1,cfg.minutes,...view.forecast.map(item=>item.minutes)))+'%"></span></span><span>'+x.count+' 项 · '+x.minutes+' 分'+(x.minutes>(i?cfg.minutes:Math.max(0,cfg.minutes-used))?'<small>超出预算</small>':'')+'</span></div>').join('')+
-    '<small>含今天，按当前范围和到期日估算。已暂停的任务暂不计，后续新任务随学习记录更新。</small></details>';
+    view.forecast.map((x,i)=>'<div class="week-row"><span>'+(i?x.date.slice(5):'今天')+'</span><span class="week-track" aria-hidden="true"><span style="width:'+(100*x.minutes/Math.max(1,view.daily,...view.forecast.map(item=>item.minutes)))+'%"></span></span><span>'+x.count+' 项 · '+x.minutes+' 分'+(x.minutes>x.capacity?'<small>超出预算</small>':'')+'<small class="week-forecast">预计安排 '+x.planned+' / '+x.capacity+' 分 · 完成 '+x.finished+' 项</small></span></div>').join('')+
+    '<small>按到期日列出已知任务量。预计安排含积压和分次任务，仅作预算参考，不改变到期日。已暂停的任务暂不计，后续新任务随学习记录更新。</small></details>';
    wrap.innerHTML='<div class="day-links">'+link('home','← 学习首页')+link('quiz','混合练习与检测 →')+'</div>'+
     '<div class="day-head"><div><small>'+today+'　'+info+'</small><h1>今日学习</h1></div>'+
-    '<div class="day-mins" role="group" aria-label="今天有多少时间">'+[10,30,60].map(n=>button('time',n+' 分钟','data-min="'+n+'" aria-pressed="'+(cfg.minutes===n)+'"')).join('')+'</div></div>'+
+    '<div class="day-mins" role="group" aria-label="今天有多少时间">'+[10,30,60].map(n=>button('time',n+' 分钟','data-min="'+n+'" aria-pressed="'+(view.daily===n)+'"')).join('')+'</div></div>'+
     (!canWrite()?'<p class="warning">存储不可写，无法保存调整。已有记录可在备份区导出。</p>':'')+
     (prefs.future?'<p class="warning">发现晚于今天的记录。请核对设备日期，未来记录保留，暂不用于排期。</p>':'')+
     (expired?'<p class="warning">有 '+expired+' 个范围内的旧章节已变动，请重新选择考试范围。</p>':'')+
-    '<div class="day-banner"><div><b>'+(top?'本轮 '+tasks.length+' 项 · 约 '+estimated+' 分钟':used>=cfg.minutes?'今天的安排已完成':'暂时没有合适的任务')+
-    '</b><span>今日预算 '+cfg.minutes+' 分钟'+(done.length?' · 已完成 '+done.length+' 项，约 '+used+' 分钟':'')+(top?' · 随时可以调整顺序':' · 也可自由阅读或检测')+'</span></div>'+
+    '<div class="day-banner"><div><b>'+(top?'本轮 '+tasks.length+' 项 · 约 '+estimated+' 分钟':used>=view.daily?'今天的安排已完成':'暂时没有合适的任务')+
+    '</b><span>今日预算 '+view.daily+' 分钟'+(done.length?' · 已完成 '+done.length+' 项，约 '+used+' 分钟':'')+(top?' · 随时可以调整顺序':' · 也可自由阅读或检测')+'</span></div>'+
     (top?link(top.route,'开始学习 →','class="day-start" data-task="0"'):link('home','自由学习 →','class="day-start"'))+'</div>'+
     '<div role="status" class="day-status">'+esc(message)+'</div>'+
     (tasks.length?'<ol class="day-list">'+tasks.map(row).join('')+'</ol>':'')+
@@ -400,6 +466,12 @@
     '<label>每日分钟<input name="minutes" type="number" min="5" max="240" required value="'+cfg.minutes+'"></label>'+
     '<label>考试日期（选填）<input type="date" name="exam" value="'+cfg.exam+'"></label>'+
     '<label>优先安排<select name="focus">'+settings.map((k,i)=>'<option value="'+k+'"'+(cfg.focus===k?' selected':'')+'>'+['综合','回忆','练题','新课'][i]+'</option>').join('')+'</select></label></div>'+
+    '<details id="day-overrides"><summary>周末与指定日期（选填）</summary><div class="day-inputs">'+
+    '<label>周末分钟<input type="number" min="5" max="240" name="weekend" placeholder="跟随每日" value="'+(cfg.weekendMinutes??'')+'"></label>'+
+    '<label>指定日期<input type="date" name="special" value="'+today+'"></label>'+
+    '<label>当日分钟<input type="number" min="5" max="240" name="specialMinutes" placeholder="空白恢复常规" value="'+(cfg.dateMinutes?.[today]??'')+'"></label></div>'+
+    '<small>指定日期优先。每次保存可调整一天，清空分钟并保存可取消该项。'+
+     Object.entries(cfg.dateMinutes||{}).filter(([d])=>d>=today).sort().slice(0,7).map(([d,m])=>' '+d+' · '+m+' 分').join('')+'</small></details>'+
     '<fieldset><legend>章节范围 · 不选即全书</legend>'+allChapters+'</fieldset>'+
     '<label class="time-opt"><input type="checkbox" name="timing" '+(cfg.timeStudy?'checked':'')+'> 按我的用时调整估时</label><small>仅记录从计划进入的任务。离开任务时在本书保存活跃秒数，不记具体操作。切到后台或 60 秒无操作即暂停。同类积累 3 次后按最近样本校准，关闭后恢复默认估时。</small>'+
     '<button class="day-start"'+muted+'>保存并重新安排</button></form></details>'+plan+
@@ -413,20 +485,33 @@
     const open=e.target.closest('[data-task]');
     if(open){visit={route:tasks[+open.dataset.task].route,i:+open.dataset.task+1,kind:tasks[+open.dataset.task].kind,opt:!!cfg.timeStudy};return}
     const b=e.target.closest('button[data-day]');if(!b||busy)return;
-    if(b.dataset.day==='time')save({action:'config',config:{...cfg,minutes:+b.dataset.min}});
+    if(b.dataset.day==='time'){
+     const minutes=+b.dataset.min;
+     const next=cfg.weekendMinutes||cfg.dateMinutes?{...cfg,dateMinutes:{...cfg.dateMinutes,[today]:minutes}}:{...cfg,minutes};
+     save({action:'config',config:next});
+    }
     if(b.dataset.day==='edit'){
      const item=actions[+b.dataset.edit];
      if(item.action==='defer')item.until=dateAdd(today,1);
      save(item);
     }
    };
+   const date=wrap.querySelector('[name=special]'),override=wrap.querySelector('[name=specialMinutes]');
+   date.onchange=()=>{override.value=cfg.dateMinutes?.[date.value]??''};
    wrap.querySelector('form').onsubmit=e=>{
     e.preventDefault();const fd=new FormData(e.target);
-    save({action:'config',config:{timeStudy:fd.has('timing'),minutes:Number(fd.get('minutes')),exam:fd.get('exam'),focus:fd.get('focus'),chapters:fd.getAll('chapter')}});
+    const next={timeStudy:fd.has('timing'),minutes:Number(fd.get('minutes')),exam:fd.get('exam'),focus:fd.get('focus'),chapters:fd.getAll('chapter')};
+    if(fd.get('weekend'))next.weekendMinutes=Number(fd.get('weekend'));
+    const dates={...cfg.dateMinutes};
+    if(override.value&&!date.value){notice('请先选择需要调整的日期。');return}
+    if(override.value)dates[date.value]=Number(override.value);
+    else delete dates[date.value];
+    if(Object.keys(dates).length)next.dateMinutes=dates;
+    save({action:'config',config:next});
    };
   }
   draw();
  }
- const api={select,spacing,estimateQuestion,adjust,validTime,stopTime,dateAdd,choices,validate,agenda,collect,home,render,attach,dirty:()=>!!pending,flush:()=>queue};
+ const api={capacity,budgetFor,select,spacing,estimateQuestion,adjust,validTime,stopTime,dateAdd,choices,validate,agenda,collect,home,render,attach,dirty:()=>!!pending,flush:()=>queue};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.DTHPlan=api;
 })(typeof window==='object'?window:globalThis);

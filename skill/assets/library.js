@@ -95,7 +95,61 @@ window.DTHLibrary=(()=>{
   A.paint(painted,settings().hidden);
  }
  function hide(){bar.hidden=true;$('lib-bind').hidden=!rebind}
- function mount(){hide();A.mount();paint()}
+ // The global navigation handler still saves the current question draft and
+ // restores its own return link. A point is an optional one-shot destination.
+ let destination=null;
+ function flash(el){
+  if(!el)return false;
+  el.classList.add('lib-flash');setTimeout(()=>el.classList.remove('lib-flash'),1800);
+  return true;
+ }
+ function revealPoint(sid,pid){
+  const a=A.point(sid,pid);
+  return !!a&&flash(A.reveal(a));
+ }
+ function followPoint(route){
+  const target=destination;destination=null;
+  if(target&&target.route===route)revealPoint(target.sid,target.pid);
+ }
+ function mapped(s){
+  return (s.knowledgePoints||course.studyPoints?.[s.id]||[]).filter(p=>course.pointLocations?.[p.id]?.sectionId===s.id);
+ }
+ function mountPoints(){
+  if(!course.pointLocations)return;
+  const q=questions.get(ctx.route().split('/')[1]);
+  for(const link of main.querySelectorAll('#question-content .question-links a[data-knowledge]:not([data-read-point])')){
+   const route=link.getAttribute('href').slice(1),sid=route.split('/')[2],section=sections.get(sid);
+   if(!q||!section)continue;
+   const points=mapped(section.s).filter(p=>p.questionIds?.includes(q.id)&&A.point(sid,p.id));
+   if(!points.length)continue;
+   const links=points.map(p=>{
+    const item=link.cloneNode(false);item.dataset.readPoint=p.id;
+    item.textContent='查看知识点 · '+p.title;
+    item.onclick=()=>{destination={route,sid,pid:p.id}};
+    return item;
+   });
+   link.replaceWith(...links);
+  }
+  for(const box of main.querySelectorAll('.lesson[data-section-id]')){
+   if(box.querySelector('.point-practice'))continue;
+   const section=sections.get(box.dataset.sectionId);
+   if(!section)continue;
+   for(const p of mapped(section.s)){
+    const a=A.point(section.s.id,p.id),el=a&&A.locate(a);
+    if(!el||!p.questionIds?.length)continue;
+    const root=el.closest('.deep-layer,.callout,.table-scroll,ul,summary,figure')||el;
+    const items=p.questionIds.map(id=>questions.get(id)).filter(Boolean);
+    if(!items.length)continue;
+    const html=items.map(q=>ctx.link('question/'+q.id,q.number+' · '+q.title)).join('');
+    const links=document.createElement('details');links.className='point-practice';links.dataset.point=p.id;
+    links.innerHTML='<summary>'+esc(p.title)+' · 相关题目 '+items.length+'</summary><div>'+html+'</div>';
+    // Keep the immutable block list and the answer DOM free of controls.
+    if(root.matches('.deep-layer'))root.after(links);
+    else (box.querySelector('.lesson-body')||box).insertAdjacentElement('afterend',links);
+   }
+  }
+ }
+ function mount(){hide();A.mount();paint();mountPoints()}
  async function jump(anchor,fromSearch=false){
   const r=A.resolve(anchor);
   if(r.status==='orphan')throw Error('原文位置无法唯一确认，请到知识库重新定位。');
@@ -108,7 +162,7 @@ window.DTHLibrary=(()=>{
   if(ctx.route()!==path)return;
   const el=await A.reveal(a);
   if(!el){notice('当前版本未能显示该位置。请保留原摘录并核对。');return}
-  el.classList.add('lib-flash');setTimeout(()=>el.classList.remove('lib-flash'),1800);
+  flash(el);
  }
  function tools(element,a,rangeRect){
   if(!a)return;
@@ -312,7 +366,7 @@ function dataRows(marks,errors){
   }
   if(tab!=='deleted')for(const m of marks)for(const type of ['star','weak']){
    if(type==='star'?!m.starred:!m.weak)continue;
-   const a=title(m.sectionId);
+   const a=A.point(m.sectionId,m.id)||title(m.sectionId);
    rows.push({id:type+'-'+m.id,type,kind:names[type],title:m.title,anchor:a,target:a,source:locationOf(a),chapterIds:[m.chapterId],
     excerpt:'',body:type==='weak'?'相关练习 '+m.questionIds.length+' 题。'+(m.graded?'近期可判题中答错 '+m.errors+' 题。':m.questionIds.length?'暂无可判提交。':'暂无明确关联题。'):'',state:stateNames[m.state]||'',
     tags:[],folders:[],date:type==='star'?m.starredAt:m.stateAt,practice:m.questionIds});
@@ -458,7 +512,15 @@ function dataRows(marks,errors){
   });
   draw();
  }
-let searchRun=0;
+ // Normalize for lookup only. Preserve displayed TeX, case and source
+ // offsets. Search never evaluates expressions or infers equivalence.
+ const notation={cdot:'·',times:'×',le:'≤',leq:'≤',ge:'≥',geq:'≥',ne:'≠',neq:'≠',pm:'±',infty:'∞',
+  alpha:'α',beta:'β',gamma:'γ',theta:'θ',mu:'μ',pi:'π',lambda:'λ',sigma:'σ',rho:'ρ',Delta:'Δ',sum:'∑'};
+ function lookup(s){
+  return s.normalize('NFKC').replace(/\\([a-zA-Z]+)/g,(m,k)=>Object.hasOwn(notation,k)?notation[k]:m)
+   .replace(/[−﹣]/g,'-').replace(/⋅/g,'·').replace(/\s+/gu,'').toLowerCase();
+ }
+ let searchRun=0;
  function setupSearch(){
   const input=$('search');input.placeholder='搜索正文、题目和笔记';
   input.oninput=()=>refreshSearch();
@@ -466,6 +528,7 @@ let searchRun=0;
  function refreshSearch(){
   const input=$('search'),out=$('search-results'),term=input.value.trim().toLowerCase(),n=++searchRun;
   out.replaceChildren();if(!term)return;
+  const needle=lookup(input.value.trim());if(!needle)return;
   if(!catalog){
    function visibleText(value){
     if(typeof value==='string')return value;
@@ -475,33 +538,47 @@ let searchRun=0;
    catalog=[];
    for(const [sid,{s}] of sections){
     catalog.push({type:'小节',text:s.title,anchor:title(sid)});
-    for(const p of s.knowledgePoints||course.studyPoints?.[sid]||[])catalog.push({type:'知识点',text:p.title,anchor:title(sid)});
+    for(const p of s.knowledgePoints||course.studyPoints?.[sid]||[]){
+     const aliases=course.pointLocations?.[p.id]?.aliases;
+     catalog.push({type:'知识点',text:[p.title,...(Array.isArray(aliases)?aliases:[])].join(' · '),anchor:()=>A.point(sid,p.id)||title(sid)});
+    }
    }
    for(const q of course.questions)catalog.push({type:'题目',text:[q.number,q.title,...q.parts.flatMap(p=>[p.label,...p.fields.map(f=>f.label)])].join(' '),anchor:{scope:'question',id:q.id,quote:''}});
-   for(const r of A.index()){
-    const t=sections.get(r.anchor.id)?.s.teaching;
+   for(const r of A.searchIndex()){
+    const t=sections.get(r.id)?.s.teaching;
     if(t&&['story','lab','experiment'].includes(r.type))r.text=visibleText(t[r.type])||r.text;
-    if(r.anchor.inlineMath)r.text+=' '+r.anchor.inlineMath.join(' ');
-    catalog.push({...r,type:r.anchor.scope==='question'?'题目':['math','matrix'].includes(r.type)?'公式':r.type==='table'?'表格':['story','experiment','lab','image','diagram'].includes(r.type)?'图解':'正文'});
+    const type=r.scope==='question'?'题目':['math','matrix'].includes(r.type)?'公式':r.path.startsWith('deep.')?'分层讲解':
+      r.type==='table'?'表格':['story','experiment','lab','image','diagram'].includes(r.type)?'图解':'正文';
+    catalog.push({type,text:r.text,anchor:r.anchor,extra:r.formulas?.map(f=>f.tex).join(' ')});
    }
   }
   const matches=[];
-  function hit(type,text,anchor,row,normalized){
-   const i=(normalized??text.toLowerCase()).indexOf(term);if(i<0)return;
-   matches.push({type,anchor,row,text,i});
+  function hit(item){
+   const key=item.normalized??=lookup(item.text);
+   if(key.includes(needle)||item.extra&&(item.normalizedMath??=lookup(item.extra)).includes(needle))matches.push(item);
   }
-  function snippet({type,text,anchor,i}){
-   const clip=type==='公式'?E.excerpt(anchor,ctx):(i>16?'…':'')+esc(text.slice(Math.max(i-16,0),i))+'<mark>'+esc(text.slice(i,i+term.length))+'</mark>'+esc(text.slice(i+term.length,i+term.length+30))+(text.length>i+term.length+30?'…':'');
-   return clip;
+  function anchorOf(r){return typeof r.anchor==='function'?r.anchor():r.anchor}
+  function snippet(r,a){
+   const {type,text}=r,i=text.toLowerCase().indexOf(term);
+   if(type==='公式')return E.excerpt(a,ctx);
+   if(i<0){
+    // A normalized match or inline formula may not have a literal offset.
+    if(a.inlineMath&&r.extra&&r.normalizedMath?.includes(needle))return E.excerpt(a,ctx);
+    return esc(short(text,64));
+   }
+   return (i>16?'…':'')+esc(text.slice(Math.max(i-16,0),i))+'<mark>'+esc(text.slice(i,i+term.length))+'</mark>'+esc(text.slice(i+term.length,i+term.length+30))+(text.length>i+term.length+30?'…':'');
   }
-  for(const r of catalog)hit(r.type,r.text,r.anchor,null,r.normalized??=r.text.toLowerCase());
-  for(const r of live())if(r.anchor)hit(names[r.kind],[r.title,r.body,...(r.tags||[]),r.anchor.scope==='answer'?'':r.anchor.quote].join(' '),r.anchor,r);
+  for(const r of catalog)hit(r);
+  for(const r of live())if(r.anchor)hit({type:names[r.kind],text:[r.title,r.body,...(r.tags||[]),r.anchor.scope==='answer'?'':r.anchor.quote].join(' '),anchor:r.anchor,row:r});
   out.innerHTML='<div class="lib-row"><select aria-label="搜索范围">'+options({'':'全部结果',...Object.fromEntries([...new Set(matches.map(x=>x.type))].map(t=>[t,t]))})+'</select><small role="status"></small></div><div id="lib-found"></div>';
   const select=out.querySelector('select');let start=0,shown=[];
   function show(){
    shown=matches.filter(x=>!select.value||x.type===select.value);
    out.querySelector('small').textContent=shown.length+' 项';
-   $('lib-found').innerHTML=shown.slice(start,start+15).map((r,i)=>'<a data-hit="'+(start+i)+'" href="#'+esc(r.row?'library/'+r.row.kind:routeOf(r.anchor))+'"><small>'+esc(r.type+' · '+short(label(r.anchor),22))+'</small><span>'+snippet(r)+'</span></a>').join('')+
+   $('lib-found').innerHTML=shown.slice(start,start+15).map((r,i)=>{
+    const a=anchorOf(r);
+    return '<a data-hit="'+(start+i)+'" href="#'+esc(r.row?'library/'+r.row.kind:routeOf(a))+'"><small>'+esc(r.type+' · '+short(label(a),22))+'</small><span>'+snippet(r,a)+'</span></a>';
+   }).join('')+
     (start?button('上一页','data-step="-15"'):'')+(shown.length>start+15?button('下一页','data-step="15"'):'');
   }
   select.onchange=()=>{start=0;show()};show();
@@ -512,8 +589,8 @@ let searchRun=0;
    const hit=shown[+b.dataset.hit];
    if(hit.row){
     const r=hit.row;guard(async()=>{await go('library/'+r.kind);const v=fresh(r.id);if(v&&!v.deleted)edit(v)})();
-   }else guard(jump)(hit.anchor,true);
+   }else guard(jump)(anchorOf(hit),true);
   };
  }
- return {setup,boot,mount,render,reload,flush,recallSources:()=>live().filter(r=>r.anchor),unresolved:()=>live().filter(r=>r.anchor&&A.resolve(r.anchor).status==='orphan').length,dirty:()=>!!editor?.dirty,jump};
+ return {setup,boot,mount,render,reload,flush,revealPoint,followPoint,recallSources:()=>live().filter(r=>r.anchor),unresolved:()=>live().filter(r=>r.anchor&&A.resolve(r.anchor).status==='orphan').length,dirty:()=>!!editor?.dirty,jump};
 })();

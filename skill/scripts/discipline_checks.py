@@ -11,7 +11,7 @@ import re
 
 
 DECIMAL = re.compile(r'^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$')
-KINDS = {'journal_balance', 'table_sum', 'percentage_total', 'frequency_total', 'matrix_shape', 'matrix_values', 'statistic', 'relation'}
+KINDS = {'journal_entries', 'argument_chain', 'journal_balance', 'table_sum', 'percentage_total', 'frequency_total', 'matrix_shape', 'matrix_values', 'statistic', 'relation'}
 AREAS = {'blocks', 'prompt', 'answer.blocks'}
 REFERENCE_KEYS = {'targetId', 'area', 'blockPath'}
 NOTE = '只检查明确配置且绑定实际内容的规则；通过不证明科目选择、统计口径、题意或推导正确，不用于学生自动判分。'
@@ -489,6 +489,84 @@ def _determinant(rows):
     return result
 
 
+def _ledger(rule,targets):
+    _require_keys(rule,{'entries','accountColumn','creditColumn','debitColumn','blankAsZero'})
+    ref=rule['target']
+    headers,rows=_table(ref,targets)
+    a,d,c=cols=[_index(rule[k+'Column'],len(headers),k) for k in ('account','debit','credit')]
+    if len(set(cols))!=3 or type(rule.get('blankAsZero',False)) is not bool:
+        raise RuleInputError('分录列不能重复，留空约定须为布尔值。')
+    entries=rule['entries']
+    if not isinstance(entries,list) or not entries:
+        raise RuleInputError('需设置已按业务核实的分录。')
+    expected=[]
+    for line in entries:
+        if not isinstance(line,dict) or set(line)!={'account','amount','side'} or not _text(line['account']) or line['side'] not in ('debit','credit'):
+            raise RuleInputError('核对依据须含科目、借贷方向和金额。')
+        v=_number(line['amount'],_location(ref))
+        if v<=0:
+            raise RuleInputError('分录金额须为正。')
+        expected.append((line['account'].strip(),v if line['side']=='debit' else -v))
+    if sum(v for _,v in expected):
+        raise RuleInputError('基准分录借贷不平。')
+    actual=[]
+    for i,row in enumerate(rows):
+        def get(j):
+            if rule.get('blankAsZero') and row[j]=='':return 0
+            return _number(row[j],_location(ref,i,j))
+        debit,credit=get(d),get(c)
+        if not _text(row[a]) or min(debit,credit)!=0 or max(debit,credit)<=0:
+            raise RuleInputError('每行只允许一侧发生且科目必填。',_location(ref,i),scope='content')
+        actual.append((row[a].strip(),debit-credit))
+    # Compare the multiset. A split row, reversal or different account cannot hide behind a balanced total.
+    issues=[]
+    if sorted(actual)!=sorted(expected):
+        issues.append(_issue(rule['id'],'fail','核对经济业务对应的科目、方向及逐行金额。',_location(ref),
+                             [[k,str(v)] for k,v in actual],[[k,str(v)] for k,v in expected],'entry_mismatch'))
+    return issues,[dict(operation='journal_entries',lines=len(rows),balanced=sum(v for _,v in actual)==0)]
+
+def _argument(rule,targets):
+    _require_keys(rule,{'row','columns'})
+    ref=rule['target']
+    headers,rows=_table(ref,targets)
+    i=_index(rule['row'],len(rows),'row')
+    cols=rule['columns']
+    if not isinstance(cols,list) or len(cols)!=4 or len(set(cols))!=4:
+        raise RuleInputError('需明确原理、条件、材料事实和论证结论四列。')
+    texts=[rows[i][_index(j,len(headers),'column')] for j in cols]
+    if not all(map(_text,texts)) or len({t.strip() for t in texts})!=4:
+        raise RuleInputError('论证链缺项或原样重复，须核对具体材料。',_location(ref,i),scope='content')
+    return [],[dict(operation='argument_chain',checkedFields=4,scope='仅核查结构，须人工对读原理、适用条件、事实与论证')]
+
+def _reduced(rows):
+    if max(len(rows),len(rows[0]))>24:
+        raise RuleInputError('行等价核查限24行、24列。')
+    a=[r[:] for r in rows]
+    pivot=0
+    for j in range(len(a[0])):
+        k=next((i for i in range(pivot,len(a)) if a[i][j]),None)
+        if k is None: continue
+        a[pivot],a[k]=a[k],a[pivot]
+        a[pivot]=[x/a[pivot][j] for x in a[pivot]]
+        for i,r in enumerate(a):
+            if i!=pivot and r[j]:
+                a[i]=[x-r[j]*y for x,y in zip(r,a[pivot])]
+        pivot+=1
+    return a
+
+def _sqrt_rounded(v,places):
+    # Exact integer comparison against the half step, including rational ties.
+    n,d=v.numerator,v.denominator
+    if places is None:
+        if math.isqrt(n)**2!=n or math.isqrt(d)**2!=d:
+            raise RuleInputError('无理数结果须显式指定保留小数位数。')
+        return Fraction(math.isqrt(n),math.isqrt(d))
+    scale=10**_index(places,13,'decimalPlaces')
+    scaled=n*scale*scale
+    floor=math.isqrt(scaled//d)
+    return Fraction(floor+int(4*scaled>=(2*floor+1)**2*d),scale)
+
+
 def _recompute(rule, targets):
     kind, op, ref = rule['kind'], rule['operation'], rule['target']
     issues = []
@@ -499,17 +577,41 @@ def _recompute(rule, targets):
             issues.append(_issue(rule['id'], 'fail', '复算与教材所列结果不同，请核对原页和条件。',
                                  position, str(v), str(expected), 'numeric_mismatch'))
     if kind == 'matrix_values':
-        _require_keys(rule, {'operation','other','result','decimalPlaces'})
+        _require_keys(rule, {'operation','other','result','decimalPlaces'} |
+                      ({'targetRow','sourceRow','factor'} if op=='add_row' else set()))
+        if op in ('inverse','solve','add_row','row_equivalent') and ('decimalPlaces' in rule or ref==rule['result']):
+            raise RuleInputError('精确变换须使用独立结果矩阵且不舍入。')
         def matrix(key):
             h, w = _shape(rule[key], targets)
             if max(h, w) > 96:
                 raise RuleInputError('数值复算矩阵边长上限为 96。')
             return [[_number(v, _location(rule[key], i, j)) for j, v in enumerate(row)]
                     for i, row in enumerate(_reference(rule[key], targets, 'matrix')['rows'])]
-        if op not in ('add','multiply','transpose','determinant') or ('other' in rule) != (op in ('add','multiply')):
+        if op not in ('add','multiply','transpose','determinant','solve','inverse','row_equivalent','add_row') or ('other' in rule) != (op in ('add','multiply','solve')):
             raise RuleInputError('数值矩阵操作或第二个矩阵配置不符。')
         a, result = matrix('target'), matrix('result')
-        if op == 'determinant':
+        if op in ('inverse','solve'):
+            if len(a[0])!=len(result):
+                raise RuleInputError('代回维度错误。')
+            if op=='inverse':
+                if len(a)!=len(a[0]) or len(result[0])!=len(a):
+                    raise RuleInputError('逆矩阵须与原方阵同阶。')
+                expected=[[Fraction(i==j) for j in range(len(a))] for i in range(len(a))]
+            else:
+                expected=matrix('other')
+            result=[[sum(x*y for x,y in zip(row,col)) for col in zip(*result)] for row in a]
+        elif op=='row_equivalent':
+            expected=_reduced(a)
+            result=_reduced(result)
+        elif op=='add_row':
+            i=_index(rule['targetRow'],len(a),'targetRow')
+            j=_index(rule['sourceRow'],len(a),'sourceRow')
+            factor=_number(rule['factor'],_location(ref))
+            if i==j or not factor:
+                raise RuleInputError('倍加需两行不同且倍数非零。')
+            expected=[r[:] for r in a]
+            expected[i]=[x+factor*y for x,y in zip(a[i],a[j])]
+        elif op == 'determinant':
             expected = [[_determinant(a)]]
         elif op == 'transpose':
             expected = list(zip(*a))
@@ -539,7 +641,7 @@ def _recompute(rule, targets):
                 raise RuleInputError('单元格选择重复。')
             return indices
         if kind == 'statistic':
-            _require_keys(rule, {'operation','column','indices','expected','decimalPlaces'})
+            _require_keys(rule, {'operation','column','indices','expected','decimalPlaces'} | ({'weightColumn'} if op=='weighted_mean' else set()))
             c = _index(rule['column'], len(headers), 'column')
             indices = series('indices', len(rows))
             values = [_number(rows[i][c],_location(ref,i,c)) for i in indices]
@@ -552,6 +654,20 @@ def _recompute(rule, targets):
             mean = sum(values)/n
             if op == 'mean':
                 expected = mean
+            elif op=='median':
+                ordered=sorted(values)
+                expected=(ordered[(n-1)//2]+ordered[n//2])/2
+            elif op=='weighted_mean':
+                j=_index(rule['weightColumn'],len(headers),'weightColumn')
+                if c==j or pos in [_location(ref,i,j) for i in indices]:
+                    raise RuleInputError('权重、观测值和结果的单元格必须独立。')
+                weights=[_number(rows[i][j],_location(ref,i,j)) for i in indices]
+                if min(weights)<0 or not sum(weights):
+                    raise RuleInputError('权重须非负且合计大于零。')
+                expected=sum(x*w for x,w in zip(values,weights))/sum(weights)
+            elif op in ('population_sd','sample_sd') and (n>1 or op=='population_sd'):
+                variance=sum((x-mean)**2 for x in values)/(n-int(op=='sample_sd'))
+                expected=_sqrt_rounded(variance,rule.get('decimalPlaces'))
             elif op in ('population_variance','sample_variance') and (n>1 or op=='population_variance'):
                 expected = sum((x-mean)**2 for x in values)/(n-int(op=='sample_variance'))
             else:
@@ -564,6 +680,16 @@ def _recompute(rule, targets):
             values = [_number(rows[i][c],_location(ref,i,c)) for c in cols]
             if op=='balance' and len(cols)==4:
                 expected = values[0]+values[1]-values[2]
+            elif op=='standard_score' and len(cols)==4 and values[2]>0:
+                expected=(values[0]-values[1])/values[2]
+            elif op=='unit_scale' and len(cols)==3 and values[1]>0:
+                expected=values[0]*values[1]
+            elif op in ('margin_lower','margin_upper') and len(cols)==4 and values[1]>0 and values[2]>0:
+                expected=values[0]+(-1 if op=='margin_lower' else 1)*values[1]*values[2]
+            elif op=='output_change' and len(cols)==4 and 0<=values[2]<1:
+                expected=(values[1]-values[0])/(1-values[2])
+            elif op=='planned_spending' and len(cols)==5 and 0<=values[1]<1:
+                expected=values[0]+values[1]*values[3]+values[2]
             elif (op,len(cols)) in (('equilibrium',3),('multiplier',2)) and 0<=values[-2]<1:
                 expected = (values[0] if op=='equilibrium' else 1)/(1-values[-2])
             else:
@@ -607,10 +733,12 @@ def report_discipline_checks(course):
                 raise RuleInputError('未知规则类型；未配置适用检查，不能记为通过。', actual=kind, expected=sorted(KINDS), code='unknown_rule')
             if 'target' not in rule:
                 raise RuleInputError('规则必须定位实际课程内容，不能传入复制的数据。', code='missing_target')
-            if kind not in ('matrix_values','statistic','relation'):
+            if kind not in ('matrix_values','statistic','relation','journal_entries','argument_chain'):
                 _configuration(rule, targets)
             if kind in ('matrix_values','statistic','relation'):
                 issues, observations = _recompute(rule, targets)
+            elif kind in ('journal_entries','argument_chain'):
+                issues, observations = (_ledger if kind=='journal_entries' else _argument)(rule,targets)
             elif kind == 'journal_balance':
                 issues, observations = _journal(rule, targets)
             elif kind == 'matrix_shape':
@@ -621,7 +749,7 @@ def report_discipline_checks(course):
                           status='invalid' if any(x['status'] == 'invalid' for x in issues) else 'fail' if issues else 'pass')
         except RuleInputError as error:
             result['issues'] = [_issue(result['id'], 'invalid', str(error), error.location, error.actual, error.expected, error.code, error.scope)]
-        except (TypeError, KeyError, ValueError, AttributeError, OverflowError, InvalidOperation, RecursionError) as error:
+        except (TypeError, KeyError, ValueError, AttributeError, ArithmeticError, InvalidOperation, RecursionError) as error:
             result['issues'] = [_issue(result['id'], 'invalid', '规则或目标数据格式无效：' + str(error), code='malformed_data', scope='configuration')]
         report['checks'].append(result)
         report['errors'].extend(result['issues'])
