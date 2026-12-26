@@ -21,7 +21,7 @@ from portal.runner import Converter
 from portal.server import create_app
 from portal.__main__ import ThreadedServer
 from run_learning_browser import QuietHandler
-from test_conversion import FixtureModel
+from test_conversion import FixtureModel, synthetic_evidence
 
 DIR = ROOT / 'skill/examples'
 def read(file):
@@ -43,7 +43,9 @@ class SubjectsModel(FixtureModel):
             for n,r in enumerate(SOURCE):
                 chapter = BOOK['chapters'][n//2]['title']
                 assert chapter in text
-                rows.append({'kind':r['kind'], 'label':r['locator'], 'chapterHint':chapter,
+                if r['kind']=='exercise':
+                    assert data['questionCandidates'][n//2]['label']=='练习'+str(1+n//2)
+                rows.append({'candidateLine':data['questionCandidates'][n//2]['line'] if r['kind']=='exercise' else None, 'kind':r['kind'], 'label':r['locator'], 'chapterHint':chapter,
                     'summary':'测试替身，依据公开样本 '+chapter+' '+r['locator'],
                     'expectedParts':r['expectedParts']})
             return {'readability':'clear','pageKind':'teaching','reason':'自编五学科节选',
@@ -112,7 +114,13 @@ class SubjectsModel(FixtureModel):
                 if 'prerequisites' in row:
                     row['prerequisites'] = [prefix+key for key in raw['prerequisites']]
                 recalls.append(row)
+            guide = copy.deepcopy(BOOK['deepReading'][ch['sections'][0]['id']])
+            del guide['review']
+            guide.pop('links',None)  # This fixture sends only one section in each unit.
+            guide['sourceRefs'] = section['sourceRefs']
+            parts = copy.deepcopy(BOOK['partSolutions'][BOOK['questions'][n]['id']])
             return dict(sections=[section],questions=[question],learningMap=learning,coverage=coverage,active=unit,recallItems=recalls,
+                        deepReading={section['id']:guide},partSolutions={question['id']:parts},
                         studyPoints={section['id']:points} if points else {},
                         issues=[],exams=[])
         if stage.startswith('review:'):
@@ -133,7 +141,9 @@ class SubjectsModel(FixtureModel):
                 original = next(x for x in BOOK['recallItems'] if row['id']=='u0_'+x['id'])
                 assert row['reason']==original['reason']
                 checks['@'+row['id']] = '合成核查响应，仅测试传递。'+original['review']['evidence']
-            return dict(activeReviews=checks,reviewedItemIds=[i['id'] for i in data['context']['inventory']],
+            return dict(partReviews=synthetic_evidence(data['candidate']),
+                        deepReviews={data['candidate']['sections'][0]['id']:'合成核查响应，核对参数关联。'+KINDS[n]},
+                        activeReviews=checks,reviewedItemIds=[i['id'] for i in data['context']['inventory']],
                         evidence='模型替身仅核对随包测试稿 '+KINDS[n]+' 的组件与小问传递。', issues=[], **{'pass':True})
         result = super().ask(stage, instructions, data, images)
         if stage.startswith('independent-source:'):
@@ -144,7 +154,7 @@ class SubjectsModel(FixtureModel):
 def run(dst):
     dst.mkdir(exist_ok=False, parents=True)
     lock=read(ROOT/'skill-lock.json')
-    assert lock['version']==BOOK['version']=='2.5.0'
+    assert lock['version']==BOOK['version']=='2.6.0'
     data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
             'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
             'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}
@@ -187,6 +197,9 @@ def run(dst):
             assert course['generator']['skillFingerprint']==lock['fingerprint']
             assert course['generator']['skillVersion']==lock['version']
             assert course['sources'][0]['sha256']==hashlib.sha256(RAW).hexdigest()
+            assert course['validation']['sourceIntegrity']['status']=='pass'
+            assert course['validation']['sourceIntegrity']['verifiedParts']==12
+            assert len(course['deepReading'])==5
             assert course['validation']['active']=={'predict':5,'recall':5,'steps':13,'hints':10,'aiVariants':6,'recallItems':2}
             assert len(course['active']['sections'])==len(course['active']['questions'])==5
             assert len(course['chapters'])==len(course['questions'])==5

@@ -7,7 +7,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const {pathToFileURL}=require('node:url');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const [book,old,out]=process.argv.slice(2).map(f=>path.resolve(f));
-if(!out)throw Error('Expected current general demo, 2.3.0 or 2.4.0 general demo, output directory.');
+if(!out)throw Error('Expected current general demo, 2.3.0, 2.4.0 or 2.5.0 general demo, output directory.');
 fs.mkdirSync(out,{recursive:true});
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex');
 const report={status:'unverified',opening:'file://',offline:true,checks:[],errors:[],remoteRequests:[],
@@ -58,7 +58,7 @@ async function seedOld(legacy){
 }
 async function migrate(){
  const legacy=await open(old);
- const older=await legacy.evaluate(()=>DTH.course.version);assert.ok(['2.3.0','2.4.0'].includes(older));
+ const older=await legacy.evaluate(()=>DTH.course.version);assert.ok(['2.3.0','2.4.0','2.5.0'].includes(older));
  const {original,before}=await seedOld(legacy);
  assert.equal(before.formatVersion,1);
  assert.equal(before.tables.attempts.length,1);
@@ -321,11 +321,11 @@ async function manyDrafts(){
 }
 // Exercise a real 2.4 writer, including the previous revision links and an image.
 // A separate profile keeps this history independent of the empty-store migration.
-async function testPreviousTraining(){
+async function testPreviousTraining(older){
  const p=await open(old);
  const {original,before}=await seedOld(p);
  const {all,e}=await seedTraining(p,original,before);
- assert.ok(all.every(r=>r.edition==='2.4.0'));
+ assert.ok(all.every(r=>r.edition===older));
  const snapshot24=await backup(p);
  const ctx=p.context();
  await p.close();
@@ -334,12 +334,12 @@ async function testPreviousTraining(){
  await restore(imported,snapshot24);
  assert.equal((await restore(imported,snapshot24)).added,0);
  for (const p of [inplace,imported]){
-  assert.equal(await p.evaluate(()=>DTH.course.version),'2.5.0');
+  assert.equal(await p.evaluate(()=>DTH.course.version),'2.6.0');
   assert.deepEqual(await list(p),all);
   assert.deepEqual(await load(p,recall),e);
   assert.deepEqual((await load(p,qKey)).data,snapshot);
   const next=await save(p,recall,{...e.data,rating:'遗漏部分'},'rate',e);
-  assert.equal(next.edition,'2.5.0');assert.equal(next.previous,e.id);
+  assert.equal(next.edition,'2.6.0');assert.equal(next.previous,e.id);
   assert.equal((await restore(p,snapshot24)).added,0);
   assert.deepEqual(await load(p,recall),next);
   const after=await backup(p);
@@ -352,13 +352,13 @@ async function testPreviousTraining(){
   assert.deepEqual(await load(fresh,recall),next);
   assert.equal((await backup(fresh)).tables.attachments[0].blob.data,dot);
   await fresh.context().close();
-  pass('2.4.0-to-2.5.0-'+(p===inplace?'inplace':'import')+'-new-rate-preserves-parent-and-12-old-snapshots-and-image-without-rollback');
+  pass(older+'-to-2.6.0-'+(p===inplace?'inplace':'import')+'-new-rate-preserves-parent-and-12-old-snapshots-and-image-without-rollback');
   await p.context().close();
  }
 }
 async function test(){
  const {p,original,before,older}=await migrate();
- if(older==='2.4.0')await testPreviousTraining();
+ if(['2.4.0','2.5.0'].includes(older))await testPreviousTraining(older);
  const {newest,e}=await training(p,original,before);
  await rejectMalformed(newest);await forks(newest,e);await aliases(newest);
  await concurrency();await quota();await manyDrafts();

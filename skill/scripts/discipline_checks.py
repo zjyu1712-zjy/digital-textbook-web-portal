@@ -5,12 +5,13 @@ learner's answer nor establish account choice, statistical meaning or correctnes
 of a derivation. A course without configured rules is not marked as passed.
 """
 from decimal import Decimal, InvalidOperation, localcontext
+from fractions import Fraction
 import math
 import re
 
 
 DECIMAL = re.compile(r'^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$')
-KINDS = {'journal_balance', 'table_sum', 'percentage_total', 'frequency_total', 'matrix_shape'}
+KINDS = {'journal_balance', 'table_sum', 'percentage_total', 'frequency_total', 'matrix_shape', 'matrix_values', 'statistic', 'relation'}
 AREAS = {'blocks', 'prompt', 'answer.blocks'}
 REFERENCE_KEYS = {'targetId', 'area', 'blockPath'}
 NOTE = '只检查明确配置且绑定实际内容的规则；通过不证明科目选择、统计口径、题意或推导正确，不用于学生自动判分。'
@@ -454,6 +455,124 @@ def _matrix(rule, targets):
     return issues, observations
 
 
+def _number(value, position):
+    """Exact, bounded decimal input, never evaluate symbolic cells."""
+    number = _decimal(value, position)
+    if len(number.as_tuple().digits) > 96 or abs(number.as_tuple().exponent) > 100:
+        raise RuleInputError('超出精确复算范围，请单独核对。', position, scope='content')
+    return Fraction(number)
+
+
+def _round_half_up(value, places):
+    scale = 10 ** _index(places, 13, 'decimalPlaces')
+    n, d = abs(value.numerator) * scale, value.denominator
+    return Fraction((1 if value >= 0 else -1) * ((2*n+d)//(2*d)), scale)
+
+
+def _determinant(rows):
+    m = [r[:] for r in rows]
+    if len(m) != len(m[0]) or len(m) > 24:
+        raise RuleInputError('数值行列式须为不超过 24 阶的方阵。')
+    result = 1
+    for i in range(len(m)):
+        pivot = next((j for j in range(i, len(m)) if m[j][i]), None)
+        if pivot is None:
+            return Fraction(0)
+        if pivot != i:
+            m[i], m[pivot] = m[pivot], m[i]
+            result = -result
+        result *= m[i][i]
+        for j in range(i+1, len(m)):
+            factor = m[j][i] / m[i][i]
+            for k in range(i+1, len(m)):
+                m[j][k] -= factor * m[i][k]
+    return result
+
+
+def _recompute(rule, targets):
+    kind, op, ref = rule['kind'], rule['operation'], rule['target']
+    issues = []
+    def compare(v, expected, position):
+        if 'decimalPlaces' in rule:
+            expected = _round_half_up(expected, rule['decimalPlaces'])
+        if v != expected:
+            issues.append(_issue(rule['id'], 'fail', '复算与教材所列结果不同，请核对原页和条件。',
+                                 position, str(v), str(expected), 'numeric_mismatch'))
+    if kind == 'matrix_values':
+        _require_keys(rule, {'operation','other','result','decimalPlaces'})
+        def matrix(key):
+            h, w = _shape(rule[key], targets)
+            if max(h, w) > 96:
+                raise RuleInputError('数值复算矩阵边长上限为 96。')
+            return [[_number(v, _location(rule[key], i, j)) for j, v in enumerate(row)]
+                    for i, row in enumerate(_reference(rule[key], targets, 'matrix')['rows'])]
+        if op not in ('add','multiply','transpose','determinant') or ('other' in rule) != (op in ('add','multiply')):
+            raise RuleInputError('数值矩阵操作或第二个矩阵配置不符。')
+        a, result = matrix('target'), matrix('result')
+        if op == 'determinant':
+            expected = [[_determinant(a)]]
+        elif op == 'transpose':
+            expected = list(zip(*a))
+        else:
+            b = matrix('other')
+            if op == 'multiply' and len(a[0]) == len(b):
+                expected = [[sum(x*y for x,y in zip(row,col)) for col in zip(*b)] for row in a]
+            elif op == 'add' and (len(a),len(a[0])) == (len(b),len(b[0])):
+                expected = [[x+y for x,y in zip(row,col)] for row,col in zip(a,b)]
+            else:
+                raise RuleInputError('输入矩阵维度不符合运算条件。', _location(ref), scope='content')
+        if (len(result),len(result[0])) != (len(expected),len(expected[0])):
+            raise RuleInputError('结果维度不匹配。', _location(rule['result']), scope='content')
+        for i, row in enumerate(expected):
+            for j, x in enumerate(row):
+                compare(result[i][j], x, _location(rule['result'],i,j))
+        count = len(result)*len(result[0])
+    else:
+        headers, rows = _table(ref, targets)
+        def series(key, size):
+            indices = rule[key]
+            if not isinstance(indices, list) or not indices or len(indices)>100000:
+                raise RuleInputError('须明确选择参与计算的单元格。')
+            for i in indices:
+                _index(i, size, key)
+            if len(set(indices)) != len(indices):
+                raise RuleInputError('单元格选择重复。')
+            return indices
+        if kind == 'statistic':
+            _require_keys(rule, {'operation','column','indices','expected','decimalPlaces'})
+            c = _index(rule['column'], len(headers), 'column')
+            indices = series('indices', len(rows))
+            values = [_number(rows[i][c],_location(ref,i,c)) for i in indices]
+            if not isinstance(rule['expected'], dict):
+                raise RuleInputError('统计结果请定位到实际单元格。')
+            result, pos = _cell_expected(rule['expected'], targets)
+            if pos in [_location(ref,i,c) for i in indices]:
+                raise RuleInputError('统计结果与参与复算的原始数据不能是同一单元格。')
+            n = len(values)
+            mean = sum(values)/n
+            if op == 'mean':
+                expected = mean
+            elif op in ('population_variance','sample_variance') and (n>1 or op=='population_variance'):
+                expected = sum((x-mean)**2 for x in values)/(n-int(op=='sample_variance'))
+            else:
+                raise RuleInputError('请核对统计方法和有效样本量。')
+            compare(Fraction(result), expected, pos)
+        else:
+            _require_keys(rule, {'operation','row','columns','decimalPlaces'})
+            i = _index(rule['row'],len(rows),'row')
+            cols = series('columns',len(headers))
+            values = [_number(rows[i][c],_location(ref,i,c)) for c in cols]
+            if op=='balance' and len(cols)==4:
+                expected = values[0]+values[1]-values[2]
+            elif (op,len(cols)) in (('equilibrium',3),('multiplier',2)) and 0<=values[-2]<1:
+                expected = (values[0] if op=='equilibrium' else 1)/(1-values[-2])
+            else:
+                raise RuleInputError('请核对余额方向、简单均衡模型假设、列数或边际消费倾向。')
+            compare(values[-1], expected, _location(ref,i,cols[-1]))
+        count = 1
+    return issues, [{'operation':op,'checkedCells':count,'decimalPlaces':rule.get('decimalPlaces')}]
+
+
 def report_discipline_checks(course):
     """Report pass/fail/invalid for configured rules, or explicit not-configured."""
     report = {'version': 1, 'status': 'not-configured', 'configuredCount': 0, 'passedCount': 0,
@@ -488,8 +607,11 @@ def report_discipline_checks(course):
                 raise RuleInputError('未知规则类型；未配置适用检查，不能记为通过。', actual=kind, expected=sorted(KINDS), code='unknown_rule')
             if 'target' not in rule:
                 raise RuleInputError('规则必须定位实际课程内容，不能传入复制的数据。', code='missing_target')
-            _configuration(rule, targets)
-            if kind == 'journal_balance':
+            if kind not in ('matrix_values','statistic','relation'):
+                _configuration(rule, targets)
+            if kind in ('matrix_values','statistic','relation'):
+                issues, observations = _recompute(rule, targets)
+            elif kind == 'journal_balance':
                 issues, observations = _journal(rule, targets)
             elif kind == 'matrix_shape':
                 issues, observations = _matrix(rule, targets)

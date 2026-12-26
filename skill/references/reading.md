@@ -28,7 +28,7 @@
 ```
 
 - 必需 origin、question、lead。AI 新编引导、变式、图解用 ai。严格来自本节可定位材料的重排用 adapted。按小节 sourceRefs 追溯，涉及多条资料时在文字中说明对应定位。不要把参考答案写入这些字段。
-- 可选 terms、check、lab、story、[experiment](experiments.md)。experiment 和 lab、story 互斥。terms 是去重的 label/meaning 对，check 含 prompt 和默认隐藏的 reason。首屏用最能说明问题的一个演示，避免连放多张大图。
+- 可选 terms、check、lab、story、[experiment](experiments.md)。experiment 和 lab 二选一，均可搭配原始条件下的 story。需要在参数变化时同步计算的推导请用[分层讲解与联动](deep-reading.md)。terms 是去重的 label/meaning 对，check 含 prompt 和默认隐藏的 reason。首屏用最能说明问题的一个演示，避免连放多张大图。
 - 正文段落可选 tone。definition 定义用蓝，method 方法用绿，condition 条件用橙，mistake 易错点用红，connection 关联用紫。保留文字标签。例子为 `{"type":"paragraph","tone":"condition","text":"分母必须为正整数。"}`。正文仍接受原有 runs、公式和表格。
 - 交互只接受声明式数据。禁止脚本、外部资源、任意计算表达式及写入作答记录。图解参数、节点、步骤按 [数值图解](labs.md) 和 [分步推导与关系图](story.md) 选择。每个演示聚焦一个问题，长推导按逻辑分段，完整推导留在正文。展示公式走现有 KaTeX。
 - 讲解、反思和图解都参与审校绑定及检查点。改动后重读受影响小节，重新核查学术内容、图表和浏览器交互，旧证据不能直接改签。

@@ -284,6 +284,9 @@ def review_fingerprint(course, inventory, target_ids):
         source_ids = {items[item_id].get('sourceId') for item_id in related_items}
         for target_id in related_targets:
             source_ids.update(_source_ids(targets[target_id]))
+        part_map = course.get('partSolutions', {})
+        part_answers = {key: part_map[key] for key in related_targets if key in part_map} if isinstance(part_map, dict) else {}
+        source_ids.update(_source_ids(part_answers))
         exams = _index(course.get('exams', []), 'exams')
         related_exams = []
         for exam_id in sorted(exams):
@@ -315,6 +318,15 @@ def review_fingerprint(course, inventory, target_ids):
             'coverage': sorted(coverage_rows, key=lambda row: row.get('sourceItemId', '')),
             'learningMap': sorted(mapping_rows, key=lambda row: row.get('sourceItemId', '')),
         }
+        # Keep legacy bindings byte-identical. New independent page observations and
+        # part attribution are review inputs, never inferred from the result.
+        if part_answers:
+            payload['partSolutions'] = part_answers
+        if 'pageEvidence' in inventory:
+            payload['pageEvidence'] = [ev for ev in _list(inventory.get('pageEvidence'))
+                                       if isinstance(ev, dict) and ev.get('sourceId') in source_ids]
+        if 'sourceIntegrity' in course:
+            payload['sourceIntegrity'] = course['sourceIntegrity']
         encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True,
                              separators=(',', ':'), allow_nan=False).encode('utf-8')
         return hashlib.sha256(encoded).hexdigest()

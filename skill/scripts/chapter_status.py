@@ -12,6 +12,7 @@ import re
 from review_audit import (_context, _coverage_targets, _map_targets, _teaching,
                           _source_ids, audit_reviews, review_fingerprint, validate_learning_map)
 from independent_audit import audit_independent
+from source_integrity import report_integrity
 from task_contract import validate_contract
 from grading import validate_grading
 from discipline_checks import report_discipline_checks, validate_discipline_checks
@@ -250,7 +251,7 @@ def renderer_fingerprint():
               ('pipeline.py', 'active_learning.py', 'chapter_status.py', 'independent_audit.py',
                'grading.py', 'review_audit.py', 'task_contract.py', 'resource_budget.py',
                'discipline_checks.py', 'preparation.py', 'reading.py', 'story.py', 'labs.py',
-               'experiments.py', 'quant.py', 'contexts.py')]
+               'experiments.py', 'quant.py', 'contexts.py', 'deep_reading.py', 'source_integrity.py')]
     return _digest({p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in sorted(paths) if p.is_file()})
 
@@ -283,6 +284,9 @@ def chapter_binding(course, inventory, chapter_id):
         payload['recallItems'] = course['recallItems']
     if 'studyPoints' in course:
         payload['studyPoints'] = course['studyPoints']
+    for key in ('deepReading', 'partSolutions', 'sourceIntegrity'):
+        if key in course:
+            payload[key] = course[key]
     return {'version': 1, 'fingerprint': _digest(payload),
             'rendererFingerprint': renderer_fingerprint()}
 
@@ -395,6 +399,7 @@ def _chapter_status(course, inventory):
     by_independent = {c['chapterId']: c for c in independent.get('chapters', [])}
     semantic = audit_reviews(course, inventory)
     discipline = report_discipline_checks(course)
+    integrity = report_integrity(course, inventory)
     discipline_configuration_errors = [error for error in discipline['errors'] if error.get('scope') == 'configuration']
     map_errors = validate_learning_map(course, inventory)
     contract_errors = validate_contract(course) if course.get('schemaVersion') == 2 else []
@@ -439,6 +444,17 @@ def _chapter_status(course, inventory):
     for cid, chapter in chapters.items():
         ids = sorted(t for t in targets if cid in locations[t])
         chapter_discipline = _chapter_discipline(discipline, ids)
+        # Attribute source gaps only where the source is used. Unattributed
+        # observations are a book-wide uncertainty, not a silently ready chapter.
+        integrity_issues = []
+        for gap in integrity['issues']:
+            target, sid = gap.get('questionId'), gap.get('sourceId')
+            if target and target in locations and cid not in locations[target]:
+                continue
+            source_scope = {ch for source_id, ch in uses if source_id == sid}
+            if source_scope and cid not in source_scope:
+                continue
+            integrity_issues.append(gap['message'])
         relevant = sorted(i for i in items if cid in item_chapters[i])
         complete = []
         for iid in relevant:
@@ -483,9 +499,10 @@ def _chapter_status(course, inventory):
                                  'missingItemIds': sorted(set(relevant) - set(complete)), 'emptyTargetIds': empty},
                      'review': {'status': review, 'currentCount': statuses.count('fresh'), 'targetCount': len(ids)},
                      'disciplineChecks': chapter_discipline,
+                     'integrityIssues': integrity_issues,
                      'availability': _availability(course, cid, chapter, ids, relevant, complete, targets,
                          items, locations, uses, by_review, invalid_items,
-                         global_map_errors + contract_errors + review_record_errors + scope_errors,
+                         global_map_errors + contract_errors + review_record_errors + scope_errors + integrity_issues,
                          unassigned, pending_materials, independent, chapter_discipline),
                      'independent': by_independent.get(cid, {'chapterId': cid, 'selectedCount': 0,
                                                            'reviewedCount': 0, 'status': 'not-reviewed'}),
@@ -495,7 +512,8 @@ def _chapter_status(course, inventory):
             'disciplineChecks': discipline,
             'learningRange': _learning_range(course, rows, bool(scope_errors or contract_errors or global_map_errors or review_record_errors or discipline_configuration_errors)),
             'errors': list(dict.fromkeys(validate_chapter_checks(course, inventory) + map_errors
-                                         + contract_errors + review_record_errors + scope_errors + validate_discipline_checks(course))),
+                                         + contract_errors + review_record_errors + scope_errors + validate_discipline_checks(course)
+                                         + integrity['errors'])),
             'note': '内容映射不是正确性结论；抽检仅覆盖所列样本；功能与视觉只汇总实际记录范围。'}
 
 

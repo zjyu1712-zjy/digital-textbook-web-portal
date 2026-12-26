@@ -9,7 +9,7 @@ import unittest
 
 from portal.config import Config
 from portal.runner import Converter
-from test_conversion import FixtureModel, browser_double
+from test_conversion import FixtureModel, browser_double, synthetic_parts
 from portal.learning_inputs import BACKUP_TABLES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,7 +49,7 @@ class LearningModel(FixtureModel):
                 maps.append({'sourceItemId': item['id'], 'disposition': 'integrated',
                     'explanationTargets': [sid, q['id']], 'summaryTargets': [], 'emphasisTargets': [],
                     'summaryNote': '对应题目已有完整解释', 'emphasisNote': '合成资料不推测比赛考点', 'evidence': '原题与补充解析已进入学习内容'})
-            return {'sections': [section], 'questions': questions, 'coverage': coverage,
+            return {'partSolutions':synthetic_parts(questions),'sections': [section], 'questions': questions, 'coverage': coverage,
                 'learningMap': maps, 'exams': [], 'issues': []}
         result = super().ask(stage, instructions, data, images)
         if stage.startswith('unit:'):

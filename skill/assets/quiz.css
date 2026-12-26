@@ -18,3 +18,27 @@
 #quiz .history-images{flex-wrap:wrap}
 #quiz img{max-width:100%}
 #quiz .qz-part+.qz-part{padding-top:16px;border-top:1px solid var(--line)}
+
+/* Selection and follow-up stay inside the existing quiz page. */
+#quiz .qz-strategy{margin:12px 0 2px}
+#quiz #qz-why{display:block;margin-block:4px 14px}
+#quiz :is(#qz-path,#qz-report){background:var(--soft);border-radius:12px;padding:12px 16px;margin:14px 0;scroll-margin-top:88px;min-width:0}
+#quiz :is(#qz-path,#qz-report) summary{font-weight:650;color:var(--accent);line-height:1.55}
+#quiz :is(#qz-report,#qz-path) p{margin:.65em 0}
+#quiz .qz-suggestions{display:grid;gap:6px;margin-top:12px}
+#quiz .qz-suggestions button{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;justify-content:space-between;text-align:left;margin:0;padding:.6em .85em;color:var(--accent);background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere}
+#quiz .qz-remedies,#practice .pr-back{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;line-height:1.55;margin:.55em 0}
+#quiz .qz-remedies :is(button,a),#practice .pr-back a,.qz-return{font-size:.92em;min-height:42px;display:inline-flex;align-items:center;white-space:normal;overflow-wrap:anywhere;min-width:0;margin:0}
+#quiz .qz-remedies button{border-radius:10px;background:var(--card);color:var(--accent);padding:.5em .8em}
+#quiz .qz-diagnosis{padding:.65em 0;line-height:1.65}
+#quiz .qz-diagnosis+.qz-diagnosis{border-top:1px solid var(--line)}
+#quiz .qz-diagnosis[data-part-status="incorrect"] b{color:var(--accent)}
+@media(max-width:480px){
+ #quiz #qz-review{padding:12px}
+ #quiz :is(#qz-path,#qz-report){padding:10px 12px}
+}
+.qz-return{scroll-margin-top:100px}
+#quiz .qz-cause{margin-top:.6em;color:var(--muted);font-size:.88em}
+#quiz .qz-cause select{display:block;width:min(100%,19em);margin-top:.3em;color:var(--ink)}
+#quiz .qz-tip{display:block;margin-top:.55em}
+#quiz #qz-limits{min-width:0;padding:12px} #quiz #qz-limits .qz-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:8px} #quiz #qz-limits input{max-width:100%;min-width:0;width:100%} #quiz #qz-allocation{margin-block:8px}

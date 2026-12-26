@@ -285,6 +285,9 @@ def review_packet(course, inventory, plan, phase='source', source_read=None, sam
     for sample in current['samples']:
         row = copy.deepcopy(sample)
         row['targets'] = [_clean(targets[tid]) for tid in sample['targetIds'] if tid in targets]
+        solutions = course.get('partSolutions', {})
+        if isinstance(solutions, dict) and any(t in solutions for t in sample['targetIds']):
+            row['partSolutions'] = {t: _clean(solutions[t]) for t in sample['targetIds'] if t in solutions}
         row['examContext'] = [_clean(exam) for exam in course.get('exams', [])
                               if isinstance(exam, dict) and set(exam.get('questionIds', [])) & set(sample['targetIds'])]
         raw_map = mapping.get(sample['sourceItemId'], {})

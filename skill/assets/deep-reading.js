@@ -1,0 +1,216 @@
+/* Read-only supplements. No event is a grade. The existing widget is the single input. */
+window.DTHDeepReading=(()=>{
+ 'use strict';
+ const layerLabels={intuition:'直观理解',motivation:'为什么需要',definition:'准确表述',condition:'适用条件',
+  reason:'推理依据',apply:'怎样使用',contrast:'别混淆',check:'怎样自检'};
+ const relations={requires:'先补基础',application:'后续应用',contrast:'对照辨析',cause:'原因',related:'相关内容'};
+ const reversed={requires:'后续应用',application:'回看基础',contrast:'对照辨析',cause:'影响',related:'相关内容'};
+ const labels={read:'已阅读',practice:'还需巩固',unclear:'没看懂',mastered:'已掌握',unread:'未学习'};
+ const seen=new WeakSet(),sections=new Map(),neighbors=new Map(),points=new Map(),trail=[];
+ let book,marks=new Map(),returning;
+ function setup(course){
+  book=course;
+  if(!book.deepReading)return;
+  for(const c of book.chapters)for(const s of c.sections){
+   sections.set(s.id,{s,c});neighbors.set(s.id,[]);
+   const titles=new Map((s.knowledgePoints||book.studyPoints?.[s.id]||[]).map(p=>[p.id,p.title]));
+   points.set(s.id,{titles,items:[]});
+  }
+  for(const item of course.recallItems||[])points.get(item.sectionId)?.items.push(item);
+  for(const [id,g] of Object.entries(book.deepReading))for(const edge of g.links||[]){
+   const to=edge.sectionId;
+   if(!sections.has(id)||!sections.has(to))continue;
+   neighbors.get(id).push({sid:to,label:relations[edge.kind],why:edge.why});
+   if(!book.deepReading[to]?.links?.some(e=>e.sectionId===id))
+    neighbors.get(to).push({sid:id,label:reversed[edge.kind],why:edge.why});
+  }
+ }
+ function syncMarks(states){
+  marks=states;
+  for(const badge of document.querySelectorAll('[data-deep-state]')){
+   const state=marks.get(badge.dataset.deepState)?.state||'unread';
+   badge.textContent=labels[state]||labels.unread;
+   badge.dataset.level=state;
+  }
+ }
+ function render(section,esc,math){
+  const sid=section.id;
+  if(!book?.deepReading||!Object.hasOwn(book.deepReading,sid)||!sections.has(sid))return '';
+  const g=book.deepReading[sid],{c}=sections.get(sid);
+  const steps=g.layers.map(l=>'<div class="deep-layer" data-topic="'+esc(l.kind)+'"><b>'+layerLabels[l.kind]+
+    '</b><div>'+esc(l.text)+(l.tex?'<div class="deep-math" tabindex="0" role="region" aria-label="推导公式">'+math(l.tex,true)+'</div>':'')+'</div></div>').join('');
+  const kind=g.explore?.kind;
+  const badgeText=section.teaching?.experiment?.kind==='evidence'?'找依据':kind?'跟着算':'想一想';
+  const controls=kind==='missingMean'?'<div class="deep-switch" role="group" aria-label="末行的记录">'+
+    '<button type="button" data-deep-option="missing" aria-pressed="true">末行空白</button>'+
+    '<button type="button" data-deep-option="zero" aria-pressed="false">测到有效零</button></div>'+
+    '<div class="deep-plot" aria-label="有效观测与均值"></div>':'';
+  const detail=kind?controls+'<div class="deep-result" role="status" aria-atomic="true"></div><ol class="deep-steps"></ol>':'';
+  const badge=id=>'<small data-deep-state="'+esc(id)+'"></small>';
+  const routes=neighbors.get(sid).map(n=>{
+   const target=sections.get(n.sid);
+   return '<div class="deep-edge"><span>'+n.label+'</span><div><a data-deep-sid="'+esc(n.sid)+'" href="#focus/'+
+     esc(target.c.id)+'/'+esc(n.sid)+'">'+esc(target.s.title)+' ↗</a>'+badge(n.sid)+'<div>'+esc(n.why)+'</div></div></div>';
+  }).join('');
+  const local=points.get(sid);
+  const review=local.items.map((item,i)=>'<a href="#recall/'+esc(c.id)+'/'+esc(sid)+'/'+esc(item.id)+'/!new">'+
+    esc(local.titles.get(item.pointId)||'回忆')+' · 第 '+(i+1)+' 问 →</a>').join('')||
+    '<a href="#recall/'+esc(c.id)+'/'+esc(sid)+'/!new">不看讲解，自己回想 →</a>';
+  const sources=g.sourceRefs.map(r=>esc(r.locator)).join('、');
+  return '<details class="deep-guide" data-deep-id="'+esc(sid)+'"><summary><b>'+badgeText+
+   '</b>'+esc(g.title)+'</summary><div class="deep-content">'+detail+'<div class="deep-layers">'+steps+
+   '</div><div class="deep-route"><div class="deep-here">当前小节 · '+esc(section.title)+badge(sid)+'</div>'+
+   routes+'<div class="deep-test">'+review+'</div></div><small class="deep-foot">'+
+   (g.origin==='ai'?'AI 辅助讲解':'据本节资料改编')+' · '+sources+'</small></div></details>';
+ }
+
+ // Fractions preserve the exact coordinate when the slider advances in thirds.
+ const frac=(n,d)=>n%d===0?String(n/d):n+'/'+d;
+ const approx=(n,d)=>n*100%d?'≈ '+(Math.sign(n)*Math.round(Math.abs(n)*100/d)/100):String(n/d);
+ function derive(obj,x){
+  if(obj.kind==='basis'){
+   const [[a,b],[c,d]]=obj.matrix,k=Math.max(Math.abs(a),Math.abs(c)),vertical=k===Math.abs(a);
+   const vx=vertical?b*k:x,vy=vertical?x:d,det=(a*vy-c*vx)/k;
+   return ['行列式 '+det+'　面积 '+Math.abs(det),
+    '把第一列 ('+a+', '+c+') 逆时针转 90°，得到法向量 ('+(-c)+', '+a+')。旋转前后长度相同。',
+    '与第二列作点积，('+(-c)+') × ('+frac(vx,k)+') + ('+a+') × ('+frac(vy,k)+') = '+det+'。这个值等于底长乘有向高。',
+    det?'取绝对值得面积 '+Math.abs(det)+'。从第一列到第二列的较小转角是'+(det>0?'逆':'顺')+'时针。':'有向高为零，两列线性相关，矩阵不可逆。'];
+  }
+  if(obj.kind==='ledger'){
+   const c=obj.cases[x];
+   const end=(name,delta)=>{
+    const a=obj.accounts.find(v=>v.name===name),start=a.side==='debit'?a.opening:-a.opening;
+    const v=start+delta;
+    return name+'　'+start+(delta<0?' − ':' + ')+Math.abs(delta)+' = '+v+' 元'+(v?'（'+(v>0?'借':'贷')+'方余额）':'（结清）');
+   };
+   return [c.label+' · 借贷各 '+c.amount+' 元',c.event+' '+c.why,
+     '以借为正、贷为负。'+end(c.debit,c.amount),'另一方对应核对。'+end(c.credit,-c.amount)];
+  }
+  if(obj.kind==='evidence'){
+   const f=obj.fragments[x];
+   return ['第 '+(x+1)+' 段 · '+f.principle,'先找事实。'+f.text,'给出推理。'+f.reason,'说明限度。'+f.limit];
+  }
+  if(obj.kind==='multiplier'){
+   const den=100-obj.mpc,a=obj.consumption+obj.investment+x;
+   return ['均衡产出 Y 为 '+approx(a*100,den),
+    '投资调整到 '+(obj.investment+x)+'，自主支出为 '+obj.consumption+' + '+(obj.investment+x)+' = '+a+'。',
+    '交点满足 E = Y。把 '+obj.mpc/100+'Y 移到等式左边，得到 '+den/100+'Y = '+a+'。',
+    '两边除以 '+den/100+'，得到当前均衡。和原均衡相比，产出变化量为 '+x+' ÷ '+den/100+'，结果为 '+approx(x*100,den)+'。'];
+  }
+  if(obj.kind==='sample'){
+   const values=obj.values.slice(),n=values.length;
+   values[obj.index]=x;values.sort((a,b)=>a-b);
+   const total=values.reduce((a,b)=>a+b,0),lo=values[Math.floor((n-1)/2)],hi=values[Math.floor(n/2)];
+   return ['均值 '+approx(total,n)+'　中位数 '+(lo+hi)/2+(obj.unit||''),
+    '重新排序得到 '+values.join('、')+'。相等的观测各占一个位置。',
+    '总和 '+total+' 除以 '+n+'，得到 '+approx(total,n)+(obj.unit||'')+'。',
+    n%2?'第 '+((n+1)/2)+' 个数位于正中，取 '+lo+'。':'取中间两个数的平均，('+lo+' + '+hi+') ÷ 2 = '+(lo+hi)/2+'。'];
+  }
+  if(obj.kind==='ratio'){
+   const b=obj.base,d=x-b;
+   return ['变化 '+d+' 个百分点　相对变化'+(b?' '+approx(d*100,b)+'%':'无定义'),
+    '统一成每百份来比较。起点 '+b+' 份，当前 '+x+' 份。',
+    '直接相减得到 '+x+' − '+b+' = '+d+'，单位是百分点。',
+    b?'用起点作分母。('+d+' ÷ '+b+') × 100% 得 '+approx(d*100,b)+'%。':'起点为零，不能计算相对于起点的增长率。'];
+  }
+  if(obj.kind==='weighted'){
+   const a=obj.countA,n=a+x,total=a*obj.meanA+x*obj.meanB;
+   return ['合并均值 '+approx(total,n)+obj.unit,
+    '甲组合计 '+a+' × '+obj.meanA+' = '+a*obj.meanA+'，乙组合计 '+x+' × '+obj.meanB+' = '+x*obj.meanB+'。',
+    '总和 '+total+' 由 '+n+' 人分摊。乙组权重为 '+x+'/'+n+'。',
+    '合并计算为 '+total+' ÷ '+n+'，结果为 '+approx(total,n)+obj.unit+'。'];
+  }
+  if(obj.kind==='market'){
+   const a=obj.demand+x,s=obj.supply,b=obj.demandSlope,f=obj.supplySlope;
+   return ['均衡价格 '+approx(a-s,b+f)+'　数量 '+approx(s*b+a*f,b+f),
+    '需求量 '+a+' − '+b+'P 与供给量 '+s+' + '+f+'P 在交点相等。',
+    '把含 P 的项放到一起，得到 '+(b+f)+'P = '+(a-s)+'。',
+    '将未舍入的价格代入供给式，得到 '+approx(s*b+a*f,b+f)+'。'];
+  }
+  return ['请核对本节演示参数。'];
+ }
+
+ function mean(input,include,plot){
+  const xs=input.values,sum=xs.reduce((a,b)=>a+b,0),n=xs.length+Number(include),unit=input.unit;
+  const ratio=100/Math.max(1,...xs);
+  plot.replaceChildren();
+  for(const [i,v] of [...xs,include?0:null].entries()){
+   const row=document.createElement('div'),bar=document.createElement('span'),label=document.createElement('span');
+   const line=document.createElement('i');
+   label.textContent='第 '+(i+1)+' 项';
+   bar.className='deep-meter';
+   bar.style.setProperty('--mean',String(sum*ratio/n)+'%');
+   line.style.width=String(v*ratio)+'%';
+   bar.append(line);
+   row.append(label,bar,document.createTextNode(v===null?'空白':String(v)));
+   plot.append(row);
+  }
+  return ['均值 '+approx(sum,n)+unit+'　·　有效次数 '+n,
+    include?'最后一次测得 0，计入一次观测。':'空白行没有读数，暂不计入。',
+    '总和 '+xs.join(' + ')+(include?' + 0':'')+' = '+sum+unit+'。',
+    '把总和分给 '+n+' 次观测。'+sum+' ÷ '+n+' 得 '+approx(sum,n)+unit+'，图中竖线标出均值。'];
+ }
+ function mount(root){
+  if(!book?.deepReading)return;
+  const here=location.hash.slice(1);
+  if(trail.length&&trail.at(-1).to!==here)trail.length=0;
+  if(trail.length){
+   const back=document.createElement('button');
+   back.type='button';back.className='deep-back';back.textContent='← 返回刚才的讲解';
+   back.onclick=async()=>{
+    if(!trail.length||back.disabled)return;
+    back.disabled=true;
+    returning=trail.pop();
+    try{await DTH.go(returning.from,false,{anchor:returning.anchor})}
+    finally{returning=null}
+   };
+   root.querySelector('.lesson')?.prepend(back);
+  }
+  for(const box of root.querySelectorAll('.deep-guide')){
+   if(seen.has(box))continue;
+   seen.add(box);
+   const sid=box.dataset.deepId,g=book.deepReading[sid],source=sections.get(sid).s;
+   const scope=box.closest('.lesson'),widget=scope?.querySelector('.experiment,.lab-root');
+   const slider=widget?.querySelector('input[type=range]');
+   const choices=widget?[...widget.querySelectorAll('button.xp-control')]:[];
+   const options=[...box.querySelectorAll('[data-deep-option]')];
+   const selected=()=>slider?Number(slider.value):choices.length?choices.findIndex(v=>v.getAttribute('aria-pressed')==='true'):
+       Number(options[1]?.getAttribute('aria-pressed')==='true');
+   const refresh=()=>{
+    if(!g.explore)return;
+    if(g.explore.kind==='linked'&&(!widget||(!slider&&selected()<0))){
+     box.querySelector('.deep-result').textContent='演示参数需要核对，完整讲解保留在下方。';
+     return;
+    }
+    const x=selected(),values=g.explore.kind==='missingMean'?mean(g.explore,x,box.querySelector('.deep-plot')):
+      derive(source.teaching.experiment||source.teaching.lab,x);
+    box.querySelector('.deep-result').textContent=values[0];
+    box.querySelector('.deep-steps').replaceChildren(...values.slice(1).map(text=>{
+     const step=document.createElement('li');step.textContent=text;return step;
+    }));
+   };
+   options.forEach(b=>b.onclick=()=>{
+    options.forEach(t=>t.setAttribute('aria-pressed',String(t===b)));refresh();
+   });
+   if(g.explore?.kind==='linked'){
+    widget?.addEventListener('input',refresh);
+    widget?.addEventListener('click',e=>{if(e.target.closest('button'))refresh()});
+   }
+   if(returning?.sid===sid){
+    box.open=true;
+    const n=returning.selected;
+    if(slider){slider.value=n;slider.dispatchEvent(new Event('input',{bubbles:true}))}
+    else (choices[n]||options[n])?.click();
+   }
+   refresh();
+   for(const link of box.querySelectorAll('[data-deep-sid]')){
+    link.onclick=()=>{
+     trail.push({from:here,to:link.hash.slice(1),anchor:DTHStudy.capture(),sid,selected:selected()});
+     if(trail.length>24)trail.shift();
+    };
+   }
+  }
+  syncMarks(marks);
+ }
+ return {setup,render,mount,syncMarks};
+})();

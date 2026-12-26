@@ -1,0 +1,20 @@
+/* 2.6 — the reading column remains primary. Secondary detail is opt-in. */
+#main .part-sources,#backup-status,#import-result:not(:empty){font-size:.93em;line-height:1.75;margin:1em 0;padding:.8em 1em;border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere;background:var(--card);color:var(--ink)}
+.part-sources summary,.fork-detail summary,#import-result summary{font-weight:600;color:var(--accent);cursor:pointer}
+.part-row{padding:.7em 0;border-top:1px solid var(--line)}
+.part-row:first-of-type{margin-top:.6em}
+.part-sources small,#backup-status small,.fork-sides small{display:block;color:var(--muted)}
+.fork-sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(16em,100%),1fr));gap:1em;margin:.65em 0}
+.fork-sides section{white-space:pre-wrap;padding:1em;max-height:16em;overflow:auto;background:var(--paper);border-radius:10px}
+#main #study-home .plan-entry{position:relative;justify-content:flex-start;gap:.65em 1em;padding:0;margin:.65em 0 1.1em;border:0;background:transparent}
+#main #study-home .plan-entry a{border:1px solid var(--line);padding:.58em 1em;background:var(--card);border-radius:.72em}
+#main #study-home .plan-entry span{order:3;min-width:10em}
+#main #study-home .study-read{font-size:.93em}
+@media(max-width:560px){#main #study-home .plan-entry span{display:none}#main #study-home .plan-entry{gap:.6em}#main #study-home .plan-entry a{padding:.55em .8em}}
+@media(prefers-reduced-motion:reduce){#main *,#main *::before,#main *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+#day-plan .week-track{display:block;border-radius:9px;height:.5em;background:var(--line)}
+#day-plan .week-track span{display:block;border-radius:inherit;height:100%;background:var(--accent)}
+#day-plan .week-row small{display:inline-block;padding:0 .35em;border-radius:.25em;color:var(--ink);background:var(--warm);margin-left:.35em;white-space:nowrap}
+.backup-guide{margin:.8em 0 1.2em;color:var(--muted)}
+.backup-guide summary{color:var(--accent);cursor:pointer}

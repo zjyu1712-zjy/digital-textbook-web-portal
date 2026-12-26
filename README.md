@@ -2,9 +2,13 @@
 
 使用者打开网站，选择数字教材、比赛／考试备考或学习记录复盘，上传对应资料，下载可离线学习的 HTML。无需安装 Codex、配置模型密钥或启动本机服务器。
 
-**网页端 0.12.0，随包技能 2.5.0。** 网页交互、真实 HTTP 上传与下载、实际构建、离线 Chromium 和故障门禁均有测试；模型调用使用明确的测试替身。真实模型、目标服务器与公网 HTTPS 尚未实测，容器测试范围见 [验收记录](ACCEPTANCE.md)。模型测试替身只在 `tests/`，生产服务没有假转换开关。
+**网页端 0.13.0，随包技能 2.6.0。** 网页交互、真实 HTTP 上传与下载、实际构建、离线 Chromium 和故障门禁均有测试；模型调用使用明确的测试替身。真实模型、目标服务器与公网 HTTPS 尚未实测，容器测试范围见 [验收记录](ACCEPTANCE.md)。模型测试替身只在 `tests/`，生产服务没有假转换开关。
 
-本版接入 [数字教材 2.5.0](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v2.5.0)。同一个 HTML 可以按章完整学习、一次专注读一节，或按章节、薄弱点、收藏快速复习。右上角可设置五种主题、字号、段落间距和公式大小。首页能回到上次位置，查看阅读进度和未提交练习。掌握程度由学习者标记，题目对错单独记录。
+本版接入 [数字教材 2.6.0](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v2.6.0)。同一个 HTML 可以按章完整学习、一次专注读一节，或按章节、薄弱点、收藏快速复习。右上角可设置五种主题、字号、段落间距和公式大小。首页能回到上次位置，查看阅读进度和未提交练习。掌握程度由学习者标记，题目对错单独记录。
+
+这次更新增加了[原页与小问核查](skill/references/source-integrity.md)。转换时先按来源记录页或文本段，检查题号候选、跨页小问和答案归属。多问解析可展开查看各问的对应内容和来源。原页、清单与解答仍需对读，图片和特殊编号可能无法自动识别。
+
+正文中的[分层讲解](skill/references/deep-reading.md)按需展开。选择易混辨析、薄弱点或考前检测时只使用已收录的题目，交卷后可针对具体小问补练。提前复习不会推迟原到期日。导入记录前可预览备份，适合单独保留的冲突笔记可以选择另存一份。
 
 打开[今日学习](skill/references/planning.md)可按 10、30 或 60 分钟安排复习和新课，也能自定时长、考试日和章节范围。阅读器按本机日期与学习记录给出复习建议。学习报告分开显示自评、独立作答、提示使用和跨日表现。计划与报告默认收起。
 
@@ -24,7 +28,7 @@
 
 保留问题导读、术语、分步推导、关系图和五类离线演示。学习者可以拖动向量观察行列式与面积、切换现购与赊购核对余额、逐段对照论据、调整投资观察均衡，或改变一个样本值比较均值和中位数。仅在原资料和模型条件合适时选用。主资料的条件、证明、例题与原解仍需完整保留。已有下载文件不会自动更新，请先备份学习记录。
 
-可以先下载自编示例试读，无需配置服务器或模型。[数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.5.0/demo-preparation.html)可拖动占比并试用独立检测，[五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.5.0/demo-subjects.html)可切换专注学习、试用五种演示和十二个小问，[记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.5.0/demo-general.html)可逐步查看推导、收藏知识点并按标记复习。
+可以先下载自编示例试读，无需配置服务器或模型。[数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.6.0/demo-preparation.html)可拖动占比并试用独立检测，[五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.6.0/demo-subjects.html)可切换专注学习、试用五种演示和十二个小问，[记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.6.0/demo-general.html)可逐步查看推导、收藏知识点并按标记复习。
 
 备考与学习记录复盘的题页提供吸附状态栏：滚动长题和解析时可随手标记理解状态、切换题目；题目在前台实际显示后自动记录“已看过”。已懂、仍不懂与作答对错分别保存。
 
@@ -32,12 +36,12 @@
 
 中国大陆、月预算 200 元以内的试用部署，先看 [国内上线步骤](docs/mainland-deployment.md)：阿里云账号、百炼北京模型 API、轻量服务器与域名备案。对应配置为 `.env.bailian.example`；无需使用者安装 Codex。
 
-[下载网页端 0.12.0 部署包](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/download/v0.12.0/digital-textbook-web-portal-0.12.0.zip) · [发布说明与校验值](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.12.0)
+[下载网页端 0.13.0 部署包](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/download/v0.13.0/digital-textbook-web-portal-0.13.0.zip) · [发布说明与校验值](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.13.0)
 
 解压后进入工程根目录，按所选模型服务复制配置示例为 `.env`。也可以使用 Git 获取同一版本。
 
 ```sh
-git clone --branch v0.12.0 https://github.com/zjyu1712-zjy/digital-textbook-web-portal.git
+git clone --branch v0.13.0 https://github.com/zjyu1712-zjy/digital-textbook-web-portal.git
 cd digital-textbook-web-portal
 cp .env.example .env
 ```
@@ -121,11 +125,15 @@ node tests/portal.e2e.cjs /absolute/evidence/portal
 node tests/learning-ui.cjs /absolute/evidence/learning
 node tests/estimation.e2e.cjs /absolute/evidence/estimation
 node tests/runtime-check.cjs /absolute/path/to/generated.html /absolute/path/to/report.json
-python3 skill/scripts/pipeline.py build skill/examples/subjects-course.json --inventory skill/examples/subjects-inventory.json --out /absolute/evidence/demo-subjects.html
+python3 skill/scripts/pipeline.py build skill/examples/subjects-course.json --inventory skill/examples/subjects-inventory.json --strict-integrity --out /absolute/evidence/demo-subjects.html
 node skill/tests/experiments-ui.cjs /absolute/evidence/demo-subjects.html /absolute/evidence/experiments
 python3 tests/run_subject_browser.py /absolute/evidence/subject-flow
 node skill/tests/experiments-ui.cjs /absolute/evidence/subject-flow/subjects.html /absolute/evidence/subject-interactions
+python3 tests/run_learning_browser.py /absolute/evidence/flows
+node tests/download-26.cjs /absolute/evidence
 ```
+
+最后一项检查打开四种实际下载的成品，验证 320 和 1240 像素下的逐问来源、分层讲解、复习日期与七日安排。运行前请使用新的输出目录。
 
 五学科回归使用自编 TXT、独立临时服务和模型替身。请先为 subject-flow 选择一个尚不存在的输出目录。它会检查下载文件是否保留五类图解、五道练习及十二个小问，再用浏览器核对图形数值与复位操作。
 
@@ -153,7 +161,7 @@ OpenAI API 实现依据：[Responses JSON 模式](https://developers.openai.com/
 先取得经过核对的固定上游版本，在门户目录执行：
 
 ```sh
-python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref 00833365524306680d24323b6e9ee890f4696f37
+python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref 73c696323b2d7cd00f9eadbc6efda2e86a084656
 python3 scripts/sync_skill.py
 python3 scripts/sync_skill.py --check-source /absolute/path/digital-textbook-html
 ```

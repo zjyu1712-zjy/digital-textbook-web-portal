@@ -1,6 +1,7 @@
 """Offline build helpers; structural validation does not establish semantic correctness."""
 from pathlib import Path
 import active_learning
+from source_integrity import report_integrity
 import argparse,base64,copy,hashlib,html,json,mimetypes,os,re,shutil,subprocess,sys
 from html.parser import HTMLParser
 from task_contract import classify,validate_contract
@@ -45,7 +46,7 @@ def block_shape_error(b):
   columns=b.get('columns')
   if not isinstance(columns,list)or not columns or not isinstance(rows,list)or any(not isinstance(r,list)or len(r)!=len(columns)for r in rows):return 'table column count mismatch'
  return None
-def validate(d,inv):
+def validate(d,inv,*,strict_integrity=False):
  e=[];ids={};targets={};questions={};sources={s.get('id'):s for s in d.get('sources',[])}
  def ident(o,kind):
   k=o.get('id')
@@ -171,6 +172,9 @@ def validate(d,inv):
  elif any(r.get('binding')for r in d.get('semanticReviews',[])if isinstance(r,dict)):
   e.extend(audit_reviews(d,inv)['errors'])
  e.extend(active_learning.validate(d))
+ integrity=report_integrity(d,inv)
+ e.extend(integrity['errors'])
+ if strict_integrity and integrity['status']=='not-configured':e.append('sourceIntegrity: 缺少严格模式原页和逐问核查')
  e.extend(validate_chapter_checks(d,inv))
  e.extend(validate_learning_scope(d))
  e.extend(validate_discipline_checks(d))
@@ -185,7 +189,18 @@ def validate(d,inv):
  return list(dict.fromkeys(e))
 def checkpoint(d):
  shared={k:d.get(k)for k in ['organization','taskContract','preparation','disciplines','disciplineChecks','sources','edition','preferencesVersion']}
- return {c['id']:hashlib.sha256(stable({'shared':shared,'active':active_learning.for_chapter(d,c),'chapter':c,'questions':[q for q in d.get('questions',[])if c['id']in q['chapterIds']], 'studyPoints':{s['id']:d.get('studyPoints',{})[s['id']] for s in c.get('sections',[]) if s['id'] in d.get('studyPoints',{})}}).encode()).hexdigest()for c in d['chapters']}
+ if 'sourceIntegrity' in d:shared['sourceIntegrity']=d['sourceIntegrity']
+ out={}
+ for c in d['chapters']:
+  qs=[q for q in d.get('questions',[])if c['id']in q['chapterIds']]
+  payload={'shared':shared,'active':active_learning.for_chapter(d,c),'chapter':c,'questions':qs}
+  for key in ('studyPoints','deepReading','partSolutions'):
+   if key!='studyPoints' and key not in d:continue
+   values=d.get(key,{})
+   targets=qs if key=='partSolutions' else c.get('sections',[])
+   payload[key]={row['id']:values[row['id']] for row in targets if isinstance(values,dict) and row['id'] in values}
+  out[c['id']]=hashlib.sha256(stable(payload).encode()).hexdigest()
+ return out
 def changed(a,b):return sorted(k for k in a.keys()|b.keys()if a.get(k)!=b.get(k))
 def math_expressions(d):
  yield from teaching_math(d)
@@ -224,9 +239,11 @@ def embedded_math_css():
   encoded=base64.b64encode(p.read_bytes()).decode()
   return 'src:url(data:font/woff2;base64,'+encoded+') format("woff2")'
  return re.sub(r'src:([^;}]+)',font_sources,css)
-def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warning_bytes=60*1024**2,limit_bytes=100*1024**2,size_report=None):
+def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warning_bytes=60*1024**2,limit_bytes=100*1024**2,size_report=None,strict_integrity=False):
  if size_report is not None and Path(size_report).resolve()==Path(dest).resolve():raise ValueError('体积报告不能与HTML使用同一路径')
- d=copy.deepcopy(data);errors=validate(d,inventory)
+ d=copy.deepcopy(data);errors=validate(d,inventory,strict_integrity=strict_integrity)
+ if strict_integrity and report_integrity(d,inventory)['status']!='pass':
+  raise ValueError('strict source integrity check failed: '+'; '.join(errors))
  active_errors=active_learning.validate(d)
  if active_errors:raise ValueError('\n'.join(active_errors))
  ui_errors=reading_errors(d,all_blocks(d))
@@ -237,7 +254,10 @@ def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warn
  shape_errors=[block_shape_error(b)for b in all_blocks(d)if block_shape_error(b)]
  if shape_errors:raise ValueError('内容块无法显示，请先修复行列结构：'+', '.join(dict.fromkeys(shape_errors)))
  if errors:d['scope']['completeness']='incomplete'
- d['validation']={'structuralErrors':errors,'sourceItems':len(inventory['items']),'counts':{k:sum(q['origin']==k for q in d['questions'])for k in sorted(ORIGINS)},'assurance':audit_reviews(d,inventory),'independent':audit_independent(d,inventory),'disciplineChecks':report_discipline_checks(d),'chapterStatus':chapter_status(d,inventory),'note':'结构和审校时效验证不证明学术正确；语义核查仍须实际对读。'};d['sourceInventory']=inventory
+ d['validation']={'structuralErrors':errors,'sourceItems':len(inventory['items']),'counts':{k:sum(q['origin']==k for q in d['questions'])for k in sorted(ORIGINS)},'assurance':audit_reviews(d,inventory),'independent':audit_independent(d,inventory),'disciplineChecks':report_discipline_checks(d),'chapterStatus':chapter_status(d,inventory),'note':'结构和审校时效验证不证明学术正确；语义核查仍须实际对读。'}
+ d['validation']['sourceIntegrity']=report_integrity(d,inventory)
+ # Physical-page observations stay in the private workspace, never the learning file.
+ d['sourceInventory']={k:v for k,v in inventory.items() if k!='pageEvidence'}
  d['validation']['reading']=reading_report(d)
  d['validation']['active']=active_learning.prepare(d)
  expressions=list(math_expressions(d))
@@ -275,7 +295,7 @@ def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warn
    b['imageRef']=index
  payload=json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
  modules=bundles(d['validation']['reading'])
- values={'TITLE':html.escape(d['title']),'MATH_CSS':embedded_math_css(),'MATH_JS':(SKILL/'assets/vendor/katex.min.js').read_text(encoding='utf-8'),'CSS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['style.css','mistakes.css','quality.css','preparation.css','reading.css','story.css','labs.css',*(m+'.css' for m in modules),'preferences.css','study.css','recap.css','anchors.css','mastery.css','library.css','active.css','recall.css','practice.css','plan.css','quiz.css']),'DATA':payload,'JS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['storage.js','grading.js','mistakes.js','mistake_review.js','mistake_exports.js','quality.js','preparation.js','story.js','labs.js',*(m+'.js' for m in modules),'reading.js','preferences.js','study.js','recap.js','anchors.js','notebook-store.js','mastery.js','library-exports.js','library.js','active-store.js','active.js','recall.js','practice.js','quiz.js','plan.js','app.js'])}
+ values={'TITLE':html.escape(d['title']),'MATH_CSS':embedded_math_css(),'MATH_JS':(SKILL/'assets/vendor/katex.min.js').read_text(encoding='utf-8'),'CSS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['style.css','mistakes.css','quality.css','preparation.css','reading.css','deep-reading.css','story.css','labs.css',*(m+'.css' for m in modules),'preferences.css','study.css','recap.css','anchors.css','mastery.css','library.css','active.css','recall.css','practice.css','plan.css','quiz.css','reader26.css']),'DATA':payload,'JS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['storage.js','grading.js','mistakes.js','mistake_review.js','mistake_exports.js','quality.js','preparation.js','story.js','labs.js',*(m+'.js' for m in modules),'deep-reading.js','reading.js','preferences.js','study.js','recap.js','anchors.js','notebook-store.js','mastery.js','library-exports.js','library.js','active-store.js','active.js','recall.js','practice.js','quiz.js','plan.js','parts.js','backup-tools.js','app.js'])}
  shell=(SKILL/'assets/shell.html').read_text(encoding="utf-8")
  shell=re.sub(r'@@([A-Z_]+)@@',lambda m:values[m[1]],shell)
  resources=analyze_html(shell,warning_bytes=warning_bytes,limit_bytes=limit_bytes)
@@ -315,6 +335,7 @@ def main():
   if cmd=='chapter-binding':a.add_argument('--chapter',required=True)
  for cmd in ('validate','build'):
   a=sp.add_parser(cmd);a.add_argument('course');a.add_argument('--inventory',required=True);a.add_argument('--out',required=True)
+  a.add_argument('--strict-integrity',action='store_true',help='Require source-page reverse checks and answers for every part, including incomplete builds')
   if cmd=='build':
    a.add_argument('--assets',default='.');a.add_argument('--allow-incomplete',action='store_true');a.add_argument('--node')
    a.add_argument('--warn-mib',type=int,default=60);a.add_argument('--max-mib',type=int,default=100);a.add_argument('--size-report',help='体积分项报告，默认写入HTML路径后加.size.json')
@@ -343,12 +364,12 @@ def main():
   elif args.cmd=='chapter-state':
    report=chapter_status(read(args.course),read(args.inventory));write(args.out,report);print(json.dumps({'chapters':len(report['chapters']),'errors':report['errors'],'note':report['note']},ensure_ascii=False));return bool(report['errors'])
   elif args.cmd=='validate':
-   d=read(args.course);inv=read(args.inventory);e=validate(d,inv);write(args.out,{'errors':e,'structuralPass':not e,'reading':reading_report(d) if not e else None,'assurance':audit_reviews(d,inv),'independent':audit_independent(d,inv),'disciplineChecks':report_discipline_checks(d),'chapterStatus':chapter_status(d,inv),'semanticMeaning':'结构及审校时效通过不等于学术正确；旧v1自由文本记录不证明本轮审校完成'});print(json.dumps({'errors':e},ensure_ascii=False));return bool(e)
+   d=read(args.course);inv=read(args.inventory);e=validate(d,inv,strict_integrity=args.strict_integrity);write(args.out,{'errors':e,'sourceIntegrity':report_integrity(d,inv),'structuralPass':not e,'reading':reading_report(d) if not e else None,'assurance':audit_reviews(d,inv),'independent':audit_independent(d,inv),'disciplineChecks':report_discipline_checks(d),'chapterStatus':chapter_status(d,inv),'semanticMeaning':'结构及审校时效通过不等于学术正确；旧v1自由文本记录不证明本轮审校完成'});print(json.dumps({'errors':e},ensure_ascii=False));return bool(e)
   elif args.cmd=='build':
    report_path=args.size_report or args.out+'.size.json'
    inputs={Path(args.course).resolve(),Path(args.inventory).resolve()}
    if Path(args.out).resolve() in inputs or Path(report_path).resolve() in inputs:raise ValueError('输出HTML或体积报告不能覆盖课程和来源清单输入')
-   print(json.dumps(build(read(args.course),read(args.inventory),args.out,args.assets,args.allow_incomplete,args.node,warning_bytes=args.warn_mib*1024**2,limit_bytes=args.max_mib*1024**2,size_report=report_path),ensure_ascii=False))
+   print(json.dumps(build(read(args.course),read(args.inventory),args.out,args.assets,args.allow_incomplete,args.node,warning_bytes=args.warn_mib*1024**2,limit_bytes=args.max_mib*1024**2,size_report=report_path,strict_integrity=args.strict_integrity),ensure_ascii=False))
   elif args.cmd=='inspect':
    e=inspect_html(args.html);print(json.dumps(e,ensure_ascii=False));return bool(e)
   elif args.cmd=='checkpoint':

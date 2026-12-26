@@ -1,4 +1,5 @@
 """Teaching supplements are optional. They do not contribute to source coverage."""
+import deep_reading
 from experiments import validate_experiment
 from labs import validate_lab
 from story import validate_story, story_math
@@ -31,8 +32,8 @@ def validate_teaching(obj):
     if 'check' in obj and not pair(obj['check'],('prompt','reason')):
         errors.append('reflection needs a prompt and reason')
     if 'experiment' in obj:
-        if 'lab' in obj or 'story' in obj:
-            errors.append('experiment requires its own section without lab or story')
+        if 'lab' in obj:
+            errors.append('experiment requires its own section without a second lab')
         errors.extend('experiment: '+message for message in validate_experiment(obj['experiment']))
     if 'lab' in obj:
         errors.extend(validate_lab(obj['lab']))
@@ -45,7 +46,7 @@ def sections(course):
         yield from chapter.get('sections',[])
 
 def reading_errors(course,blocks):
-    errors=[]
+    errors=deep_reading.validate(course)
     for s in sections(course):
         if 'teaching' in s:
             errors.extend(str(s.get('id'))+'.teaching: '+error for error in validate_teaching(s['teaching']))
@@ -55,6 +56,7 @@ def reading_errors(course,blocks):
     return errors
 
 def teaching_math(course):
+    yield from deep_reading.formulas(course)
     for s in sections(course):
         t=s.get('teaching',{})
         if 'story' in t:
@@ -84,4 +86,4 @@ def reading_report(course):
                      'story':t.get('story',{}).get('kind'),'hasLead':bool(t),
                      'terms':len(t.get('terms',[])),'reflection':bool(t.get('check')),
                      'longestParagraphRun':longest,'reviewHints':flags})
-    return {'sections':rows,'note':'仅统计教学组件与排版复查线索，不证明内容正确、图文一致或已完成视觉核查。'}
+    return {'sections':rows,'deepSections':list(course['deepReading']) if isinstance(course.get('deepReading'),dict) else [],'note':'仅统计教学组件与排版复查线索，不证明内容正确、图文一致或已完成视觉核查。'}

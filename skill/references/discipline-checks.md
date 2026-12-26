@@ -1,4 +1,4 @@
-# 明确配置的学科检查（1.5.0）
+# 明确配置的学科检查
 
 `course.disciplineChecks` 是 schema v2 的可选规则数组，v1 也能读取。不根据课程名、`disciplines`、表头或单位猜测规则。未配置或数组为空时报告 `not-configured`，不表示已通过全学科认证。规则只检查当前课程里的实际内容块；不接受另复制一份数据或手填的通过结论。
 
@@ -64,6 +64,14 @@
 - `square`：只给 `target`，检查行列式所需的方阵条件；不接受 `other` 或 `result`。
 
 空矩阵、参差行或缺测单元格无效。非空数学表达式可作矩阵元素；这里只检查形状，不计算元素、转置值、行列式或证明公式等价。公式语法仍由现有离线 KaTeX 检查，不引入 CAS。
+
+## 2.6 指定数值复算
+
+以下三种 `kind` 均引用已编入教材的真实单元格，用十进制数和分数进行复算。按原题要求选填 `decimalPlaces`（0 至 12，四舍五入），省略则按精确数值比较。不能处理的符号推导须另行核对。完整正反例见 [test_recompute.py](../tests/test_recompute.py)。
+
+- `matrix_values` 的 `target` 和 `result` 定位矩阵，`operation` 可为 `add`、`multiply`（二者要给 `other`）、`transpose` 或 `determinant`（结果为一阶矩阵）。可用乘积复核代回结果。
+- `statistic` 取表中 `column` 列、`indices` 各行。选 `mean`、`sample_variance` 或 `population_variance`，用 `expected` 定位另一实际单元格。核查样本、总体、缺失值与单位。
+- `relation` 取同表 `row` 行的 `columns` 各列。余额 `balance` 依次选期初、增加、减少、期末。已确认简单两部门模型及 0 ≤ c < 1 时，`multiplier` 选 c 和乘数，`equilibrium` 选自主支出 A、c 与均衡收入 Y，核对 Y = A/(1−c)。原题假设不符时不要套用。
 
 ## 报告与构建
 

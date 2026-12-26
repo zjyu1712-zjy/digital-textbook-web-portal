@@ -48,7 +48,21 @@ window.DTHPractice=(()=>{
   return ['correct','incorrect'].includes(result.status)?{status:result.status}:
    {error:result.errors?.[0]?.message||'此输入无法可靠判定，请先核对数值格式。'};
  }
+ // A transient return link is attached to this visit only. Training still uses
+ // the same versioned activity records. Entering a step never submits an answer.
+ let mounted=null;
+ async function revisit(ctx,q,path){
+  const {action,id,run,index,back}=path;
+  if(!['steps','variant'].includes(action)||!Number.isSafeInteger(index)||index<0||
+     !/^[0-9a-f-]{36}$/.test(run)||back!=='quiz/'+run+'/'+index)return;
+  const list=ctx.course.active?.questions?.[q.id]?.[action==='steps'?'steps':'variants']||[];
+  const pos=list.findIndex(row=>row.id===id);
+  if(pos<0)return;
+  await ctx.go('question/'+q.id,false,{atStart:true});
+  if(mounted?.live()&&mounted.q.id===q.id)await mounted.openAt(action,pos,back,index);
+ }
  function mount(ctx){
+  mounted=null;
   const {course,D,store,main,esc,math,q,entry,seq,isCurrent,canWrite,notice,link}=ctx;
   const form=main.querySelector('#answer-form');
   if(!form||!isCurrent(seq))return;
@@ -322,6 +336,14 @@ window.DTHPractice=(()=>{
     window.scrollBy(0,b.top-offset);
    }
   }
+  mounted={q,live,openAt:(name,pos,back,i)=>operate(async()=>{
+   opened=true;box.open=true;
+   await show(name,pos);
+   if(!live())return;
+   box.querySelector('.pr-body').insertAdjacentHTML('afterbegin','<div class="pr-row pr-back">'+
+    link(back,'← 返回本轮第 '+(i+1)+' 题')+link('quiz/quick/'+q.id,'无提示复测本题')+'</div>');
+   box.scrollIntoView({block:'start'});box.querySelector('summary').focus({preventScroll:true});
+  })};
   box.addEventListener('toggle',()=>{
    if(!box.open||opened)return;
    opened=true;operate(()=>show(tab));
@@ -398,5 +420,5 @@ window.DTHPractice=(()=>{
    });
   };
  }
- return {mount,flush,validCause:value=>reasons.has(value),dirty:()=>!!pending||!!errors.size,unsaved:()=>structuredClone([...errors.values()])};
+ return {mount,revisit,flush,reasons:()=>[...reasons.keys()],guidance:id=>reasons.get(id)?.slice(),validCause:value=>reasons.has(value),dirty:()=>!!pending||!!errors.size,unsaved:()=>structuredClone([...errors.values()])};
 })();

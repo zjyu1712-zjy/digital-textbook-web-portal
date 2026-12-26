@@ -52,6 +52,7 @@ window.DTHStudy=(()=>{
    button('data-star',v.starred?'★ 已收藏':'☆ 收藏',v.starred)+'<small role="status">'+(ctx.canWrite()?'':'只读 · 标记不会保存')+'</small></div>';
  }
  function updateMarks(){
+  window.DTHDeepReading?.syncMarks(states);
   for(const box of main.querySelectorAll('.knowledge[data-knowledge]')){
    const v=states.get(box.dataset.knowledge)||defaults();
    for(const el of box.querySelectorAll('button')){

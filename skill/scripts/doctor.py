@@ -12,6 +12,8 @@ import tempfile
 
 SKILL = Path(__file__).resolve().parents[1]
 REQUIRED_FILES = (
+    "scripts/source_integrity.py", "scripts/deep_reading.py", "assets/deep-reading.js", "assets/deep-reading.css",
+    "assets/reader26.css", "assets/parts.js", "assets/backup-tools.js", "assets/plan.js", "assets/quiz.js",
     "SKILL.md", "scripts/pipeline.py", "scripts/check_math.cjs",
     "scripts/task_contract.py", "scripts/review_audit.py",
     "scripts/grading.py", "assets/grading.js", "scripts/independent_audit.py", "scripts/chapter_status.py", "scripts/resource_budget.py", "scripts/discipline_checks.py", "scripts/estimate_work.py",

@@ -1,19 +1,20 @@
 {
   "name": "digital-textbook-html",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "contentSchemaVersion": 2,
   "backupFormatVersion": 1,
   "personalPreferencesVersion": 5,
   "privateCourseMaterialsIncluded": false,
   "changes": [
-    "今日学习、间隔复习、动态备考安排和本地学习报告。",
-    "分知识点回忆、前置知识、掌握证据及错因补练。",
-    "混合练习与独立检测，保留原有内容、作答、笔记和主动学习历史。"
+    "分层解释、知识关联和参数联动，阅读区按需展开。",
+    "修复提前复习推迟到期日，新增用时校准与七天预览。",
+    "增加六种组题策略和检测后的逐问补练，保留旧作答与训练。",
+    "原页反查、逐问解答、数值复算及笔记冲突副本。"
   ],
   "supportedContentSchemaVersions": [
     1,
     2
   ],
-  "publishedVersion": "2.5.0",
-  "packageFile": "digital-textbook-html-2.5.0.zip"
+  "publishedVersion": "2.6.0",
+  "packageFile": "digital-textbook-html-2.6.0.zip"
 }

@@ -72,6 +72,14 @@ jobs:
             "$CHECK_IMAGE" node skill/tests/experiments-ui.cjs /data/subject-flow/subjects.html /data/subject-interactions \
             2>&1 | tee container-logs/subject-interactions.log
 
+      - name: Verify part sources, early review and deep reading in all four offline downloads
+        run: |
+          docker run --rm --network none --shm-size=256m \
+            --mount "type=bind,source=$PWD/tests,target=/app/tests,readonly" \
+            --mount "source=$DATA_VOLUME,target=/data" \
+            "$CHECK_IMAGE" node tests/download-26.cjs /data /data/learning-flows \
+            2>&1 | tee container-logs/download-26.log
+
       - name: Check persistent storage as the image user
         run: |
           docker run --rm --network none --shm-size=256m \

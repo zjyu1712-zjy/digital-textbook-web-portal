@@ -17,10 +17,11 @@
   const fail=()=>{throw Error('今日学习记录无效，请检查日期、教材和任务范围。')};
   if(v.type!=='plan-v1'||!book||v.courseId!==book||!v.id||typeof v.id!=='string'||!keys.includes(v.action)||
    typeof v.at!=='string'||!Number.isFinite(Date.parse(v.at))||new Date(v.at).toISOString()!==v.at||!validDay(v.day))fail();
+  if(v.reviews!==undefined&&(v.action!=='undo'||!Number.isSafeInteger(v.reviews)||v.reviews<0))fail();
   if(v.action==='config'){
    const c=v.config;
    if(!c||!Number.isInteger(c.minutes)||c.minutes<5||c.minutes>240||!(c.exam===''||validDay(c.exam))||
-    !settings.includes(c.focus)||!Array.isArray(c.chapters)||!c.chapters.every(validId)||new Set(c.chapters).size!==c.chapters.length)fail();
+    (c.timeStudy!==undefined&&typeof c.timeStudy!=='boolean')||!settings.includes(c.focus)||!Array.isArray(c.chapters)||!c.chapters.every(validId)||new Set(c.chapters).size!==c.chapters.length)fail();
   }else if(typeof v.key!=='string'||v.key.length>4096||!v.key||!Number.isInteger(v.minutes)||v.minutes<1||v.minutes>240||
    (v.action==='defer'&&(!validDay(v.until)||v.until<=v.day)))fail();
  }
@@ -29,19 +30,34 @@
  function spacing(input){
   const byDay=new Map();
   for(const r of input){
-   const d=r.day||local(r.at),level=r.hints||['没想起来','提示后想起'].includes(r.rating)?1:r.rating==='遗漏部分'?2:3;
-   byDay.set(d,Math.min(byDay.get(d)||3,level));
+   const d=r.day||local(r.at),level=r.hints||['没想起来','提示后想起'].includes(r.rating)?1:r.rating==='遗漏部分'?2:r.original?3:4;
+   byDay.set(d,Math.min(byDay.get(d)||4,level));
   }
   let step=0,x=null;
   for(const d of [...byDay.keys()].sort()){
    const level=byDay.get(d);
    if(level<3)step=0;
-   else if(!step||x.due<=d)step=Math.min(4,step+1);
-   const interval=level<3?level:[0,3,7,14,30][step];
+   else if(x&&x.due>d){x={...x,day:d};continue}
+   // An ordinary submission may prompt a retest but never establishes retention.
+   else if(level===3)step=0;
+   else step=Math.min(4,step+1);
+   const suggested=level<4?level:[0,3,7,14,30][step];
+   const interval=x&&d<x.due?Math.min(suggested,days(d,x.due)):suggested;
    const due=dateAdd(d,interval);
-   x={day:d,step,interval,due:step>1&&x.due>d&&x.due<due?x.due:due};
+   x={day:d,step,interval,due};
   }
   return x;
+ }
+ // Times are estimates. Never treat reading time as evidence of mastery.
+ function estimateQuestion(q){
+  const costs={choice:1,multiple:2,blank:2,number:3,text:5,formula:5,journal:7,table:6,matrix:6};
+  return Math.max(1,Math.min(90,(q.parts||[]).reduce((n,p)=>n+(p.fields||[]).reduce((x,f)=>x+(costs[f.kind]||3),0),0)));
+ }
+ function adjust(base,kind,times){
+  const a=times.filter(x=>Number.isInteger(x)&&x>=15&&x<=7200).slice(-15).sort((a,b)=>a-b);
+  if(a.length<3)return base;
+  const middle=(a[Math.floor((a.length-1)/2)]+a[Math.floor(a.length/2)])/120;
+  return Math.max(1,Math.round(Math.min(1.6*base,Math.max(.6*base,.35*base+.65*middle))));
  }
  function select(list,budget){
   const seen=new Set(),result=[];
@@ -100,6 +116,7 @@
   const records=attempts.filter(a=>!a.courseId||a.courseId===course.id);
   const groups=await DTHMistakes.collect(course,records,events);
   const wrong=new Set(groups.filter(g=>g.currentStatus==='same'&&g.state==='review').map(g=>g.questionId));
+  const original=new Map();
   const stable=DTHMistakes.stable,current=new Map(),seen=new Set(),independent=new Set();
   for(const a of records){
    const q=qmap.get(a.questionId);
@@ -110,6 +127,8 @@
    const prior=current.get(q.id);if(!prior||prior.submittedAt<a.submittedAt)current.set(q.id,a);
    if(a.viewedAnswerBeforeSubmission||assisted.has(a.id))help.set(a.id,true);
    else if(a.trainingTracking===1&&a.viewedAnswerBeforeSubmission===false)independent.add(q.id);
+   if(!original.has(q.id))original.set(q.id,[]);
+   original.get(q.id).push({at:a.submittedAt,original:true,hints:help.has(a.id)||a.judgment?.status==='incorrect'});
    seen.add(q.id);
   }
   const unfinished=new Set(drafts.filter(d=>!d.submittedAt&&qmap.get(d.questionId)?.version===d.questionVersion).map(d=>d.questionId));
@@ -140,19 +159,21 @@
     if(s.day===today&&!draft)complete.set(key,t);
     const rating=[...rounds.get(key).values()].at(-1);
     const reason=rating.hints?'上次用过提示':('上次'+rating.rating);
-    all.push({...t,score:draft?104:95,due:draft?today:s.due,why:draft?'继续未完成的回忆':reason+' · 间隔 '+s.interval+' 天'});
+    all.push({...t,reviews:rounds.get(key).size,score:draft?104:95,due:draft?today:s.due,why:draft?'继续未完成的回忆':reason+' · 间隔 '+s.interval+' 天'});
    }else if(e||weak||card||mark?.state==='read'||k.id!=='recall'&&['read','practice','unclear','mastered'].includes(marks.get(item.sectionId)?.state)){
     all.push({...t,score:draft?104:weak?92:card?78:57,due:today,why:draft?'接着写上次的草稿':weak?'你标记了需要巩固':card?'已加入个人回忆卡':e?'还没有回忆自评':'读过后试着独立回想'});
    }
   }
   for(const q of course.questions){
    const a=current.get(q.id),bad=wrong.has(q.id),used=a&&help.has(a.id),unclear=readings.get(q.id)==='unclear';
-   const rows=(tests.get(q.id)||[]).filter(r=>!a||r.at>=a.submittedAt).sort(order);
-   const grades=rows.filter(r=>['correct','incorrect'].includes(r.status)||r.status==='self'&&r.rating)
+   const submissions=original.get(q.id)||[];
+   const history=(tests.get(q.id)||[]).filter(r=>['correct','incorrect'].includes(r.status)||r.status==='self'&&r.rating)
     .map(r=>({at:r.at,rating:r.status==='correct'||r.status==='self'&&r.rating==='掌握'?'完整想起':'没想起来'}));
-   const s=spacing(grades);
+   const schedule=spacing([...submissions,...history]);
+   const grades=history.filter(r=>!a||r.at>=a.submittedAt).sort(order);
+   const s=grades.length?schedule:null;
    const key=JSON.stringify(['question',q.id,q.version,q.answer?.version,course.activeVersions?.[q.id]]);
-   const t={key,kind:'practice',title:q.number+' · '+q.title,minutes:5,chapter:q.chapterIds?.[0],chapters:q.chapterIds,
+   const t={key,kind:'practice',hasEvidence:!!(a||s),title:q.number+' · '+q.title,minutes:estimateQuestion(q),chapter:q.chapterIds?.[0],chapters:q.chapterIds,
     route:'quiz/quick/'+q.id};
    if(unfinished.has(q.id)){
     all.push({...t,score:106,due:today,why:'原题有未提交草稿',route:'question/'+q.id});continue;
@@ -161,8 +182,8 @@
    const cause=s?'上次独立检测'+(grades.at(-1).rating==='完整想起'?'已核对':'仍需巩固'):
      unclear?'你标记了仍不懂':bad?'错题本待复习':used?'上次使用过辅助':a?'隔日再独立试一次':'尚未作答';
    // Old submissions without tracking can motivate review but never prove independence.
-   const due=s?s.due:bad||unclear?today:a?dateAdd(local(a.submittedAt),used?1:3):today;
-   all.push({...t,why:cause,score:bad||unclear?100:used?86:s||a?77:42,due});
+   const due=s?s.due:bad||unclear?today:schedule?.due||today;
+   all.push({...t,reviews:history.length+submissions.length,why:cause,score:bad||unclear?100:used?86:s||a?77:42,due});
   }
   for(const [sid,r] of sections){
    const state=marks.get(sid)?.state;
@@ -175,6 +196,14 @@
     }
    }else if(!last.has(token(r.key)))all.push(lesson);
   }
+  const times={practice:[],recall:[],new:[]};
+  if(prefs.config.timeStudy)for(const e of events.filter(e=>e.type==='study-time-v1'&&e.courseId===course.id&&local(e.at)<=today).sort(order)){
+   if(Object.hasOwn(times,e.kind)&&validTime(e,course.id))times[e.kind].push(e.seconds);
+  }
+  for(const row of all){
+   row.minutes=adjust(row.minutes,row.kind,times[row.kind]);
+   if(complete.has(row.key))complete.set(row.key,row);
+  }
   return {all,complete,prefs,stats,today,sections:sections.size};
  }
  function agenda(data,config=data.prefs.config){
@@ -185,7 +214,9 @@
   const scope=new Set(config.chapters);
   for(const task of all){
    if(scope.size&&!(task.chapters||[task.chapter]).some(id=>scope.has(id)))continue;
-   const control=prefs.controls.get(task.key),mark=prefs.done.get(task.key);
+   const control=prefs.controls.get(task.key),saved=prefs.done.get(task.key);
+   // “今天练” is consumed by the next review, including offline same-second events.
+   const mark=saved?.action==='undo'&&task.reviews>saved.reviews?null:saved;
    const due=task.due||today;
    if(control?.action==='pause'||control?.action==='defer'&&control.until>today){
     held.push({...task,until:control.until});continue;
@@ -204,9 +235,23 @@
    score+=Math.min(14,Math.max(0,days(due,today)))+(rank.get(task.key)||0)*1000;
    eligible.push({...task,score});
   }
-  const used=done.reduce((n,t)=>n+t.minutes,0);
-  const tasks=select(eligible,Math.max(0,config.minutes-used));
-  return {tasks,eligible,held,future:future.sort((a,b)=>a.due.localeCompare(b.due)),done,used,remaining};
+  const used=done.reduce((n,t)=>n+(prefs.done.get(t.key)?.minutes||t.minutes),0);
+  const budget=Math.max(0,config.minutes-used),tasks=select(eligible,budget);
+  if(budget>0&&(!tasks.length||config.focus==='new'&&!tasks.some(t=>t.kind==='new'))){
+   const first=eligible.filter(t=>t.kind==='new').sort((a,b)=>b.score-a.score)[0];
+   if(first&&first.minutes>budget&&(!tasks.length||first.score>tasks[0].score))tasks.splice(0,tasks.length,{...first,minutes:budget,partial:true,why:'先读 '+budget+' 分钟，停在段落末。读完本节再标记。'});
+  }
+  const forecast=Array.from({length:7},(_,i)=>({date:dateAdd(today,i),minutes:0,count:0}));
+  let examWork=0,afterExam=0;
+  for(const t of [...eligible,...future,...held.filter(t=>t.until)]){
+   const d=t.until&&t.until>t.due?t.until:t.due||today;
+   const f=forecast[Math.max(0,days(today,d))];
+   if(f){f.minutes+=t.minutes;f.count++}
+   if(!config.exam||d<=config.exam)examWork+=t.minutes;
+   if(config.exam&&t.until>config.exam&&t.due<=config.exam)afterExam++;
+  }
+  return {tasks,eligible,held,future:future.sort((a,b)=>a.due.localeCompare(b.due)),done,used,remaining,forecast,examWork,afterExam};
+
  }
 
  const label={practice:'练习',recall:'回忆',new:'阅读'};
@@ -219,7 +264,31 @@
   const lead=host.querySelector('.study-lead,.prep-study-links');
   if(lead)lead.after(wrap);else host.prepend(wrap);
  }
- function attach({type,main,route,link,course}){
+ function validTime(e,book){
+  return e.type==='study-time-v1'&&e.courseId===book&&['recall','new','practice'].includes(e.kind)&&Number.isInteger(e.seconds)&&
+   e.seconds>=15&&e.seconds<=7200&&typeof e.at==='string'&&Number.isFinite(Date.parse(e.at))&&new Date(e.at).toISOString()===e.at;
+ }
+ let finishTime=null;
+ function stopTime(){if(finishTime){const f=finishTime;finishTime=null;f()}}
+ function startTime({D,notice,canWrite},kind){
+  const ctl=new AbortController(),options={signal:ctl.signal,passive:true,capture:true};
+  let start=performance.now(),ms=0,visible=!document.hidden;
+  const activity=()=>{
+   const t=performance.now();
+   if(visible)ms+=Math.min(60000,Math.max(0,t-start));
+   start=t;visible=!document.hidden;
+  };
+  for(const k of ['pointerdown','keydown','scroll','visibilitychange','input'])document.addEventListener(k,activity,options);
+  finishTime=()=>{
+   ctl.abort();activity();
+   const seconds=Math.min(7200,Math.floor(ms/1000));
+   if(seconds<15||!canWrite())return;
+   pending++;
+   queue=queue.then(()=>D.db.event('study-time-v1',{kind,seconds})).catch(()=>notice('本次用时未能记录，请检查本地存储。')).finally(()=>pending--);
+  };
+ }
+ function attach(ctx){
+  const {type,main,route,link,course}=ctx;
   const key='day-entry:'+course.id;
   if(type==='today'||type==='home'){
    visit=null;try{sessionStorage.removeItem(key)}catch{}return;
@@ -230,6 +299,8 @@
   }catch{}
   if(!visit||!['quiz','recall','focus','question','chapter'].includes(type))return;
   if(!route.startsWith(visit.route.split('/')[0]+'/')&&type!=='quiz')return;
+  const same=visit.route===route||visit.route.startsWith('quiz/quick/')&&type==='quiz';
+  if(same&&visit.opt&&['practice','new','recall'].includes(visit.kind))startTime(ctx,visit.kind);
   try{sessionStorage.setItem(key,JSON.stringify({route,i:visit.i}))}catch{}
   const back=document.createElement('div');
   back.className='plan-back';
@@ -277,7 +348,7 @@
    const muted=canWrite()?'':' disabled';
    const button=(key,text,extra='')=>'<button type="button" data-day="'+key+'" '+extra+muted+'>'+text+'</button>';
    const actions=[],choice=(act,text,task)=>{
-    const i=actions.push({action:act,key:task.key,minutes:task.minutes})-1;
+    const i=actions.push({action:act,key:task.key,minutes:task.minutes,...(act==='undo'&&task.reviews!==undefined?{reviews:task.reviews}:{})})-1;
     return button('edit',text,'data-edit="'+i+'"');
    };
    const top=tasks[0],estimated=tasks.reduce((n,x)=>n+x.minutes,0);
@@ -301,11 +372,14 @@
      (items.length>30?'<small>先列前 30 项，调整后顺次递补。</small>':'')+'</div></details>';
    };
    const plan=remaining===null||remaining<0?'':(()=>{
-    const capacity=(remaining+1)*cfg.minutes,work=eligible.reduce((n,t)=>n+t.minutes,0);
-    return '<p class="day-note">按当前范围，今天到考试日共约 '+capacity+' 分钟。当前待办约 '+work+' 分钟。'+
+    const capacity=remaining*cfg.minutes+Math.max(0,cfg.minutes-used),work=view.examWork;
+    return '<p class="day-note">按当前范围，今天到考试日还可安排约 '+capacity+' 分钟。考前已知待办约 '+work+' 分钟。'+(view.afterExam?view.afterExam+' 项已延期至考后。':'')+
      (work>capacity?'时间可能不足，可调整每日时长或范围。':'')+
      (remaining<=3?'临考优先安排独立检测和回忆。':'')+'后续新到期的内容会在打开时重新计算。</p>';
    })();
+   const week='<details class="day-panel" id="day-week"><summary>未来七天 · 已知任务</summary>'+
+    view.forecast.map((x,i)=>'<div class="week-row"><span>'+(i?x.date.slice(5):'今天')+'</span><span class="week-track" aria-hidden="true"><span style="width:'+(100*x.minutes/Math.max(1,cfg.minutes,...view.forecast.map(item=>item.minutes)))+'%"></span></span><span>'+x.count+' 项 · '+x.minutes+' 分'+(x.minutes>(i?cfg.minutes:Math.max(0,cfg.minutes-used))?'<small>超出预算</small>':'')+'</span></div>').join('')+
+    '<small>含今天，按当前范围和到期日估算。已暂停的任务暂不计，后续新任务随学习记录更新。</small></details>';
    wrap.innerHTML='<div class="day-links">'+link('home','← 学习首页')+link('quiz','混合练习与检测 →')+'</div>'+
     '<div class="day-head"><div><small>'+today+'　'+info+'</small><h1>今日学习</h1></div>'+
     '<div class="day-mins" role="group" aria-label="今天有多少时间">'+[10,30,60].map(n=>button('time',n+' 分钟','data-min="'+n+'" aria-pressed="'+(cfg.minutes===n)+'"')).join('')+'</div></div>'+
@@ -319,7 +393,7 @@
     (tasks.length?'<ol class="day-list">'+tasks.map(row).join('')+'</ol>':'')+
     '<p class="day-note">按日估算，每轮最多 12 项。'+(eligible.length>tasks.length?'其余 '+(eligible.length-tasks.length)+' 项会在后续安排中重新考虑。':'')+
     '完成阅读可在“调整”中标记，不改变知识点自评。</p>'+
-    mini(done,'今天已完成',t=>t.title,'undo','再练一次')+
+    week+mini(done,'今天已完成',t=>t.title,'undo','再练一次')+
     mini(held,'暂停和延期',t=>(t.until?t.until:'暂停')+' · '+t.title,'resume','恢复')+
     mini(future,'后续复习',t=>t.due+' · '+t.title,'undo','今天练')+
     '<details class="day-panel" id="day-config"><summary>学习计划与考试范围</summary><form><div class="day-inputs">'+
@@ -327,16 +401,17 @@
     '<label>考试日期（选填）<input type="date" name="exam" value="'+cfg.exam+'"></label>'+
     '<label>优先安排<select name="focus">'+settings.map((k,i)=>'<option value="'+k+'"'+(cfg.focus===k?' selected':'')+'>'+['综合','回忆','练题','新课'][i]+'</option>').join('')+'</select></label></div>'+
     '<fieldset><legend>章节范围 · 不选即全书</legend>'+allChapters+'</fieldset>'+
+    '<label class="time-opt"><input type="checkbox" name="timing" '+(cfg.timeStudy?'checked':'')+'> 按我的用时调整估时</label><small>仅记录从计划进入的任务。离开任务时在本书保存活跃秒数，不记具体操作。切到后台或 60 秒无操作即暂停。同类积累 3 次后按最近样本校准，关闭后恢复默认估时。</small>'+
     '<button class="day-start"'+muted+'>保存并重新安排</button></form></details>'+plan+
     '<details class="day-panel" id="day-report"><summary>本书学习报告</summary><div class="day-stats">'+
     statsLine(stats.read+' / '+sections,'已标记阅读')+statsLine(stats.attempted,'当前题目已作答')+statsLine(stats.independent,'曾独立提交')+
     statsLine(stats.helped,'最近一次用过辅助')+statsLine(stats.wrong,'错题本待复习')+statsLine(stats.reviewed,'已自评回忆')+
     statsLine(stats.retained,'跨日按期完整想起')+statsLine(stats.unverified,'尚待跨日确认')+
     statsLine(stats.quiz.completed,'完成的组练与检测')+statsLine(stats.quiz.unfinished,'未交检测与练习')+
-    '</div><p class="day-note">题目按当前版本去重，旧记录未追踪辅助情况时不计入独立提交。回忆和独立检测单独统计。间隔按自评估算，未想起或用提示后次日复习，遗漏部分隔两天，完整想起从三天起逐次延长至 7、14、30 天。自评与系统建议分开保存。</p></details>';
+    '</div><p class="day-note">题目按当前版本去重，旧记录未追踪辅助情况时不计入独立提交。回忆和独立检测单独统计。间隔按自评估算，未想起或用提示后次日复习，遗漏部分隔两天，提前练习不会推迟到期日。完整想起从三天起逐次延长至 7、14、30 天。自评与系统建议分开保存。</p></details>';
    wrap.onclick=e=>{
     const open=e.target.closest('[data-task]');
-    if(open){visit={route:tasks[+open.dataset.task].route,i:+open.dataset.task+1};return}
+    if(open){visit={route:tasks[+open.dataset.task].route,i:+open.dataset.task+1,kind:tasks[+open.dataset.task].kind,opt:!!cfg.timeStudy};return}
     const b=e.target.closest('button[data-day]');if(!b||busy)return;
     if(b.dataset.day==='time')save({action:'config',config:{...cfg,minutes:+b.dataset.min}});
     if(b.dataset.day==='edit'){
@@ -347,11 +422,11 @@
    };
    wrap.querySelector('form').onsubmit=e=>{
     e.preventDefault();const fd=new FormData(e.target);
-    save({action:'config',config:{minutes:Number(fd.get('minutes')),exam:fd.get('exam'),focus:fd.get('focus'),chapters:fd.getAll('chapter')}});
+    save({action:'config',config:{timeStudy:fd.has('timing'),minutes:Number(fd.get('minutes')),exam:fd.get('exam'),focus:fd.get('focus'),chapters:fd.getAll('chapter')}});
    };
   }
   draw();
  }
- const api={select,spacing,dateAdd,choices,validate,agenda,collect,home,render,attach,dirty:()=>!!pending,flush:()=>queue};
+ const api={select,spacing,estimateQuestion,adjust,validTime,stopTime,dateAdd,choices,validate,agenda,collect,home,render,attach,dirty:()=>!!pending,flush:()=>queue};
  if(typeof module==='object'&&module.exports)module.exports=api;else root.DTHPlan=api;
 })(typeof window==='object'?window:globalThis);

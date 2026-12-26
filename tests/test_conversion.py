@@ -19,6 +19,17 @@ from portal.runner import Converter, stabilize_ids, load_pipeline, _unit_receipt
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def synthetic_parts(questions):
+    # The uploaded test chapter contains exactly one complete answer block per question.
+    return {q['id']:{p['id']:dict(status='ready',blocks=[0],provenance=q['answer']['provenance'],
+                     sourceRefs=copy.deepcopy(q['answer']['sourceRefs'])) for p in q['parts']} for q in questions}
+
+
+def synthetic_evidence(unit):
+    return {q['id']:{p['id']:'合成替身对读小问 '+p['id']+'，只校验编排。' for p in q['parts']}
+            for q in unit['questions']}
+
+
 class FixtureModel:
     """Only for orchestration tests; assertions exercise real builder/validators."""
     def __init__(self, config, root, cancelled):
@@ -48,13 +59,13 @@ class FixtureModel:
             for row, item in zip(fixture['coverage'], data['inventory']):
                 row['sourceItemId'] = item['id']
                 row['targets'] = [mapping[x] for x in row['targets']]
-            return {'sections':fixture['chapters'][0]['sections'],'questions':fixture['questions'],'coverage':fixture['coverage'],
+            return {'partSolutions':synthetic_parts(fixture['questions']),'sections':fixture['chapters'][0]['sections'],'questions':fixture['questions'],'coverage':fixture['coverage'],
                     'learningMap':[{'sourceItemId':row['sourceItemId'],'disposition':'integrated','explanationTargets':row['targets'],
                                     'summaryTargets':[],'emphasisTargets':[], 'summaryNote':'本节讲解或原题已完整呈现，不重复抄写独立总结',
                                     'emphasisNote':'按用户学习目标解释字段和冲突，不推测考纲','evidence':'合成来源条目进入对应讲解或完整原题'} for row in fixture['coverage']],
                     'exams':[],'issues':[]}
         if stage.startswith('review:'):
-            return {'pass':True,'reviewedItemIds':[i['id'] for i in data['context']['inventory']], 'evidence':'测试替身：核查三项来源，仅用于测试流程', 'issues':[]}
+            return {'pass':True,'partReviews':synthetic_evidence(data['candidate']),'reviewedItemIds':[i['id'] for i in data['context']['inventory']], 'evidence':'测试替身：核查三项来源，仅用于测试流程', 'issues':[]}
         if stage == 'global-review':
             return {'pass':True,'evidence':'测试替身：索引完整', 'issues':[]}
         if stage.startswith('independent-source:'):

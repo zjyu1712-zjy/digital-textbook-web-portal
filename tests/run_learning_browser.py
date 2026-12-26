@@ -31,6 +31,10 @@ class GuidedModel(TeachingModel):
         result = super().ask(stage, instructions, data, images)
         if stage.startswith('unit:'):
             sid = result['sections'][0]['id']
+            result['deepReading'] = {sid:dict(origin='ai', title='同名就能认定是同一个标本吗？',
+                sourceRefs=result['sections'][0]['sourceRefs'],layers=[
+                    dict(kind='condition',text='先核对采集日期和批次，再核对标签代号。'),
+                    dict(kind='check',text='缺失日期不能从相邻标本推断，应保留未知状态并查证。')])}
             result['active'] = {'sections': {sid: {'version':'1','recall':{
                 'prompt':'遇到标签或记录上的冲突，应保留什么？',
                 'hints':['先找出信息来自哪两处。'],
@@ -44,6 +48,7 @@ class GuidedModel(TeachingModel):
         if stage.startswith('review:'):
             sid = data['candidate']['sections'][0]['id']
             assert data['candidate']['active']['sections'][sid]['recall']['hints']
+            result['deepReviews'] = {sid:'合成核查响应，核对日期和批次的限制。'}
             result['activeReviews'] = {sid:'自编样本核查替身，核对标本代号冲突与回查。'}
             for row in data['candidate']['recallItems']:
                 assert 'review' not in row
@@ -127,6 +132,9 @@ def main():
                     guides = [s["teaching"] for ch in course["chapters"] for s in ch["sections"] if s.get("teaching")]
                     assert any(g["origin"] == "ai" and g["story"]["kind"] == "chain"
                                and g["terms"] and g["check"] for g in guides), "Missing interactive guide"
+                    assert course['validation']['sourceIntegrity']['status']=='pass'
+                    assert course['validation']['sourceIntegrity']['verifiedParts']==3
+                    assert len(course['deepReading'])==1
                     assert course['validation']['active']['recall'] > 0
                     assert course['validation']['active']['recallItems'] == 2
                     first, second = course['recallItems']

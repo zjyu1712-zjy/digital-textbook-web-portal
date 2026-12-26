@@ -91,5 +91,151 @@
         "a"
       ]
     }
+  ],
+  "pageEvidence": [
+    {
+      "sourceId": "s1",
+      "sha256": "2dc18a77faebcf6d12a873a478c7e9d1ee42359f10370baab3f576403cb6075d",
+      "first": 1,
+      "count": 1,
+      "pages": [
+        {
+          "page": 1,
+          "sha256": "2dc18a77faebcf6d12a873a478c7e9d1ee42359f10370baab3f576403cb6075d",
+          "state": "readable",
+          "itemIds": [
+            "i1",
+            "i2",
+            "i3"
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "label": "例1-1",
+          "page": 1,
+          "line": 6,
+          "lastPage": 1,
+          "parts": [],
+          "warnings": [],
+          "sourceItemId": "i2",
+          "questionId": "ex1"
+        },
+        {
+          "label": "练习1",
+          "page": 1,
+          "line": 8,
+          "lastPage": 1,
+          "parts": [
+            1,
+            2
+          ],
+          "warnings": [],
+          "sourceItemId": "i3",
+          "questionId": "q1"
+        }
+      ],
+      "scanDigest": "d9d936e8ed6eea73554ad3d9d1865a4043de19dc68221e8df003cb07f9662e9d"
+    },
+    {
+      "sourceId": "s2",
+      "sha256": "6509128a3e003e76a6c84f2abc5938a13ccb188ed528edff054eb980b3b02fc1",
+      "first": 1,
+      "count": 1,
+      "pages": [
+        {
+          "page": 1,
+          "sha256": "6509128a3e003e76a6c84f2abc5938a13ccb188ed528edff054eb980b3b02fc1",
+          "state": "readable",
+          "itemIds": [
+            "i4"
+          ]
+        }
+      ],
+      "candidates": [],
+      "scanDigest": "1ae2a5714ef94eeb3b75eeac854c327428e45cb66b4222abc477767c92c88fe8"
+    },
+    {
+      "sourceId": "s3",
+      "sha256": "2cc4bea9689b44ff05eefafc52b482fd2063093ae745d49d3e4bf7ef5babc6fd",
+      "first": 1,
+      "count": 1,
+      "pages": [
+        {
+          "page": 1,
+          "sha256": "2cc4bea9689b44ff05eefafc52b482fd2063093ae745d49d3e4bf7ef5babc6fd",
+          "state": "readable",
+          "itemIds": [
+            "i5"
+          ]
+        }
+      ],
+      "candidates": [],
+      "scanDigest": "6889cb14e33aa6170b0ae2dbf38b81691a4754a53ed8d8801978b791d5820e12"
+    },
+    {
+      "sourceId": "s4",
+      "sha256": "53cd0d8cf05a52fabd928bdf5f90f524175445159a5d95f512fb526cf764ed77",
+      "first": 1,
+      "count": 1,
+      "pages": [
+        {
+          "page": 1,
+          "sha256": "53cd0d8cf05a52fabd928bdf5f90f524175445159a5d95f512fb526cf764ed77",
+          "state": "readable",
+          "itemIds": [
+            "i8",
+            "i9",
+            "i10",
+            "i11",
+            "i6",
+            "i7"
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "label": "练习2-1",
+          "page": 1,
+          "line": 11,
+          "lastPage": 1,
+          "parts": [],
+          "warnings": [],
+          "sourceItemId": "i8",
+          "questionId": "q-mean"
+        },
+        {
+          "label": "练习2-2",
+          "page": 1,
+          "line": 12,
+          "lastPage": 1,
+          "parts": [],
+          "warnings": [],
+          "sourceItemId": "i9",
+          "questionId": "q-count"
+        },
+        {
+          "label": "练习2-3",
+          "page": 1,
+          "line": 13,
+          "lastPage": 1,
+          "parts": [],
+          "warnings": [],
+          "sourceItemId": "i10",
+          "questionId": "q-formula"
+        },
+        {
+          "label": "练习2-4",
+          "page": 1,
+          "line": 14,
+          "lastPage": 1,
+          "parts": [],
+          "warnings": [],
+          "sourceItemId": "i11",
+          "questionId": "q-table"
+        }
+      ],
+      "scanDigest": "2c3c1f2068dfd7ad024a484cd0d585fc66f41bb8ad3409b5c3d8de6f0922be9d"
+    }
   ]
 }

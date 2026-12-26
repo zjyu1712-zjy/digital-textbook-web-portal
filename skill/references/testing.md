@@ -105,3 +105,18 @@ node tests/training-runtime.cjs "$SUBJECTS" "$OUT/subjects" accounting
 ```
 
 实际成书也运行 training-runtime.cjs。它按存在的训练类型选取前、中、后章节，可追加变化章节 ID 核对样本，记录题目与范围；没有适用训练须说明。核对前隐藏状态、真实写入、路线、报告和截图。数学条件、解释与原题的关系仍要对照资料检查。原阅读、全书内容、可作答性和资料来源等验收全部保留。大书脚本仅用自编样本外壳和合成记录测量耗时，不能替代实际教材复测。更换设备或浏览器后使用独立配置和完整备份实测恢复。
+
+## 2.6.0 防漏、联动与排期
+
+先在原页与独立清单上模拟同步漏题、跨页缺问、遗漏答案块、错误来源和数值错误，确认会被拦截。见 [分页核查](source-integrity.md) 与 [指定复算](discipline-checks.md)。完整运行 Python 测试后，另在独立目录对三个自编成品验证下列脚本。对实际教材另检查适用的原页、答案、交互、记录和视图。
+
+```sh
+node tests/plan26.cjs
+node tests/quiz-paths.cjs
+node tests/plan-ui.cjs 通用.html 旧版通用.html 结果/复习
+node tests/deep-reading-ui.cjs 通用.html 五学科.html 备考.html 结果/讲解
+node tests/quiz-paths-ui.cjs 通用.html 五学科.html 备考.html 结果/补练
+node tests/upgrade26-ui.cjs 通用.html 结果/恢复
+```
+
+核对旧记录导入、提前和按期复习、提示与错误、计划中的短时学习、关闭个人估时、笔记分支保留两份、逐问出处、用时与错误记录的备份。只把实际检查的浏览器、样本和交互列为已验证。

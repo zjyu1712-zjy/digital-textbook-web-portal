@@ -69,5 +69,93 @@
         "p"
       ]
     }
+  ],
+  "pageEvidence": [
+    {
+      "sourceId": "prep-source",
+      "sha256": "2632105534554695b618c1a0e80f305a30f3192c912a8fca80315e4f5757d8ef",
+      "first": 1,
+      "count": 1,
+      "pages": [
+        {
+          "page": 1,
+          "sha256": "2632105534554695b618c1a0e80f305a30f3192c912a8fca80315e4f5757d8ef",
+          "state": "readable",
+          "itemIds": [
+            "outline-a",
+            "outline-b",
+            "bank-1",
+            "bank-2",
+            "bank-3",
+            "bank-4",
+            "bank-5",
+            "bank-6"
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "label": "题库1",
+          "page": 1,
+          "line": 4,
+          "lastPage": 1,
+          "parts": [],
+          "warnings": [],
+          "sourceItemId": "bank-1",
+          "questionId": "q1"
+        },
+        {
+          "label": "题库2",
+          "page": 1,
+          "line": 5,
+          "lastPage": 1,
+          "parts": [],
+          "warnings": [],
+          "sourceItemId": "bank-2",
+          "questionId": "q2"
+        },
+        {
+          "label": "题库3",
+          "page": 1,
+          "line": 6,
+          "lastPage": 1,
+          "parts": [],
+          "warnings": [],
+          "sourceItemId": "bank-3",
+          "questionId": "q3"
+        },
+        {
+          "label": "题库4",
+          "page": 1,
+          "line": 7,
+          "lastPage": 1,
+          "parts": [],
+          "warnings": [],
+          "sourceItemId": "bank-4",
+          "questionId": "q4"
+        },
+        {
+          "label": "题库5",
+          "page": 1,
+          "line": 8,
+          "lastPage": 1,
+          "parts": [],
+          "warnings": [],
+          "sourceItemId": "bank-5",
+          "questionId": "q5"
+        },
+        {
+          "label": "题库6",
+          "page": 1,
+          "line": 9,
+          "lastPage": 1,
+          "parts": [],
+          "warnings": [],
+          "sourceItemId": "bank-6",
+          "questionId": "q6"
+        }
+      ],
+      "scanDigest": "e748bc70f569aa928db1abba62880d476a4a4f4aa75f7835fef7bf85a0c11fb3"
+    }
   ]
 }

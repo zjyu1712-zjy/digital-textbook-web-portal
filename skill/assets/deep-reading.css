@@ -1,0 +1,52 @@
+/* A single disclosure per lesson. Supplementary content never replaces the reading. */
+#main .deep-guide{border:1px solid var(--line);border-radius:12px;background:var(--card);font:inherit;color:var(--ink);padding:0;margin:17px 0;min-width:0;overflow-wrap:anywhere}
+.deep-guide>summary{display:flex;list-style:none;align-items:center;gap:11px;color:var(--ink);line-height:1.6;padding:11px 15px;font-size:var(--read);font-weight:550;cursor:pointer;border-radius:11px}
+.deep-guide>summary::-webkit-details-marker{display:none}
+.deep-guide>summary b,.deep-here{font-size:14px;color:var(--accent);font-weight:600}
+.deep-guide>summary b{flex:none;border-right:1px solid var(--line);padding-right:11px}
+.deep-guide>summary::after{content:'';width:7px;height:7px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 3px 4px auto;flex:none}
+.deep-guide[open]>summary::after{transform:rotate(-135deg);margin:5px 3px 0 auto}
+.deep-guide[open]>summary,.deep-guide>summary:hover{background:var(--rail)}
+.deep-guide>summary:focus-visible{outline:2px solid var(--accent)}
+.deep-content{padding:16px 19px 15px;font-family:var(--read-face);font-size:var(--read);line-height:var(--read-leading)}
+.deep-layers,.deep-route,.deep-steps{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.deep-layer,.deep-edge{display:grid;grid-template-columns:4.8em minmax(0,1fr);gap:14px}
+.deep-layer>b,.deep-edge>span{font-size:.89em;line-height:inherit;padding-top:.14em;color:var(--accent);font-weight:600}
+.deep-layer[data-topic=condition]>b{color:var(--warn)}
+.deep-layer[data-topic=contrast]>b{color:var(--danger)}
+.deep-layer[data-topic=check]>b,.deep-layer[data-topic=apply]>b{color:var(--success)}
+.deep-math{overflow-x:auto;overscroll-behavior-inline:contain;color:var(--accent)}
+.deep-switch,.deep-test{display:flex;gap:8px;flex-wrap:wrap}
+.deep-switch button,.deep-back{font-size:15px;color:var(--accent);background:var(--card);border:1px solid var(--control);min-height:40px;line-height:1.45;padding:7px 12px;box-shadow:none}
+.deep-switch button[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.deep-back{margin-bottom:12px}
+.deep-result{font-weight:650;color:var(--accent);font-variant-numeric:tabular-nums}
+.deep-steps{list-style:none;margin:12px 0 18px;padding:0 0 17px;counter-reset:explain;border-bottom:1px solid var(--line);gap:7px}
+.deep-steps li{padding-left:2em;position:relative;counter-increment:explain}
+.deep-steps li::before{content:counter(explain);position:absolute;left:0;top:.2em;display:inline-grid;place-items:center;background:var(--soft);color:var(--accent);font-size:.8em;font-weight:600;width:1.65em;height:1.65em;border-radius:100%}
+.deep-plot{margin:18px 0}
+.deep-plot>div{display:grid;grid-template-columns:4em minmax(0,1fr) 4em;gap:6px;align-items:center;font-size:.9em;line-height:2}
+.deep-meter{position:relative;display:block;height:.72em;background:var(--rail);border-radius:3px}
+.deep-meter>i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.deep-meter::after{position:absolute;content:'';left:var(--mean);width:2px;top:-.65em;height:2.02em;background:var(--warm)}
+.deep-route{border-top:1px solid var(--line);margin:17px 0 0;padding:14px 0 0;gap:10px}
+.deep-route small{margin-left:8px;color:var(--muted);font-size:13px;white-space:normal;display:inline-block;font-weight:500}
+.deep-route small[data-level=mastered]{color:var(--success)}
+.deep-route small[data-level=unclear]{color:var(--danger)}
+.deep-route small[data-level=practice]{color:var(--warn)}
+.deep-route small[data-level=read]{color:var(--accent)}
+.deep-route small::before{content:'';display:inline-block;width:7px;height:7px;margin-right:5px;background:currentColor;border-radius:50%;vertical-align:.12em}
+.deep-edge>span{color:var(--violet)}
+.deep-edge>div>div,.deep-foot{color:var(--muted);font-size:.88em}
+.deep-test{gap:6px 20px}
+.deep-route a{text-underline-offset:.2em;font-size:.94em;text-decoration:underline;text-decoration-thickness:1px}
+.deep-foot{display:block;margin-top:12px;font-size:13px}
+@media(max-width:540px){
+ .deep-content{padding:14px}
+ .deep-guide>summary{font-size:.94em;padding:10px;gap:8px}
+ .deep-guide>summary b{font-size:13px;padding-right:8px}
+ .deep-layer,.deep-edge{display:block}
+ .deep-layer>b,.deep-edge>span{display:block;padding:0;margin-bottom:1px}
+ .deep-steps li{padding-left:1.75em}
+ .deep-route small{margin-left:6px}
+}

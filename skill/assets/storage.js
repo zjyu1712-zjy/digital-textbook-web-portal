@@ -6,6 +6,7 @@
   if(!object(v)||typeof v.id!=='string'||!v.id)throw Error('备份记录格式无效');
   if(v.courseId&&v.courseId!==courseId)throw Error('记录属于其他教材');
   if((v.id.startsWith('plan1:')&&v.type!=='plan-v1')||(v.id.startsWith('quiz1:')&&v.type!=='quiz-v1'))throw Error('计划或检测编号与类型不匹配。');
+  if(v.type==='study-time-v1'&&(table!=='events'||!window.DTHPlan?.validTime(v,courseId)))throw Error('学习用时记录无效');
   if(v.type==='plan-v1'||v.type==='quiz-v1'){
    if(table!=='events')throw Error('复习或检测记录位置无效');
    (v.type==='plan-v1'?window.DTHPlan:window.DTHQuiz).validate(v,courseId);
@@ -23,6 +24,7 @@
    if(Object.hasOwn(v,'trainingTracking')&&v.trainingTracking!==1)throw Error('训练版本无效');
    const q=v.questionSnapshot,a=v.referenceAnswer;
    if(!object(q)||q.id!==v.questionId||!Array.isArray(q.prompt)||!Array.isArray(q.parts)||!q.parts.length||q.parts.some(p=>!Array.isArray(p.fields)||p.fields.some(f=>typeof f.id!=='string'||typeof f.kind!=='string'))||!object(a)||!Array.isArray(a.blocks)||!object(v.userAnswer)||!object(v.judgment)||typeof v.submittedAt!=='string')throw Error('提交记录缺少有效题目/答案快照');
+   if(v.partRecord!=null&&!window.DTHParts?.valid(q,v.partRecord))throw Error("逐问参考记录与题目版本不符");
    if(q.version!==v.questionVersion||a.version!==v.referenceAnswerVersion)throw Error('快照版本与提交版本不一致');
   }
   if(table==='progress'&&v.kind==='knowledge-v1'){
@@ -100,14 +102,14 @@
   }
   async addAttachment(blob,name){if(!(blob instanceof Blob))throw Error('附件不是有效文件');const a={id:uid(),blob,name,type:blob.type,size:blob.size,contentHash:await blobHash(blob),createdAt:new Date().toISOString()};await this.transaction(['attachments'],async t=>req(t.objectStore('attachments').add(a)));return a}
   async saveDraft(d){if(!d.id||!d.questionId)throw Error('草稿缺少身份信息');return this.transaction(['drafts','attempts'],async t=>{if(await req(t.objectStore('attempts').get(d.id)))throw named('DraftSubmittedError','此尝试已提交，请重新作答。');const st=t.objectStore('drafts'),old=await req(st.get(d.id));if(old?.submittedAt)throw named('DraftSubmittedError','这份草稿已提交，请重新作答。');if((old?.rev||0)!==(d.rev||0))throw named('DraftConflictError','另一页面已修改此草稿。你的输入将另存为一份草稿，原内容不会被覆盖。');const v={...d,rev:(d.rev||0)+1,startedAt:d.startedAt||new Date().toISOString(),updatedAt:new Date().toISOString(),saved:true};await req(st.put(v));return v})}
-  async submit({draft,question,judgment,examId=null}){return this.transaction(['drafts','attempts','versions'],async t=>{const attempts=t.objectStore('attempts');const existing=await req(attempts.get(draft.id));if(existing){if(syncKey(existing.userAnswer)!==syncKey(draft.answers||{})||syncKey(existing.attachments)!==syncKey(draft.attachments||[])||existing.questionVersion!==question.version||existing.referenceAnswerVersion!==question.answer?.version)throw named('AttemptConflictError','该尝试ID已经对应另一份提交内容，请开始新的尝试；旧记录未改动。');return existing;}const saved=await req(t.objectStore('drafts').get(draft.id));if(!saved||saved.rev!==draft.rev)throw named('DraftConflictError','提交前草稿发生变化，请重新保存后提交。');const at=new Date().toISOString();const answer=structuredClone(question.answer);const a={id:draft.id,courseId:this.courseId,chapterIds:question.chapterIds,examId,questionId:question.id,questionVersion:question.version,questionSnapshot:structuredClone(question),referenceAnswer:answer,referenceAnswerVersion:answer?.version,referenceAnswerProvenance:answer?.provenance,startedAt:draft.startedAt,submittedAt:at,userAnswer:structuredClone(saved.answers||{}),attachments:[...(saved.attachments||[])],judgment:structuredClone(judgment),viewedAnswerBeforeSubmission:!!saved.viewedAnswer,trainingTracking:1,saveStatus:'committed'};await req(attempts.add(a));await req(t.objectStore('versions').put({id:question.id+'::'+answer.version,questionId:question.id,answer}));await req(t.objectStore('drafts').put({...saved,submittedAt:at}));return a})}
+  async submit({draft,question,judgment,examId=null}){return this.transaction(['drafts','attempts','versions'],async t=>{const attempts=t.objectStore('attempts');const existing=await req(attempts.get(draft.id));if(existing){if(syncKey(existing.userAnswer)!==syncKey(draft.answers||{})||syncKey(existing.attachments)!==syncKey(draft.attachments||[])||existing.questionVersion!==question.version||existing.referenceAnswerVersion!==question.answer?.version)throw named('AttemptConflictError','该尝试ID已经对应另一份提交内容，请开始新的尝试；旧记录未改动。');return existing;}const saved=await req(t.objectStore('drafts').get(draft.id));if(!saved||saved.rev!==draft.rev)throw named('DraftConflictError','提交前草稿发生变化，请重新保存后提交。');const at=new Date().toISOString();const answer=structuredClone(question.answer);const a={id:draft.id,courseId:this.courseId,chapterIds:question.chapterIds,examId,questionId:question.id,questionVersion:question.version,questionSnapshot:structuredClone(question),referenceAnswer:answer,referenceAnswerVersion:answer?.version,referenceAnswerProvenance:answer?.provenance,startedAt:draft.startedAt,submittedAt:at,userAnswer:structuredClone(saved.answers||{}),attachments:[...(saved.attachments||[])],judgment:structuredClone(judgment),viewedAnswerBeforeSubmission:!!saved.viewedAnswer,trainingTracking:1,saveStatus:'committed'};const partRecord=window.DTHParts?.snapshot(question);if(partRecord)a.partRecord=partRecord;await req(attempts.add(a));await req(t.objectStore('versions').put({id:question.id+'::'+answer.version,questionId:question.id,answer}));await req(t.objectStore('drafts').put({...saved,submittedAt:at}));return a})}
   async event(type,payload,options={}){if(type==='active-v1')throw Error('请使用训练记录的版本检查。');const value={...payload,id:uid(),type,courseId:this.courseId,at:new Date().toISOString()};validateRecord('events',value,this.courseId);return this.transaction(type==='mistake-mark'?['events','attempts']:['events'],async tx=>{if(type==='mistake-mark'&&!await req(tx.objectStore('attempts').get(value.attemptId)))throw Error('错题标记必须对应已保存的提交');if(['mistake-mark','mistake-review','prep-reading'].includes(type)){const history=await req(tx.objectStore('events').getAll());if(type==='prep-reading'&&options.onlyIfUnseen){const matching=history.filter(e=>e.type===type&&e.questionId===value.questionId&&e.questionVersion===value.questionVersion&&e.answerVersion===value.answerVersion).sort((a,b)=>b.at.localeCompare(a.at));const latest=matching[0];if(latest&&matching.some(e=>e.at===latest.at&&e.value!==latest.value))throw Error('同时间的阅读记录不一致，请先明确选择当前状态');if(Object.hasOwn(options,'expectedReadingId')&&(latest?.id||null)!==options.expectedReadingId){if(latest)return latest;throw Error('阅读记录已变化，请重新打开题目后核对')}if(latest&&latest.value!=='unseen')return latest}let last=Date.now()-1;for(const e of history)if(e.type===type&&(type==='mistake-mark'?e.attemptId===value.attemptId:type==='prep-reading'?e.questionId===value.questionId&&e.questionVersion===value.questionVersion&&e.answerVersion===value.answerVersion:e.groupKey===value.groupKey)){const at=Date.parse(e.at);if(Number.isFinite(at)&&at<8640000000000000)last=Math.max(last,at)}value.at=new Date(last+1).toISOString()}await req(tx.objectStore('events').add(value));return value})}
   async notebookData(){const tx=this.db.transaction(['attempts','events'],'readonly'),complete=done(tx),reads=['attempts','events'].map(table=>req(tx.objectStore(table).getAll()));const [attempts,events]=await Promise.all(reads);await complete;return {attempts,events}}
   async exportBackup(course){const tx=this.db.transaction(TABLES,'readonly'),complete=done(tx);const reads=TABLES.map(t=>req(tx.objectStore(t).getAll()));const all=await Promise.all(reads);await complete;const tables={};for(let i=0;i<TABLES.length;i++)tables[TABLES[i]]=await pack(all[i]);return {format:'digital-textbook-backup',formatVersion:1,exportedAt:new Date().toISOString(),course,tables}}
   async inspectBackup(data){
    if(!data||data.format!=='digital-textbook-backup'||data.formatVersion!==1||!object(data.tables)||!Object.keys(data.tables).length)throw Error('不是支持的学习系统备份文件。');
    if(data.course?.id!==this.courseId)throw Error('备份属于其他教材，不能导入。');
-   const conflicts=[],duplicates=[],counts={},missingAttachments=[];
+   const conflicts=[],duplicates=[],counts={},missingAttachments=[];let retainedSettings=0;
    const notebook=window.DTHNotebookStore,active=window.DTHActiveStore;
    const training=[],events=new Map();
    if(Array.isArray(data.tables.events)&&data.tables.events.length){
@@ -138,7 +140,7 @@
      const old=table==='notes'?existingNotes.get(v.id):table==='attachments'?images.get(v.id):table==='events'?events.get(v.id):cached.has(table)?cached.get(table).get(v.id):await this.get(table,v.id);
      if(old){
       if(syncKey(await normalize(table,old))===serialized)duplicates.push({table,id:v.id});
-      else if(table!=='settings')conflicts.push({table,id:v.id,reason:'本地记录与备份内容不同'});
+      else if(table==='settings')retainedSettings++;else conflicts.push({table,id:v.id,reason:'本地记录与备份内容不同'});
      }
      if(table==='attachments'){images.set(row.id,normalized);incomingImages.set(row.id,normalized)}
      if(table==='notes'&&notebook?.isRow(row))notes.set(row.id,row);
@@ -190,7 +192,7 @@
     if(a&&(!d.submittedAt||syncKey(d.answers||{})!==syncKey(a.userAnswer||{})||syncKey(d.attachments||[])!==syncKey(a.attachments||[])))
      conflicts.push({table:'drafts/attempts',id:d.id,reason:'备份中同一次尝试的草稿与提交状态不一致'});
    }
-   return {conflicts,duplicates,counts,missingAttachments};
+   return {conflicts,duplicates,counts,missingAttachments,retainedSettings};
   }
   async importBackup(data){
    this.assertWritable();data=structuredClone(data);

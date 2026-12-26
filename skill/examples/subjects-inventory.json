@@ -88,5 +88,102 @@
         "b"
       ]
     }
+  ],
+  "pageEvidence": [
+    {
+      "sourceId": "src",
+      "sha256": "d90d6d54bce41c62609053c3638c9fc88f8f0a5cf2d482342d091c9a64f14b65",
+      "first": 1,
+      "count": 1,
+      "pages": [
+        {
+          "page": 1,
+          "sha256": "d90d6d54bce41c62609053c3638c9fc88f8f0a5cf2d482342d091c9a64f14b65",
+          "state": "readable",
+          "itemIds": [
+            "item-s-math",
+            "item-q-math",
+            "item-s-accounting",
+            "item-q-accounting",
+            "item-s-theory",
+            "item-q-theory",
+            "item-s-models",
+            "item-q-models",
+            "item-s-statistics",
+            "item-q-statistics"
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "label": "练习1",
+          "page": 1,
+          "line": 6,
+          "lastPage": 1,
+          "parts": [
+            1,
+            2,
+            3
+          ],
+          "warnings": [],
+          "sourceItemId": "item-q-math",
+          "questionId": "q-math"
+        },
+        {
+          "label": "练习2",
+          "page": 1,
+          "line": 13,
+          "lastPage": 1,
+          "parts": [
+            1,
+            2
+          ],
+          "warnings": [],
+          "sourceItemId": "item-q-accounting",
+          "questionId": "q-accounting"
+        },
+        {
+          "label": "练习3",
+          "page": 1,
+          "line": 20,
+          "lastPage": 1,
+          "parts": [
+            1,
+            2
+          ],
+          "warnings": [],
+          "sourceItemId": "item-q-theory",
+          "questionId": "q-theory"
+        },
+        {
+          "label": "练习4",
+          "page": 1,
+          "line": 27,
+          "lastPage": 1,
+          "parts": [
+            1,
+            2,
+            3
+          ],
+          "warnings": [],
+          "sourceItemId": "item-q-models",
+          "questionId": "q-models"
+        },
+        {
+          "label": "练习5",
+          "page": 1,
+          "line": 34,
+          "lastPage": 1,
+          "parts": [
+            1,
+            2
+          ],
+          "warnings": [],
+          "sourceItemId": "item-q-statistics",
+          "questionId": "q-statistics"
+        }
+      ],
+      "scanDigest": "17b7cfe9a01d9c94f439067ca570ed6a8ec434287fe2d95433f41f9383f44e01"
+    }
   ]
 }

@@ -32,7 +32,8 @@ window.DTHReader=(()=>{
  function lesson(section,esc,math,blocks){
   const t=section.teaching;
   const body='<div class="lesson-body">'+blocks(section.blocks)+'</div>';
-  if(!t)return body;
+  const guide=window.DTHDeepReading?.render(section,esc,math)||'';
+  if(!t)return guide+body;
   const origin=t.origin==='ai'?'AI 辅助讲解':'据本节资料改编';
   const question=esc(t.question).replace(/([，。？！])(?=.{4})/g,'$1<wbr>').replace(/\d+(?:\.\d+)?%/g,x=>'<em>'+x+'</em>');
   const terms=(t.terms||[]).map((term,i)=>'<button type="button" class="term" aria-expanded="false" data-index="'+i+'">'+esc(term.label)+'</button>').join('');
@@ -41,7 +42,7 @@ window.DTHReader=(()=>{
   const check=t.check?'<div class="reflect"><b>想一想</b><p>'+esc(t.check.prompt)+'</p><details><summary>看看思路</summary><p>'+esc(t.check.reason)+'</p></details></div>':'';
   return '<div class="tutorial"><div class="tutorial-origin">'+origin+'</div><h3 class="big-idea">'+question+'</h3>'+
    '<p class="tutorial-lead">'+esc(t.lead)+'</p>'+
-   (t.experiment?DTHExperiments.render(t.experiment):'')+(t.lab?DTHLabs.render(t.lab,esc):'')+(t.story?DTHStory.render(t.story,esc,math):'')+glossary+
+   (t.experiment?DTHExperiments.render(t.experiment):'')+(t.lab?DTHLabs.render(t.lab,esc):'')+(t.story?DTHStory.render(t.story,esc,math):'')+guide+glossary+
    '</div>'+body+check;
  }
  function menu(open){
@@ -49,6 +50,7 @@ window.DTHReader=(()=>{
   get('reader-menu').setAttribute('aria-expanded',String(open));
  }
  function setup(course,esc){
+  window.DTHDeepReading?.setup(course);
   const nav=get('nav'),header=document.querySelector('header'),aside=document.querySelector('aside');
   const links=Array.from(nav.querySelectorAll('a'));
   for(const a of links){
@@ -92,7 +94,7 @@ window.DTHReader=(()=>{
   }
  }
  function mount(root){
-  window.DTHExperiments?.mount(root);DTHLabs.mount(root);DTHStory.mount(root);
+  window.DTHExperiments?.mount(root);DTHLabs.mount(root);DTHStory.mount(root);window.DTHDeepReading?.mount(root);
   for(const box of root.querySelectorAll('.glossary')){
    const buttons=box.querySelectorAll('.term'),defs=box.querySelectorAll('.term-text');
    buttons.forEach((button,i)=>button.onclick=()=>{
