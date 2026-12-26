@@ -52,7 +52,21 @@ async function shot(p,name,width){await p.setViewportSize({width,height:980});aw
  const pair=await main.evaluate(async()=>(await DTH.db.list('attempts')).filter(a=>a.questionId==='q-mean').map(a=>a.userAnswer.mean).sort());
  assert.deepEqual(pair,['1000','999']);
  await answer(main,'q-formula','formula','\\frac{800+1000+1200}{3}');await go(main,'history/q-formula');await main.locator('[data-mistake-mark]').click();await main.waitForFunction(async()=>{const d=await DTH.db.notebookData();return(await DTHMistakes.collect(DTH.course,d.attempts,d.events)).length===2});await ready(main);
- const revised=structuredClone(course),mean=revised.questions.find(q=>q.id==='q-mean');mean.version='2';mean.answer.version='2';mean.title='更新后的自编平均数题';mean.answer.blocks.push({type:'paragraph',text:'第二版说明'});revised.questions=revised.questions.filter(q=>q.id!=='q-formula');const current=variant(revised,'revised');await main.goto(pathToFileURL(current).href);await ready(main);await answer(main,'q-mean','mean','998');await go(main,'mistakes');await main.locator('#mistake-filter').selectOption('all');await ready(main);await main.locator('#mistake-chapter').selectOption('ch2');await ready(main);
+ const revised=structuredClone(course),mean=revised.questions.find(q=>q.id==='q-mean');mean.version='2';mean.answer.version='2';mean.title='更新后的自编平均数题';mean.answer.blocks.push({type:'paragraph',text:'第二版说明'});revised.questions=revised.questions.filter(q=>q.id!=='q-formula');const current=variant(revised,'revised');await main.goto(pathToFileURL(current).href);await ready(main);await answer(main,'q-mean','mean','998');await go(main,'mistakes');
+// Filter changes save the previous position asynchronously before DTH.ready
+// switches to false. Wait for the new controls, not the previous ready state.
+ async function changeFilter(id,value){
+  const old=await main.locator('#'+id).elementHandle();
+  try {
+   await old.selectOption(value);
+   await main.waitForFunction(({old,id,value})=>!old.isConnected &&
+    window.DTH?.ready && DTH.pending===0 && document.getElementById(id)?.value===value,
+    {old,id,value});
+  } finally {await old.dispose()}
+ }
+ await changeFilter('mistake-filter','all');
+ await changeFilter('mistake-chapter','ch2');
+ assert.equal(await main.locator('#mistake-filter').inputValue(),'all');
  assert.equal(await main.locator('[data-mistake-group]').count(),3);pass('isolated-old-new-and-removed-question-groups-created-through-learning-ui');
  const before=await main.evaluate(async()=>{const b=await DTH.db.exportBackup({id:DTH.course.id,title:DTH.course.title,version:DTH.course.version});return b.tables});
  const jsonFile=await download(main,'#export-mistakes','original-mistakes.json'),mdFile=await download(main,'#export-mistakes-md','mistakes.md'),csvFile=await download(main,'#export-mistakes-csv','mistakes.csv'),htmlFile=await download(main,'#export-mistakes-html','mistakes-review.html');
