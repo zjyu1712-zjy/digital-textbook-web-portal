@@ -1,5 +1,8 @@
 """Test the CI report gate only; these fixtures are not browser-run evidence."""
 import copy
+import errno
+from pathlib import Path
+import tempfile
 import unittest
 
 from scripts.container_preflight_check import validate_report
@@ -65,6 +68,66 @@ class ContainerPreflightTests(unittest.TestCase):
         for label, report in cases:
             with self.subTest(case=label), self.assertRaises(ValueError):
                 validate_report(report, 1)
+
+
+class PreflightCleanupTests(unittest.TestCase):
+    def run_check(self, root, failures):
+        from scripts import preflight
+        from portal.config import Config
+        from contextlib import redirect_stdout
+        import io
+        import json
+        import shutil
+        import sys
+        from unittest.mock import Mock, patch
+        config = Config(data_dir=root)
+        result = {"status": "unverified", "detail": "真实浏览器检查超时"}
+        stdout = io.StringIO()
+        remove = shutil.rmtree
+        def busy(path, *args, **kwargs):
+            self.assertEqual(Path(path).parent, root)
+            self.assertTrue(Path(path).name.startswith("preflight-"))
+            if failures:
+                raise failures.pop(0)
+            return remove(path, *args, **kwargs)
+        with patch.object(preflight.Config, "from_env", return_value=config), \
+             patch.object(preflight, "load_pipeline", return_value=Mock()), \
+             patch.object(preflight, "run_browser", return_value=result), \
+             patch.object(sys, "argv", ["preflight.py", "--browser"]), \
+             patch.object(shutil, "rmtree", side_effect=busy) as cleanup, \
+             redirect_stdout(stdout):
+            self.assertEqual(preflight.main(), 1)
+        report = json.loads(stdout.getvalue())
+        self.assertFalse(report["readyForFirstLiveTrial"])
+        self.assertNotIn(str(root), stdout.getvalue())
+        checks = {row["name"]: row for row in report["checks"]}
+        self.assertEqual(checks["真实离线浏览器"]["status"], "unverified")
+        self.assertIn("超时", checks["真实离线浏览器"]["detail"])
+        with self.assertRaises(ValueError):
+            validate_report(report, 1)
+        return cleanup.call_count, checks
+
+    def test_busy_directory_retried_without_masking_browser_timeout(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            attempts, checks = self.run_check(root, [OSError(errno.ENOTEMPTY, "busy")])
+            self.assertEqual(attempts, 2)
+            self.assertEqual(list(root.iterdir()), [])
+            self.assertNotIn("临时目录清理", checks)
+
+    def test_persistent_cleanup_error_is_reported_and_bounded(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            attempts, checks = self.run_check(root, [OSError(errno.ENOTEMPTY, str(root))] * 8)
+            self.assertEqual(attempts, 4)
+            self.assertEqual(checks["临时目录清理"]["status"], "unverified")
+
+    def test_unrelated_io_error_is_not_retried(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            attempts, checks = self.run_check(root, [OSError(errno.EIO, str(root))])
+            self.assertEqual(attempts, 1)
+            self.assertEqual(checks["临时目录清理"]["status"], "unverified")
 
 
 if __name__ == "__main__":

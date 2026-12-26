@@ -1,16 +1,36 @@
 """Deployment readiness check; never calls a paid model or reads an uploaded book."""
 from pathlib import Path
 import argparse
+import errno
 import importlib.util
 import json
 import os
 import shutil
 import sys
 import tempfile
+import time
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from portal.config import Config
 from portal.runner import load_pipeline
 from portal.quality import run_browser
+
+
+def _cleanup_probe(root: Path) -> bool:
+    # A timed-out browser may briefly keep writing its isolated profile.
+    for delay in (0, 0.05, 0.15, 0.35):
+        if delay:
+            time.sleep(delay)
+        try:
+            shutil.rmtree(root)
+            return True
+        except FileNotFoundError:
+            # A child can disappear during traversal, leaving the root behind.
+            if not root.exists():
+                return True
+        except OSError as exc:
+            if exc.errno not in (errno.ENOTEMPTY, errno.EBUSY) and getattr(exc, "winerror", None) not in (32, 145):
+                return False
+    return False
 
 
 def main():
@@ -27,8 +47,8 @@ def main():
     node=os.environ.get('NODE_BINARY') or shutil.which('node')
     add('公式运行组件',bool(node),'可用' if node else '未找到 Node')
     config.data_dir.mkdir(parents=True,exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=config.data_dir,prefix='preflight-') as temporary:
-        root=Path(temporary)
+    root=Path(tempfile.mkdtemp(dir=config.data_dir, prefix='preflight-'))
+    try:
         file=root/'write-probe';file.write_text('probe')
         add('任务数据目录',file.read_text()=='probe','已实际写入和读回；不影响用户任务')
         if args.browser:
@@ -41,6 +61,9 @@ def main():
             add('真实离线浏览器',result['status']=='pass',result.get('detail',''))
         else:
             add('真实离线浏览器',False,'运行 --browser 后才算验证；未把安装组件等同于通过')
+    finally:
+        if not _cleanup_probe(root):
+            add('临时目录清理',False,'自检临时文件未清理完，请在浏览器退出后检查本次自检目录。')
     result={'checks':checks,'readyForFirstLiveTrial':all(c['status']=='pass' for c in checks),
             'liveModelCall':'未执行；首次上线需用明确授权的小样本完成真实转换验收'}
     print(json.dumps(result,ensure_ascii=False,indent=2))
