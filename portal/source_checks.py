@@ -2,6 +2,7 @@
 import copy
 import json
 import hashlib
+import re
 
 
 def _require(condition, message):
@@ -36,13 +37,13 @@ def sentence_texts(pipeline, scans, sources, pages, targeted):
             text = _scan_text(pipeline,page['text'],targeted)
             if n==1:
                 text = text.removeprefix('\ufeff')
-            for line, column, original in core._segments(text,4,numbered):
+            for line, column, original in core._segments(text,5,numbered):
                 p = next(observed,None)
                 _require(p and (p['page'],p['line'],p['column'])==(n,line,column)
                          and hashlib.sha256(original.encode()).hexdigest()==p['sha256'],
                          '原句定位与原件内容不一致。')
                 if 'sourceItemId' in p:
-                    result[_paragraph_key(p)] = core.coverage29.sentences(original)
+                    result[_paragraph_key(p)] = core.coverage29.sentences(original,strict=True)
         _require(next(observed,None) is None,'原句定位缺少对应原文。')
     return result
 
@@ -69,7 +70,7 @@ def scan_sources(pipeline, root, manifest, sources, pages):
             # attach a following selected question's parts to the preceding one.
             scan = None
             for n,body in enumerate(raw[:-1].split(b'\f'),1):
-                entry = core.scan_pages(sid,body+b'\f',original,first=n,count=1,version=4)
+                entry = core.scan_pages(sid,body+b'\f',original,first=n,count=1,version=5)
                 if scan is None:
                     scan = entry
                 else:
@@ -78,10 +79,23 @@ def scan_sources(pipeline, root, manifest, sources, pages):
             scan['count'] = len(texts)
             scan['scanDigest'] = core._scan_digest(scan)
         else:
-            scan = core.scan_pages(sid,raw,original,count=len(texts),version=4,
+            scan = core.scan_pages(sid,raw,original,count=len(texts),version=5,
                 numbered=source['role'] in ('question_bank', 'exam', 'past_exam'))
         _require(scan['sha256'] == source['sha256'] and len(scan['pages']) == len(texts),
                  source['title'] + ' 原件摘要或分页数目不符。')
+        for observation, page in zip(scan['pages'], (p for p in pages if p['sourceId']==sid)):
+            # Only page assets already extracted by the service are candidates.
+            paths = [page['image']] if page.get('image') else []
+            if targeted:
+                prompt = json.loads(page['text'])
+                for b in core._walk(prompt['questionSnapshot']['prompt']+prompt['referenceAnswer'].get('blocks',[])):
+                    if b.get('type')=='image':
+                        paths.append(b['path'])
+            for path in set(paths):
+                asset = root / path
+                _require(asset.is_file() and asset.resolve().parent==(root / 'assets').resolve()
+                         and not asset.is_symlink(), '原页图像路径无效。')
+                observation.setdefault('rasters',{})[path] = pipeline.sha(asset)
         observations.append(scan)
     return observations
 
@@ -99,15 +113,98 @@ def scan_index(scans, pages, key='candidates'):
     return by_id
 
 
+_VISUAL = ('图','表','图表')
+
+
+def all_fragments(scan):
+    yield from scan['fragments']
+    for page in scan['pages']:
+        yield from page.get('unlabelled',[])
+
+
+def review_visuals(original, fragments, pipeline, answer=None):
+    """Inventory only selected original blocks, never a student's attachments."""
+    entries = []
+    def collect(blocks, label, markers):
+        for pos,b in enumerate(pipeline.source_integrity._walk(blocks),1):
+            kind = b.get('type')
+            if kind in ('matrix','table'):
+                source = {k:copy.deepcopy(b[k]) for k in ('type','columns','rows') if k in b}
+            elif kind == 'diagram':
+                points = [row['points'] for row in b['lines']]
+                source = dict(type=kind,labels=[row['text'] for row in b['labels']],
+                              directions=[pipeline.visual30._direction(line) for line in points],points=points)
+            elif kind == 'image':
+                source = dict(type=kind,path=b['path'])
+            else:
+                continue
+            entry = dict(kind='表' if kind in ('matrix','table') else '图',
+                         source=source,locator=f'{label}第 {pos} 块')
+            if markers:
+                fragment = markers.pop(0)
+                entry.update(kind=fragment['kind'],line=fragment['line'],column=fragment['column'])
+            entries.append(entry)
+    remaining = [f for f in fragments if f['kind'] in _VISUAL]
+    collect(original['prompt'],'原题题干',remaining)
+    _require(not remaining,'原题含图表标记但缺少对应的图表对象，请核对原题。')
+    collect((answer or original.get('answer',{})).get('blocks',[]),'原版本答案',[])
+    return dict(visualCount=len(entries),snapshotVisuals=entries)
+
+
+def _bind_visuals(page, info, audit, fragments, excluded, reference):
+    """Freeze per-page original values before the first unit can be written."""
+    label = page['locator']+' 图表'
+    total = audit.get('visualCount')
+    _require(type(total) is int and total>=0,label+'数量须逐页登记，确认无图表时填 0。')
+    if page.get('image'):
+        reason = audit.get('reason')
+        _require(isinstance(reason,str) and len(re.sub(r'[\W_]','',reason))>=8,
+                 label+'须记录核对原页图表或确认无图的依据。')
+    if 'snapshotVisuals' in audit:
+        _require(page.get('reviewEntry') and len(audit['items'])==1,label+'复盘图表缺少原题。')
+        audit['items'][0]['visualSources'] = audit.pop('snapshotVisuals')
+    pending = {(f['line'],f['column']):f for f in fragments if f['kind'] in _VISUAL and 'sourceItemId' in f}
+    count = active = 0
+    for item in audit['items']:
+        sources = item.pop('visualSources',[])
+        _require(isinstance(sources,list) and (item['kind']!='figure' or sources),label+'缺少原图表清单。')
+        count += len(sources)
+        if reference or item['id'] in excluded:
+            continue
+        for i,entry in enumerate(sources,1):
+            _require(isinstance(entry,dict) and set(entry)<={'kind','line','column','locator','source'}
+                     and entry.get('kind') in _VISUAL and isinstance(entry.get('locator'),str)
+                     and entry['locator'].strip() and isinstance(entry.get('source'),dict),label+'缺少类型、位置或原始数据。')
+            if 'line' in entry or 'column' in entry:
+                key = (entry.get('line'),entry.get('column'))
+                _require(all(type(n) is int for n in key) and key in pending,label+'行列无效或重复。')
+                f = pending.pop(key)
+                _require((f['sourceItemId'],f['kind'])==(item['id'],entry['kind']),label+'片段归属不一致。')
+            else:
+                f = dict(sourceItemId=item['id'],page=info['page'],kind=entry['kind'])
+                info.setdefault('unlabelled',[]).append(f)
+            spec = copy.deepcopy(entry['source'])
+            kind = spec.get('type')
+            _require(kind in ('table','matrix','diagram','image'),label+'原始类型无效。')
+            if kind == 'image':
+                path = spec.get('path')
+                _require(isinstance(path,str) and path in info.get('rasters',{}),label+'图片不是本页原始资源。')
+                spec = dict(type=kind,sha256=info['rasters'][path])
+            f['visualId'] = item['id']+'.v'+str(i)
+            f['visual'] = dict(locator=entry['locator'],source=spec)
+            active += 1
+    _require(not pending and count==total,label+'数量或原图逐项登记不符，须核对无标题图表和续表。')
+    info['visualCount'] = active
+
+
 def _bind_fragments(page, audit, fragments, excluded, reference):
     """Require explicit same-page decisions for every independent observation."""
     label = page['locator'] + ' 原页片段'
     if reference:
         for entry in fragments:
-            entry['excludedReason'] = '本资料已由使用者指定为仅作对照。'
+            entry.update(classification='reference',excludedReason='本资料已由使用者指定为仅作对照。')
         return
-    # Scan v4 may split several figures/notes on one line. Their legacy fragment
-    # records have no column, so keep every observation under the line decision.
+    # Inventory lines establish ownership, then visualSources resolve individual columns.
     by_line = {}
     for entry in fragments:
         by_line.setdefault(entry['line'],[]).append(entry)
@@ -121,7 +218,7 @@ def _bind_fragments(page, audit, fragments, excluded, reference):
             decided.add(line)
             for entry in by_line[line]:
                 if item['id'] in excluded:
-                    entry['excludedReason'] = excluded[item['id']]
+                    entry.update(classification='out-of-scope',excludedReason=excluded[item['id']])
                 else:
                     entry['sourceItemId'] = item['id']
     for key, field in [('nonTeachingFragments','excludedReason'), ('sharedFigures','sharedReason')]:
@@ -139,6 +236,10 @@ def _bind_fragments(page, audit, fragments, excluded, reference):
                 decided.add(line)
             for entry in entries:
                 entry[field] = reason
+                if field=='excludedReason' and entry['kind'] in _VISUAL:
+                    _require(decision.get('classification') in ('layout','reference','metadata','out-of-scope'),
+                             label+'图表排除须明确分类。')
+                    entry['classification'] = decision['classification']
     for line, entries in by_line.items():
         _require(line in decided, label + f"第 {line} 行的{entries[0]['kind']}没有对应同页条目或明确排除依据。")
 
@@ -186,13 +287,14 @@ def attach_pages(scans, pages, audits, plan):
     for scan in scans:
         sid = scan['sourceId']
         local = [p for p in pages if p['sourceId']==sid]
-        _require(scan.get('scanVersion') == 4 and len(local) == len(scan['pages']), '原页观察版本或分页不符。')
+        _require(scan.get('scanVersion') == 5 and len(local) == len(scan['pages']), '原页观察版本或分页不符。')
         fragments = {}
         for fragment in scan['fragments']:
             fragments.setdefault(fragment['page'], []).append(fragment)
         for i,(p,info) in enumerate(zip(local,scan['pages'])):
             audit = decisions[p['id']]
             _bind_fragments(p,audit,fragments.get(info['page'],[]),excluded,sid in reference)
+            _bind_visuals(p,info,audit,fragments.get(info['page'],[]),excluded,sid in reference)
             info['itemIds'] = [r['id'] for r in audit['items'] if r['id'] not in excluded]
             if not info['itemIds'] and audit['items']:
                 info['checkedReason'] = '本页在约定范围外。' + '；'.join(excluded[r['id']] for r in audit['items'])
@@ -287,7 +389,8 @@ def has_private_evidence(value):
     """Do not allow model-authored copies of private review records in reader data."""
     if isinstance(value, dict):
         if set(value) & {'gradeProofs','passageReviews','passageRequests','paragraphBindings',
-                         'pageEvidence','pageParagraphs','paragraphRefs','gradeChecks'}:
+                         'pageEvidence','pageParagraphs','paragraphRefs','gradeChecks','visualSources','visualReviews',
+                         'snapshotVisuals','visualReceipts','visualId','visual','rasters'}:
             return True
         return any(has_private_evidence(x) for x in value.values())
     return isinstance(value,list) and any(has_private_evidence(x) for x in value)
@@ -334,7 +437,7 @@ def check_paragraphs(pipeline, unit, paragraphs):
 def _passage_inputs(pipeline, chapter, unit, paragraphs):
     """Prepare exact-match suggestions in the same order as the frozen source."""
     api = pipeline.source_integrity.coverage29
-    book = {'chapters':[dict(title=chapter['title'],sections=unit['sections'])], 'questions':unit['questions']}
+    book = {'sourceIntegrity':{'profile':'3.0'}, 'chapters':[dict(title=chapter['title'],sections=unit['sections'])], 'questions':unit['questions']}
     verifier = api.Verifier(book)
     content = {s['id']:s['blocks'] for s in unit['sections']}
     content.update({q['id']:q['prompt']+q['answer']['blocks'] for q in unit['questions']})
@@ -405,6 +508,46 @@ def review_passages(pipeline, chapter, unit, paragraphs, review):
     return errors
 
 
+def _review_visuals(pipeline, unit, fragments, records, reviewer):
+    """Check independent target choices against frozen original observations, without signing yet."""
+    expected = {f['visualId']:f for f in fragments if 'visualId' in f}
+    if not isinstance(records,dict) or set(records)!=set(expected):
+        return ['图表复核缺项或出现未登记的原图表。']
+    content = {s['id']:s['blocks'] for s in unit['sections']}
+    content.update({q['id']:q['prompt']+q['answer']['blocks'] for q in unit['questions']})
+    targets = {r['sourceItemId']:r['targets'] for r in unit['coverage'] if r['status']=='covered'}
+    api = pipeline.visual30
+    seen = set()
+    for key,f in expected.items():
+        row = records[key]
+        if (not isinstance(row,dict) or set(row)!={'targetId','path','evidence'}
+                or not pipeline.source_integrity.coverage29.explanation(row['evidence'])
+                or row['targetId'] not in targets.get(f['sourceItemId'],[])):
+            return [key+' 图表复核须指向同一来源并说明具体依据。']
+        try:
+            block = api._resolve(content[row['targetId']],row['path'])
+            address = row['targetId'],tuple(row['path'])
+            if address in seen and not f.get('sharedReason'):
+                return [key+' 未说明依据的多个图表复核指向同一个位置。']
+            seen.add(address)
+            source = f['visual']['source']
+            if source['type']!=block['type']:
+                return [key+' 原图表类型与成品不符。']
+            if block['type'] in ('table','matrix'):
+                api._grid(source,block,f.get('hint',{}))
+            elif block['type']=='diagram':
+                api._diagram(source,block,f.get('hint',{}))
+            elif block.get('sha256')!=source['sha256']:
+                return [key+' 原图像与成品文件不同。']
+        except ValueError as exc:
+            return [key+' '+str(exc)]
+        except (TypeError,KeyError,AttributeError,IndexError):
+            return [key+' 图表转写或位置无效。']
+        unit.setdefault('visualReceipts',{})[key] = dict(copy.deepcopy(row),reviewer=reviewer,
+                                                         original=copy.deepcopy(f['visual']))
+    return []
+
+
 def bind_reviewed(pipeline, scans, course, receipts, aliases):
     """Use only verified receipts, after the deterministic public-ID rewrite."""
     bindings = {_paragraph_key(row):row for receipt in receipts
@@ -416,7 +559,17 @@ def bind_reviewed(pipeline, scans, course, receipts, aliases):
             row = course['partSolutions'][q['id']][part['id']]
             _require(row.get('reviewNote') and 'reviewedDigest' not in row, '逐问复核记录缺失或重复绑定。')
             row['reviewedDigest'] = pipeline.source_integrity.part_fingerprint(q,part,row)
+    visuals = {key:row for receipt in receipts for key,row in receipt['content'].get('visualReceipts',{}).items()}
     for scan in scans:
+        for f in all_fragments(scan):
+            if 'visualId' not in f:
+                continue
+            row = visuals.pop(f['visualId'],None)
+            _require(row and f['visual']==row['original'],'图表缺少独立核查，或原图记录在核查后变化。')
+            v = f['visual']
+            v.update(targetId=aliases[row['targetId']],path=row['path'],reviewer=row['reviewer'],evidence=row['evidence'])
+            b = pipeline.visual30._resolve(content[v['targetId']],v['path'])
+            v['binding'] = pipeline.visual30.stamp(scan,f,b)
         for p in scan['paragraphs']:
             if 'sourceItemId' not in p:
                 continue
@@ -425,6 +578,7 @@ def bind_reviewed(pipeline, scans, course, receipts, aliases):
             p.update(targetId=aliases[row['targetId']],blocks=row['blocks'],passages=row['passages'])
             p['binding'] = pipeline.source_integrity.paragraph_fingerprint(p,content[p['targetId']])
     _require(not bindings,'存在未对应原段的复核记录。')
+    _require(not visuals,'存在未对应原图表的复核记录。')
 
 
 def bind_candidates(scans, course):
@@ -445,7 +599,7 @@ def check_figures(pipeline, unit, fragments):
     content = {s['id']:s['blocks'] for s in unit['sections']}
     content.update({q['id']:q.get('prompt',[])+q['answer']['blocks'] for q in unit['questions']})
     coverage = {r['sourceItemId']:r['targets'] for r in unit['coverage'] if r.get('status')=='covered'}
-    eligible = {'图':{'diagram','image'},'表':{'table','image'},'图表':{'diagram','table','image'}}
+    eligible = {'图':{'diagram','image'},'表':{'table','matrix','image'},'图表':{'diagram','table','matrix','image'}}
     used, errors = set(), []
     for fragment in fragments:
         kind = fragment['kind']
@@ -461,7 +615,7 @@ def check_figures(pipeline, unit, fragments):
             used.add(fresh)
         elif not matches or not fragment.get('sharedReason'):
             missing = '图表数量不足' if matches else '缺少图形或表格内容'
-            errors.append(f"{sid} 第{fragment['page']}页第{fragment['line']}行 {kind} {missing}，请逐项核对原图表。")
+            errors.append(f"{sid} 第{fragment['page']}页第{fragment.get('line','未编号')}行 {kind} {missing}，请逐项核对原图表。")
     return errors
 
 
@@ -486,26 +640,36 @@ def check_answers(pipeline, unit, sources, items):
                 not any(r['sourceId']==item['sourceId'] for r in q['sourceRefs'])):
             errors.append(item['label']+' 小问或来源与原题不一致。')
     solutions = unit.get('partSolutions',{})
-    # The complete 2.9 validator requires a signed review and stops counting
-    # unreviewed answer blocks. Check provenance and coverage before review,
-    # then apply 2.9 obligations and the full signed audit after review.
-    pipeline.source_integrity._parts(solutions,questions,{s['id']:s for s in sources},
-        dict(verifiedParts=0,profile='2.7'),lambda msg,*_:errors.append(msg),advanced=True)
+    # Run the same 3.0 leaf/requirement checks before review. The sole missing
+    # evidence at this point should be the signature from the next stage.
+    if not isinstance(solutions,dict):
+        return errors+['逐问解析映射 partSolutions 必须为对象。']
+    for rows in solutions.values():
+        if isinstance(rows,dict) and any(isinstance(row,dict) and
+                ('reviewNote' in row or 'reviewedDigest' in row) for row in rows.values()):
+            return errors+['生成阶段不得自行填写逐问复核证据。']
+    def collect(message,*_):
+        # Unreviewed parts are not counted by _parts. Verify every block
+        # separately while no review evidence exists.
+        if not message.endswith(('题意、答案或证据变化，须重新逐问复核并记录依据','存在未归属到小问的解答块')):
+            errors.append(message)
+    core = pipeline.source_integrity
+    core._parts(solutions,questions,{s['id']:s for s in sources},
+                dict(verifiedParts=0,requirements=0,profile='3.0'),collect,advanced=True)
     if errors:
         return errors
     for qid,q in questions.items():
-        for pos,part in enumerate(q['parts'],1):
-            row=solutions[qid][part['id']]
-            prefix=qid+'/'+part['id']+' '
-            if 'reviewNote' in row or 'reviewedDigest' in row:
-                errors.append(prefix+'生成阶段不得自行填写逐问复核证据。')
-                continue
-            issues=pipeline.source_integrity._requirements(q,part,pos,row,q['answer']['blocks'],scoped=True)
-            errors.extend(prefix+msg for msg in issues if msg!='题意、答案或证据变化，须重新逐问复核并记录依据')
+        rows = solutions[qid]
+        labels = {row['provenance'] for row in rows.values()}
+        if labels!={q['answer'].get('provenance')} and q['answer'].get('provenance')!='unconfirmed':
+            errors.append(qid+' 整题标注与逐问来源不一致。')
+        used = {i for row in rows.values() for i in row['blocks']}
+        if any(i not in used and core._content(b) for i,b in enumerate(q['answer']['blocks'])):
+            errors.append(qid+' 存在未归属到小问的解答块')
     return errors
 
 
-def review_extras(unit, review, reviewer):
+def review_extras(unit, review, reviewer, fragments, pipeline):
     """The author is not allowed to supply verification records."""
     proofs = review.get('partReviews',{})
     expected = {q['id']:{p['id'] for p in q['parts']} for q in unit['questions']}
@@ -521,6 +685,9 @@ def review_extras(unit, review, reviewer):
     texts = review.get('deepReviews',{})
     if not complete(texts,guides):
         return ['独立核查缺少分层讲解证据。']
+    errors = _review_visuals(pipeline,unit,fragments,review.get('visualReviews',{}),reviewer)
+    if errors:
+        return errors
     for qid,parts in proofs.items():
         for pid,note in parts.items():
             unit['partSolutions'][qid][pid]['reviewNote'] = note
@@ -530,7 +697,7 @@ def review_extras(unit, review, reviewer):
 
 
 def remap(course, aliases):
-    for name in ('deepReading','partSolutions','gradeProofs'):
+    for name in ('deepReading','partSolutions','gradeProofs','transferKinds'):
         if name in course:
             course[name] = {aliases[k]:v for k,v in course[name].items()}
     if 'pointLocations' in course:

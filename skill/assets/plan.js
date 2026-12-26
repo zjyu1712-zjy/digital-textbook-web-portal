@@ -141,9 +141,13 @@
  }
  async function collect(ctx,today=datestr(new Date())){
   const {D,course,store}=ctx,db=D.db;
-  const [{events,attempts},progress,drafts]=db?await Promise.all([db.notebookData(),db.list('progress'),db.list('drafts')]):
+  const [{events:historyEvents,attempts:historyAttempts},progress,drafts]=db?await Promise.all([db.notebookData(),db.list('progress'),db.list('drafts')]):
     [{events:[],attempts:[]},[],[]];
+  const before=DTHQuiz.cutoff(new Date(dateAdd(today,1)+'T00:00:00').toISOString());
+  const attempts=historyAttempts.filter(a=>a.submittedAt<before);
+  const events=historyEvents.filter(e=>DTHQuiz.inScope(e,before));
   const prefs=choices(events,course,today),marks=DTHMastery.states(course,progress.filter(r=>local(r.at)<=today));
+  if(attempts.length<historyAttempts.length||events.length<historyEvents.length||events.some(e=>e.type==='quiz-v1'&&e.at>=before))prefs.future=true;
   const primary=new Set(course.chapters.flatMap(c=>c.sections.filter(s=>s.teaching||course.active?.sections?.[s.id]).map(s=>s.id)));
   const attemptedToday=new Set();
   const catalog=DTHRecall.catalog(course),sections=new Map(catalog.filter(t=>t.key.id==='recall').map(r=>[r.sectionId,r]));
@@ -195,8 +199,11 @@
       (!unfinished.has(q.id)||(d.updatedAt||'')>(unfinished.get(q.id).updatedAt||'')))unfinished.set(q.id,d);
   }
   const unfinishedTests=new Map();
-  const completed=DTHQuiz.results(course,events);
-  const facts=DTHQuiz.tags(course,records,events,new Date(dateAdd(today,1)+'T00:00:00').toISOString(),completed);
+  const completed=DTHQuiz.results(course,events).filter(r=>{
+   if(!r.reversed&&r.at<before)return true;
+   prefs.future=true;return false;
+  });
+  const facts=DTHQuiz.tags(course,records,events,before,completed);
   const tests=new Map(),ongoing=window.DTHQuiz?.continuations?.(course,events,unfinishedTests)||new Set();
   for(const r of completed){
    if(r.mode!=='test')continue;
@@ -450,7 +457,7 @@
       const req=q=>new Promise((yes,no)=>{q.onsuccess=()=>yes(q.result);q.onerror=()=>no(q.error)});
       const recent=await req(st.getAll(IDBKeyRange.bound('plan1:','plan1:\uffff')));
       let now=Date.now();
-      for(const r of recent)if(r.type==='plan-v1'&&r.day<=day)now=Math.max(now,Date.parse(r.at)+1);
+      for(const r of recent)if(r.type==='plan-v1'&&r.day<=day&&DTHQuiz.inScope(r,DTHQuiz.cutoff()))now=Math.max(now,Date.parse(r.at)+1);
       const v={...body,day,courseId:course.id,type:'plan-v1',id:'plan1:'+crypto.randomUUID(),at:new Date(now).toISOString()};
       validate(v,course.id);await req(st.add(v));
      });
@@ -525,7 +532,7 @@
     '<div class="day-head"><div><small>'+today+'　'+info+'</small><h1>今日学习</h1></div>'+
     '<div class="day-mins" role="group" aria-label="今天有多少时间">'+[10,30,60].map(n=>button('time',n+' 分钟','data-min="'+n+'" aria-pressed="'+(view.daily===n)+'"')).join('')+'</div></div>'+
     (!canWrite()?'<p class="warning">存储不可写，无法保存调整。已有记录可在备份区导出。</p>':'')+
-    (prefs.future?'<p class="warning">发现晚于今天的记录。请核对设备日期，未来记录保留，暂不用于排期。</p>':'')+
+    (prefs.future?'<p class="warning">发现时间异常的记录。请核对设备日期，未来记录保留，暂不用于排期或判断掌握度。</p>':'')+
     (expired?'<p class="warning">有 '+expired+' 个范围内的旧章节已变动，请重新选择考试范围。</p>':'')+
     '<div class="day-banner"><div><b>'+(view.daily===0?'今天休息 · 未完成任务保留':top?'本轮 '+tasks.length+' 项 · 约 '+estimated+' 分钟':used>=view.daily?'今天的安排已完成':'暂时没有合适的任务')+
     '</b><span>今日预算 '+view.daily+' 分钟'+(done.length?' · 已完成 '+done.length+' 项，约 '+used+' 分钟':'')+(top?' · 随时可以调整顺序':' · 也可自由阅读或检测')+'</span></div>'+

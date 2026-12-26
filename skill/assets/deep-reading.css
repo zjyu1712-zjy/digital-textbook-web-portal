@@ -50,3 +50,26 @@
  .deep-steps li{padding-left:1.75em}
  .deep-route small{margin-left:6px}
 }
+
+/* One optional explanation, inside the existing guide. */
+#main .deep-guide .explain{margin:0 0 1.1em;border:0;border-radius:12px;padding:0;background:var(--rail);color:var(--ink)}
+.explain>summary{cursor:pointer;color:var(--accent);font-weight:600;padding:.75em 1em;line-height:1.6}
+.explain-body{padding:.1em 1em 1em}
+.explain-body>small,.rounds small{color:var(--muted);font-size:.83em}
+.explain-row{border-inline-start:3px solid var(--accent);padding-inline-start:.9em;margin:.9em 0}
+.explain-row:nth-of-type(3){border-color:var(--warn)}
+.explain-row:nth-of-type(4){border-color:var(--success)}
+.explain-row b{color:var(--accent);font-size:.88em}
+.explain-row:nth-of-type(3) b{color:var(--warn)}
+.explain-row:nth-of-type(4) b{color:var(--success)}
+.explain-row p{margin:.1em 0;font:inherit;color:inherit}
+.rounds{background:var(--card);border-radius:10px;padding:.85em;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.rounds input{display:block;width:100%;margin:.4em auto;accent-color:var(--accent);min-height:30px}
+.rounds output{color:var(--accent);font-weight:bold}
+.round-bars{margin:.75em 0}
+.round-bars div{display:grid;grid-template-columns:4em minmax(0,1fr) 4.8em;align-items:center;gap:.4em;font-size:.9em;text-align:right}
+.round-bars span,.round-bars i{display:block;border-radius:4px;background:var(--rail);height:.7em}
+.round-bars i{background:var(--accent)}
+.round-bars i[data-direction=loss]{background:var(--warn)}
+.rounds button{font-size:.85em;min-height:42px}
+@media (max-width:520px){.explain-body{padding:.05em .65em .8em}.explain-row{padding-inline-start:.65em}.rounds{padding:.62em}.round-bars div{font-size:.8em}}

@@ -94,7 +94,7 @@
   ],
   "pageEvidence": [
     {
-      "scanVersion": 4,
+      "scanVersion": 5,
       "fragments": [],
       "sourceId": "s1",
       "sha256": "2dc18a77faebcf6d12a873a478c7e9d1ee42359f10370baab3f576403cb6075d",
@@ -109,7 +109,8 @@
             "i1",
             "i2",
             "i3"
-          ]
+          ],
+          "visualCount": 0
         }
       ],
       "candidates": [
@@ -147,13 +148,14 @@
           "sha256": "498ccba27a637ec536372566604f275fed81ed1837564bd8b07905cc9e3bc393",
           "sentences": [
             {
-              "digest": "6ccd9e5c74dce3290b054d73843c8a65626c6d826c9f66d28a32fcd02730748e",
+              "digest": "0202e75d2e4b7ac5d97b8017d3ef1e4673b182bbc713e67891069d26ff6aaaa5",
               "features": {
                 "negative": [
                   "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62",
                   "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -166,12 +168,13 @@
           "sha256": "f3318347d17c6807b4a3267fa1a67a8f000210bdd6756df8e0d50101002babd2",
           "sentences": [
             {
-              "digest": "64b405e8d5fdec89fbe6850053dbc1421b32629a5c1652d123f2e1ce61591006",
+              "digest": "f3318347d17c6807b4a3267fa1a67a8f000210bdd6756df8e0d50101002babd2",
               "features": {
                 "number": [
                   "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -184,8 +187,9 @@
           "sha256": "5f2aefca1fa675ffcf0f954f97567475dc653282d584806a1237ee0c4479e67a",
           "sentences": [
             {
-              "digest": "98d3668a059f6fbde1643af217b7d1cdb2efe00bb7c073606d7585e95158195b",
-              "features": {}
+              "digest": "5f2aefca1fa675ffcf0f954f97567475dc653282d584806a1237ee0c4479e67a",
+              "features": {},
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -198,12 +202,16 @@
           "sha256": "0ad21026392091c480d4e029359ebe614cc7f7d606061025524daef320e0c8d8",
           "sentences": [
             {
-              "digest": "55f0f6a4ac48fb43717b4e0ed970a497e1632b92fd904aadff77436e3dd1f23e",
+              "digest": "0ad21026392091c480d4e029359ebe614cc7f7d606061025524daef320e0c8d8",
               "features": {
                 "number": [
                   "b05e244762b1e472be89a93800cc3ee326743cecb55984bf12813addb8de66d0"
+                ],
+                "math": [
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -221,41 +229,49 @@
                 "condition": [
                   "7ef93a55e5a1290566356edf97dda0e5c28863842b2d54695cde6a332c5fb728"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "17ec15a75501136c2d0de06f1dc9f266a4ac392df01c3aa796dc8fe75607b3b0",
+              "digest": "b30d96d0d7d9e565aa99dec999f21f2cd02231d4e9a164313461f2315876946c",
               "features": {
                 "negative": [
                   "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "e485e43f68f89bdcfdce883842aa28c0a28737ba66f5e9d8964b7cfab96f696e",
+              "digest": "532d3f88ba3789ebe56b590666ac3017cea0a6bb9024a65e2d4b6bdcea7ada7d",
               "features": {
                 "negative": [
                   "084700c83146761cf759f77400b2f485aa580e189e060c187abe2a121358b429",
                   "65364e6fd8c7b5f19a8d86c13e6cd685ec5eeb267cac0faf18b8755e6b0e8089",
                   "6c475741193526c640360dd499285c1ad7199350a136ddb5e2af715c5912de47"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "db315d3b0fdc4949849954219ebe6ac36613d05665d378d020181034b54e59cb",
+              "digest": "6a2c5d076e6004a54341ad5aa49ef0ac733d1101b6d5db42264546ca7d398311",
               "features": {
                 "condition": [
                   "f94b903fd9bd0e5cbada2672c79cb79d689c624ccc5f0bebff1afff05b5263e3"
+                ],
+                "math": [
+                  "b0d3c9cfa0e1ef6799ec266c5467a1dc04e54e2f22b853c2f35d1dec1bbd2e71"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "4db399fd9474748422fdd78a4d1ec3589b576d21ccb3ce649a9abed856d914f6",
+              "digest": "26096c4224ec8a5dbb907b327ca9ff259d83f031c268f2534cf3346c81a1d2e1",
               "features": {
                 "negative": [
                   "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "i1",
@@ -299,8 +315,8 @@
                 {
                   "block": 0,
                   "start": 74,
-                  "end": 98,
-                  "stamp": "6a2c5d076e6004a54341ad5aa49ef0ac733d1101b6d5db42264546ca7d398311"
+                  "end": 99,
+                  "stamp": "d4e090cad6c5b8e1e28e4291579f9ed979c3c39a8921aa3380a5e0b1943047a3"
                 }
               ]
             },
@@ -315,7 +331,7 @@
               ]
             }
           ],
-          "binding": "a3d57ce5852ca6bbfd10069a4695789afda0f7706279f1ef26547e080fd87a04"
+          "binding": "c6ca01cb7baf39a3b64fcb0362a7e7aeaa3a8139f1fd998c2195a545b605e459"
         },
         {
           "page": 1,
@@ -324,7 +340,7 @@
           "sha256": "a2bd4300d6d5030a0ab84a5d4d0e9b6c5b327280a9722f19fa0e75a9d8f1a8dc",
           "sentences": [
             {
-              "digest": "97960b918fb05d38ed068505c997b1ba8cd08e28924cd7a1f91665741cb9e5e0",
+              "digest": "9bdd94ff7cdc3c5700df071ed748ed3b3822d728dd714b046be7167dff3e1ae8",
               "features": {
                 "number": [
                   "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
@@ -334,12 +350,17 @@
                 ],
                 "condition": [
                   "a56acb7c0aa2d603c7a0b4c987aaca958f3d1688b5e2faf6e19ce34e26146fdf"
+                ],
+                "math": [
+                  "3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "6f6bb746a9a08fde5dc1a931b8532a222aa489356363f5200154ea6159e83313",
-              "features": {}
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "i2",
@@ -359,9 +380,10 @@
               ],
               "review": "例号在标题，S01和S10的冲突及题意在题干。",
               "differences": {
+                "math": "例号在标题，S01和S10的冲突及题意在题干。",
                 "number": "例号在标题，S01和S10的冲突及题意在题干。"
               },
-              "audited": "9ef0ae298f5c6d1853e86389a87e08969fcd44f2db05c8da1b3d08bb0d22c77d"
+              "audited": "b2342110a5f6d412fdad6efcaaf82945bba5e2809c0179ed145ec7eb68c72979"
             },
             {
               "refs": [
@@ -374,7 +396,7 @@
               ]
             }
           ],
-          "binding": "8939ed5b8aca9fa39210c3003e4aa635e65a6fe16556c1a8a5a35225fc20ee0f"
+          "binding": "50ed5e32e63b7b98e601d843dc1a334d4d86ff2581e575bf8dfb40a721f957f7"
         },
         {
           "page": 1,
@@ -383,8 +405,13 @@
           "sha256": "d2da080c3ca2cdba57f926e9aa5070ad489c7ebce4e74f99600c8514ef58f098",
           "sentences": [
             {
-              "digest": "a83e3d3c1678efada4899645f95ecb67eeca52ff8d80f3b0f05aef2d7d283dfb",
-              "features": {}
+              "digest": "f6403f06af867b9aa4036abf3005a77840af9119e1c05f69cafed3985cee2135",
+              "features": {
+                "math": [
+                  "b0d3c9cfa0e1ef6799ec266c5467a1dc04e54e2f22b853c2f35d1dec1bbd2e71"
+                ]
+              },
+              "precision": 5
             },
             {
               "digest": "bbbc7f7ecf415c5d1b60bfffbfe7c81bd1a210705e4a57453b1962dbe06c7c74",
@@ -395,7 +422,8 @@
                 "negative": [
                   "6c475741193526c640360dd499285c1ad7199350a136ddb5e2af715c5912de47"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "i2",
@@ -409,12 +437,12 @@
                 {
                   "block": 1,
                   "start": 0,
-                  "end": 18,
-                  "stamp": "3dc271ef12a2d341b3f4993b8f121b5300ded2a90a1f6067dd823844bf173977"
+                  "end": 19,
+                  "stamp": "78d9abb2ef5a59d3faf806fc31844ff6c0b0c8542f895350c0841752947ec274"
                 }
               ],
               "review": "原资料解答标签另列，冲突、回查和判断限制照录。",
-              "audited": "8a1418f7749baf6e81faef682b126935d360c2edb4624800464499b1c4cf2df7"
+              "audited": "0a13ef49511b4fa405d48779de45b93481e136d4cee80078bdc46d489a71689c"
             },
             {
               "refs": [
@@ -427,7 +455,7 @@
               ]
             }
           ],
-          "binding": "ff5880bd229e40cfd0b7bb0ea24dbc216c9cdc0d54f01f52902dddb87eec30e3"
+          "binding": "138a23e83eb50db60facd3d31de96e915dca21568b181ed6fbd17a90f3775ecf"
         },
         {
           "page": 1,
@@ -436,7 +464,7 @@
           "sha256": "b74810d23130edf12e1a2bc83fbb58ef1da37cd6b8a671312f8f7875368bb43b",
           "sentences": [
             {
-              "digest": "b7dcb1fa419727717ab600e82ce9e3134050bcb78c720290a21e6daef7be08f9",
+              "digest": "edf5fd9d85b83292cd75075fe16fd16101f179f43d27e0fdbefd0768c3573dfe",
               "features": {
                 "number": [
                   "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
@@ -445,10 +473,11 @@
                 "condition": [
                   "884e78e7d5013368e301fc2627c33c984b56d00caa2aced57018987d6fe21030"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "ec3ad73c750a858808b1a79f72523f04ed13736242862ea14c780b991c262398",
+              "digest": "f6f3642260750ed5727a21ea5f939aa3103b78efcd1f7131b1c7b4f9aa86c7aa",
               "features": {
                 "number": [
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
@@ -459,11 +488,13 @@
                 "negative": [
                   "0c70665b6eb65f1aebf3b59f684ce52ed3473b2443ed4b4e0b815e2e9d66b8c2"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "30a51f6226b6e4bed7de01914fb25a6eaa9c4d10c968532467e32186d094a293",
-              "features": {}
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "i3",
@@ -482,7 +513,10 @@
                 }
               ],
               "review": "题号另列，保留原序号和第二问的理由要求。",
-              "audited": "6e5015010237ab2cf24651ad64ca1ac621ec1ab4869da41bf4e1e928214f0628"
+              "differences": {
+                "number": "题号另列，保留原序号和第二问的理由要求。"
+              },
+              "audited": "0259349377eb6b8f10750cb4e4c773113da07b436ae6e722e440ef1bb2ee6bd9"
             },
             {
               "refs": [
@@ -505,7 +539,7 @@
               ]
             }
           ],
-          "binding": "0cfab3d5bcf340b43b2807a0aaefd530f4917c2bc68eb3a3b4f78f61188c2819"
+          "binding": "02bc67cbfd65194a28b0640f26a1a640f739a30a02f0cb126db83de5725785b7"
         },
         {
           "page": 1,
@@ -519,7 +553,8 @@
                 "negative": [
                   "084700c83146761cf759f77400b2f485aa580e189e060c187abe2a121358b429"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -533,7 +568,12 @@
           "sentences": [
             {
               "digest": "81da9ca92c8f74c0f4021fbdddb1525595c833ebb86e880525ffe9c6a23743d4",
-              "features": {}
+              "features": {
+                "math": [
+                  "b0d3c9cfa0e1ef6799ec266c5467a1dc04e54e2f22b853c2f35d1dec1bbd2e71"
+                ]
+              },
+              "precision": 5
             },
             {
               "digest": "21247d8b5c0b88cf2d3900ae20f9d1112e71fdc621bada5f0354d7d2345fe21d",
@@ -541,17 +581,18 @@
                 "negative": [
                   "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "classification": "metadata",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         }
       ],
-      "scanDigest": "56924ee7a1fc8903ede7f0026ea3fadcb3b1944a3b8f0d203c7a931d72ae5a2e"
+      "scanDigest": "d330e11f71d1f3ca9aa63fcabab1fd59c701577e28532f9c55749ea5333e6d4a"
     },
     {
-      "scanVersion": 4,
+      "scanVersion": 5,
       "fragments": [],
       "sourceId": "s2",
       "sha256": "6509128a3e003e76a6c84f2abc5938a13ccb188ed528edff054eb980b3b02fc1",
@@ -564,7 +605,8 @@
           "state": "readable",
           "itemIds": [
             "i4"
-          ]
+          ],
+          "visualCount": 0
         }
       ],
       "candidates": [],
@@ -576,7 +618,7 @@
           "sha256": "7a52145e4ca7718d4668fadbd100247449e31654fbc3df6b75743a6f256182e1",
           "sentences": [
             {
-              "digest": "3d164d0e305882090fd04c9d24a404172e918a22d0a90bd571e1e62cbbda40dc",
+              "digest": "947f25e24056aa9a87c3453e90011925bbf3318a64541358e3378ee47b119dbb",
               "features": {
                 "number": [
                   "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
@@ -592,10 +634,11 @@
                   "1625179badc027f0d0a26df9da3d4ae1be4483cc0a9365e54faab22fbe250055",
                   "85217f7aff77841438439fb3e7cf37bb3062fb026453c7692247d3a5641a0115"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "7ed319830ba2bd31b1f925269622ee3d68c5f033d9f418edc1cae60db17d18cc",
+              "digest": "6cb568d334f35bd1e53cd5dd3e97193f0ce23ee3c539f9399955d48cbca52ea0",
               "features": {
                 "condition": [
                   "2c08cddfb13b0ab0376dcd8c7ae78e903bfb2c08eb475b9b04a44ddd82a2b095",
@@ -604,10 +647,11 @@
                 "negative": [
                   "6c475741193526c640360dd499285c1ad7199350a136ddb5e2af715c5912de47"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "4d7738749b867a93417697da65750e25a26db33439edb7208690027b5d745ebc",
+              "digest": "2b054948030f070b6e96b0bdb710c269719e2b6c71fec741a0bd441f8bd8fb8e",
               "features": {
                 "condition": [
                   "f94b903fd9bd0e5cbada2672c79cb79d689c624ccc5f0bebff1afff05b5263e3"
@@ -616,7 +660,8 @@
                   "65364e6fd8c7b5f19a8d86c13e6cd685ec5eeb267cac0faf18b8755e6b0e8089",
                   "6c475741193526c640360dd499285c1ad7199350a136ddb5e2af715c5912de47"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "i4",
@@ -635,7 +680,11 @@
                 }
               ],
               "review": "页码归入来源，同号不同日，按记录范围、日期和批次核查，缺日不猜。",
-              "audited": "94d1678b8fb4f6b528d5bf6105bc2c69faa164ebcd90fc507430a0ccf83234d7"
+              "differences": {
+                "condition": "页码归入来源，同号不同日，按记录范围、日期和批次核查，缺日不猜。",
+                "number": "页码归入来源，同号不同日，按记录范围、日期和批次核查，缺日不猜。"
+              },
+              "audited": "6f06450317aeccd0b84910e40acf0680a931098287760de62db8a724d1e1ce37"
             },
             {
               "refs": [
@@ -648,9 +697,10 @@
               ],
               "review": "页码归入来源，同号不同日，按记录范围、日期和批次核查，缺日不猜。",
               "differences": {
-                "condition": "页码归入来源，同号不同日，按记录范围、日期和批次核查，缺日不猜。"
+                "condition": "页码归入来源，同号不同日，按记录范围、日期和批次核查，缺日不猜。",
+                "negative": "页码归入来源，同号不同日，按记录范围、日期和批次核查，缺日不猜。"
               },
-              "audited": "dbb1fd67ac4f35ab2def1763e2522ba5063b9c30793b4dde1739d6a3e8d68843"
+              "audited": "57929bbe9d3d1a312e0fbd35fbb2b08e538de2cdcb33fbbf5f305d9ca5aa3a4b"
             },
             {
               "refs": [
@@ -666,16 +716,16 @@
                 "condition": "页码归入来源，同号不同日，按记录范围、日期和批次核查，缺日不猜。",
                 "negative": "页码归入来源，同号不同日，按记录范围、日期和批次核查，缺日不猜。"
               },
-              "audited": "d6e43849ea6b99833ffc588dce21cef3466ec5f9025baa230fdb577b9df0a412"
+              "audited": "6398f2b72ed567bc93ae71a88786780aebab83da4251e82218a82897f2590999"
             }
           ],
-          "binding": "6bd66f89b52734608ac244d69c0151671f490470d63e59825c01e50faee9ca36"
+          "binding": "8bbbf8d4385c4662358f09be8222ed64f367b9efed9f75d55076bcf636641e2a"
         }
       ],
-      "scanDigest": "26df4d522ccb0f54581d746a1fa4d2c027bc2f1332c8dd4cf3bbbdd70a67fc2d"
+      "scanDigest": "2be0696ab1780ff5ab44990cecbb371081ca216fc4d99d3f784b3d80d2e76400"
     },
     {
-      "scanVersion": 4,
+      "scanVersion": 5,
       "fragments": [],
       "sourceId": "s3",
       "sha256": "2cc4bea9689b44ff05eefafc52b482fd2063093ae745d49d3e4bf7ef5babc6fd",
@@ -688,7 +738,8 @@
           "state": "readable",
           "itemIds": [
             "i5"
-          ]
+          ],
+          "visualCount": 0
         }
       ],
       "candidates": [],
@@ -700,15 +751,28 @@
           "sha256": "add982d2d397ab90ae68344295358551831a6c6cf6995dc2f193ffd6a45a18ec",
           "sentences": [
             {
-              "digest": "88004ec03d361b42e96a969a684fd04cc02b2e12306e7b45dc7f288160531ce3",
-              "features": {}
+              "digest": "09c502f5b39183d3430c5cd433fe4d390cece885f44e5a61da13302ff71c74e6",
+              "features": {
+                "math": [
+                  "d2e2adf7177b7a8afddbc12d1634cf23ea1a71020f6a1308070a16400fb68fde",
+                  "d2e2adf7177b7a8afddbc12d1634cf23ea1a71020f6a1308070a16400fb68fde",
+                  "d2e2adf7177b7a8afddbc12d1634cf23ea1a71020f6a1308070a16400fb68fde",
+                  "d2e2adf7177b7a8afddbc12d1634cf23ea1a71020f6a1308070a16400fb68fde",
+                  "d2e2adf7177b7a8afddbc12d1634cf23ea1a71020f6a1308070a16400fb68fde",
+                  "d2e2adf7177b7a8afddbc12d1634cf23ea1a71020f6a1308070a16400fb68fde",
+                  "d2e2adf7177b7a8afddbc12d1634cf23ea1a71020f6a1308070a16400fb68fde",
+                  "d2e2adf7177b7a8afddbc12d1634cf23ea1a71020f6a1308070a16400fb68fde"
+                ]
+              },
+              "precision": 5
             },
             {
               "digest": "0d8b992bcf51cad71f583b86110a68ce3d9f3efd2b0aaf67268804cfd023fe6b",
-              "features": {}
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "4b454734fd3383c5ba838b21c0a945d2574c45b67c225bda12f41362538d4971",
+              "digest": "825e9fcd9381d62c29509a72daa4dda7cdf0e6a896a89ee0116340b01065d745",
               "features": {
                 "condition": [
                   "142d843e71639506116872ffa95dc6364baf270c1195cccddb2a6386fb31fcb6"
@@ -717,7 +781,8 @@
                   "6c475741193526c640360dd499285c1ad7199350a136ddb5e2af715c5912de47",
                   "65364e6fd8c7b5f19a8d86c13e6cd685ec5eeb267cac0faf18b8755e6b0e8089"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "i5",
@@ -757,13 +822,13 @@
               ]
             }
           ],
-          "binding": "014c0415d808b18a8e15fc7a914240a5f8c86a4f5efe532c9286cf8b779aae0d"
+          "binding": "cb47ac13616134c24fe271aa27af612227bbe9c40e89cd5a8bf260d27a9de94e"
         }
       ],
-      "scanDigest": "cfa81dfbe3768476974e741a93b48ff195a4c2cee2b89dcb6de576519f3c49d7"
+      "scanDigest": "ad024789a6e41de46a5122f853fd32240c9e2376edcce27ebfc40793c416d351"
     },
     {
-      "scanVersion": 4,
+      "scanVersion": 5,
       "fragments": [],
       "sourceId": "s4",
       "sha256": "53cd0d8cf05a52fabd928bdf5f90f524175445159a5d95f512fb526cf764ed77",
@@ -781,7 +846,8 @@
             "i11",
             "i6",
             "i7"
-          ]
+          ],
+          "visualCount": 0
         }
       ],
       "candidates": [
@@ -838,8 +904,9 @@
           "sha256": "3a5387bb2a3fd6e9d59cbc3051ec2e2ecb3223d85f5d1efe45afcbf9c2df2c8e",
           "sentences": [
             {
-              "digest": "562b88e9c1dc0c6fadef9618e04f3c5004293fa838a1ac9ce19c9d0d1308d761",
-              "features": {}
+              "digest": "3a5387bb2a3fd6e9d59cbc3051ec2e2ecb3223d85f5d1efe45afcbf9c2df2c8e",
+              "features": {},
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -852,8 +919,13 @@
           "sha256": "2ae4e9f262dc0ae538b00f43e2db907677ab0cf0f0514d2a07fe13c2266e6a64",
           "sentences": [
             {
-              "digest": "8be777b88b2e0f248e7a52ab172f37820d52a0386b88d4fd8f20c09a0bb5e1f6",
-              "features": {}
+              "digest": "4bdcb60c6099f4cf8671cdf51c270997fb1a01c5d46eee499d0a2ddc43a38940",
+              "features": {
+                "math": [
+                  "b0d3c9cfa0e1ef6799ec266c5467a1dc04e54e2f22b853c2f35d1dec1bbd2e71"
+                ]
+              },
+              "precision": 5
             },
             {
               "digest": "6199b52a806b7d952583281d7f383160b0b1c7243e19b461e9f891d8375c18ce",
@@ -861,7 +933,8 @@
                 "negative": [
                   "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -874,8 +947,9 @@
           "sha256": "e0c9da802a768710984b25a543797eeceed43f5d5b85d54b094f96f6f70e313e",
           "sentences": [
             {
-              "digest": "76425b1254b7cbbf07f9277b10c4f5ceebf473a7fd4d9bc276e0aac0c2ba263f",
-              "features": {}
+              "digest": "e0c9da802a768710984b25a543797eeceed43f5d5b85d54b094f96f6f70e313e",
+              "features": {},
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -888,12 +962,16 @@
           "sha256": "a0bb4c999d2c102b3fee2144ed8cac8c104976e649e8a7fe7656f63185e6ba93",
           "sentences": [
             {
-              "digest": "b84dfed5d76ad60b168d562876feba313d77f958eafe343222aa725fe4258257",
+              "digest": "a0bb4c999d2c102b3fee2144ed8cac8c104976e649e8a7fe7656f63185e6ba93",
               "features": {
                 "number": [
                   "ad78cfa0ead35ff9d0d6de11ae996a470b257a7342d2a53073df0ce8cda04c4d"
+                ],
+                "math": [
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -906,24 +984,34 @@
           "sha256": "b97c9b7d1d48a54928ae76b4b4d378ccec3955feaf34403c24e57f6ee940b82c",
           "sentences": [
             {
-              "digest": "5d79974b75f6a82b07f47524ae842d17d772c11532fb2e8f2c06722bbc0c6f2d",
+              "digest": "9a5afbda90337b725c1e7de640a70c240bf86024028e3f84be9ae75df23da171",
               "features": {
                 "condition": [
                   "bb9f5f19c7f14c1c83bc2f60c8b6b533ef8da215dc1b1ce8125546531c5951db"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "47c02bde4ad39195e5e3ac81473b78391ab23adbccaf622ea3aa9ecd61056baa",
+              "digest": "6a2194e419ad4f190c3830a96ed3f99bdab1d377874e586c62b2abbae1d880db",
               "features": {
-                "number": [
-                  "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
-                  "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
+                "math": [
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "c67bd3d1f88358159925b894e4b7ad1be58113c52b48e21c45a0da56d3822156",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "406d7b67de3647161b9d42a733389cf70491334981dcb5f5cd6526f820c4ab2e",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "9c7ae9e2ed04aa06392e827806983c2cd736dacc29ae1e8843af6001ce32ef6c",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "d953889604585d65a2a783dae64c84c9f04d28edc01ba120bed01ecfa8c3d70a",
+              "digest": "5b66678fa9939a1c2fec354d6d2f5de16790a26207679d54f1934a3c7b6814b6",
               "features": {
                 "negative": [
                   "65364e6fd8c7b5f19a8d86c13e6cd685ec5eeb267cac0faf18b8755e6b0e8089",
@@ -933,7 +1021,8 @@
                 "number": [
                   "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "a43c35e5fedd7aacadb9254d1cf26aea88daf34ecfed724f802a51330a3d2e0c",
@@ -941,7 +1030,8 @@
                 "condition": [
                   "a56acb7c0aa2d603c7a0b4c987aaca958f3d1688b5e2faf6e19ce34e26146fdf"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "i6",
@@ -971,7 +1061,7 @@
               "differences": {
                 "condition": "口径一致再计算，公式改排，正整数和有效次数并列，缺失不补零且不计入，结果保留单位。"
               },
-              "audited": "8973bee6b6ba16c37a4dbfd25eab1b80f0570581469f808f66ab77b80640900a"
+              "audited": "29f21d3b668cb5edb5e770c726b38069d4d1da866d7458a823a6a308a6b0f717"
             },
             {
               "refs": [
@@ -989,7 +1079,11 @@
                 }
               ],
               "review": "口径一致再计算，公式改排，正整数和有效次数并列，缺失不补零且不计入，结果保留单位。",
-              "audited": "5d2601533d46413b2abc2923843560406e6bb9a3481426212a5d84fc2ff468a4"
+              "differences": {
+                "math": "口径一致再计算，公式改排，正整数和有效次数并列，缺失不补零且不计入，结果保留单位。",
+                "number": "口径一致再计算，公式改排，正整数和有效次数并列，缺失不补零且不计入，结果保留单位。"
+              },
+              "audited": "42309125b0c4b4ac834b2e47a90b984b3af5ac1d25835dce6b3241cdfdd2fb00"
             },
             {
               "refs": [
@@ -1001,7 +1095,10 @@
                 }
               ],
               "review": "口径一致再计算，公式改排，正整数和有效次数并列，缺失不补零且不计入，结果保留单位。",
-              "audited": "dfb4ef7c8f82a345db030c9938e76ce5da9beb7239da99e20fb553fa1b99e3c6"
+              "differences": {
+                "condition": "口径一致再计算，公式改排，正整数和有效次数并列，缺失不补零且不计入，结果保留单位。"
+              },
+              "audited": "4b50cb20ab5f2f17afd70ea472b32358f8c4f78a47e663084808de345f8be02d"
             },
             {
               "refs": [
@@ -1016,10 +1113,10 @@
               "differences": {
                 "condition": "口径一致再计算，公式改排，正整数和有效次数并列，缺失不补零且不计入，结果保留单位。"
               },
-              "audited": "431679205f40c8bd582abd0e5c98fb317a4e90d93134ed4777ed38f4e1b2ec1e"
+              "audited": "d6ee9045cb82d5e520acda6aaadc515100c6258b4f7c93295dc35bc6e6128bbc"
             }
           ],
-          "binding": "0e76c4f2d04db6fdbf0d93401590f24e658dbcc126d4cdfaa3880c6422c8e9ea"
+          "binding": "468ef84ca7716572ef7a9ec84a19f1178053d80023e9cd8f5f9bfa5fd0e554f6"
         },
         {
           "page": 1,
@@ -1028,7 +1125,7 @@
           "sha256": "593c58e9b526f18e4d6aa1d75bcef13f8048f89109a84bb9eaccd905f1b3ae20",
           "sentences": [
             {
-              "digest": "29b182d8560a87098403b49ada685c375cbadcc498af9b7e3a80f6ad225fd129",
+              "digest": "562dd9501643923316e0497c89c059205e68964d34ae5281d885b29e01ae708c",
               "features": {
                 "number": [
                   "1a1cf797fabe7f95836fabeca626907c77b3e6c9aff7c2290b396a238c69362e",
@@ -1040,10 +1137,11 @@
                   "0d858112ea15fc24c081b9ad6d052678a0bd6af43ff02fe61e734fce3413e25c",
                   "0d858112ea15fc24c081b9ad6d052678a0bd6af43ff02fe61e734fce3413e25c"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "17b8e1f54f505de419e1b57662238684e73b606324babd37fe4e31f795985d79",
+              "digest": "eceba7526ddca7d559caa01a296eef34f21d0e6d4b34112dc993365b71da2838",
               "features": {
                 "number": [
                   "a176eeb31e601c3877c87c2843a2f584968975269e369d5c86788b4c2f92d2a2",
@@ -1053,8 +1151,12 @@
                 "unit": [
                   "0d858112ea15fc24c081b9ad6d052678a0bd6af43ff02fe61e734fce3413e25c",
                   "0d858112ea15fc24c081b9ad6d052678a0bd6af43ff02fe61e734fce3413e25c"
+                ],
+                "math": [
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "i6",
@@ -1081,7 +1183,11 @@
                 }
               ],
               "review": "表头毫米；三项有效记录逐项与表格对应，总量3000除以3得1000毫米。",
-              "audited": "63737a3ec39d0d1271307f3ed8c8c2fe5ca10cba23bf6c630c82e9916777c476"
+              "differences": {
+                "math": "表头毫米；三项有效记录逐项与表格对应，总量3000除以3得1000毫米。",
+                "number": "表头毫米；三项有效记录逐项与表格对应，总量3000除以3得1000毫米。"
+              },
+              "audited": "952b705b2b7f989371f96c03f23872e677110acdac9c526e76cf82f8b3cdbfab"
             },
             {
               "refs": [
@@ -1100,10 +1206,14 @@
               ],
               "sharedReason": "表头毫米；三项有效记录逐项与表格对应，总量3000除以3得1000毫米。",
               "review": "表头毫米；三项有效记录逐项与表格对应，总量3000除以3得1000毫米。",
-              "audited": "aae9695680727166a0287100b855c5bffc4d0b30b43f7b4828c7f648905e6dca"
+              "differences": {
+                "math": "表头毫米；三项有效记录逐项与表格对应，总量3000除以3得1000毫米。",
+                "number": "表头毫米；三项有效记录逐项与表格对应，总量3000除以3得1000毫米。"
+              },
+              "audited": "ad7d4ba8d77637879723b94cc803bf0a4321077bd911326077b33795098af7e4"
             }
           ],
-          "binding": "c452ffe55437f89194a5ac6d2999370dc34d4413ab3bbe1029a0069f2ea38672"
+          "binding": "efc8470f481f823f825762938e54dd371d4246e6775b75cc27d8d91ee69f9dc8"
         },
         {
           "page": 1,
@@ -1112,12 +1222,16 @@
           "sha256": "8b42190aec39df61e237e1a6c560a30ba5458c65c82e5ff99e21d6b2df5a786c",
           "sentences": [
             {
-              "digest": "680d5a899df1f5c044e3da29267de8db721eb6bbb323ae6fd297e9555ab00885",
+              "digest": "8b42190aec39df61e237e1a6c560a30ba5458c65c82e5ff99e21d6b2df5a786c",
               "features": {
                 "number": [
                   "914204c25f3f144ddec3469c61a6faea695c87590ab78a5eb25b0f3904cf84e0"
+                ],
+                "math": [
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -1131,15 +1245,22 @@
           "sentences": [
             {
               "digest": "a3626868bbc38b73694ec880bf8d651cb4a1b77f7bae3f1f1aa4ad012ab831fb",
-              "features": {}
+              "features": {
+                "math": [
+                  "b0d3c9cfa0e1ef6799ec266c5467a1dc04e54e2f22b853c2f35d1dec1bbd2e71"
+                ]
+              },
+              "precision": 5
             },
             {
               "digest": "e045989882a2853b62fbaa384f3a0987ac763720a8e7adf300812c6d4f89c027",
-              "features": {}
+              "features": {},
+              "precision": 5
             },
             {
               "digest": "acf39c6fae4d72af5ec0498c235dd20ccb9b30ecffc36c7f2307898983bd0e00",
-              "features": {}
+              "features": {},
+              "precision": 5
             },
             {
               "digest": "cbc57259a5d5a11422afbb799a14f8832d6f25cbaaa93e3d9a2c4d8952cdcf53",
@@ -1148,11 +1269,13 @@
                   "65364e6fd8c7b5f19a8d86c13e6cd685ec5eeb267cac0faf18b8755e6b0e8089",
                   "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "8bcec269a4fd419550cb0165783bb740b5e288969135e914555db3f95bc02a11",
-              "features": {}
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "i7",
@@ -1169,7 +1292,12 @@
                   "end": 13,
                   "stamp": "a3626868bbc38b73694ec880bf8d651cb4a1b77f7bae3f1f1aa4ad012ab831fb"
                 }
-              ]
+              ],
+              "review": "核对口径后由同一组有效记录确定分子和分母，区分缺失和零，结论沿用原单位。",
+              "differences": {
+                "math": "核对口径后由同一组有效记录确定分子和分母，区分缺失和零，结论沿用原单位。"
+              },
+              "audited": "7e3f858425eb39ed4685be632111f226e6b3800a8c7be0968aedc88d6675ab4c"
             },
             {
               "refs": [
@@ -1181,7 +1309,10 @@
                 }
               ],
               "review": "核对口径后由同一组有效记录确定分子和分母，区分缺失和零，结论沿用原单位。",
-              "audited": "31f9f3164ba96bc675a81d358897e16c58587468217a0d5d2b49b6e7e272507c"
+              "differences": {
+                "condition": "核对口径后由同一组有效记录确定分子和分母，区分缺失和零，结论沿用原单位。"
+              },
+              "audited": "2656194642eb2ac94e8bc677814e8ee4e9ef76ec32a8f9a42361cfe10703a26f"
             },
             {
               "refs": [
@@ -1194,17 +1325,25 @@
               ],
               "sharedReason": "核对口径后由同一组有效记录确定分子和分母，区分缺失和零，结论沿用原单位。",
               "review": "核对口径后由同一组有效记录确定分子和分母，区分缺失和零，结论沿用原单位。",
-              "audited": "838bfb908d4a12421327242541cc47d2e6391a89b1db1a43b79e8d9d544ba257"
+              "differences": {
+                "condition": "核对口径后由同一组有效记录确定分子和分母，区分缺失和零，结论沿用原单位。"
+              },
+              "audited": "832b03cd5b48f2ab21a89a37fadb59ef305d51a1df3e3b13132182fc5108d4cd"
             },
             {
               "refs": [
                 {
                   "block": 0,
                   "start": 33,
-                  "end": 39,
-                  "stamp": "cbc57259a5d5a11422afbb799a14f8832d6f25cbaaa93e3d9a2c4d8952cdcf53"
+                  "end": 40,
+                  "stamp": "2b7bf86ba222e189fdd8f8e4e4173a5690cb7c6e83670b945630f304f8597fda"
                 }
-              ]
+              ],
+              "review": "核对口径后由同一组有效记录确定分子和分母，区分缺失和零，结论沿用原单位。",
+              "differences": {
+                "math": "核对口径后由同一组有效记录确定分子和分母，区分缺失和零，结论沿用原单位。"
+              },
+              "audited": "dcdf0ee7f79d87c1c2c9f0244e280ed8125ce5f6088553a16423139f7645013b"
             },
             {
               "refs": [
@@ -1216,10 +1355,13 @@
                 }
               ],
               "review": "核对口径后由同一组有效记录确定分子和分母，区分缺失和零，结论沿用原单位。",
-              "audited": "cba3a9e2933b25b2da745a82996d5a6e92f9886b69dd6faa6e3396c965258a77"
+              "differences": {
+                "condition": "核对口径后由同一组有效记录确定分子和分母，区分缺失和零，结论沿用原单位。"
+              },
+              "audited": "6d2ed564e46aa58dd6d456e58afc3a0465edcc31b3394a30177fe1d2a9a179e5"
             }
           ],
-          "binding": "abd7475c3344669ee9a0c10a6374ca499c230fd53b6aa0f4eddee03cc030e912"
+          "binding": "e49530a9b510016b843f46f7fa905a5f78fb1a43d5d455c606cbf1ae68180351"
         },
         {
           "page": 1,
@@ -1228,7 +1370,7 @@
           "sha256": "494a47be7ae84f0d6e0822d7b66d2d50465f0849a53a147f4a4d83ca4e6e8bec",
           "sentences": [
             {
-              "digest": "0074d924f21bff428337b2d7a3c261b9dddb980a82c1a341c99ab668e08c315d",
+              "digest": "5a65f06b15207c1933865ec30e4f78599a413fb9d5ad62bddff46188b40d7bc1",
               "features": {
                 "number": [
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
@@ -1239,11 +1381,17 @@
                 ],
                 "unit": [
                   "0d858112ea15fc24c081b9ad6d052678a0bd6af43ff02fe61e734fce3413e25c"
+                ],
+                "math": [
+                  "3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112",
+                  "c4a40ea8fe35627476f7f8cb9e1fc7f8898f428c6d1ff18b0bc5479d5db39c5f",
+                  "c4a40ea8fe35627476f7f8cb9e1fc7f8898f428c6d1ff18b0bc5479d5db39c5f"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "be4e4ada0d5fe9b82e41ee38689ce0dab31f9b3ad73bf5b00a881cb2e83f9629",
+              "digest": "ac8d7797d4f788a63002050255dad5e3d0e36c6bb83f7fc23cc4e87fd4500e83",
               "features": {
                 "condition": [
                   "d4b3f49cd2e4254f16646bd5e04ed99edfb406e13a9c113836823e3748824ef9"
@@ -1251,18 +1399,20 @@
                 "unit": [
                   "0d858112ea15fc24c081b9ad6d052678a0bd6af43ff02fe61e734fce3413e25c"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "4969b62df02b6c57fb306a63b5c2d6e53e0ebee5347a78d43e0e71e5ddd6a6fe",
+              "digest": "7ad6a80f1e32279bea48620247bb139a41d663cd21097fb229a95467261f594f",
               "features": {
                 "number": [
                   "40510175845988f13f6162ed8526f0b09f73384467fa855e1e79b44a56562a58"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "cf6d0bb6d2f0aefa004cc4f8aeb04e02d564e607002c7c8d0b7a05067fb6a19a",
+              "digest": "c1a2bdcda5856e1029b65d33e2774db6b3ab8eba25c495817003e54955779e8f",
               "features": {
                 "number": [
                   "1a1cf797fabe7f95836fabeca626907c77b3e6c9aff7c2290b396a238c69362e",
@@ -1273,8 +1423,17 @@
                 ],
                 "unit": [
                   "0d858112ea15fc24c081b9ad6d052678a0bd6af43ff02fe61e734fce3413e25c"
+                ],
+                "math": [
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "i8",
@@ -1295,9 +1454,10 @@
               ],
               "review": "题号另列；题意和固定单位对应，1000与等式结论一致。",
               "differences": {
+                "math": "题号另列；题意和固定单位对应，1000与等式结论一致。",
                 "number": "题号另列；题意和固定单位对应，1000与等式结论一致。"
               },
-              "audited": "9be2021a0a98e0cb7d1969300373bc68613411a5745a2b794d71f164e77abcfe"
+              "audited": "30551d915320a50e89b25415a8b2cef2bf362ef2766919d99fc65db91518f471"
             },
             {
               "refs": [
@@ -1309,7 +1469,7 @@
                 }
               ],
               "review": "题号另列；题意和固定单位对应，1000与等式结论一致。",
-              "audited": "af2993aaeb2099de9537b1ff6130738d0568e8d5447b7eb0afe573917df24dd2"
+              "audited": "7c3788ace9ad5382eb412e40198ddcf328839be1e43373ab142314c7dca31b7d"
             },
             {
               "refs": [
@@ -1321,7 +1481,12 @@
                 }
               ],
               "review": "题号另列；题意和固定单位对应，1000与等式结论一致。",
-              "audited": "826f9d93d2a4bc2617e0da1a10981b5ded52621b13d7330498f0d57e5750570a"
+              "differences": {
+                "math": "题号另列；题意和固定单位对应，1000与等式结论一致。",
+                "number": "题号另列；题意和固定单位对应，1000与等式结论一致。",
+                "unit": "题号另列；题意和固定单位对应，1000与等式结论一致。"
+              },
+              "audited": "8a06e24d0e55884d577b1ed9114e722ad5aab9b20ba4472a95f5d7d1f9e8b5f4"
             },
             {
               "refs": [
@@ -1334,10 +1499,10 @@
               ],
               "sharedReason": "题号另列；题意和固定单位对应，1000与等式结论一致。",
               "review": "题号另列；题意和固定单位对应，1000与等式结论一致。",
-              "audited": "91d4ab3267780d15908f9d369ff3a85cfe734af50e5be6252741c8be5f024441"
+              "audited": "798e0fa969dea66e11b2f24f89b4c5d7d3d082b6a7a8449595d50b5a83b957a3"
             }
           ],
-          "binding": "3d2bfdc00451574e93f2f3306ac9f4358a6cd1a061db35197ec18d3cec06a2b2"
+          "binding": "5d8eb98fca4e5bff2621da3cd5fb0b3ab46792351b1880cf29a3fa2a0338c8f1"
         },
         {
           "page": 1,
@@ -1346,21 +1511,35 @@
           "sha256": "7ab25d3477e12fac90ce01622a88b9fa5465696cee947a7848e2172baf154be5",
           "sentences": [
             {
-              "digest": "288ba0c98c4b3ff44894c55bc71657cacf18f8c0928107332c6718751b00f00d",
+              "digest": "7426a92601e1ade8c4f1dee85ff32893cf59ebb858df3b88a764a643e04333e5",
               "features": {
                 "number": [
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
                   "cf3bae39dd692048a8bf961182e6a34dfd323eeb0748e162eaf055107f1cb873"
+                ],
+                "math": [
+                  "3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "aaacde6944eac288add572cb74fbea40df0bc0e04026d4acff252dae05dd72eb",
-              "features": {}
+              "features": {
+                "math": [
+                  "b0d3c9cfa0e1ef6799ec266c5467a1dc04e54e2f22b853c2f35d1dec1bbd2e71"
+                ]
+              },
+              "precision": 5
             },
             {
               "digest": "8fe561643572ddb899b0441a73ed4e415802297ad60e5a90948ec92708c2a3a4",
-              "features": {}
+              "features": {
+                "math": [
+                  "b0d3c9cfa0e1ef6799ec266c5467a1dc04e54e2f22b853c2f35d1dec1bbd2e71"
+                ]
+              },
+              "precision": 5
             },
             {
               "digest": "31ab51329e8d185c194c46184aa4df6ca5187f3829f495d4a525b6160a316d87",
@@ -1368,15 +1547,18 @@
                 "negative": [
                   "65364e6fd8c7b5f19a8d86c13e6cd685ec5eeb267cac0faf18b8755e6b0e8089"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "afe54412041882b68cd6801799c5cdc3c2d6dc2e49efc67a602ea518a857cb6e",
-              "features": {}
+              "digest": "29663bc72e2be8481eb27b7c0c59aa334b753ce80dd9946d3ae5cf48638218e2",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "a01b6c5adc3e860dbb17b6906247baa664bbb5e468c6a6a4917f7c9248fbaa67",
-              "features": {}
+              "digest": "65156771437de3d9c98c35573922e8c803c2ff0c36c9d7049320e0d0ad69c522",
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "i9",
@@ -1397,9 +1579,10 @@
               ],
               "review": "A、B、C按原序，第一选项为有效次数，答案和分子对应的理由与原文一致。",
               "differences": {
+                "math": "A、B、C按原序，第一选项为有效次数，答案和分子对应的理由与原文一致。",
                 "number": "A、B、C按原序，第一选项为有效次数，答案和分子对应的理由与原文一致。"
               },
-              "audited": "52154c8883f02f404720d091eec2ec77bd1dc404f04615ee80583cba32c49ec6"
+              "audited": "b7a5cddd91227f4d339ff719180c6e7d4e9139fa99991771f2fc9aaabe794158"
             },
             {
               "refs": [
@@ -1411,7 +1594,10 @@
                 }
               ],
               "review": "A、B、C按原序，第一选项为有效次数，答案和分子对应的理由与原文一致。",
-              "audited": "2db63f6521575ef3ac1cd69f01d281b0b6b7bc0bcd27d1c7678ffcd4cfb0aec2"
+              "differences": {
+                "math": "A、B、C按原序，第一选项为有效次数，答案和分子对应的理由与原文一致。"
+              },
+              "audited": "973d2a944cfe83bf899e7910bc502166cd8973a0d0b9fad48d14e36e310ce5dd"
             },
             {
               "refs": [
@@ -1423,7 +1609,10 @@
                 }
               ],
               "review": "A、B、C按原序，第一选项为有效次数，答案和分子对应的理由与原文一致。",
-              "audited": "e3ca6a85d41379fd3e18d3b04b82ebae5952959a34dae6a80dfa4b90e3c5f74f"
+              "differences": {
+                "math": "A、B、C按原序，第一选项为有效次数，答案和分子对应的理由与原文一致。"
+              },
+              "audited": "1f2ea9ab564b07ad848fdc066efec514f9e05e7dbe6e1276ea2fe1c350169423"
             },
             {
               "refs": [
@@ -1435,19 +1624,22 @@
                 }
               ],
               "review": "A、B、C按原序，第一选项为有效次数，答案和分子对应的理由与原文一致。",
-              "audited": "0c2e997dd808f6904d0a42fa5a61d429b85da995c748f40e9bc43b7667c896c7"
+              "audited": "fe6c0f1196e7402b58f254b43ef1c3cdf285a2683eca4da1fd4538195eb1e5bd"
             },
             {
               "refs": [
                 {
                   "block": 1,
                   "start": 0,
-                  "end": 8,
-                  "stamp": "b868380e3f24fbdbdbb08364afa377a9630020f7dbf84cad95e6cd5fdbc737a8"
+                  "end": 9,
+                  "stamp": "c9e09a8849040dfe32c8e005220cc0a36685b40c6b6c097fb212e18236952337"
                 }
               ],
               "review": "A、B、C按原序，第一选项为有效次数，答案和分子对应的理由与原文一致。",
-              "audited": "49cd43c1c483afc7dbacbacea38daf1b813d373e8f09db227a8d4a89aefc2d72"
+              "differences": {
+                "math": "A、B、C按原序，第一选项为有效次数，答案和分子对应的理由与原文一致。"
+              },
+              "audited": "f522e13ceff14e60afc939b449681f374ddfcacaf359f7c767b9278c07264269"
             },
             {
               "refs": [
@@ -1459,10 +1651,10 @@
                 }
               ],
               "review": "A、B、C按原序，第一选项为有效次数，答案和分子对应的理由与原文一致。",
-              "audited": "ab199a95522c3b485f292b270418c72411bacf162b642b3072a060b2e0cf490a"
+              "audited": "ca3bbbe8b3d5c3c9f5f0ef39c39385d57e31f2b357c9982b551a63297c509c32"
             }
           ],
-          "binding": "23075564230231e8c175c2a2105fd23de84c9b89b127d68c199222fca5f94bba"
+          "binding": "08d130852337590325f2fc71dcaacad8a2abf895343c25c0b15a1c43ae388e42"
         },
         {
           "page": 1,
@@ -1471,16 +1663,20 @@
           "sha256": "4742eba71ee9d2038eb924d1f12e74b2284809000384e32b8861296b50d0993f",
           "sentences": [
             {
-              "digest": "c3e8c29f14c7ac9f578c8835456a0a40a636fd378d44b30ead1c8c5db94c1e2a",
+              "digest": "6d33ea5bfebd47a718870ab637fcfdd5df4424172fd323b9ade350b7b10642a1",
               "features": {
                 "number": [
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
                   "615bdd17c2556f82f384392ea8557f8cc88b03501c759e23093ab0b2a9b5cd48"
+                ],
+                "math": [
+                  "3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "170bb74871b877fedc93337f3f710bf5b1fc26b50d5a3012b8e8129c87af2373",
+              "digest": "ec4602789c43b9d2780f0fd003066ff609d00463bfc8184ee37cd6becd294fde",
               "features": {
                 "number": [
                   "1a1cf797fabe7f95836fabeca626907c77b3e6c9aff7c2290b396a238c69362e",
@@ -1488,11 +1684,20 @@
                   "41a5434bb264ef83995eb64251c9233ba77d3842f92af3f8dab827449b519c0f",
                   "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
                   "40510175845988f13f6162ed8526f0b09f73384467fa855e1e79b44a56562a58"
+                ],
+                "math": [
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "3a88e745e1af5f609005c4825b69ccaca912c2f7ad8b2b5991d93a1604efa7d4",
+              "digest": "e742bb896a2b6aeb75728926fc296fa7b59b9af6d314eb80b6903fe7fd171dd1",
               "features": {
                 "negative": [
                   "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62",
@@ -1502,7 +1707,8 @@
                 "number": [
                   "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "i10",
@@ -1523,9 +1729,11 @@
               ],
               "review": "允许不同表达，明列三次读数，核对加数、分母3与结果1000。",
               "differences": {
-                "number": "允许不同表达，明列三次读数，核对加数、分母3与结果1000。"
+                "math": "允许不同表达，明列三次读数，核对加数、分母3与结果1000。",
+                "number": "允许不同表达，明列三次读数，核对加数、分母3与结果1000。",
+                "unit": "允许不同表达，明列三次读数，核对加数、分母3与结果1000。"
               },
-              "audited": "891c66f6b17744f1cbae18e0f4b8bb6f75782a535d9dc4672b4cc6bb98d03d60"
+              "audited": "93e27991bb2123c76253f9c9c961b2eeda426b643409f82a85a505c4ef2af74a"
             },
             {
               "refs": [
@@ -1537,7 +1745,7 @@
                 }
               ],
               "review": "允许不同表达，明列三次读数，核对加数、分母3与结果1000。",
-              "audited": "b9e8a48ee3d74d04f8fe718654a49775541e34d3e6293823a0c1217bf763128f"
+              "audited": "7722e40fe08dbb519a84654315ad9b12d7ed84981879f4d4e5c9a215abaca7c4"
             },
             {
               "refs": [
@@ -1555,10 +1763,13 @@
                 }
               ],
               "review": "允许不同表达，明列三次读数，核对加数、分母3与结果1000。",
-              "audited": "bb3c745413f118cf37ab3ed2e757402023c0d8546c027e8da56ff89fa2a4a685"
+              "differences": {
+                "negative": "允许不同表达，明列三次读数，核对加数、分母3与结果1000。"
+              },
+              "audited": "aa488f7f02d4338c7c66142d766a4deee2c99b09f8bd97b862c8b70afa753a2c"
             }
           ],
-          "binding": "0fe05b53647a326a7500fe18036e58aa9ae8e8e2bff45bc02c84e258fd2c2679"
+          "binding": "9271af1cf4b26348a2d26ff7a209bb3b3da76cdccd5f42421158c345d8858ea0"
         },
         {
           "page": 1,
@@ -1567,7 +1778,7 @@
           "sha256": "709f91ad6c6e3e6c5971d78ea12bfdc758196c0261da41ec7ca929c6fe0bae7e",
           "sentences": [
             {
-              "digest": "f7b1fceaa34f1e7c4f3f94d328da9e10bd995b5720cec3d9e30c46ae64d27895",
+              "digest": "a8be063e9835acbff81da6a747920ad21265c2dd1db6f601d95c823b3b4af508",
               "features": {
                 "number": [
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
@@ -1578,11 +1789,17 @@
                 "unit": [
                   "0d858112ea15fc24c081b9ad6d052678a0bd6af43ff02fe61e734fce3413e25c",
                   "0d858112ea15fc24c081b9ad6d052678a0bd6af43ff02fe61e734fce3413e25c"
+                ],
+                "math": [
+                  "3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "944c00df1ef974a6c2799118bd6ca8df246009038e6aa5ba96f4b77cb1ba40e1",
+              "digest": "2bdd2b4f195f606bde7859f9aa6cb5c447a23a870a265adf4165cc7671b4911f",
               "features": {
                 "number": [
                   "bdc5d8a48c23897906b09a9a3680bd2e9c8b3121edbda36f949800f0959c8d55",
@@ -1592,10 +1809,11 @@
                 "unit": [
                   "0d858112ea15fc24c081b9ad6d052678a0bd6af43ff02fe61e734fce3413e25c"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "a4ab513c03b04308fd46fd504e8c5bb23e47ef2e3d7b5dd8fb65b611df736ccd",
+              "digest": "942440de8b8e24b65ffd3a8b93166143723e0c8987b09a8b47a5e66ab04141e4",
               "features": {
                 "number": [
                   "bdc5d8a48c23897906b09a9a3680bd2e9c8b3121edbda36f949800f0959c8d55",
@@ -1605,8 +1823,16 @@
                 ],
                 "unit": [
                   "0d858112ea15fc24c081b9ad6d052678a0bd6af43ff02fe61e734fce3413e25c"
+                ],
+                "math": [
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "i11",
@@ -1627,17 +1853,18 @@
               ],
               "review": "D和E两项分别为900和1100，均值1000体现在等式结论。",
               "differences": {
+                "math": "D和E两项分别为900和1100，均值1000体现在等式结论。",
                 "number": "D和E两项分别为900和1100，均值1000体现在等式结论。"
               },
-              "audited": "c1e9f5d8526c5791a55508d1cef03c8d9386483e6f8f6f63bbd7a9d4d05563f9"
+              "audited": "3a9bd82fc7b859ea8225e3c3f2ffd29251acb3ad17f7578d6400ca9f54484e90"
             },
             {
               "refs": [
                 {
                   "block": 1,
                   "start": 0,
-                  "end": 12,
-                  "stamp": "77322b631643f3c4d0e2178c55ea4b12ec3bf75ec55c29d9cc8bd395d5ff857c"
+                  "end": 13,
+                  "stamp": "88cc119dc8ed796b645959206b830de9c50f885760ec88879b4ad23b45ac274c"
                 },
                 {
                   "block": 1,
@@ -1647,7 +1874,11 @@
                 }
               ],
               "review": "D和E两项分别为900和1100，均值1000体现在等式结论。",
-              "audited": "76444856ca26323de8aa2a88b08eed1805b516ac19aaba995385067f981db84c"
+              "differences": {
+                "math": "D和E两项分别为900和1100，均值1000体现在等式结论。",
+                "number": "D和E两项分别为900和1100，均值1000体现在等式结论。"
+              },
+              "audited": "8fc60f7d69f2ce6def6d92d879c3f75c596848fccd39b0230c908ce8300e3409"
             },
             {
               "refs": [
@@ -1660,13 +1891,13 @@
               ],
               "sharedReason": "D和E两项分别为900和1100，均值1000体现在等式结论。",
               "review": "D和E两项分别为900和1100，均值1000体现在等式结论。",
-              "audited": "72bbee864c452b246adac0c2c47fed1a7e1b96b61b5e8c3e2ab7173b98043183"
+              "audited": "8915068ae0bc9bcf7f1066b34a0e275a81bcb10c5a98b8b3f0c52e131e7e770b"
             }
           ],
-          "binding": "9c649208ad44996d6d8bde9128f1be91cf47a0bef7f131054e0e28d0953e4f00"
+          "binding": "38359dcdc40b7993fe1553d4290188cd7aa9cc19baeb0a8413f9657521b954a8"
         }
       ],
-      "scanDigest": "89799fb05d1aff32e8296f5252335bf2fdab0d229f074e9303a7da63ee6c0cf3"
+      "scanDigest": "95505b6f972fc2ba91c4446efcdd16a123739c7a366bfa29608a8950a221d6f4"
     }
   ]
 }

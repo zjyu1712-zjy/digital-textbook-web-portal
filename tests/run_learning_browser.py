@@ -29,8 +29,8 @@ from test_teaching import TeachingModel
 def verify_part_conclusions(course, count, mapped, excluded, requirements):
     # Inspect the downloaded payload independently of the generator's reported count.
     integrity = course['validation']['sourceIntegrity']
-    assert course['sourceIntegrity'] == {'required': True, 'profile': '2.9'}
-    assert integrity['profile'] == '2.9' and integrity['parts'] == integrity['verifiedParts'] == count
+    assert course['sourceIntegrity'] == {'required': True, 'profile': '3.0'}
+    assert integrity['profile'] == '3.0' and integrity['parts'] == integrity['verifiedParts'] == count
     assert integrity['paragraphs'] == mapped + excluded
     assert integrity['mappedParagraphs'] == mapped and integrity['excludedParagraphs'] == excluded
     assert integrity['requirements'] == requirements
@@ -157,7 +157,7 @@ def main():
                     return response.read()
             try:
                 lock = json.loads((ROOT / "skill-lock.json").read_text(encoding="utf-8"))
-                assert lock['version'] == '2.9.0'
+                assert lock['version'] == '3.0.0'
                 assert json.loads(request("/api/config"))["skillVersion"] == lock["version"]
                 for payload in (textbook, exam, review):
                     payload.update(title="合成流程检查", mode="auto", scope="", learner="零基础",

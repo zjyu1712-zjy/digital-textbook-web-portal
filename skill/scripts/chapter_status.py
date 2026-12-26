@@ -249,7 +249,7 @@ def renderer_fingerprint():
     paths = list((root / 'assets').rglob('*'))
     paths += [root / 'scripts' / name for name in
               ('pipeline.py', 'active_learning.py', 'chapter_status.py', 'independent_audit.py',
-               'grading.py', 'grade_proofs.py', 'coverage29.py', 'incremental.py', 'check_grading.cjs', 'review_audit.py', 'task_contract.py', 'resource_budget.py',
+               'grading.py', 'grade_proofs.py', 'coverage29.py', 'visual30.py', 'incremental.py', 'check_grading.cjs', 'review_audit.py', 'task_contract.py', 'resource_budget.py',
                'discipline_checks.py', 'point_locations.py', 'preparation.py', 'reading.py', 'story.py', 'labs.py',
                'experiments.py', 'quant.py', 'contexts.py', 'deep_reading.py', 'source_integrity.py')]
     return _digest({p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
@@ -284,7 +284,7 @@ def chapter_binding(course, inventory, chapter_id):
         payload['recallItems'] = course['recallItems']
     if 'studyPoints' in course:
         payload['studyPoints'] = course['studyPoints']
-    for key in ('deepReading', 'partSolutions', 'sourceIntegrity', 'pointLocations'):
+    for key in ('deepReading', 'transferKinds', 'partSolutions', 'sourceIntegrity', 'pointLocations'):
         if key in course:
             payload[key] = course[key]
     import incremental

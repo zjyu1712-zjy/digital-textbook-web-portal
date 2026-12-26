@@ -3,6 +3,7 @@ window.DTHMastery=(()=>{
  'use strict';
  const labels={unread:'未学习',read:'已阅读',unclear:'没看懂',practice:'还需巩固',mastered:'已掌握'};
  const filters={all:'全部',weak:'自评薄弱',errors:'近期答错',mastered:'已掌握',unanswered:'有题未答'};
+ const transferLabels={numbers:'同型换数',conditions:'条件辨析',method:'方法选择',combined:'综合应用'};
  const empty=()=>({state:'unread',starred:false});
  function points(course,s){
   const list=s.knowledgePoints||course.studyPoints?.[s.id];
@@ -52,7 +53,7 @@ window.DTHMastery=(()=>{
  }
  // Training snapshots are never counted as submitted questions or manual mastery.
  function training(course,events,store){
-  const help=new Map(),seen=new Set(),rows=new Map(),causes=new Map();
+  const help=new Map(),seen=new Set(),hinted=new Set(),rows=new Map(),causes=new Map();
   const sorted=events.filter(e=>e.type==='active-v1'&&e.courseId===course.id&&e.key?.scope==='question'&&e.data)
     .sort((a,b)=>a.at.localeCompare(b.at)||a.id.localeCompare(b.id));
   for(const e of sorted){
@@ -76,6 +77,7 @@ window.DTHMastery=(()=>{
    const pos=units?.findIndex(s=>s.id===item?.id&&!s.questionId);
    if(!(pos>=0)||(!steps&&k.id!==item.id))continue;
    const spec=units[pos],token=JSON.stringify([id,k.kind,item.id]);
+   if(e.action==='hint'){hinted.add(token);continue}
    if(e.action==='reveal'){seen.add(token);continue}
    if(!['submit','rate'].includes(e.action))continue;
    if(!rows.has(id))rows.set(id,new Map());
@@ -89,9 +91,14 @@ window.DTHMastery=(()=>{
    if(!answer)continue;
    const status=Number.isFinite(spec.expected)?DTHGrading.parseNumeric(answer.replace(/−/g,'-')):'self';
    const result=status==='self'?'self':!status.ok?'uncertain':status.value===spec.expected?'correct':'incorrect';
-   out.set(token,{status:item.status===result?result:'uncertain',point:spec.pointId,variant:!steps,input:answer,
-    name:(steps?'步骤':'变式')+' '+(pos+1),assistance:[seen.has(token)?'曾看参考':'',item.hints?'用过提示':''].filter(Boolean).join('、')||'首次未用提示',
-    blind:!seen.has(token)&&!item.hints});
+   // Attribution belongs to this exact authored variant. A retry after an
+   // earlier hint or failed try cannot establish first-pass transfer.
+   const transferKind=course.transferKinds?.[id]?.[item.id];
+   const blind=!seen.has(token)&&!hinted.has(token)&&item.hints===0;
+   const firstBlind=out.get(token)?.firstBlind??(blind&&result==='correct'&&item.status===result);
+   out.set(token,{firstBlind,transferKind,status:item.status===result?result:'uncertain',point:spec.pointId,variant:!steps,input:answer,
+    name:(steps?'步骤':'变式')+' '+(pos+1),assistance:[seen.has(token)?'曾看参考':'',item.hints||hinted.has(token)?'用过提示':''].filter(Boolean).join('、')||(blind?'首次未用提示':'提示记录不全'),
+    blind});
    seen.add(token);
   }
   return {rows,help,causes};
@@ -161,6 +168,8 @@ window.DTHMastery=(()=>{
  function dimensions(items,recall,id){
   const graded=items.filter(d=>['correct','incorrect'].includes(d.status));
   const variants=items.flatMap(d=>d.practice.filter(r=>r.variant));
+  const first=variants.filter(v=>v.firstBlind);
+  const transferKinds=Object.fromEntries(Object.keys(transferLabels).map(key=>[key,first.filter(v=>v.transferKind===key).length]));
   return {
    lastHinted:!!recall?.latest?.hinted,recallCount:recall?.count||0,lastRecall:recall?.latest.rating||'',hintedRecall:recall?.hinted||0,
    independent:graded.filter(d=>d.mode==='independent'&&d.status==='correct').length,
@@ -170,7 +179,7 @@ window.DTHMastery=(()=>{
    unconfirmed:items.filter(d=>d.unconfirmed).length,partialPending:items.filter(d=>d.partialPending).length,
    awaiting:items.filter(d=>d.awaiting).length,
    tested:variants.length,transfer:variants.filter(v=>v.status==='correct').length,
-   blindTransfer:variants.filter(v=>v.status==='correct'&&v.blind).length,
+   blindTransfer:first.length,transferKinds,
    incorrectVariants:variants.filter(v=>v.status==='incorrect').length,
    incorrect:graded.filter(d=>d.status==='incorrect').length,incorrectPending:graded.filter(d=>d.status==='incorrect'&&d.retainedDays<2).length,
    helpedCorrect:graded.filter(d=>d.mode==='assisted'&&d.status==='correct').length,
@@ -240,7 +249,9 @@ window.DTHMastery=(()=>{
    details:details.map(({partEvidence,...d},i)=>({...d,recent:recent.includes(details[i])}))};
  }
  async function read({course,D}){
-  const [records,attempts,events]=D.db?await Promise.all(['progress','attempts','events'].map(table=>D.db.list(table))):[[],[],[]];
+  const [records,allAttempts,allEvents]=D.db?await Promise.all(['progress','attempts','events'].map(table=>D.db.list(table))):[[],[],[]];
+  const before=DTHQuiz.cutoff(),attempts=allAttempts.filter(a=>a.submittedAt<before);
+  const events=allEvents.filter(e=>DTHQuiz.inScope(e,before));
   const marks=states(course,records),byQuestion=attemptsByQuestion(course,attempts,events,D.activeStore);
   const bySection=new Map(),rows=[],recalls=recallEvidence(course,events,D.activeStore);
   for(const q of course.questions)for(const sid of new Set(q.knowledgeIds||[])){
@@ -261,7 +272,8 @@ window.DTHMastery=(()=>{
     append(point,related.filter(d=>ids.has(d.id)).map(d=>forPoint(d,point.id)));
    }
   }
-  return {rows,unmapped:marks,byQuestion};
+  const future=attempts.length!==allAttempts.length||events.length!==allEvents.length||allEvents.some(e=>e.type==='quiz-v1'&&e.at>=before);
+  return {rows,unmapped:marks,byQuestion,future};
  }
  const rows=async ctx=>(await read(ctx)).rows;
  function evidence(row){
@@ -289,7 +301,7 @@ window.DTHMastery=(()=>{
   if(d.incorrectPending||d.incorrectVariants||d.lastRecall==='没想起来'||row.weak)
     return ['需要巩固',d.incorrect?'回看错问，尝试无提示复测。':d.incorrectVariants?'比较变式改变的条件，再独立尝试。':'回看条件，再做一次回忆。'];
   if(d.retained)return ['跨日保持','已有跨日独立答对的原题，仍需核对其他知识点。'];
-  if(d.independent&&d.blindTransfer)return ['独立完成并尝试迁移','原题和首次未用提示的变式均有答对记录。隔日再试。'];
+  if(d.independent&&(d.transferKinds.conditions||d.transferKinds.method||d.transferKinds.combined))return ['独立完成并尝试迁移','原题和首次未用提示的变式均有答对记录。隔日再试。'];
   if(d.independent)return ['独立完成','换个条件试试，隔日再独立复测。'];
   if(d.unknown)return ['独立性待核对','旧记录缺少辅助使用信息。'];
   if(d.lastRecall==='完整想起'&&!d.lastHinted)return ['回忆自评完整','用一道原题检验理解。'];
@@ -307,9 +319,11 @@ window.DTHMastery=(()=>{
    ['变式应用',d.tested?'练过 '+d.tested+' 道，符合参考值 '+d.transfer+' 道，首次无提示答对 '+d.blindTransfer+' 道'+(d.variantSelf?'，另有 '+d.variantSelf+' 道自评题':'')+'（辅助训练）':'暂无变式作答记录'],
    ['跨日保持',d.crossDates+' 道跨日独立答对，'+d.retained+' 道达到 '+d.reviewHours+' 小时间隔']
   ];
+  const levels=Object.entries(d.transferKinds).filter(([,n])=>n).map(([k,n])=>transferLabels[k]+' '+n+' 道');
+  if(levels.length)lines.push(['首次无提示答对',levels.join(' · ')+'。只统计有明确分类的变式，同型换数单独列出。']);
   if(d.causes.length)lines.push(['近期错因',causeLine(d.causes)]);
   return '<dl class="mastery-evidence">'+lines.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>'+
-   '<p class="mastery-caption">独立作答只看每道可判题本版最后一次提交，有完整记录且未用提示、分步辅助或解析。间隔复测合并同版原题与独立检测，遇到错误、辅助或不确定记录重新计算。AI 答案仅供非官方参考。</p>';
+   '<p class="mastery-caption">独立作答只看每道可判题本版最后一次提交，有完整记录且未用提示、分步辅助或解析。间隔复测合并同版原题与独立检测，提前填答再交卷只算练习。遇到错误、辅助或不确定记录重新计算。AI 答案仅供非官方参考。</p>';
  }
  function card(row,{D,esc,link,canWrite}){
   const sid=row.sectionId,isPoint=sid!==row.id;
@@ -353,7 +367,7 @@ window.DTHMastery=(()=>{
   const panel=document.createElement('section');
   panel.id='mastery-panel';panel.setAttribute('aria-label','知识点掌握度');
   host.replaceChildren(panel);
-  const {rows,unmapped,byQuestion}=await read(ctx);
+  const {rows,unmapped,byQuestion,future}=await read(ctx);
   if(!host.contains(panel))return;
   let filter=Object.hasOwn(filters,ctx.masteryFilter)?ctx.masteryFilter:'all',page=0;
   const matches=(r,key)=>key==='all'||key==='weak'&&r.weak||key==='errors'&&r.errors>0||
@@ -362,6 +376,7 @@ window.DTHMastery=(()=>{
    course.chapters.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>').join('')+'</select></label>'+
    '<div id="mastery-filters" role="group" aria-label="按掌握情况筛选"></div></div>'+
    '<div class="mastery-intro">自评由你决定。每道题只看当前版本的最后一次提交，取最近 '+recentLimit+' 道可判题。小节和细分知识点分别标记，已标注的小问按对应知识点核对。辅助练习单列，未使用提示仅指本次提交。</div>'+
+   (future?'<p class="warning">已保留晚于当前时间的记录，暂不用于学习建议。请核对设备日期。</p>':'')+
    '<p id="mastery-causes"></p><div id="mastery-status" role="status"></div><div id="mastery-list"></div><div id="mastery-pagination"></div>'+
    (unmapped.size?'<details id="mastery-legacy"><summary>旧版标记待核对（'+unmapped.size+'）</summary>'+
     '<p>旧版编号在本版没有对应内容，保留原记录，暂不计入自评。</p><ul>'+

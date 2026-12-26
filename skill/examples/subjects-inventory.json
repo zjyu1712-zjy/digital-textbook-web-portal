@@ -91,7 +91,7 @@
   ],
   "pageEvidence": [
     {
-      "scanVersion": 4,
+      "scanVersion": 5,
       "fragments": [],
       "sourceId": "src",
       "sha256": "d90d6d54bce41c62609053c3638c9fc88f8f0a5cf2d482342d091c9a64f14b65",
@@ -113,7 +113,8 @@
             "item-q-models",
             "item-s-statistics",
             "item-q-statistics"
-          ]
+          ],
+          "visualCount": 0
         }
       ],
       "candidates": [
@@ -198,8 +199,9 @@
           "sha256": "db09f6b91ab379a533075789647e2cced201a6024964f38fa06eebf9b3cec144",
           "sentences": [
             {
-              "digest": "8ac5197caf842f6526579542b850108184b58552489593a69113bd3a75656f45",
-              "features": {}
+              "digest": "db09f6b91ab379a533075789647e2cced201a6024964f38fa06eebf9b3cec144",
+              "features": {},
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -212,12 +214,13 @@
           "sha256": "8469ea65a44341dbf02cf084111e5bad646076815ed85bb0f029c1276db860bc",
           "sentences": [
             {
-              "digest": "b9a6182aba33ad318eb2c514db329f5fa4910f230027eb61c9aeb5e0bd15dd2f",
+              "digest": "d757553d61171d74369f4f95da12a5267408004f8fc2634d4084318039a8ec75",
               "features": {
                 "number": [
                   "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -230,31 +233,49 @@
           "sha256": "4137a4e195741a7c2745e5b82e32f4537d45123146b993a18a3417f68555afd9",
           "sentences": [
             {
-              "digest": "b0ea9f7bffb855a3bd45b1b3e4ee0adc241d587660c1dae7339f94187d8eab63",
-              "features": {}
+              "digest": "f3cfab59ddc46425669521e664080c48a46ae8cc773b2c1fb52669065fc5d867",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "16660df8d2f91ae2d5662e678e3ed0e9600a731b54145d82096a61412c08b8c7",
-              "features": {}
+              "digest": "e7976d6fbe785041ddd854540010fbfe9ba47f6484be4fff383d03314299eca6",
+              "features": {
+                "math": [
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "afba2418d6aec23dc4b24c079b26350d3715faa050fa131943ad0b6962f4255a"
+                ]
+              },
+              "precision": 5
             },
             {
-              "digest": "f4f9bbad16593c7c25652b475680a3355fd712b1f57bf0576f84942669e66b8d",
+              "digest": "83a8a4c98dbbf7086e61aa727ea5b7cd47815e1f66efd63b9b1ff59bfbd4fc5d",
               "features": {
                 "condition": [
                   "0b75b8b437cf112ee43d83ffc8303576be067df75fd182fa0cc0cc927f4d1847"
+                ],
+                "math": [
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "afba2418d6aec23dc4b24c079b26350d3715faa050fa131943ad0b6962f4255a",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "66f5f033c3bd3c7fc9055675c29530a872295f0edecb7946f10ac0559e66ccc9",
-              "features": {}
+              "features": {},
+              "precision": 5
             },
             {
               "digest": "c8b5ff6a05b8b7f6a9eaee7066b82d5aaff51fd8c6124e27df3a2f58c468a7ac",
-              "features": {}
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "8080e9ae6079ee8a180e2b4ad59f71ba0b04011846f608be986a3f0c7058ce0e",
+              "digest": "cb3544cd83816a82246c1143708e6a0e15871892335f018dd18e43a39593d501",
               "features": {
                 "number": [
                   "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
@@ -262,11 +283,21 @@
                   "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
                   "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
                   "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+                ],
+                "math": [
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "cbe5cfdf7c2118a9c3d78ef1d684f3afa089201352886449a06a6511cfef74a7",
+                  "cbe5cfdf7c2118a9c3d78ef1d684f3afa089201352886449a06a6511cfef74a7"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "194bba66a29598e3c10c98c0793c0ccd075245b2a81584fbaa1e7886801266cc",
+              "digest": "b0d1db27fe8b8f3a13b6a996622857a7fb8b5eee8ae3d5872ff5ecce2a1318ac",
               "features": {
                 "number": [
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
@@ -275,19 +306,30 @@
                   "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
                   "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
                   "03b26944890929ff751653acb2f2af795cee38f937f379f52ed654a68ce91216"
+                ],
+                "math": [
+                  "c4a40ea8fe35627476f7f8cb9e1fc7f8898f428c6d1ff18b0bc5479d5db39c5f",
+                  "afba2418d6aec23dc4b24c079b26350d3715faa050fa131943ad0b6962f4255a",
+                  "c4a40ea8fe35627476f7f8cb9e1fc7f8898f428c6d1ff18b0bc5479d5db39c5f",
+                  "afba2418d6aec23dc4b24c079b26350d3715faa050fa131943ad0b6962f4255a"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "35ce1394022927ddfc90042baf8758eb0b19e522e9037ed698e6eae2c3cd975d",
+              "digest": "234a66043c08a31d6708597c275198d2e4d0246999db6556553455432d3b3b9a",
               "features": {
                 "number": [
                   "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9"
                 ],
                 "negative": [
                   "5369d387480862d081ad99a7708385481a0d2c1885795d85b311e9ba9b591162"
+                ],
+                "math": [
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "item-s-math",
@@ -314,7 +356,7 @@
                 }
               ],
               "review": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。",
-              "audited": "b3ccb52ade1d2b86401204dfff1f90e815189ce6f46aac353ce4a2c7d964ec71"
+              "audited": "9f85fd6347fb8d2a9068382a0601ae12d6124a57dfec91d7a0be2f60d291de6e"
             },
             {
               "refs": [
@@ -344,7 +386,10 @@
                 }
               ],
               "review": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。",
-              "audited": "2cb783ca61bdcfc9f511760c5a5196094f24721cda488266f65706ee08920e18"
+              "differences": {
+                "math": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。"
+              },
+              "audited": "a5507b555a1c69460454e08c0b3978fd4674959c4512f20db64d9549209741b9"
             },
             {
               "refs": [
@@ -368,7 +413,7 @@
                 }
               ],
               "review": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。",
-              "audited": "ddf0fd5e1991a8f6dcb4c13d5f04820b90fc6fa5d2d0ff0cd9c0946deae568c8"
+              "audited": "654baae55a4516ea1da7ec96cd6e286a1738396697aa83bc1d1b248c064838de"
             },
             {
               "refs": [
@@ -380,7 +425,10 @@
                 }
               ],
               "review": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。",
-              "audited": "bcc1dc76cfd7dd889778c7cf6e2c4cb93dc192670e0f1923ed43d935b2607251"
+              "differences": {
+                "condition": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。"
+              },
+              "audited": "a0be60d178851b4b62a6b476b8b00efbeb18448a663ebc9cc36adf2cb40772db"
             },
             {
               "refs": [
@@ -392,7 +440,10 @@
                 }
               ],
               "review": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。",
-              "audited": "45e0c0b7171f8c68e53fb425f270998f690083225f3556b5af4231044e8d5b34"
+              "differences": {
+                "negative": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。"
+              },
+              "audited": "9de79fcb9e6022e2e731f370efca49cd2638639e65be61dc6dd71779771f769f"
             },
             {
               "refs": [
@@ -416,7 +467,11 @@
                 }
               ],
               "review": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。",
-              "audited": "9a73f4d4cdc9015302e4b24acb8d04375df66a58ef93817d3a7053e48c1a0bc6"
+              "differences": {
+                "math": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。",
+                "number": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。"
+              },
+              "audited": "ad456ca24873470f2db8666b8d1576b1c3beb0f779d89ee29b1db82847512ac1"
             },
             {
               "refs": [
@@ -428,7 +483,11 @@
                 }
               ],
               "review": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。",
-              "audited": "6d40288bfc2289651bef4ea397e4efba81838daa0d4cb5ca1c30a4eb17a5cade"
+              "differences": {
+                "math": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。",
+                "number": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。"
+              },
+              "audited": "e35d5863987becb0b2541f221cfc18e3d68190a7aa888089f883522dc553629b"
             },
             {
               "refs": [
@@ -440,10 +499,15 @@
                 }
               ],
               "review": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。",
-              "audited": "01410868e6f4cdb88e6d2c94dcd95521ebe48add2a9f4ef17469b3bdbb57d471"
+              "differences": {
+                "condition": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。",
+                "math": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。",
+                "number": "核对两列及有向面积，首列非零才能投影，零列退化，换序反号由自测解释，正负参数与共线情形在表内及表后。"
+              },
+              "audited": "abdeed5db023e7641a755b7c9519e7dfa8c600d7684e9d209a3ed1e96b5ffe30"
             }
           ],
-          "binding": "03febb506a7e781d5bd382c536def777abda2fe62051b9caeac43b80eeb62474"
+          "binding": "c9ea2984ca70bf295ebfcbd19e760a2c63ed85706809e3a3b806fdffbce29409"
         },
         {
           "page": 1,
@@ -452,51 +516,59 @@
           "sha256": "19234439f4c88fb269390c49cb6621b46fbaf3b3cbefde634e7e37a47c6a5005",
           "sentences": [
             {
-              "digest": "df29064a468e9eaa3c77190db9fb2798d50fc9e8c4c5ee6c37539e0d9b89cfca",
+              "digest": "b5c5e42e8184099efe4b4ff0f458c78867ed21100617fcb6d9710204c86e28f1",
               "features": {
                 "number": [
                   "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "7f457a7d2184c2ba158869287c5b73b07a7a35bc3e2f00eb4ac5e471ec2a35d5",
+              "digest": "5899ee7f3ba93521191272bc2e72bd4134b6ccfad88018e32fae13861f5b3ac7",
               "features": {
                 "number": [
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
                   "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
                   "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
+                ],
+                "math": [
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "63b077a62cab7e64f39000bed27c67271093ff4e1974b197a11ffe938de9897e",
-              "features": {
-                "number": [
-                  "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
-                ]
-              }
+              "digest": "a9e26a9f2bfdf0c3204409adb3248b9f5326a45459138bd8753e5ae0507b96fb",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "8d1e0f650847c4dca7ca39a1ce09c85d724d3fd1b08d9347d3f66232ede29001",
+              "digest": "1cb5dfac72135fa65de8a841b690a6ed99c616c9abce58629ec965a692cc6f19",
               "features": {
                 "number": [
-                  "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
                   "1bad6b8cf97131fceab8543e81f7757195fbb1d36b376ee994ad1cf17699c464"
+                ],
+                "math": [
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "afba2418d6aec23dc4b24c079b26350d3715faa050fa131943ad0b6962f4255a"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "dd9871def879f9ebdfa0c01bc08ced9af1c938922c89b4dacaff2c10623bb7df",
-              "features": {
-                "number": [
-                  "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
-                ]
-              }
+              "digest": "172404f45109bf7daeb873c4fec8dfc69da36dc45006216cd4abadb3ccd2d83b",
+              "features": {},
+              "precision": 5
             },
             {
               "digest": "07eaff0e0f1d65ffbbdab14cf1cfcdcc42d0e18ff36f31e7bbebb0aac2c545cb",
-              "features": {}
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "item-q-math",
@@ -516,7 +588,7 @@
                 }
               ],
               "review": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。",
-              "audited": "c97e7a46cb9ae031c7d58485c5449eb0d7702d9da508802b94087bad8b53ed53"
+              "audited": "1bbaf580ebefbe6b17a0c35f356c081075495805894d83aeb7f55a20e41cef4f"
             },
             {
               "refs": [
@@ -528,7 +600,11 @@
                 }
               ],
               "review": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。",
-              "audited": "5bde0df290155f4817577e056b7c79db009f70b7535d2e972f33a4f2081a2da6"
+              "differences": {
+                "math": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。",
+                "number": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。"
+              },
+              "audited": "1ca3bf9e7035d23eb7a63cebc57bccdf47691430d05d57117c0d08ea832abf9d"
             },
             {
               "refs": [
@@ -541,9 +617,23 @@
               ],
               "review": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。",
               "differences": {
+                "math": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。",
                 "number": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。"
               },
-              "audited": "2d39f0b3566a76e2a73100507e08e067949f78aaba83da4d07a761896997f6c6"
+              "audited": "f1931fa1a11d2180152190905de90ed8f4db2b17b9c4649e3c34ba477fd19444"
+            },
+            {
+              "refs": [
+                {
+                  "block": 0,
+                  "start": 8,
+                  "end": 38,
+                  "stamp": "c32c483e3f42c27acaead5f470754ab03caaab462597a8f4f02b2c864d7acf59"
+                }
+              ],
+              "sharedReason": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。",
+              "review": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。",
+              "audited": "f90230ed2ee2195720533751e0888ae41ab5a7bd251ef8cd4eb5af56f33ed03c"
             },
             {
               "refs": [
@@ -557,25 +647,10 @@
               "sharedReason": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。",
               "review": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。",
               "differences": {
+                "math": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。",
                 "number": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。"
               },
-              "audited": "a793c960bf3bb0aca8e63854991605bda6e576d7d6759ee402e401304cd98aaf"
-            },
-            {
-              "refs": [
-                {
-                  "block": 0,
-                  "start": 8,
-                  "end": 38,
-                  "stamp": "c32c483e3f42c27acaead5f470754ab03caaab462597a8f4f02b2c864d7acf59"
-                }
-              ],
-              "sharedReason": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。",
-              "review": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。",
-              "differences": {
-                "number": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。"
-              },
-              "audited": "8969dcb135b234bd1fb78ea8435a259339c5b761cca8c4f87a61dfd8653e920e"
+              "audited": "b233f26693e600b53b991b1999361afa80824954bac9b6808418f35b46a0f210"
             },
             {
               "refs": [
@@ -587,10 +662,10 @@
                 }
               ],
               "review": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。",
-              "audited": "6fec50319198e8bd24b956bd9a5b4fb01d24f6f7c0cb05e83ceedefe78776b5f"
+              "audited": "414325cc3425014a9812c7e7ad87fa3532fe49b9c6e726d7346e35e9d804a010"
             }
           ],
-          "binding": "3712ed853d78a376547952f1265757970217b50eaf016202f5b4c96ce73f5a8a"
+          "binding": "3a62b017829d78567b68b294eee97e261f386c05dc9e290944cb87f2183ab191"
         },
         {
           "page": 1,
@@ -599,22 +674,30 @@
           "sha256": "dbff2392afeb8741cd3aa509874f3787ced8edd35a22ab8556f6a01b163c1f21",
           "sentences": [
             {
-              "digest": "bc94dd9734d6c268aa47780479065dc2a281cbd5115a9fc4b3e96d03a18cb0c7",
-              "features": {}
+              "digest": "eac81fee85fc51b66a0141df02cc513ddc239e68639c7a4ab8fac6bbf2310bb7",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "7c78db8c71f0fa268a38531090c0dd09c2b2dc72374572ef01203ea494a68fcf",
+              "digest": "7cac1b8640b9eb104443e8a4039812a733368676892f8b1200aaeb76ffc8e539",
               "features": {
                 "number": [
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
                   "615bdd17c2556f82f384392ea8557f8cc88b03501c759e23093ab0b2a9b5cd48",
                   "9f29a130438b81170b92a42650f9a94291ecad60bd47af2a3886e75f7f728725",
                   "9f29a130438b81170b92a42650f9a94291ecad60bd47af2a3886e75f7f728725"
+                ],
+                "math": [
+                  "afba2418d6aec23dc4b24c079b26350d3715faa050fa131943ad0b6962f4255a",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "ba3972262864b014068359f6f50b8fb8a5d48c9455e34ac51ea20d0f8b424791",
+              "digest": "0187f3172fb40e750d6d61146ccc4829647043c86b9bbd4704e2333826108639",
               "features": {
                 "number": [
                   "1bad6b8cf97131fceab8543e81f7757195fbb1d36b376ee994ad1cf17699c464",
@@ -623,8 +706,14 @@
                 ],
                 "unit": [
                   "2bfe769c6a463e4ca70a579118c5cdd972d8b883f4743705cdc60a4bde9932ae"
+                ],
+                "math": [
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "afba2418d6aec23dc4b24c079b26350d3715faa050fa131943ad0b6962f4255a",
+                  "afba2418d6aec23dc4b24c079b26350d3715faa050fa131943ad0b6962f4255a"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "item-q-math",
@@ -646,7 +735,10 @@
                 }
               ],
               "review": "AI标记另列，方程解为1.5并代回；t取负一时行列式负五，绝对值五平方单位。",
-              "audited": "4ffb2f873143e00db1641e47f94a3f1f7f14853b70ad60519ec4af2e847d8142"
+              "differences": {
+                "negative": "AI标记另列，方程解为1.5并代回；t取负一时行列式负五，绝对值五平方单位。"
+              },
+              "audited": "03a7582ce327a4f40865c859956dcda8628d5cd0e925b620032c15175beb966b"
             },
             {
               "refs": [
@@ -676,7 +768,12 @@
                 }
               ],
               "review": "AI标记另列，方程解为1.5并代回；t取负一时行列式负五，绝对值五平方单位。",
-              "audited": "1ac92b89510ccf65cd1d7c4a42b90845868193d8e40e4776f2858c2e68698a2f"
+              "differences": {
+                "condition": "AI标记另列，方程解为1.5并代回；t取负一时行列式负五，绝对值五平方单位。",
+                "math": "AI标记另列，方程解为1.5并代回；t取负一时行列式负五，绝对值五平方单位。",
+                "number": "AI标记另列，方程解为1.5并代回；t取负一时行列式负五，绝对值五平方单位。"
+              },
+              "audited": "ceefd8da00ec11b937d29c79cdcc24f08866edc62b7d7b41d0f68bcc63fe76ed"
             },
             {
               "refs": [
@@ -694,10 +791,14 @@
                 }
               ],
               "review": "AI标记另列，方程解为1.5并代回；t取负一时行列式负五，绝对值五平方单位。",
-              "audited": "55d154adfdadd5ef3091b808026fe2a914c82d09bcc2aa00b8c51367d9fbd229"
+              "differences": {
+                "math": "AI标记另列，方程解为1.5并代回；t取负一时行列式负五，绝对值五平方单位。",
+                "number": "AI标记另列，方程解为1.5并代回；t取负一时行列式负五，绝对值五平方单位。"
+              },
+              "audited": "fa4e4aed86be7fe4506b0e93ac8a7acf6aa002affa5fe13b69abaf575e5a7c66"
             }
           ],
-          "binding": "4b3defab034da13fce65b604d28841328e6d7892c7b8c5fd8e4dca7a185e9dc3"
+          "binding": "98123afc15c782357590858ea00b813781c9d34ef745d45cdf6c8afb06bb5e86"
         },
         {
           "page": 1,
@@ -706,12 +807,13 @@
           "sha256": "a3a6096f6576aba025d765136af7e4a692e1042b5eeee02d31774b1b604793bb",
           "sentences": [
             {
-              "digest": "8ba5715eca96239a4d76fc918f913945ec15480d3a15121880c343800d2435ef",
+              "digest": "90ed4ce3bbd9d9fdb2c6f6b52c2bdd8ea2df4faba78e053e7275759b143d1a0e",
               "features": {
                 "number": [
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -724,15 +826,17 @@
           "sha256": "75818c28937d6b97cb2680a4440728168fc25303e56754923abd8061c1e55fd3",
           "sentences": [
             {
-              "digest": "a71f17f73bf37f30902726db8a81859402514bf6cbc03437d5c8aed31c9f24e7",
-              "features": {}
+              "digest": "2aff7d88fd0b7ff769dceb4ac601802cd9b607e8891983dd6c99211abc9389a4",
+              "features": {},
+              "precision": 5
             },
             {
               "digest": "41197c538304ba6901130d21bc249c4711d9bdd4c573d2422969c3b8322a9ba6",
-              "features": {}
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "6039a6c05e13d69fdd9693670e785ed766c55413a5689c0529b07805eda196b6",
+              "digest": "e73f41685315999c93421e1a01b3711040c2e055025611430552c3608936bb0c",
               "features": {
                 "number": [
                   "0f8eb4b72b6e0c9e88b388eb967b49e067ef1004bf07bffc22c3acb13b43580a",
@@ -741,11 +845,16 @@
                 ],
                 "unit": [
                   "7f77f23af7b0dcc87b5ed446cc54be89d98b1c6e9aaa9475d5aa47c7e6414f71"
+                ],
+                "math": [
+                  "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7",
+                  "c4a40ea8fe35627476f7f8cb9e1fc7f8898f428c6d1ff18b0bc5479d5db39c5f"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "7a1b3ddd44258b864d2f93e99ef15375a6a7efe8e269a8cfc67da1db837cf0f3",
+              "digest": "486bf15d67c7a8090c8638b7d154ab985def2094b3ef5cb6d7c95ecee07d0475",
               "features": {
                 "number": [
                   "15197cf7214b58e67cae565e573ffd9aa44bcb81f8ee5d7185dfe8da0a16ef43"
@@ -756,11 +865,15 @@
                 "negative": [
                   "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62",
                   "484d55613910eb8c0917fe308b499d474115ced993cd002a17d7cc75254330a4"
+                ],
+                "math": [
+                  "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "72ad7fa688d9a9409fc49b50a5590c489388ccb24214f6077af12423d91e081a",
+              "digest": "5157d02157348fff035888717942b40529073860ee79384512c1b8261d70e686",
               "features": {
                 "number": [
                   "15197cf7214b58e67cae565e573ffd9aa44bcb81f8ee5d7185dfe8da0a16ef43",
@@ -771,11 +884,17 @@
                   "7f77f23af7b0dcc87b5ed446cc54be89d98b1c6e9aaa9475d5aa47c7e6414f71",
                   "7f77f23af7b0dcc87b5ed446cc54be89d98b1c6e9aaa9475d5aa47c7e6414f71",
                   "7f77f23af7b0dcc87b5ed446cc54be89d98b1c6e9aaa9475d5aa47c7e6414f71"
+                ],
+                "math": [
+                  "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7",
+                  "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7",
+                  "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "e72c0c9fd76f2c831dceaa4bd73f9dc0f579fbaf39d4a7ae6993f2107165bc72",
+              "digest": "7ae62e805d03e66c00645c49da0ff925837d2d86cfeccf429137fa440b16dd54",
               "features": {
                 "number": [
                   "15197cf7214b58e67cae565e573ffd9aa44bcb81f8ee5d7185dfe8da0a16ef43",
@@ -789,16 +908,23 @@
                 ],
                 "negative": [
                   "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62"
+                ],
+                "math": [
+                  "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7",
+                  "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7",
+                  "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "02cf28325531c79eb2a62da82e15f422f2eb4fd4e497731e3243e2d21e77ba2f",
+              "digest": "4a93404ad15292fa46f668297237b951e429306bdc22f99eda8b60f882af27b8",
               "features": {
                 "negative": [
                   "6c475741193526c640360dd499285c1ad7199350a136ddb5e2af715c5912de47"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "item-s-accounting",
@@ -822,7 +948,7 @@
                 }
               ],
               "review": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
-              "audited": "0ffa3be9c6af6a6e028595b36e1c343213fc2fa90be87dcdc311225a83b692f5"
+              "audited": "f83b2fc22ab910ab39b3c6c763b74268e405b8fcd1397a5e6b29fe01b06dd93a"
             },
             {
               "refs": [
@@ -834,7 +960,7 @@
                 }
               ],
               "review": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
-              "audited": "83cb7ee39be8be076f7dd4f40d8d8c4b8f874ad34bf408384344e8ac22717e1a"
+              "audited": "8b7bbc37f714236aad629d072d7c90f55776f9011b2290e03887bdbf8ebc2cdf"
             },
             {
               "refs": [
@@ -854,9 +980,10 @@
               "sharedReason": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
               "review": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
               "differences": {
+                "math": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
                 "number": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。"
               },
-              "audited": "e21ce2b4337aa773475d942c60558eaa8738dfe633375ad2a8edf1f135f5c568"
+              "audited": "5c502c519d13100579a72bad8fadb7978bdf3fe4a1757931262b451c78623c1a"
             },
             {
               "refs": [
@@ -881,9 +1008,10 @@
               ],
               "review": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
               "differences": {
+                "condition": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
                 "negative": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。"
               },
-              "audited": "a0f1adaa1bef1a5f1bf0010796245d98207912ba4a4734bbb1853d53648d90fa"
+              "audited": "a942317bb645784a42528c6b0b2eff1aa3d2f81867db5f0a4c9fc296c3037e9b"
             },
             {
               "refs": [
@@ -901,7 +1029,13 @@
                 }
               ],
               "review": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
-              "audited": "d5ef79e28dd06dc2d2464bda2ba97d48d06668bb0abf46a4689b3635a5f290e0"
+              "differences": {
+                "condition": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
+                "math": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
+                "number": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
+                "unit": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。"
+              },
+              "audited": "766e812ae117762f045e8f0c8334ff463f939d45d0fed2c492f7795c00af2607"
             },
             {
               "refs": [
@@ -927,9 +1061,13 @@
               "sharedReason": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
               "review": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
               "differences": {
-                "negative": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。"
+                "condition": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
+                "math": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
+                "negative": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
+                "number": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。",
+                "unit": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。"
               },
-              "audited": "cf5ced49da209464436fd39abdeab7a8b22a4e44b537b5af29f2887fac8ab8e1"
+              "audited": "446f6f8d68932058dfa9292ee371cc2dc1964c27663386c5c52c714b5cb51fc0"
             },
             {
               "refs": [
@@ -950,10 +1088,10 @@
               "differences": {
                 "negative": "两账户期初零，存款5000元。独立计算现购和赊购，核对借贷方向、1200元及余额，平衡以外还看入库与结算凭证。"
               },
-              "audited": "2e2a59543981be9d5bd9751b3da3996b650772fab0a855470d8a41c5e0d89432"
+              "audited": "cc3047cb333c61bfda41d73926b005cd3a956062da450c55a47fd249224ac140"
             }
           ],
-          "binding": "e9ef2f315d553fdc47477d8a545289cbc96e91e677ddc888a480564bfac7a9b7"
+          "binding": "fcbc7305e8290ef07a3499ecca9ed5c359ce9540a3e3cdcb5e2647c539b4825e"
         },
         {
           "page": 1,
@@ -962,15 +1100,16 @@
           "sha256": "cca296a47f0f01bec2449c9cfae28d51704893673d1915f5b8d6cc8b52e3eb22",
           "sentences": [
             {
-              "digest": "13f2242dedb51984756b2a5f6d864bfd5bc864d6cd76b1ecc049abf86efbd3f6",
+              "digest": "f47b5213656d49e7345da4e8d212b75aa0cf1717fdc19eb71e61e89135fbec3a",
               "features": {
                 "number": [
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "b5816c8ebe61130147fddda86366da754f3a6b2a62d9acb97e0a9c0f5ea7301d",
+              "digest": "5df9c43897f9343354a4c0e92a8ac51b4ee7997138fbd98991d09f7db171152f",
               "features": {
                 "number": [
                   "b698d86c67a2cff80405bd47af322216c552fd3a52f9c58a70f7b3a3313895b1",
@@ -979,15 +1118,21 @@
                 "unit": [
                   "7f77f23af7b0dcc87b5ed446cc54be89d98b1c6e9aaa9475d5aa47c7e6414f71",
                   "7f77f23af7b0dcc87b5ed446cc54be89d98b1c6e9aaa9475d5aa47c7e6414f71"
+                ],
+                "math": [
+                  "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7",
+                  "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "b854377d6670621476f102bca9e0b9c88a137d46a51b7ca767631795a49e0d56",
-              "features": {}
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "18ae7c2469336c135c3655f8a757a72869b8ee7676fb4a7016e41b6902263bcd",
+              "digest": "9b1f09c2c0a8914c01ff6e8c3a910103b98e007564333fe87e27971db792a7d6",
               "features": {
                 "number": [
                   "2099a9b5f777e242d1f9e19d27e232cc71e2fa7964fc988a319fce5671ca7f73"
@@ -998,23 +1143,18 @@
                 "negative": [
                   "484d55613910eb8c0917fe308b499d474115ced993cd002a17d7cc75254330a4"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "d5dc2177dd8c5846276f0667112f34363db17f8562330b43df4496c11a83d11d",
-              "features": {
-                "number": [
-                  "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
-                ]
-              }
+              "digest": "d62434e3a4a4cb10e06f47ffcffe8c0b2b892943fb842d26add8555527681698",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "8c601ea334de75bc85b0c793c2b31d21d7b9cd092fa9af0ea15ee239d1452604",
-              "features": {
-                "number": [
-                  "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
-                ]
-              }
+              "digest": "d8562ea1179f6071d7a04d36aeb59f973309a4d6735cb944c895b40730e463a6",
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "item-q-accounting",
@@ -1034,7 +1174,7 @@
                 }
               ],
               "review": "标题列号，保留上月入账、期初借贷与650元还款条件，末句同时要求分录与余额。",
-              "audited": "573c151a158e470212dbd8a319b9aa7050bd4c79cd07669cdd6063a73517a00f"
+              "audited": "d55c7f7b6778b5a66dee9f809bc7a1ab44e4151ea0206d02e4c94de9a6c2390e"
             },
             {
               "refs": [
@@ -1046,7 +1186,7 @@
                 }
               ],
               "review": "标题列号，保留上月入账、期初借贷与650元还款条件，末句同时要求分录与余额。",
-              "audited": "e446c184d30182a26f89c3f55d1c045567c300925822639c1187b6b3883151d4"
+              "audited": "87dba74c7fbbcf3e6a171727e58b0faf1d04a5d5047dbcfc32f495b40319c1fe"
             },
             {
               "refs": [
@@ -1058,7 +1198,7 @@
                 }
               ],
               "review": "标题列号，保留上月入账、期初借贷与650元还款条件，末句同时要求分录与余额。",
-              "audited": "1d77b41d301f70f49053f44f6e7d5cba816761fe1ffd2c138f3154a816f4d2bc"
+              "audited": "3c55b251b0212584897ed0751f146eb8c6397094319879fb9ed41a0471626e1e"
             },
             {
               "refs": [
@@ -1070,7 +1210,7 @@
                 }
               ],
               "review": "标题列号，保留上月入账、期初借贷与650元还款条件，末句同时要求分录与余额。",
-              "audited": "f25d7a1d980ed82edf844f88d09bfa56e37962f0730e36091c9fd9e65a8ec7c3"
+              "audited": "d0d99e1e5c20e7226fbb1b49709117024b3b863f5045d1dfdcc554706accdf93"
             },
             {
               "refs": [
@@ -1082,10 +1222,7 @@
                 }
               ],
               "review": "标题列号，保留上月入账、期初借贷与650元还款条件，末句同时要求分录与余额。",
-              "differences": {
-                "number": "标题列号，保留上月入账、期初借贷与650元还款条件，末句同时要求分录与余额。"
-              },
-              "audited": "74da04307062c4b5ce4a0f218370b4d891bc08bbb99c6ebf6a212d9104522f93"
+              "audited": "965b5d6866f64e37d427ea995e34374c0b3b2b819398d19661dc4b9d36034ad7"
             },
             {
               "refs": [
@@ -1098,13 +1235,10 @@
               ],
               "sharedReason": "标题列号，保留上月入账、期初借贷与650元还款条件，末句同时要求分录与余额。",
               "review": "标题列号，保留上月入账、期初借贷与650元还款条件，末句同时要求分录与余额。",
-              "differences": {
-                "number": "标题列号，保留上月入账、期初借贷与650元还款条件，末句同时要求分录与余额。"
-              },
-              "audited": "70a116b9e6d4f52bf5385362c4b8bdedbadb00249511103d16a42b1c943c2575"
+              "audited": "05d7a39010dc494cf5b296ae259b5987cce83f449f3dfafe2f57d0d1299418bd"
             }
           ],
-          "binding": "43a18f33f0b5b8c7cb0e11060481fd8560e757852947b7a7ffefcaf61c87e4a5"
+          "binding": "f5eba94434d302e5e4c34fdfb2ce9cba74c0b717cb4dafbc453b541aad5b950f"
         },
         {
           "page": 1,
@@ -1113,11 +1247,12 @@
           "sha256": "40b3eb5baa53bb3282fbece5bd67d6ac67fdccf08ab08d9d5a878cc695e1876c",
           "sentences": [
             {
-              "digest": "bc94dd9734d6c268aa47780479065dc2a281cbd5115a9fc4b3e96d03a18cb0c7",
-              "features": {}
+              "digest": "eac81fee85fc51b66a0141df02cc513ddc239e68639c7a4ab8fac6bbf2310bb7",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "3a12dbcb69a83757095f319804f6c518971be8719f84e553e47a4957c1bf2d60",
+              "digest": "f643fd7164e23c7fd314e58b44cd6cf90079dc1f60d2ba0c6c2dff9b31abb6ee",
               "features": {
                 "number": [
                   "2099a9b5f777e242d1f9e19d27e232cc71e2fa7964fc988a319fce5671ca7f73",
@@ -1127,10 +1262,11 @@
                   "7f77f23af7b0dcc87b5ed446cc54be89d98b1c6e9aaa9475d5aa47c7e6414f71",
                   "7f77f23af7b0dcc87b5ed446cc54be89d98b1c6e9aaa9475d5aa47c7e6414f71"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "df9ba7cda4888f796188e8b8d1b3499599893c81b868cd3021805aa2573b80c0",
+              "digest": "0145295ed728e849cfecefb31f4fc7d6e1157d75c83421ae1f7acddea8d163c7",
               "features": {
                 "number": [
                   "b698d86c67a2cff80405bd47af322216c552fd3a52f9c58a70f7b3a3313895b1",
@@ -1143,12 +1279,24 @@
                 "unit": [
                   "7f77f23af7b0dcc87b5ed446cc54be89d98b1c6e9aaa9475d5aa47c7e6414f71",
                   "7f77f23af7b0dcc87b5ed446cc54be89d98b1c6e9aaa9475d5aa47c7e6414f71"
+                ],
+                "math": [
+                  "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7",
+                  "afba2418d6aec23dc4b24c079b26350d3715faa050fa131943ad0b6962f4255a",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7",
+                  "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7",
+                  "afba2418d6aec23dc4b24c079b26350d3715faa050fa131943ad0b6962f4255a",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "d03502c43d74a30b936740a9517dc4ea2b2ad7168caa0a774cefe793ce0b33e7"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "7cf3e4133f21553dadd7a82a428d35d25c0e63fd43714db5c1f3792db7134c22",
-              "features": {}
+              "digest": "fc8f6546c427d56cfc0ca6387dcb0c0afbf814f6aba1f6a66615f6bc5cad4c2b",
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "item-q-accounting",
@@ -1170,7 +1318,10 @@
                 }
               ],
               "review": "AI标记另列。表中借应付贷存款各650，余额6350与1150，首段说明是偿还旧债。",
-              "audited": "6d28f3c44ce0a3435f09c3a7e1cb7287074520a89f741883609e702bb2c56e79"
+              "differences": {
+                "negative": "AI标记另列。表中借应付贷存款各650，余额6350与1150，首段说明是偿还旧债。"
+              },
+              "audited": "ec9eaab8e76fe210874d19413f40f65dc49dbb06138ade380d4aa3897f467623"
             },
             {
               "refs": [
@@ -1182,7 +1333,10 @@
                 }
               ],
               "review": "AI标记另列。表中借应付贷存款各650，余额6350与1150，首段说明是偿还旧债。",
-              "audited": "45b1213fe65e059965ed7c2d6728028c7b81588b3592930c86eba9940755ce46"
+              "differences": {
+                "math": "AI标记另列。表中借应付贷存款各650，余额6350与1150，首段说明是偿还旧债。"
+              },
+              "audited": "f9b0dfd6c2d6a5e7a4c71ae9ec2965f93344f2c5cce94b6de15dd1ff73968f73"
             },
             {
               "refs": [
@@ -1197,7 +1351,7 @@
               "differences": {
                 "number": "AI标记另列。表中借应付贷存款各650，余额6350与1150，首段说明是偿还旧债。"
               },
-              "audited": "38af1da1f1e648c5bb9f06ce07a153f3ac39f8bd1a941d52a1f57d013e9fc6fc"
+              "audited": "6f5b6ed404b88f466c9863a12b5fe2be622393ec52d4f75e28833909e8ea51b7"
             },
             {
               "refs": [
@@ -1209,10 +1363,10 @@
                 }
               ],
               "review": "AI标记另列。表中借应付贷存款各650，余额6350与1150，首段说明是偿还旧债。",
-              "audited": "c6eafc51fdd7457a2aedb318162559a98125b0018059908288d80931c0354dfe"
+              "audited": "5fb09389cc9fbf0b6664040b7ad3d26fafda2887ff1c06850f8bd62db4b571f1"
             }
           ],
-          "binding": "38806bb295489abed0c50b00db75a08109d25eeec61e0c282137538a8056107a"
+          "binding": "2ec6bfee7304ecb66752b05a6c00affb12f9ba42b96f4b6c4451ce466e5f637f"
         },
         {
           "page": 1,
@@ -1221,12 +1375,13 @@
           "sha256": "dc997da23e0f95fefd1d2230699dcdda45c4be87ec4708c0562dc9875dba913f",
           "sentences": [
             {
-              "digest": "707236751bba633e5348a4e08db81169dd19208abdd3cd9fa14d12e00138b691",
+              "digest": "974de3c528526f7bdda778e80aee57547ca745aa2fdcdbeebec2ee0a94496ee2",
               "features": {
                 "number": [
                   "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -1239,44 +1394,51 @@
           "sha256": "4e28e55166aff345f8170302d45a21c60c2eb7413cd6169575cb4d3eadb8ad91",
           "sentences": [
             {
-              "digest": "cfb57ae0f418de9e3e923a7b9bf0eb00ab0e1f360f9c4def463b8202987e7e54",
-              "features": {}
+              "digest": "55be334474a339e59b31c1547912ab3d1431be87a43a0f4e2a2883a186210764",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "1187d4fc75123de650aa7df69d656d4462068603b82585649399c59412a4ab2e",
-              "features": {}
+              "digest": "1c41e376251c2175e4850e6761f776d7c9488e2f8f12643add3540eb6adc3854",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "1c8721e7465222534d6702205181b89064f815bfe20a3bdb4876a257cb822686",
-              "features": {}
+              "digest": "54f8faa48438d9eee8c8849d60a5ac83b1228a19e4b369bf4a95be63c3ecc7eb",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "0f73d6ea3e301ac238e952caa382834543503312f818fa01be5e96908c9fe078",
+              "digest": "bcb3301bfe63b7311bb5601f03d17c92b95a898cd6ba48ab75ce43f682d09643",
               "features": {
                 "condition": [
                   "16bb1d2b098c2b2fe3a05081964960cae3e7266ac3e72b8daa44e06076a515d3"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "434b217a89396c29671d06b1e7817af79a0e955c3a65ae54a67bcf64e0f157d1",
-              "features": {}
+              "features": {},
+              "precision": 5
             },
             {
               "digest": "b8b674be622f09294181af3347d7bd833c0b2bb0e3ee00fde25724b3dc5252db",
-              "features": {}
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "256ee643191b12b023e5a4f3842dc5e5f755dc70c7d7edeffac495b103ee4c31",
+              "digest": "1c659fb13018e0cda62a84f304064a5ce6a39410591a87a318faf25fffb624a3",
               "features": {
                 "negative": [
                   "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62",
                   "f127804b9227e152766662c76e1946d5272c70f34d5013261c524bab98b40c91"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "bd0715bf3d2e665c22b53acde5c2a6f44aaa05f0998744db36f35ab28dada7e6",
+              "digest": "b955f07ed4c767d83483aaebf2df6d1c57c290bcfbbb1c45617d63c702d2abed",
               "features": {
                 "number": [
                   "e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb"
@@ -1287,26 +1449,30 @@
                 "negative": [
                   "084700c83146761cf759f77400b2f485aa580e189e060c187abe2a121358b429"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "ce38980779e9876964cc49124bfb96317525625c2dc7242f9e2dffaf7aa94e95",
-              "features": {}
+              "digest": "38c293a7fad5636fddceb611b486d1492c8a2d43b21366d80170a832e8d1b6ef",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "85ed9297206efa44980a0aca94094eca96425839a9f6158288f706a2bae4c983",
+              "digest": "556b117bce488c5694a284a3406fe74cff05e3d3c9fe91edeb3214bc031474ce",
               "features": {
                 "negative": [
                   "f127804b9227e152766662c76e1946d5272c70f34d5013261c524bab98b40c91"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "969c5497df07354141cc9104bfd054f196e39ae1bb4605fe81fc5013d0c4b139",
-              "features": {}
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "daae273c577f3c1f9438f0fc020911208aefb7223546541a004929ca3d472b72",
+              "digest": "22d3f1e73281137e13c909edaa2132858d4bbe2dce03acb515b414404085df7b",
               "features": {
                 "negative": [
                   "6c475741193526c640360dd499285c1ad7199350a136ddb5e2af715c5912de47",
@@ -1314,11 +1480,13 @@
                   "6c475741193526c640360dd499285c1ad7199350a136ddb5e2af715c5912de47",
                   "484d55613910eb8c0917fe308b499d474115ced993cd002a17d7cc75254330a4"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "20fa14354a22a00a42621d7c905002e60280f0fc8f29245b8282c891f6f60132",
-              "features": {}
+              "digest": "63d38d4b43b3e1c67ab7c6287f61c0f0a9305b21e5b31186836e1a768e550b8a",
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "item-s-theory",
@@ -1341,7 +1509,7 @@
                 }
               ],
               "review": "原理拆成来源、动力、目的、检验及其历史性。材料提示对应首句，三段按事实次序照录，区分人流干扰和候补需求，最后核对三种计数。",
-              "audited": "ed82a85a3b5d1faa517fc5bba23f0120659a771a5aaca7b24478b1ca2938dc9c"
+              "audited": "e66f980a8e4e49b5c2bca961fae7cceb02730ff2cebbbe335dea8bcdc93967bd"
             },
             {
               "refs": [
@@ -1365,7 +1533,7 @@
                 }
               ],
               "review": "原理拆成来源、动力、目的、检验及其历史性。材料提示对应首句，三段按事实次序照录，区分人流干扰和候补需求，最后核对三种计数。",
-              "audited": "2d108fd4fbcc7698cca8d77b9028e798e8435d403a01185a575afc0b2aac2210"
+              "audited": "7193f270724f44c0c8634d5f0336a498c2badbc0f5e9cb4524942a55a30da669"
             },
             {
               "refs": [
@@ -1377,7 +1545,10 @@
                 }
               ],
               "review": "原理拆成来源、动力、目的、检验及其历史性。材料提示对应首句，三段按事实次序照录，区分人流干扰和候补需求，最后核对三种计数。",
-              "audited": "520cf7f7cf9525e3241f22e65c164d0bfaf4ffb25ae578cdf2a4eae4e5db0876"
+              "differences": {
+                "negative": "原理拆成来源、动力、目的、检验及其历史性。材料提示对应首句，三段按事实次序照录，区分人流干扰和候补需求，最后核对三种计数。"
+              },
+              "audited": "754d20e0942cf2535dc856e61af4459c584e0475b491aeade7548243862f6f54"
             },
             {
               "refs": [
@@ -1389,7 +1560,7 @@
                 }
               ],
               "review": "原理拆成来源、动力、目的、检验及其历史性。材料提示对应首句，三段按事实次序照录，区分人流干扰和候补需求，最后核对三种计数。",
-              "audited": "136d5efba256840587ef9ebac082bb869b24c540972623cb754a12c571280883"
+              "audited": "562b3e8ddb07990e7cfccc6a92f8056b6660cf7a9b2adf3fdabd3444415a06a9"
             },
             {
               "refs": [
@@ -1401,7 +1572,7 @@
                 }
               ],
               "review": "原理拆成来源、动力、目的、检验及其历史性。材料提示对应首句，三段按事实次序照录，区分人流干扰和候补需求，最后核对三种计数。",
-              "audited": "c930c2317fd298fcc3bc8ec82f8b07c2cb9e04f560ff7bcb3dfb7f2d1bc41570"
+              "audited": "afbecb8e712ada1428c351aba9f5e139ceb4598e2c3277e7892bb4b8b393bf76"
             },
             {
               "refs": [
@@ -1493,9 +1664,10 @@
               ],
               "review": "原理拆成来源、动力、目的、检验及其历史性。材料提示对应首句，三段按事实次序照录，区分人流干扰和候补需求，最后核对三种计数。",
               "differences": {
+                "condition": "原理拆成来源、动力、目的、检验及其历史性。材料提示对应首句，三段按事实次序照录，区分人流干扰和候补需求，最后核对三种计数。",
                 "negative": "原理拆成来源、动力、目的、检验及其历史性。材料提示对应首句，三段按事实次序照录，区分人流干扰和候补需求，最后核对三种计数。"
               },
-              "audited": "e41d6692e89dfac0ab509f7743a066eaec9a715e345e7d9521280869df1c9ea6"
+              "audited": "de8bc5ad49479adc28c626dfed575d7cbbce6e526a1a3cdf8de9b5e15b8d13b6"
             },
             {
               "refs": [
@@ -1507,10 +1679,10 @@
                 }
               ],
               "review": "原理拆成来源、动力、目的、检验及其历史性。材料提示对应首句，三段按事实次序照录，区分人流干扰和候补需求，最后核对三种计数。",
-              "audited": "6c4fdf3ca3796747590a159ffc8e1933b0f89e403d43126fc0b953de475ddf12"
+              "audited": "79dc1217d0545ee330089dc947f76c5b6b24fed6d963ea706d166812c3292631"
             }
           ],
-          "binding": "beaa93dcbd75cf59308fa33c7e3362907d30e38d995a91038e5c7a3ecd34196b"
+          "binding": "e900dacbc2313628543baa167b14aa09322f77f303e12322f3ca248e224d7292"
         },
         {
           "page": 1,
@@ -1519,44 +1691,42 @@
           "sha256": "df24b8c87a7c48f4c29ad485c17cc9691062bcbde7c6f492369cd93dc9af77c8",
           "sentences": [
             {
-              "digest": "1f6270a187958723da69cfbb8ddc0b9d05da817bdbde8d976021424693a8056a",
+              "digest": "ebaba7923b12d3bfdc2cea6819252b3663437096cde26ed0ada14978017ae679",
               "features": {
                 "number": [
                   "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "011108b9e067c192e385ddcda1fa38cf02af7180f811a93d27cb8c20c2994fc4",
-              "features": {}
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "e3c6fefb886b56b668f6794ce1b51ec3c5c9e0f1fb76ecfd0dd63911c53d505a",
+              "digest": "22c783aeff504a619d8adc3e9c1f2ce3eb9f34c3f4182402efccc1ecc1c91b0f",
               "features": {
                 "negative": [
                   "084700c83146761cf759f77400b2f485aa580e189e060c187abe2a121358b429"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "5106e60ca5891f33200db2b307c3e0ed9b2b8de5363256bfade4af376e406bb1",
-              "features": {}
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "3642181aba7e34907815d353e999de6008409082b13e4aa8d19d1054ff0c4c01",
-              "features": {
-                "number": [
-                  "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
-                ]
-              }
+              "digest": "91640ab6f91c465ec4d7cef0b2717ab0a2fa906c430eb7897c36b576dca35fc1",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "9b9a5ff868bb8fed215ebf83229c30d4a7b1035e281436cbce3ea9a8129042e9",
-              "features": {
-                "number": [
-                  "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
-                ]
-              }
+              "digest": "7ceff33d3309d712e435a01f7bda6ea43238059f01d226c26aa0bf7d17cf8376",
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "item-q-theory",
@@ -1576,7 +1746,7 @@
                 }
               ],
               "review": "保留窗口变化、全程未变、再试一周，两问在同一句分别要求分析试行和提出比较。",
-              "audited": "788e4de9aad7c509cd4dbb658a3f3aa63fba3844276a3beeca2129ee1d390f26"
+              "audited": "991d03b70f921118933acaa20bfb4cf2b297ed64766ff9ae3401fa5138c3acf7"
             },
             {
               "refs": [
@@ -1588,7 +1758,7 @@
                 }
               ],
               "review": "保留窗口变化、全程未变、再试一周，两问在同一句分别要求分析试行和提出比较。",
-              "audited": "ad9711ba4b42b97120219e86f30e0156e251814686b27e159753fd99c075fd26"
+              "audited": "6cadae7534dfe96f64e93d458d30444273e119ac9f73db8761ca06248d88d3e6"
             },
             {
               "refs": [
@@ -1607,9 +1777,10 @@
               ],
               "review": "保留窗口变化、全程未变、再试一周，两问在同一句分别要求分析试行和提出比较。",
               "differences": {
+                "condition": "保留窗口变化、全程未变、再试一周，两问在同一句分别要求分析试行和提出比较。",
                 "negative": "保留窗口变化、全程未变、再试一周，两问在同一句分别要求分析试行和提出比较。"
               },
-              "audited": "7550da8f2c96e7b86b8ac0ab5b365c851b320e1300f048ac3ca3c2c1e01d65d4"
+              "audited": "681f7932b0dcc875a7c89949387934ead55629ad1e2ccee6e7f23afc05adcb2a"
             },
             {
               "refs": [
@@ -1621,7 +1792,7 @@
                 }
               ],
               "review": "保留窗口变化、全程未变、再试一周，两问在同一句分别要求分析试行和提出比较。",
-              "audited": "f70b2b97122d081f24c4383f258b999ef3bc6c029e2dff996ed608260f71d740"
+              "audited": "f979c59ccafe5bb944774a77c18e1d571fccce448af0c80b86486d3e7435aca6"
             },
             {
               "refs": [
@@ -1633,10 +1804,7 @@
                 }
               ],
               "review": "保留窗口变化、全程未变、再试一周，两问在同一句分别要求分析试行和提出比较。",
-              "differences": {
-                "number": "保留窗口变化、全程未变、再试一周，两问在同一句分别要求分析试行和提出比较。"
-              },
-              "audited": "08d65a39fd8aabe85ea3701ee6ccefe99c0eea9b5a188b062cbf24b5ef13c3a3"
+              "audited": "321deb2365703db8188913244049151c79f9ddb4cf8573af89ba25e45e8294e7"
             },
             {
               "refs": [
@@ -1649,13 +1817,10 @@
               ],
               "sharedReason": "保留窗口变化、全程未变、再试一周，两问在同一句分别要求分析试行和提出比较。",
               "review": "保留窗口变化、全程未变、再试一周，两问在同一句分别要求分析试行和提出比较。",
-              "differences": {
-                "number": "保留窗口变化、全程未变、再试一周，两问在同一句分别要求分析试行和提出比较。"
-              },
-              "audited": "7b9e9b7cf1df5ee4a0b501b92f1dab71d415c39f52d7ab99849b7623cf18c2fc"
+              "audited": "cc4d41320aef24dafee7ee87996c2484dca549a6f19959f9ebfc5d36f4985d87"
             }
           ],
-          "binding": "da394d6dbd3ee981878d234ab575275f5045e9ffc156a7a60c09be5b1ae4367e"
+          "binding": "91f1bde3db4fd39297147c933349de5c83f8cc5d2629226003a832b5a9f84e74"
         },
         {
           "page": 1,
@@ -1664,42 +1829,48 @@
           "sha256": "a117b6ee81570d930c7043036c297ad17c691a4f4d7576be2a88099d365eb3d8",
           "sentences": [
             {
-              "digest": "bc94dd9734d6c268aa47780479065dc2a281cbd5115a9fc4b3e96d03a18cb0c7",
-              "features": {}
+              "digest": "eac81fee85fc51b66a0141df02cc513ddc239e68639c7a4ab8fac6bbf2310bb7",
+              "features": {},
+              "precision": 5
             },
             {
               "digest": "66e5ffc18085c97199df9f28edf01e136e48be8314b991bb59084fcbad8e4225",
-              "features": {}
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "4721cd42b750f080462d38c139eee2d4dbb8d5cb6984f37c858ba839eaf6dc37",
+              "digest": "23239e81798d3e2a3011c2ae5e9878178698bd57b0748d8ed08a5904b4b1589e",
               "features": {
                 "negative": [
                   "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62",
                   "f127804b9227e152766662c76e1946d5272c70f34d5013261c524bab98b40c91"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "36ed6b9cbf0126dc1a5a3c4d0c968d16e8347838cef4781f1f3626bbe1b466f0",
+              "digest": "4a87f1be488b4b489cb59f68544cae5248442a464afe50d3725bc8d0c7901f28",
               "features": {
                 "condition": [
                   "16bb1d2b098c2b2fe3a05081964960cae3e7266ac3e72b8daa44e06076a515d3"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "b9975abd365c14b112359fcba08d146686db0f4b0eccb58fcb7a8b835042cc20",
+              "digest": "805134fb2692ac24bdd36ec19ee36d714ba16c16ca212634905f124b1d4c8cb1",
               "features": {
                 "condition": [
                   "f94b903fd9bd0e5cbada2672c79cb79d689c624ccc5f0bebff1afff05b5263e3",
                   "16bb1d2b098c2b2fe3a05081964960cae3e7266ac3e72b8daa44e06076a515d3"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "89eb3e89b8c005401c675b648f916ae3442391accfde756b64eb5adf2410b9d3",
-              "features": {}
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "item-q-theory",
@@ -1720,7 +1891,10 @@
                 }
               ],
               "review": "局部改善与全程未变分别论证，用客流、餐品、时段控制比较，验证两类用时，保留其他合理方案。",
-              "audited": "620cc4ff3256d5ae805a98ac53c742fe9c33659f53d8f47987350d61e750ba1b"
+              "differences": {
+                "negative": "局部改善与全程未变分别论证，用客流、餐品、时段控制比较，验证两类用时，保留其他合理方案。"
+              },
+              "audited": "9974e7539bfd43ace6b94681bc7fb76b00c267c6bffe76c67f1985909d943f64"
             },
             {
               "refs": [
@@ -1738,7 +1912,10 @@
                 }
               ],
               "review": "局部改善与全程未变分别论证，用客流、餐品、时段控制比较，验证两类用时，保留其他合理方案。",
-              "audited": "6da6170e3960b89a4658353dcd73847fe68a58cf11ff543861cfe8c8040cc73d"
+              "differences": {
+                "number": "局部改善与全程未变分别论证，用客流、餐品、时段控制比较，验证两类用时，保留其他合理方案。"
+              },
+              "audited": "c7fd83efec32dd517420bf6ab586c84c961c445a497076729d8a145aa39816d9"
             },
             {
               "refs": [
@@ -1757,7 +1934,7 @@
               ],
               "sharedReason": "局部改善与全程未变分别论证，用客流、餐品、时段控制比较，验证两类用时，保留其他合理方案。",
               "review": "局部改善与全程未变分别论证，用客流、餐品、时段控制比较，验证两类用时，保留其他合理方案。",
-              "audited": "0e1140c94d97f1dd1cac9147fe31c26d4b3e3ea60c79da9acd42c8862c982693"
+              "audited": "d6676499b692a6edd35a94fd9b06574f6fe8cfdf2b05629fe30cf74476b41d71"
             },
             {
               "refs": [
@@ -1770,9 +1947,10 @@
               ],
               "review": "局部改善与全程未变分别论证，用客流、餐品、时段控制比较，验证两类用时，保留其他合理方案。",
               "differences": {
-                "condition": "局部改善与全程未变分别论证，用客流、餐品、时段控制比较，验证两类用时，保留其他合理方案。"
+                "condition": "局部改善与全程未变分别论证，用客流、餐品、时段控制比较，验证两类用时，保留其他合理方案。",
+                "number": "局部改善与全程未变分别论证，用客流、餐品、时段控制比较，验证两类用时，保留其他合理方案。"
               },
-              "audited": "145e0911d0ef53aa34c782e0f5f15eb03447ba981c1b74635d7c34974a66a57c"
+              "audited": "33538c2edd16c44493caed04c4e0533b686b005f7028f3b45be047752d040457"
             },
             {
               "refs": [
@@ -1790,7 +1968,7 @@
                 }
               ],
               "review": "局部改善与全程未变分别论证，用客流、餐品、时段控制比较，验证两类用时，保留其他合理方案。",
-              "audited": "5b50c9d2146ef38049a9b8fffc57bad6e57d797b46a736bed0dcd4971f97f2c5"
+              "audited": "b335aa5896611687575df3cbf58c29076364be8a7d2228eeae4166562c87ea48"
             },
             {
               "refs": [
@@ -1802,10 +1980,10 @@
                 }
               ],
               "review": "局部改善与全程未变分别论证，用客流、餐品、时段控制比较，验证两类用时，保留其他合理方案。",
-              "audited": "a4a93ab284c53d56c2de8f101391f782b2c3746f294efad7e6163c6c48d53bd4"
+              "audited": "c86e053257b7202ae3f5713bac0d08f2167670207708df75606561a8b1421aa9"
             }
           ],
-          "binding": "67a3c05b0fe7efa0e55a94b20f2aa3a05dfa158cc27ab9a3db16b315ca3c9d8b"
+          "binding": "aefcf376ab6a2168b685f099cbe041193ce6adc4c9622b3c28b6a5440ab27dc3"
         },
         {
           "page": 1,
@@ -1814,12 +1992,13 @@
           "sha256": "8329f5e86ebb0687b6077d14c382c1ebc7672d7207f5c78f58062b10f2c1b763",
           "sentences": [
             {
-              "digest": "6d152062ad806d5f10be0a080055e6ad8384b6e20b90e61ac26725f9b008501c",
+              "digest": "a910348300bdb1b8c91d62c14cba065af8bc714b3356c3d1b4bbf7930096fa73",
               "features": {
                 "number": [
                   "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -1832,11 +2011,12 @@
           "sha256": "70b8b6b6cfd7e8a72a664c9603f6d62545c819538c067ade68d5fef3bc80aba6",
           "sentences": [
             {
-              "digest": "34aa2622e267cd0a198de3f710c61447562e3525fbb8d4553a44df66d7c7e1b0",
-              "features": {}
+              "digest": "6296076eab833af5e41bc6aa36401a97987492c5ae6561c86ff11d599fbc0014",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "c363bc3de169f9a4898734a84ee596a225c529399055c4ac7d46dea448f2925c",
+              "digest": "0487fa6ddb61b1201736a3a12b683b32cbef5ced2c69bf6c234acc159e544a24",
               "features": {
                 "negative": [
                   "484d55613910eb8c0917fe308b499d474115ced993cd002a17d7cc75254330a4"
@@ -1844,7 +2024,8 @@
                 "condition": [
                   "d4b3f49cd2e4254f16646bd5e04ed99edfb406e13a9c113836823e3748824ef9"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "00ed3fd1abefe98ee0d33d5bcc3b9108e2e4dfa72248c0ee3c1eb8710add39de",
@@ -1852,19 +2033,28 @@
                 "unit": [
                   "053c111a2b04a31c83b9d7adc303def4c0a17f6c1c5f65cea172711ce0964bd4"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "506e1ed89160472890684025b7cbc1a7fad4bc971dbe4f47c9a818c6cc9af857",
+              "digest": "390eefd6650889e7eb5f3f0c7fdb0a23b02692e62039fb40aaf824227b35a04d",
               "features": {
                 "number": [
                   "d59eced1ded07f84c145592f65bdf854358e009c5cd705f5215bf18697fed103",
                   "67468425c7aa5daad9a9bb9a15f0ab64455f51405e7b97bfdede54e2d8f46f15"
+                ],
+                "math": [
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "2a3848f63f6b74ff25c5da4b8549e42a7cd6500fa442ab6a074329f95dec12bb",
+              "digest": "ab30fc952dd89927001029dc4966067f1a289ca594d6179d905f138e3800a80e",
               "features": {
                 "number": [
                   "811786ad1ae74adfdd20dd0372abaaebc6246e343aebd01da0bfc4c02bf0106c"
@@ -1874,21 +2064,27 @@
                 ],
                 "negative": [
                   "484d55613910eb8c0917fe308b499d474115ced993cd002a17d7cc75254330a4"
+                ],
+                "math": [
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "1ee6c7edad9ee3b7ce8c5acfd82e52ab6afad2c5178539e7ce49760567494905"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "90a1b07008af1aaf170811d7341a5cf4743295eb4c9083a675ba863f774a6f63",
+              "digest": "abe6e038e7b47cc202fb99f35961fd5eff9bebeea1a26e7e8bac0db6570c6f3c",
               "features": {
                 "number": [
                   "39fa9ec190eee7b6f4dff1100d6343e10918d044c75eac8f9e9a2596173f80c9",
                   "48449a14a4ff7d79bb7a1b6f3d488eba397c36ef25634c111b49baf362511afc",
                   "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "ebc103ee1168841c0f3a50431c74567b3b4b12c66b3ad7cc73924bbda7f07d0d",
+              "digest": "261489521b7a83b93ac05d76c9bbed0534b0edceac33678dc0b81f5d5f4a0258",
               "features": {
                 "number": [
                   "a30a043314fa89294fa2c1c989a01fbb5329e5c085a5c5a8d27317656de24ae0",
@@ -1896,11 +2092,17 @@
                   "26d228663f13a88592a12d16cf9587caab0388b262d6d9f126ed62f9333aca94",
                   "ddfe0e8d462af661f81db36589c39882dc0f2330785b5d80cd34f2f520ad618f",
                   "39fa9ec190eee7b6f4dff1100d6343e10918d044c75eac8f9e9a2596173f80c9"
+                ],
+                "math": [
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "4b2277161d1fee286d2f43c637150bcd27f8c52c76089eefd0a7ea3def68c114",
+              "digest": "c04da7d460832bb60bed747b63e49a39c7ffc58aa691715195a76d831f957e0c",
               "features": {
                 "condition": [
                   "d4b3f49cd2e4254f16646bd5e04ed99edfb406e13a9c113836823e3748824ef9"
@@ -1910,12 +2112,22 @@
                   "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
                   "058de5bc9a2d3f824953cbf822932797dc33480198e0ae02b27cf73760a99f90",
                   "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
+                ],
+                "math": [
+                  "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "afba2418d6aec23dc4b24c079b26350d3715faa050fa131943ad0b6962f4255a",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "726c957451deb650bd9bc13e7754385ec76bd9cef9641cc3b0915164f5f10371",
-              "features": {}
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "item-s-models",
@@ -1944,7 +2156,7 @@
                 }
               ],
               "review": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
-              "audited": "0a8fcf38d4db43f6414407e3339657c1f3a2e16818f277270b926bc7ef04bb20"
+              "audited": "4bdb00fec9b82d4b6f0e4cb567a1b1c68ec96a5669a2a0a89fb4397efa17e1ef"
             },
             {
               "refs": [
@@ -1969,9 +2181,10 @@
               ],
               "review": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
               "differences": {
+                "condition": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
                 "negative": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。"
               },
-              "audited": "63cde8d24f96269a96c5d814c529f7dde778ea47a61c59c38f739cd4311302cf"
+              "audited": "faede800cd7856f1becb1f338ccfd1a6d7ad10f89e29a18609e96531687e501f"
             },
             {
               "refs": [
@@ -1983,7 +2196,7 @@
                 }
               ],
               "review": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
-              "audited": "fbf83dfc0b4a184d73c5775e425d812dcea5894c0dce31b103886f3a6f7e5cd9"
+              "audited": "a2b52885a18b543ae7c9da03e5accf90180378371f77d533f5af7a41dd330f1b"
             },
             {
               "refs": [
@@ -2007,7 +2220,10 @@
                 }
               ],
               "review": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
-              "audited": "2c97bd77a890ab9619efa615775a055615fa248a5540289e3f507b2fb6077194"
+              "differences": {
+                "math": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。"
+              },
+              "audited": "d52eaa7fea3cbee86f8ba9add709f14654dcaa612caaf2eb1548bc43435f53ea"
             },
             {
               "refs": [
@@ -2026,9 +2242,10 @@
               ],
               "review": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
               "differences": {
+                "math": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
                 "negative": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。"
               },
-              "audited": "e30c84e722dc4f272c207dc29ec92b079cd92a7635f8a453b046fa9331fc6efb"
+              "audited": "afb140cfcf9ef83f0e187e120d7a195cc26d3bd51eb7625e016c7a12a582d0d0"
             },
             {
               "refs": [
@@ -2046,7 +2263,12 @@
                 }
               ],
               "review": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
-              "audited": "cbfe831dc90e4e188a4e1acbbf9f9d38f08b498c16d5d10cdba6339e89660e6d"
+              "differences": {
+                "math": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
+                "negative": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
+                "number": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。"
+              },
+              "audited": "19986601d5b94adbd5191e12ef33719684a7997108d49e810814c647a00064e6"
             },
             {
               "refs": [
@@ -2065,9 +2287,10 @@
               ],
               "review": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
               "differences": {
+                "math": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
                 "number": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。"
               },
-              "audited": "d33a992677f2517f0cf337f1d9fa09472708843031961590c8c4bdfced77659d"
+              "audited": "c458ff2b8f9bde230aefea818b36c8bc20fb572d680398090dfd1f205e573f49"
             },
             {
               "refs": [
@@ -2085,7 +2308,11 @@
                 }
               ],
               "review": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
-              "audited": "12a2699547eeaa703dd262d33d914c7ba6bde85b67798a7fc5c0684c40bf2588"
+              "differences": {
+                "math": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
+                "number": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。"
+              },
+              "audited": "4e7112419197ac434273ce56aba246421eb659c5bae9ac053a4011dbb32a36a0"
             },
             {
               "refs": [
@@ -2097,10 +2324,15 @@
                 }
               ],
               "review": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
-              "audited": "32539330a9a051dc2b5bf48763995cbcfdf46beca45ce4c7c0bfab21165e312b"
+              "differences": {
+                "condition": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
+                "negative": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。",
+                "number": "简化模型保持价格、闲置产能、投资外生条件及坐标单位。表列两种投资，斜率不变并上移20；左侧(1−0.75)即0.25，增量与乘数及限制如原资料。"
+              },
+              "audited": "ea2a5d816923686ee41e13691bae6649828633b58e1a17bdf0e46224f2d77e75"
             }
           ],
-          "binding": "2b0b628af4369167486638432fe2b73b1e9822a0cc4ae13181042833c4baf86e"
+          "binding": "77e84ffafbdd48d8427b7b21690c7883ba0982d04710f8b9f75f772bee5ddf84"
         },
         {
           "page": 1,
@@ -2109,15 +2341,16 @@
           "sha256": "83d0d8489c14b900c3e223442fcc3f4841b05f037ec336357b42639931280872",
           "sentences": [
             {
-              "digest": "4ea300a4f33b2ef53a679d62efeea553ab5f29e41e96ec0a02441adf96d0d578",
+              "digest": "aede2037f8cd6b26e78dafda5ba8075a231c0f02b01ca44006d1432329375992",
               "features": {
                 "number": [
                   "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "276cc8f4340a3dbb51d73a5b3dd0a2570bcc6e085a73dc87ffae0b37940761fd",
+              "digest": "0d1dd1ab5e7c7c3286fc6d1c8fdc474935e2bd1eb90721d697e6bba4e9de7377",
               "features": {
                 "condition": [
                   "ab32d8d3514d00c860b2f56ded5b5e1e9825a2581ebc143eb1e915c236ef8d4e"
@@ -2130,18 +2363,19 @@
                 ],
                 "unit": [
                   "053c111a2b04a31c83b9d7adc303def4c0a17f6c1c5f65cea172711ce0964bd4"
+                ],
+                "math": [
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "db24366e228de6a2807afd4a015f4c28d49ffa7dc201547237c0e2740f31a341",
-              "features": {
-                "number": [
-                  "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
-                  "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
-                  "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
-                ]
-              }
+              "digest": "79fa16f0ead7831c2ceddba5153ecd891cc1782e86b61b1ba557893819befc2e",
+              "features": {},
+              "precision": 5
             },
             {
               "digest": "5629940703e4d38cc1b877f2e78bf7c11a043c58311bd194b4ceec572158ca8e",
@@ -2149,7 +2383,8 @@
                 "unit": [
                   "053c111a2b04a31c83b9d7adc303def4c0a17f6c1c5f65cea172711ce0964bd4"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "item-q-models",
@@ -2169,7 +2404,7 @@
                 }
               ],
               "review": "原假设及消费函数逐项核对，35降至23亿元，三问和亿元单位在末句。",
-              "audited": "1eaa7566fa84be93d58ca205ce8fefd4ec6f1428363f40dc279a9fc81927863f"
+              "audited": "f5be295e72f7a9ec99ba71168911240af53d4f888fc53cbae5dfee4b243dfa9e"
             },
             {
               "refs": [
@@ -2193,7 +2428,11 @@
                 }
               ],
               "review": "原假设及消费函数逐项核对，35降至23亿元，三问和亿元单位在末句。",
-              "audited": "578ac1da1be296a009eeba848d50b5971f826babb9d087053b00837b12ee6efc"
+              "differences": {
+                "number": "原假设及消费函数逐项核对，35降至23亿元，三问和亿元单位在末句。",
+                "unit": "原假设及消费函数逐项核对，35降至23亿元，三问和亿元单位在末句。"
+              },
+              "audited": "6763e1e7857798a581f136d7cc2b39334b6fdbe4ca41fbedf1d35549497e3459"
             },
             {
               "refs": [
@@ -2206,9 +2445,9 @@
               ],
               "review": "原假设及消费函数逐项核对，35降至23亿元，三问和亿元单位在末句。",
               "differences": {
-                "number": "原假设及消费函数逐项核对，35降至23亿元，三问和亿元单位在末句。"
+                "unit": "原假设及消费函数逐项核对，35降至23亿元，三问和亿元单位在末句。"
               },
-              "audited": "e3b915cf5e94145420842276a8f4db8b190eabc97b87eb35ee6380973acc0e4b"
+              "audited": "bc59d0399f3ee39fd8a2b514eb984b32245c426dee78f0fcfadd9f71d83c3c31"
             },
             {
               "refs": [
@@ -2221,10 +2460,10 @@
               ],
               "sharedReason": "原假设及消费函数逐项核对，35降至23亿元，三问和亿元单位在末句。",
               "review": "原假设及消费函数逐项核对，35降至23亿元，三问和亿元单位在末句。",
-              "audited": "7663354dab42a493624bb5292b51fe536c0aa71de64f634c71fecd4c606ace1f"
+              "audited": "0869d9bbd6800781b1dc98afa40fcc1d9f4e56e072240b23023f87198a79c065"
             }
           ],
-          "binding": "99765577a117706dfeb72cfce5340b075e967a8f3e49ed156452fff032dd3564"
+          "binding": "75245b7f9b5b4babac53fccd8fd794bdfd233bd02557cd4c5896affa62054fcc"
         },
         {
           "page": 1,
@@ -2233,11 +2472,12 @@
           "sha256": "d6638990d828a195383358189ec240681627ef25400987ee0aae668fda597cb5",
           "sentences": [
             {
-              "digest": "bc94dd9734d6c268aa47780479065dc2a281cbd5115a9fc4b3e96d03a18cb0c7",
-              "features": {}
+              "digest": "eac81fee85fc51b66a0141df02cc513ddc239e68639c7a4ab8fac6bbf2310bb7",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "81392e6fbeb89bd9bca341ce277bd16722e41c981a438ec8556f745ac6d3df4d",
+              "digest": "4b9097f8a619817896f69162df66a706aee467cf35ba5e61699d7363569700e0",
               "features": {
                 "number": [
                   "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
@@ -2251,11 +2491,26 @@
                 ],
                 "unit": [
                   "053c111a2b04a31c83b9d7adc303def4c0a17f6c1c5f65cea172711ce0964bd4"
+                ],
+                "math": [
+                  "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1",
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "afba2418d6aec23dc4b24c079b26350d3715faa050fa131943ad0b6962f4255a",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "8db71ed28b0f2f1432561e8d8a0dc3878f2da540c53a2ab82335b6f716da2ef3",
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "afba2418d6aec23dc4b24c079b26350d3715faa050fa131943ad0b6962f4255a",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "afba2418d6aec23dc4b24c079b26350d3715faa050fa131943ad0b6962f4255a"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "40d3740d3d13d458e49d4c84040a94c6e2fc8dbe9366a1e41532c0d7c77becf1",
+              "digest": "5eb5ec5649a9f381546624dcac0e19ed01d9fc9b30405b025168b5ba69324eb0",
               "features": {
                 "number": [
                   "26d228663f13a88592a12d16cf9587caab0388b262d6d9f126ed62f9333aca94",
@@ -2269,8 +2524,16 @@
                 "unit": [
                   "053c111a2b04a31c83b9d7adc303def4c0a17f6c1c5f65cea172711ce0964bd4",
                   "053c111a2b04a31c83b9d7adc303def4c0a17f6c1c5f65cea172711ce0964bd4"
+                ],
+                "math": [
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "8db71ed28b0f2f1432561e8d8a0dc3878f2da540c53a2ab82335b6f716da2ef3",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "item-q-models",
@@ -2293,7 +2556,10 @@
                 }
               ],
               "review": "倍率5及产出变化负60与原式相等，金额单位见均衡结果，400扣至340再代回。",
-              "audited": "24889d9e1998813cb31d0dbcd96cf102189e57c109374ea087adc01e0d94e291"
+              "differences": {
+                "negative": "倍率5及产出变化负60与原式相等，金额单位见均衡结果，400扣至340再代回。"
+              },
+              "audited": "24aaad1fe94c6d830339fbc24f513501ee2206763168489916bfe13b60f068c5"
             },
             {
               "refs": [
@@ -2317,7 +2583,12 @@
                 }
               ],
               "review": "倍率5及产出变化负60与原式相等，金额单位见均衡结果，400扣至340再代回。",
-              "audited": "e69f2de31b78f24d978a0caa4d3f153c4217b290f04b01bb0fe283f9c23cf8bc"
+              "differences": {
+                "math": "倍率5及产出变化负60与原式相等，金额单位见均衡结果，400扣至340再代回。",
+                "number": "倍率5及产出变化负60与原式相等，金额单位见均衡结果，400扣至340再代回。",
+                "unit": "倍率5及产出变化负60与原式相等，金额单位见均衡结果，400扣至340再代回。"
+              },
+              "audited": "e3bf52de7edc673d84117b4ba030e8c375b077789959b5fd3726de381469904b"
             },
             {
               "refs": [
@@ -2335,10 +2606,15 @@
                 }
               ],
               "review": "倍率5及产出变化负60与原式相等，金额单位见均衡结果，400扣至340再代回。",
-              "audited": "dabaaf9b5feb766c890b845291bb10174d10668350125a5cdb47063d46d1164b"
+              "differences": {
+                "math": "倍率5及产出变化负60与原式相等，金额单位见均衡结果，400扣至340再代回。",
+                "number": "倍率5及产出变化负60与原式相等，金额单位见均衡结果，400扣至340再代回。",
+                "unit": "倍率5及产出变化负60与原式相等，金额单位见均衡结果，400扣至340再代回。"
+              },
+              "audited": "b47c91fed9c52d8d2b4375f8f842de6d0aea4a8ae265d24279bdd8a6081070e3"
             }
           ],
-          "binding": "c5e2836d9ab95c8249d8599b7b82b8c1880f31d62a96d0017ea0402bdba815b8"
+          "binding": "ee500b739d70c7ce2b3bede1a40b4d7bab8e503401b2cafc40be369179d97e62"
         },
         {
           "page": 1,
@@ -2347,12 +2623,13 @@
           "sha256": "3cc38798ee1829af00b8f6cb504932ab68b2a8b3a9c68659ca369515a982be1c",
           "sentences": [
             {
-              "digest": "aa1fad1d8a6d5fc68e32d794a258ff8282f34cf81583c2b9ce1a38fb6a884577",
+              "digest": "3eba7d8d2be6cb6f1e6e0c3c01d8ed56dddfd63ab6778b05c92c73897cb5e550",
               "features": {
                 "number": [
                   "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -2365,11 +2642,12 @@
           "sha256": "2eb9973549154cccd95cabf77b5be7d779e2560cd4b052fa9d074e9f57764252",
           "sentences": [
             {
-              "digest": "b15bd99638af7eea5dd8cd197b109af7524de3e0c85ba4c4df5942ff1937a75e",
-              "features": {}
+              "digest": "a9a03fbc514dc629afd77d1122864fb6c5601c16dc29fc1ad1dc818e19e1aea0",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "45cc6ffff1d6a5c193b4c8b775853417c3bca6b2e42daf920c3467f7cc6d1776",
+              "digest": "a01a8a7339c67bc3d6b3b494f10c9b894e0e1dcd7c38d0f695abea7aa609043f",
               "features": {
                 "number": [
                   "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
@@ -2384,29 +2662,39 @@
                 "negative": [
                   "484d55613910eb8c0917fe308b499d474115ced993cd002a17d7cc75254330a4",
                   "65364e6fd8c7b5f19a8d86c13e6cd685ec5eeb267cac0faf18b8755e6b0e8089"
+                ],
+                "math": [
+                  "c4a40ea8fe35627476f7f8cb9e1fc7f8898f428c6d1ff18b0bc5479d5db39c5f",
+                  "c4a40ea8fe35627476f7f8cb9e1fc7f8898f428c6d1ff18b0bc5479d5db39c5f",
+                  "c4a40ea8fe35627476f7f8cb9e1fc7f8898f428c6d1ff18b0bc5479d5db39c5f",
+                  "c4a40ea8fe35627476f7f8cb9e1fc7f8898f428c6d1ff18b0bc5479d5db39c5f"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "820e5f979ed89f8eb63c2aeced3605a104cfaca3c28abe14e59901a11a79cf46",
-              "features": {}
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "78ba71cce8cefb3a83c75d4323d7bb861f1e9c413d57faa25fd2c58aeba986a0",
-              "features": {}
+              "digest": "cff6472ae9578ce402aa0ce44eb31be6a3e9f01473b7f2919f5772b8f027b5a7",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "2e656963485e93b39e69821e7be0f4be7025a492fd7919a15e8a4f5cacb9cad2",
+              "digest": "5bbd8e942e62a509707c5bff23b296e3fca07639c4ea190b0225da3c7a68ec75",
               "features": {
                 "number": [
                   "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4",
                   "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
                   "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "c20ee2ac83f1504c94d2f1fe76099644764e0ef537e8b45b73549762ed77ba4e",
+              "digest": "39ed3459b5430dd6f2608e7fe9b60291eafd8e2f8700f814dc90a840331e2c87",
               "features": {
                 "condition": [
                   "ab32d8d3514d00c860b2f56ded5b5e1e9825a2581ebc143eb1e915c236ef8d4e"
@@ -2420,10 +2708,11 @@
                 "unit": [
                   "bd957bc497aa1a4101b19975d9ab6f227c71b2101bc201dd0a8ff0664d94b778"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "7b3ff44b2ff0a6d3800feeccdf62a322ea8995057a7da54da68c12b0a5d716e4",
+              "digest": "c5fc7903ef162ab497100d2a138ad0b962a1f1e11738fe1c3b44b1f800f9c460",
               "features": {
                 "condition": [
                   "a56acb7c0aa2d603c7a0b4c987aaca958f3d1688b5e2faf6e19ce34e26146fdf"
@@ -2437,11 +2726,13 @@
                 "unit": [
                   "bd957bc497aa1a4101b19975d9ab6f227c71b2101bc201dd0a8ff0664d94b778"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "9c3460bda0803f22255f979ef2289eaf714185db2093e3ffc6a32b4de21c6643",
-              "features": {}
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "item-s-statistics",
@@ -2467,7 +2758,7 @@
                 }
               ],
               "review": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
-              "audited": "1647d8a0a6908f6f5710a79916f2df0c52dfdd52836e69a2ac34b2a7b537e4ee"
+              "audited": "a5feb494a84b2a5197dbdfa92468bf09fb09a776b0f34568259ac45e2289b2f9"
             },
             {
               "refs": [
@@ -2485,7 +2776,13 @@
                 }
               ],
               "review": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
-              "audited": "1746571c26729bdd6587c3c896baa4f006f4de50d747b52c3908ac747eba4eb7"
+              "differences": {
+                "condition": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
+                "math": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
+                "number": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
+                "unit": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。"
+              },
+              "audited": "e181d8804ec293c48bbf2b6bfe02baf39662779b8fe12b7e7bebe000756f0c16"
             },
             {
               "refs": [
@@ -2497,7 +2794,10 @@
                 }
               ],
               "review": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
-              "audited": "1c804a1952d29816a5ffb61932bb8ea3fddbea81b325387abe156c1e9985ee63"
+              "differences": {
+                "negative": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。"
+              },
+              "audited": "052a0eeb7271ef2ba8af2203281705e8a2b1fa6e4a5320b08b373813e71bd255"
             },
             {
               "refs": [
@@ -2515,7 +2815,10 @@
                 }
               ],
               "review": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
-              "audited": "6bc703e903a35d4c33d121424a470702a8759b25f5919c15f42daeb778c2a169"
+              "differences": {
+                "condition": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。"
+              },
+              "audited": "00f6b23d5415d9b579bd160a0afbd10656418c814157695fc4057e89d0948e0c"
             },
             {
               "refs": [
@@ -2540,7 +2843,13 @@
               ],
               "sharedReason": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
               "review": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
-              "audited": "a696adf8f8f5ede700960d50b74b382dbb06ce639777b1a9e56e39884737a82b"
+              "differences": {
+                "condition": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
+                "math": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
+                "number": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
+                "unit": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。"
+              },
+              "audited": "6fb5b92478e4fe848bf09606182cc55a6b9ddec485090fab2e91b37930cabe00"
             },
             {
               "refs": [
@@ -2565,7 +2874,12 @@
               ],
               "sharedReason": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
               "review": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
-              "audited": "8e70314142c02be8a6f0547821f4aaf841fe65484df7c7e8b4238107c42c12a1"
+              "differences": {
+                "math": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
+                "number": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
+                "unit": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。"
+              },
+              "audited": "3abcc6e5e9e527baf3e9ae41aa7a7ca9af12cf74ebcdd5889347c58d129e268a"
             },
             {
               "refs": [
@@ -2591,9 +2905,11 @@
               "review": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
               "differences": {
                 "condition": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
-                "number": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。"
+                "negative": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
+                "number": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
+                "unit": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。"
               },
-              "audited": "8f6ad141d7499c09c9a8bc764f904c79c36de1f6fce1aebb79246e2581677e43"
+              "audited": "296f24709053ffd695ffce1f729a4c6667579a4d16d1c689f06887b771d37d94"
             },
             {
               "refs": [
@@ -2606,10 +2922,14 @@
               ],
               "sharedReason": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
               "review": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
-              "audited": "8a37441b8a93163725c9ae87935a86002dd79c260aef4263625c808d9bb8a914"
+              "differences": {
+                "number": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。",
+                "unit": "保留两条5，五人无缺失，仅描述样本。术语含偶数规则，末项换至30后总和50，均值10。末值含零时按五人计算且第三项仍为5。"
+              },
+              "audited": "4998f03bf0a50a5c460f3f08052f5faa7750eaffafbac94311d23207ac7bfdfe"
             }
           ],
-          "binding": "9c4f21c9637073f8df56548a675fc2bdb72e76d8ce64c7c71174d74538c70e37"
+          "binding": "884f7e743a2206392d53ce1636a5fe32bd081caff3f48868c5b9afa927df5cc0"
         },
         {
           "page": 1,
@@ -2618,15 +2938,16 @@
           "sha256": "314aa592da10bdeb32d6aada105c39b3ffb197bad51fcd8230e7c01d4c54291f",
           "sentences": [
             {
-              "digest": "8f94ea123e6bf65cd3a46754cc57d10a2c4ebea13265bf49a245cec61357ba02",
+              "digest": "5054a3476713c186cf6b98ec1a0913b41414370f8c1c61952a4ccfaf87fa270d",
               "features": {
                 "number": [
                   "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "4ee28775349db343e2027360be623e398c948649d7de4b21ebeb72a0fcc15161",
+              "digest": "b65e72a623c68c690bc5aaa2ec261a84f6fd8554696d875bfb1f1a8411b136db",
               "features": {
                 "number": [
                   "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
@@ -2638,25 +2959,28 @@
                 "unit": [
                   "bd957bc497aa1a4101b19975d9ab6f227c71b2101bc201dd0a8ff0664d94b778",
                   "bd957bc497aa1a4101b19975d9ab6f227c71b2101bc201dd0a8ff0664d94b778"
+                ],
+                "math": [
+                  "c4a40ea8fe35627476f7f8cb9e1fc7f8898f428c6d1ff18b0bc5479d5db39c5f",
+                  "c4a40ea8fe35627476f7f8cb9e1fc7f8898f428c6d1ff18b0bc5479d5db39c5f",
+                  "c4a40ea8fe35627476f7f8cb9e1fc7f8898f428c6d1ff18b0bc5479d5db39c5f"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "4d6a1aa68a02a5dc04e57afa6330aad514536df831efe6871aae6a9a815e6bc7",
-              "features": {
-                "number": [
-                  "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
-                  "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
-                ]
-              }
+              "digest": "c9028f9cf6f576fca6b29d321dd4e9257a23324709aed1b4e5c59b3ab1ce4fbf",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "0a8c75ebc259b66a28f7105931f0e7734a37de7dea9e688812ff605e396735ed",
+              "digest": "dd2bbf4a559b7cf1059d2d62838f18c8a0120aae8674c4d52acb6c5ea002f7ed",
               "features": {
                 "unit": [
                   "bd957bc497aa1a4101b19975d9ab6f227c71b2101bc201dd0a8ff0664d94b778"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "item-q-statistics",
@@ -2675,7 +2999,7 @@
                 }
               ],
               "review": "保留每人一次，18更正为8，末句同时要求更正前后均值、中位数与精确分钟值。",
-              "audited": "f5409f2783d8bfa81ab09a05a06d4a39823b6369a1b81fceea68d59787ad773e"
+              "audited": "2e31911ef55ba7211bd092ef8df3a1b009c7519380258646d1143bbb61a3e009"
             },
             {
               "refs": [
@@ -2699,7 +3023,10 @@
                 }
               ],
               "review": "保留每人一次，18更正为8，末句同时要求更正前后均值、中位数与精确分钟值。",
-              "audited": "b186060b993b4c561d4e2ce992c6a17a6da4d329a6f16b4fa6207c6ee8a0db36"
+              "differences": {
+                "unit": "保留每人一次，18更正为8，末句同时要求更正前后均值、中位数与精确分钟值。"
+              },
+              "audited": "62dee9712599a677bb07483fbce1fd9abb3213a5a0870a5bb02936ffc901bc83"
             },
             {
               "refs": [
@@ -2713,9 +3040,9 @@
               "sharedReason": "保留每人一次，18更正为8，末句同时要求更正前后均值、中位数与精确分钟值。",
               "review": "保留每人一次，18更正为8，末句同时要求更正前后均值、中位数与精确分钟值。",
               "differences": {
-                "number": "保留每人一次，18更正为8，末句同时要求更正前后均值、中位数与精确分钟值。"
+                "unit": "保留每人一次，18更正为8，末句同时要求更正前后均值、中位数与精确分钟值。"
               },
-              "audited": "46f7135af6dd006b29748a3faa6e15d628031542760560673e364ed23727191a"
+              "audited": "fae4037beb6c4127cdcc5c084492f2c60b7aa9c6f4cf2a75e5309bb147fb3182"
             },
             {
               "refs": [
@@ -2728,10 +3055,10 @@
               ],
               "sharedReason": "保留每人一次，18更正为8，末句同时要求更正前后均值、中位数与精确分钟值。",
               "review": "保留每人一次，18更正为8，末句同时要求更正前后均值、中位数与精确分钟值。",
-              "audited": "22d4325b07af6989021918b43da4d4829cfa04d6afddb13f56567bcf2ba42269"
+              "audited": "fca4165392126fab137a034ab9531fc6ec7aa6cb79df722fe57e78f28a9f5220"
             }
           ],
-          "binding": "abc002d7993ea085f001c24412657f0a34fef42a23cc85987c10332ba0252ae3"
+          "binding": "43181b0d053f6ff2239b6c00137611beb7e7026253e373b3ac3ad738b3332c34"
         },
         {
           "page": 1,
@@ -2740,11 +3067,12 @@
           "sha256": "3162269104a6a3f11e5a640df28f1ba4197ae96fb186e4fdb8dba9ee179d622b",
           "sentences": [
             {
-              "digest": "bc94dd9734d6c268aa47780479065dc2a281cbd5115a9fc4b3e96d03a18cb0c7",
-              "features": {}
+              "digest": "eac81fee85fc51b66a0141df02cc513ddc239e68639c7a4ab8fac6bbf2310bb7",
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "82409be95485d7801692637e444a3efc7902d2996f647f2a598d59c72fe4440f",
+              "digest": "c5d2dc8bb5b4d596d2a0d4a8692083adb3eab32744d1c1d734d9378ac8cdc8bf",
               "features": {
                 "number": [
                   "d59eced1ded07f84c145592f65bdf854358e009c5cd705f5215bf18697fed103",
@@ -2755,11 +3083,21 @@
                   "544f3f867456df14a9e62879ec6fb221b98d8ef30b5baf81a6bddefba1a5148c",
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
                   "19581e27de7ced00ff1ce50b2047e7a567c76b1cbaebabe5ef03f7c3017bb5b7"
+                ],
+                "math": [
+                  "bfac282afe5118435f2503b84965f28a7c6198a787a2e06f867ba2a3edd715ec",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "bfac282afe5118435f2503b84965f28a7c6198a787a2e06f867ba2a3edd715ec",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "26ddac4a5b15ddcf74c7448d09582f94ac40666581aa5cacf91d452dda4d5c47",
+              "digest": "f242ee1d62c6d0a91283cc7422c0545a905b86ae09513363b63ec4b6117caf9f",
               "features": {
                 "number": [
                   "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4",
@@ -2775,8 +3113,20 @@
                 ],
                 "unit": [
                   "bd957bc497aa1a4101b19975d9ab6f227c71b2101bc201dd0a8ff0664d94b778"
+                ],
+                "math": [
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "c4a40ea8fe35627476f7f8cb9e1fc7f8898f428c6d1ff18b0bc5479d5db39c5f",
+                  "c4a40ea8fe35627476f7f8cb9e1fc7f8898f428c6d1ff18b0bc5479d5db39c5f",
+                  "c4a40ea8fe35627476f7f8cb9e1fc7f8898f428c6d1ff18b0bc5479d5db39c5f",
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "bfac282afe5118435f2503b84965f28a7c6198a787a2e06f867ba2a3edd715ec",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "item-q-statistics",
@@ -2797,7 +3147,10 @@
                 }
               ],
               "review": "原四项总和40，均值10中位9；更正后总和30，均值7.5，重排后中位7，分钟一致。",
-              "audited": "8e0af2fd689837c71b3525534b2d3ffae50b2446345ffaedded493340150a307"
+              "differences": {
+                "negative": "原四项总和40，均值10中位9；更正后总和30，均值7.5，重排后中位7，分钟一致。"
+              },
+              "audited": "1020e66197ef18651006298b124eacec8698eb1fd635d8793ab7a8314b016797"
             },
             {
               "refs": [
@@ -2816,9 +3169,10 @@
               ],
               "review": "原四项总和40，均值10中位9；更正后总和30，均值7.5，重排后中位7，分钟一致。",
               "differences": {
-                "number": "原四项总和40，均值10中位9；更正后总和30，均值7.5，重排后中位7，分钟一致。"
+                "number": "原四项总和40，均值10中位9；更正后总和30，均值7.5，重排后中位7，分钟一致。",
+                "unit": "原四项总和40，均值10中位9；更正后总和30，均值7.5，重排后中位7，分钟一致。"
               },
-              "audited": "61ae0444a6f6331710f4e9ed83adc4c3d16510d74e353ff759d7942de814f5ff"
+              "audited": "31b700244bb05c539974102098f3fa4fe46666ee2a7c8354b2beea94e87b65cf"
             },
             {
               "refs": [
@@ -2837,15 +3191,17 @@
               ],
               "review": "原四项总和40，均值10中位9；更正后总和30，均值7.5，重排后中位7，分钟一致。",
               "differences": {
-                "number": "原四项总和40，均值10中位9；更正后总和30，均值7.5，重排后中位7，分钟一致。"
+                "math": "原四项总和40，均值10中位9；更正后总和30，均值7.5，重排后中位7，分钟一致。",
+                "number": "原四项总和40，均值10中位9；更正后总和30，均值7.5，重排后中位7，分钟一致。",
+                "unit": "原四项总和40，均值10中位9；更正后总和30，均值7.5，重排后中位7，分钟一致。"
               },
-              "audited": "ae4214a2b2628a338ecfa63d0393d6cff53459de3af4da38b0b7eab60ebd438a"
+              "audited": "a33da7497810c2ba311a1d6d6bd0c1d81150229e9497fe7b0d66d9d947e43292"
             }
           ],
-          "binding": "716b31b72a2a2b92aa11bc58afcce6a3bf648570fcebf4f5b9cccbaa96b56704"
+          "binding": "071751cb3646f668df763be1edc13d4a5624dda3a265b8ad5e45df8dfaaa6723"
         }
       ],
-      "scanDigest": "cfef126e41cd343cb7d47b2c8b2634589c0daa2987a6ecfa7dba3a4242e064af"
+      "scanDigest": "2f909c09efecced6c2f467c50686ced9e6f1e461386d4884ba17df360d5228fb"
     }
   ]
 }

@@ -5,7 +5,7 @@ from fractions import Fraction
 from statistics import median
 import re
 from grading import validate_grading
-from source_integrity import _answer_text
+from source_integrity import _answer_text, _number
 
 NUMBER=re.compile(r'(?<![0-9.])[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?(?:/[-+−]?\d+)?%?')
 def exact(v):
@@ -41,6 +41,16 @@ def calculate(spec,prompt):
     if op=='product':
         a,b=xs
         return a*b
+    if op=='collinear2':
+        # [[a,b],[c,t]] has determinant a*t-b*c. If a==0 no unique
+        # parameter can be graded. Reject rather than divide through by zero.
+        a,b,c=xs
+        if not a:
+            raise ValueError('行列式中未知量系数为零，须按条件分别讨论')
+        t=b*c/a
+        if a*t-b*c:
+            raise ValueError('求得参数代回行列式不为零')
+        return t
     if op=='det2':
         a,b,c,d=xs
         return a*d-b*c
@@ -50,12 +60,118 @@ def calculate(spec,prompt):
     if op in ('multiplier','outputChange','income'):
         propensity,*rest=xs
         if not 0<=propensity<1:raise ValueError('复算需核对消费倾向')
-        if op=='multiplier' and not rest:return 1/(1-propensity)
+        if op=='multiplier':
+            if rest:raise ValueError('复算投资乘数只接受边际消费倾向')
+            return 1/(1-propensity)
         a,b=rest
         return (a-b if op=='outputChange' else a+b)/(1-propensity)
     raise ValueError('没有此复算规则')
 
-def _one(q,pid,field,rule,proof,row):
+
+# Results from the numerical verifier are counted only after source, dimension,
+# arithmetic, and explanation checks agree. Never evaluate formulas as code.
+_UNIT = (r'个百分点|百分点|百分比|亿元|万元|元|小时|分钟|毫秒|秒|千克|公斤|毫克|克|毫升|升|'
+         r'平方单位|平方厘米|平方米|毫米|厘米|千米|米|吨|件|人|分|%|％|(?:mm|cm|kg|mL|km|m|g|s)(?![a-zA-Z])')
+_SCALING = {
+    '毫米':('length',1), '厘米':('length',10), '米':('length',1000), '千米':('length',1000000),
+    '毫秒':('time',1), '秒':('time',1000), '分钟':('time',60000), '小时':('time',3600000),
+    '元':('money',1), '万元':('money',10000), '亿元':('money',100000000),
+    '毫克':('weight',1), '克':('weight',1000), '千克':('weight',1000000), '公斤':('weight',1000000),
+    '毫升':('volume',1), '升':('volume',1000)
+}
+_EFFECTIVE_COUNT = re.compile(r'([一二三四五六七八九十百两0-9０-９]+)次有效(?:观测|读数|测量)')
+_MEAN_STEPS = re.compile(r'[（(]([+−\-\d.\s]+)[）)]\s*[÷/]\s*(\d+)\s*=\s*$')
+
+
+def _unit_after(text):
+    hit=re.match(r'\s*('+_UNIT+r')',text)
+    return hit[1] if hit else None
+
+
+def _check_unit(prompt,field,rule,unit,after):
+    if not isinstance(unit,str) or not re.fullmatch(r'1|[A-Za-z%μ°²³一-鿿/]{1,20}',unit):
+        raise ValueError('须核对基准单位，无量纲明确写 1')
+    # A quote is allowed to be shorter than the conclusion. Read the original
+    # text following the selected number, not just the submitted quote.
+    local_unit=_unit_after(after)
+    in_field=re.search(r'[（(]\s*('+_UNIT+r')\s*[）)]',field.get('label',''))
+    fixed=re.search(r'(?:单位(?:已)?固定为|单位为|以)\s*('+_UNIT+r')(?=为单位|[，。；、\s]|$)',prompt)
+    # Fixed units in a different subquestion should not change this field.
+    target=in_field[1] if in_field else fixed[1] if fixed else None
+    if target and target!=unit:
+        raise ValueError('输入框或题设单位与声明不符')
+    if in_field and fixed and re.search(r'单位(?:已)?固定为',prompt) and fixed[1]!=unit:
+        raise ValueError('题设固定单位与输入框冲突')
+    if local_unit in ('%','％') and unit=='1' and rule.get('allowPercent'):
+        local_unit=None
+    if local_unit and local_unit!=unit:
+        raise ValueError('结论单位与输入尺度不符')
+    units=rule.get('units')
+    if units:
+        if units.get(unit)!=1:
+            raise ValueError('基准单位必须有且仅按一倍处理')
+        if unit in _SCALING:
+            dimension,scale=_SCALING[unit]
+            for other,mul in units.items():
+                if other not in _SCALING:
+                    continue
+                kind,ratio=_SCALING[other]
+                if kind!=dimension or exact(mul)!=Fraction(ratio,scale):
+                    raise ValueError('同类单位换算比例不正确或量纲不符')
+
+
+def _inputs(spec,ledger,prompt,field,rule,body,start,end):
+    if not isinstance(ledger,dict):
+        raise ValueError('缺少原题取数清单 inputs')
+    tokens=list(NUMBER.finditer(prompt))
+    positions=ledger.get('positions')
+    exclude=ledger.get('exclude')
+    basis=ledger.get('basis')
+    if (not isinstance(positions,list) or not positions or len(positions)>1000
+            or any(type(x) is not int or not 0<=x<len(tokens) for x in positions)
+            or len(set(positions))!=len(positions) or positions!=spec['indices']):
+        raise ValueError('原题取数位置有遗漏、重复或顺序不一致')
+    if (not isinstance(exclude,dict) or set(exclude)!={str(i) for i in set(range(len(tokens)))-set(positions)}
+            or any(not isinstance(reason,str) or len(reason.strip())<4 for reason in exclude.values())):
+        raise ValueError('未核对全部题设数字的参与或排除依据')
+    if not isinstance(basis,str) or len(basis.strip())<8:
+        raise ValueError('缺少方法、前提或取数依据')
+    unit=ledger.get('unit')
+    _check_unit(prompt,field,rule,unit,body[end:])
+    op=spec['op']
+    if op in ('mean','median','sum'):
+        # Equal observations remain separate records. A stated count supplies
+        # an independent guard even if a defective index list was copied twice.
+        counts={_number(m[1]) for m in _EFFECTIVE_COUNT.finditer(prompt)}
+        if len(counts)==1 and len(positions)!=next(iter(counts)):
+            raise ValueError('复算用量与题设有效观测次数不符')
+        for i in positions:
+            observed=_unit_after(prompt[tokens[i].end():])
+            if observed and observed!=unit and not (observed in ('%','％') and unit=='1' and rule.get('allowPercent')):
+                raise ValueError('统计量的原始数据与结果单位不一致，须先核实换算')
+    if op=='mean':
+        expanded=_MEAN_STEPS.search(body[:start])
+        if expanded:
+            terms=expanded[1].replace('−','-').split('+')
+            if len(terms)!=int(expanded[2]) or sorted(map(exact,terms))!=sorted(map(exact,spec['tokens'])):
+                raise ValueError('解析中展开的和式或分母与独立取数不符')
+    if op in ('income','multiplier','outputChange') and not re.search(r'两部门|二部门|two[ -]sector',prompt+' '+basis,re.I):
+        raise ValueError('须核对两部门模型假设')
+    if op=='multiplier' and unit!='1':
+        raise ValueError('乘数应为无量纲量')
+    if op in ('income','outputChange'):
+        for i in positions[1:]:
+            observed=_unit_after(prompt[tokens[i].end():])
+            if observed and observed!=unit:
+                raise ValueError('投资、收入的单位与题干不一致')
+    if rule.get('tolerance',0)>0:
+        places=ledger.get('decimals')
+        if (type(places) is not int or not 0<=places<=12
+                or exact(rule['tolerance'])>Fraction(1,2*10**places)):
+            raise ValueError('需明确小数位数，容差不能超过末位的一半')
+
+
+def _one(q,pid,field,rule,proof,row,strict=False):
     # Restrict verification to this part's actual conclusion.
     con=row['conclusion']
     block=q['answer']['blocks'][con['block']]
@@ -70,6 +186,8 @@ def _one(q,pid,field,rule,proof,row):
         raise ValueError('无法唯一定位本问判分依据')
     expected=rule['expected']
     if field['kind'] in ('choice','multiple'):
+        if strict and ('compute' in proof or 'inputs' in proof):
+            raise ValueError('选择题不能声明未执行的数值复算')
         options={str(i) if isinstance(o,str) else o['value']:o if isinstance(o,str) else o['label']
                  for i,o in enumerate(field['options'])}
         values=expected if isinstance(expected,list) else [expected]
@@ -95,18 +213,31 @@ def _one(q,pid,field,rule,proof,row):
     value=exact(selected[0].group())
     if value!=exact(expected):
         raise ValueError('解析数值 '+str(value)+' 与判分值 '+str(expected)+' 不一致')
+    prompt='\n'.join(_answer_text(b) for b in q['prompt'])
+    start=body.index(text)+selected[0].start()
+    end=body.index(text)+selected[0].end()
+    if strict and (not any(m.span()==(start,end) for m in NUMBER.finditer(body))
+                   or re.search(r'[-−－+]\s*$',body[:start])):
+        raise ValueError('结论片段截断了完整的有符号数值')
     if 'compute' in proof:
-        calc=calculate(proof['compute'],'\n'.join(_answer_text(b) for b in q['prompt']))
+        calc=calculate(proof['compute'],prompt)
+        if strict:
+            _inputs(proof['compute'],proof.get('inputs'),prompt,field,rule,body,start,end)
         if abs(calc-value)>exact(rule.get('tolerance',0)):
             raise ValueError('题设复算值 '+str(calc)+' 与解析不一致')
     elif not isinstance(proof.get('reference'),str) or len(proof['reference'].strip())<6:
         raise ValueError('缺少独立复算或已核对的原答案依据')
+    elif strict:
+        if 'inputs' in proof:
+            raise ValueError('未复算的字段不能附加取数清单')
+        _check_unit(prompt,field,rule,proof.get('unit'),body[end:])
     return str(expected)
 
 def grade_report(course, *, probes=False):
     report={'status':'not-configured','fields':0,'recomputed':0,'errors':[]}
     integrity=course.get('sourceIntegrity')
-    if not isinstance(integrity,dict) or integrity.get('profile')!='2.9':return report
+    if not isinstance(integrity,dict) or integrity.get('profile') not in ('2.9','3.0'):return report
+    strict=integrity['profile']=='3.0'
     errors=report['errors']
     proofs=course.get('gradeProofs',{})
     cases=[]
@@ -132,9 +263,9 @@ def grade_report(course, *, probes=False):
                 try:
                     proof=proofs[qid][fid]
                     ref=course['partSolutions'][qid][p['id']]
-                    good[fid]=_one(q,p['id'],field,rr[fid],proof,ref)
+                    good[fid]=_one(q,p['id'],field,rr[fid],proof,ref,strict)
                     report['fields']+=1
-                    report['recomputed']+=int('compute' in proof)
+                    report['recomputed']+=int(field['kind'] in ('number','fill') and 'compute' in proof)
                     checks.append({'id':fid,'part':p['id'],'wrong':proof['wrong']})
                 except (KeyError,IndexError,TypeError,AttributeError,ArithmeticError,ValueError) as exc:
                     errors.append(f'{qid}/{fid} 判分交叉核查失败 · {exc}')

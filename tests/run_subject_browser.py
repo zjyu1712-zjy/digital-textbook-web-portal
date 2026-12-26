@@ -84,7 +84,7 @@ class SubjectsModel(FixtureModel):
                     item['candidateLine'] = candidate['line']
                     item['candidateColumn'] = candidate['column']
                 rows.append(item)
-            return {'readability':'clear','pageKind':'teaching','reason':'自编五学科节选',
+            return {'readability':'clear','pageKind':'teaching','visualCount':0,'reason':'自编五学科节选，逐行核对为纯文本，无原图表',
                     'issues':[],'items':rows,'excludedParagraphs':excluded}
         if stage == 'plan':
             inv = data['inventory']
@@ -175,6 +175,7 @@ class SubjectsModel(FixtureModel):
                     rules.append(rule)
             proofs=BOOK['gradeProofs'].get(BOOK['questions'][n]['id'])
             return dict(sections=[section],questions=[question],learningMap=learning,coverage=coverage,active=unit,recallItems=recalls,
+                        transferKinds={question['id']:copy.deepcopy(BOOK['transferKinds'][BOOK['questions'][n]['id']])},
                         gradeProofs={question['id']:copy.deepcopy(proofs)} if proofs else {},
                         paragraphBindings=bindings, pointLocations=locations, disciplineChecks=rules,
                         deepReading={section['id']:guide},partSolutions={question['id']:parts},
@@ -223,7 +224,7 @@ class SubjectsModel(FixtureModel):
 def run(dst):
     dst.mkdir(exist_ok=False, parents=True)
     lock=read(ROOT/'skill-lock.json')
-    assert lock['version']==BOOK['version']=='2.9.0'
+    assert lock['version']==BOOK['version']=='3.0.0'
     data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
             'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
             'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}
@@ -270,6 +271,9 @@ def run(dst):
             assert course['validation']['sourceIntegrity']['verifiedParts']==12
             verify_part_conclusions(course, 12, 15, 6, 31)
             assert len(course['deepReading'])==5
+            assert all(t['bridge'] for t in course['deepReading'].values())
+            assert course['transferKinds']=={q['id']:BOOK['transferKinds'][source['id']]
+                for q,source in zip(course['questions'],BOOK['questions'])}
             assert course['validation']['disciplineChecks']['status'] == 'pass'
             assert course['validation']['disciplineChecks']['passedCount'] == 1
             rule, = course['disciplineChecks']

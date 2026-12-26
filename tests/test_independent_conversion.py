@@ -235,7 +235,18 @@ class ReviewImageFlowTests(unittest.TestCase):
                 def ask(self, stage, instructions, data, images=()):
                     outer.assertNotIn(sentinel, json.dumps(data))
                     seen.append((stage, copy.deepcopy(data), [Path(image).read_bytes() for image in images]))
-                    return super().ask(stage, instructions, data, images)
+                    result = super().ask(stage, instructions, data, images)
+                    if stage.startswith('review:'):
+                        q = data['candidate']['questions'][0]
+                        source_visuals = [e for e in data['context']['pageFragments'] if 'visualId' in e]
+                        outer.assertEqual(len(source_visuals), 2)
+                        prior = q['answer']['blocks'][-1]
+                        paths = [[len(q['prompt'])-2],
+                                 [len(q['prompt'])+len(q['answer']['blocks'])-1, len(prior['blocks'])-1]]
+                        result['visualReviews'] = {e['visualId']: dict(targetId=q['id'],path=path,
+                            evidence='核对原题红色与原解绿色两张插图的文件内容及所在位置。')
+                            for e,path in zip(source_visuals,paths)}
+                    return result
 
             config = replace(Config(), api_key='synthetic-only', model='explicit-test-double')
             result = Converter(config, Inspect, browser_double).run(

@@ -151,6 +151,10 @@ window.DTHLibrary=(()=>{
  }
  function mount(){hide();A.mount();paint();mountPoints();if($('search').value)refreshSearch()}
  function guardedTarget(a){
+  if(a?.path?.startsWith('deep.bridge.')){
+   const el=A.locate(a);
+   return !el?.closest('.explain')?.open||!el.closest('.deep-guide')?.open;
+  }
   if(!a?.path?.startsWith('deep.coach.')||a.path==='deep.coach.prompt')return false;
   const el=A.locate(a);
   return !el?.closest('.coach-path')?.open||!el.closest('.deep-guide')?.open;
@@ -168,11 +172,11 @@ window.DTHLibrary=(()=>{
   if(ctx.route()!==path)return;
   if(guarded){
    // Search identifies the destination but opening the reasoning stays voluntary.
-   const details=A.locate(a)?.closest('.coach-path');
+   const details=A.locate(a)?.closest('.coach-path,.explain');
    const summary=details?.querySelector('summary');
    if(details&&summary){
     details.closest('.deep-guide').open=true;
-    const part=a.path.endsWith('boundary')?'适用条件':'第 '+(Number(a.path.split('step').at(-1))+1)+' 步';
+    const part=a.path.startsWith('deep.bridge.')?'讲解':a.path.endsWith('boundary')?'适用条件':'第 '+(Number(a.path.split('step').at(-1))+1)+' 步';
     const old=summary.textContent;
     summary.textContent='展开查看匹配的'+part;
     summary.scrollIntoView({block:'center',behavior:'instant'});flash(summary);
@@ -552,7 +556,7 @@ function dataRows(marks,errors){
   const input=$('search');input.placeholder='搜索正文、题目和笔记';
   input.oninput=()=>refreshSearch();
   main.addEventListener('toggle',e=>{
-   if(input.value&&e.target.matches?.('.coach-path,.deep-guide'))refreshSearch();
+   if(input.value&&e.target.matches?.('.coach-path,.explain,.deep-guide'))refreshSearch();
   },true);
  }
  function refreshSearch(){

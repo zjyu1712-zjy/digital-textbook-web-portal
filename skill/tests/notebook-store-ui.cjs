@@ -39,7 +39,7 @@ const note={kind:'note',anchor:{scope:'section',id:'k1',quote:''},title:'第一�
 const dot='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
 async function migrate(){
  const legacy=await open(old);
- report.previous=await legacy.evaluate(()=>DTH.course.version);assert.ok(['2.2.1','2.3.0','2.4.0','2.5.0','2.6.0','2.7.0','2.8.0'].includes(report.previous));
+ report.previous=await legacy.evaluate(()=>DTH.course.version);assert.ok(['2.2.1','2.3.0','2.4.0','2.5.0','2.6.0','2.7.0','2.8.0','2.9.0'].includes(report.previous));
  await legacy.evaluate(async()=>{
   await DTH.db.put('notes',{id:'legacy',text:'保留 2.2.1 未知格式'});
   await DTH.db.knowledge('k1','starred',true);

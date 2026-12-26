@@ -33,6 +33,42 @@ window.DTHDeepReading=(()=>{
    badge.dataset.level=state;
   }
  }
+ function bridge(g,s,esc){
+  if(!g.bridge)return '';
+  const m=s.teaching?.experiment;
+  const parts={intuition:'直观理解',reason:'一步步推',contrast:'换个条件',check:'自己核对'};
+  const path=Object.entries(parts).map(([key,name])=>'<div class="explain-row"><b>'+name+
+    '</b><p data-explain="'+key+'">'+esc(g.bridge[key])+'</p></div>').join('');
+  const rounds=m?.kind==='multiplier'?'<div class="rounds"><label>另设情境 · 边际消费倾向 <output></output>'+
+    '<input aria-label="边际消费倾向" type="range" min="0" max="99" step="1" value="'+esc(m.mpc)+'"></label>'+
+    '<small>沿用上图的投资变动，单独调整消费倾向。金额单位为亿元，显示值取到百分位。</small>'+
+    '<div class="round-bars"></div><p role="status"></p><button type="button">恢复原消费倾向</button></div>':'';
+  return '<details class="explain"><summary>'+esc(g.bridge.question)+'</summary>'+
+   '<div class="explain-body"><small>AI 辅助讲解 · 固定情境</small>'+path+rounds+'</div></details>';
+ }
+ function updateRounds(box,x){
+  const group=box.querySelector('.rounds');
+  if(!group)return;
+  const factor=Number(group.querySelector('input').value)/100;
+  group.querySelector('output').textContent=factor.toFixed(2);
+  const list=group.querySelector('.round-bars');
+  list.replaceChildren();
+  let sum=0;
+  for(let i=0;i<4;i++){
+   const amount=x*factor**i;
+   sum+=amount;
+   const bar=document.createElement('i'),row=document.createElement('div');
+   bar.style.width=(x?factor**i*100:0)+'%';
+   bar.dataset.direction=x<0?'loss':'gain';
+   const span=document.createElement('span');
+   span.append(bar);
+   row.append('第 '+(i+1)+' 轮',span,String(Number(amount.toFixed(2))));
+   list.append(row);
+  }
+  const total=x/(1-factor);
+  group.querySelector('p').textContent='前四轮合计 '+Number(sum.toFixed(2))+'，后续各轮合计 '+
+   Number((total-sum).toFixed(2))+'。全部产出变化约为 '+Number(total.toFixed(2))+' 亿元。';
+ }
  function render(section,esc,math){
   const sid=section.id;
   if(!book?.deepReading||!Object.hasOwn(book.deepReading,sid)||!sections.has(sid))return '';
@@ -58,7 +94,7 @@ window.DTHDeepReading=(()=>{
     '<a href="#recall/'+esc(c.id)+'/'+esc(sid)+'/!new">不看讲解，自己回想 →</a>';
   const sources=g.sourceRefs.map(r=>esc(r.locator)).join('、');
   return '<details class="deep-guide" data-deep-id="'+esc(sid)+'"><summary><b>'+badgeText+
-   '</b>'+esc(g.title)+'</summary><div class="deep-content">'+detail+DTHCoach.panel(g.coach,esc,!!kind)+'<div class="deep-layers">'+steps+
+   '</b>'+esc(g.title)+'</summary><div class="deep-content">'+bridge(g,section,esc)+detail+DTHCoach.panel(g.coach,esc,!!kind)+'<div class="deep-layers">'+steps+
    '</div><div class="deep-route"><div class="deep-here">当前小节 · '+esc(section.title)+badge(sid)+'</div>'+
    routes+'<div class="deep-test">'+review+'</div></div><small class="deep-foot">'+
    (g.origin==='ai'?'AI 辅助讲解':'据本节资料改编')+' · '+sources+'</small></div></details>';
@@ -200,6 +236,7 @@ window.DTHDeepReading=(()=>{
     }
     const x=selected(),values=g.explore.kind==='missingMean'?mean(g.explore,x,box.querySelector('.deep-plot')):
       derive(source.teaching.experiment||source.teaching.lab,x);
+    if(experiment?.kind==='multiplier')updateRounds(box,x);
     if(match){
      const same=x===target*tick;
      match.textContent=compareMode?'选一个判断，再用实验验证':same?'实验已与题设一致':'题设固定，当前实验条件不同';
@@ -210,6 +247,11 @@ window.DTHDeepReading=(()=>{
      const step=document.createElement('li');step.textContent=text;return step;
     }));
    };
+   const insight=box.querySelector('.explain'),propensity=box.querySelector('.rounds input');
+   if(propensity){
+    propensity.oninput=refresh;
+    box.querySelector('.rounds button').onclick=()=>{propensity.value=experiment.mpc;refresh()};
+   }
    options.forEach(b=>b.onclick=()=>{
     options.forEach(t=>t.setAttribute('aria-pressed',String(t===b)));refresh();
    });
@@ -231,6 +273,7 @@ window.DTHDeepReading=(()=>{
      compareMode=hide;
      start.hidden=hide;
      live.hidden=hide;
+     if(insight)insight.hidden=hide;
      if(widget)widget.hidden=hide;
     };
     const verify=(jump)=>{
@@ -260,6 +303,8 @@ window.DTHDeepReading=(()=>{
    }
    if(returning?.sid===sid){
     box.open=true;
+    if(insight)insight.open=!!returning.insight;
+    if(propensity&&returning.mpc!==undefined)propensity.value=returning.mpc;
     apply(returning.selected);
     if(path)path.open=returning.open;
     trial[returning.answer]?.click();
@@ -270,7 +315,7 @@ window.DTHDeepReading=(()=>{
     const link=ev.target.closest('a[data-deep-sid],a.coach-try,.point-practice a');
     if(!link)return;
     trail.push({from:here,to:link.hash.slice(1),anchor:DTHStudy.capture(),sid,selected:selected(),
-      open:!!path?.open,answer:trial.findIndex(b=>b.getAttribute('aria-pressed')==='true')});
+      open:!!path?.open,insight:!!insight?.open,mpc:propensity?.value,answer:trial.findIndex(b=>b.getAttribute('aria-pressed')==='true')});
     if(trail.length>24)trail.shift();
    });
   }

@@ -37,14 +37,14 @@ async function run(){
  let p=await page(f,'2026-03-01');
  report.browser=await p.evaluate(()=>navigator.userAgent);
  assert.match(report.browser,/Mozilla\/.*(?:Chrome|Chromium)\//);
- const previous=await p.evaluate(()=>DTH.course.version);assert.ok(['2.4.0','2.5.0','2.6.0','2.7.0','2.8.0'].includes(previous));
+ const previous=await p.evaluate(()=>DTH.course.version);assert.ok(['2.4.0','2.5.0','2.6.0','2.7.0','2.8.0','2.9.0'].includes(previous));
  await go(p,'recall/ch1/k1');await rate(p,0);
  await go(p,'question/q-mean');await p.fill('[data-field]','777');await saved(p);
  const legacy=await backup(p);assert.ok(legacy.tables.events.some(r=>r.action==='rate'));
  const oldContext=p.context();await p.close();fs.copyFileSync(book,f);p=await oldContext.newPage();p.setDefaultTimeout(6500);
  p.on('pageerror',e=>report.errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))report.remoteRequests.push(r.url())});
  await day(p,'2026-03-02');await p.goto(pathToFileURL(f).href+'#home');await saved(p);
- assert.equal(await p.evaluate(()=>DTH.course.version),'2.9.0');
+ assert.equal(await p.evaluate(()=>DTH.course.version),'3.0.0');
  await p.click('.plan-entry a[href="#today"]');await p.waitForSelector('#day-plan');
  assert.match(await p.textContent('#day-more-undo'),/2026-03-04/);
  assert.equal(await p.locator(link).count(),0);

@@ -123,6 +123,11 @@ window.DTHAnchors=(()=>{
    g.guideDigest=signature(stable(guide.layers));
    // Keep both legacy hashes untouched. Store only static teaching text, never
    // the chosen option, generated result or current graph coordinates.
+   if(guide.bridge){
+    for(const [key,t] of Object.entries(guide.bridge))if(key!=='question')
+     add('deep.bridge.'+key,'paragraph',t,null,['deep.bridge',key,guide.bridge.question]);
+    g.bridgeDigest=signature(stable(guide.bridge));
+   }
    const c=guide.coach;
    if(c){
     add('deep.coach.prompt','paragraph',c.prompt,null,'coach.prompt');
@@ -136,7 +141,7 @@ window.DTHAnchors=(()=>{
  const isGuide=path=>path?.startsWith('deep.');
  const isCoach=path=>path?.startsWith('deep.coach.');
  const isStep=path=>path?.startsWith('deep.coach.step');
- const groupHash=(g,path)=>isCoach(path)?g.coachDigest:isGuide(path)?g.guideDigest:g.digest;
+ const groupHash=(g,path)=>path?.startsWith('deep.bridge.')?g.bridgeDigest:isCoach(path)?g.coachDigest:isGuide(path)?g.guideDigest:g.digest;
  const title=g=>({scope:g.scope,id:g.id,quote:''});
  function make(d,start=0,end=d.text.length){
   const {g,path,type,digest,blockId}=d;
@@ -259,6 +264,7 @@ window.DTHAnchors=(()=>{
    bind(g,layer.querySelector('.deep-text'),path);
    bind(g,layer.querySelector('.deep-math'),path+'.math');
   }
+  for(const el of box.querySelectorAll('.deep-guide [data-explain]'))bind(g,el,'deep.bridge.'+el.dataset.explain);
   bind(g,get('.deep-guide .coach-prompt'),'deep.coach.prompt');
   bind(g,get('.deep-guide .coach-limit span'),'deep.coach.boundary');
   box.querySelectorAll('.deep-guide .coach-path li').forEach((el,i)=>bind(g,el,'deep.coach.step'+i));

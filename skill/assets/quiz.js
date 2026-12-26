@@ -48,6 +48,45 @@ window.DTHQuiz=(()=>{
   }
   return true;
  }
+ // Capture each part's first nonblank edit, not the time a queued write completes.
+ // Relative timing in committed records keeps the original submission as its sole clock.
+ function editTimes(q,prior,old,answers,at){
+  return q.parts.map((p,index)=>{
+   const prev=prior?.[index];
+   const filled=p.fields.some(f=>{
+    const v=answers[f.id];
+    if(['table','journal','matrix'].includes(f.kind))return Array.isArray(v)&&v.some(r=>Array.isArray(r)&&r.some((x,i)=>f.columns?.[i]?.editable!==false&&String(x??'').trim()));
+    return Array.isArray(v)?v.length:typeof v==='string'&&v.trim();
+   });
+   if(!prev&&!filled)return null;
+   if(prev&&p.fields.every(f=>stable(answers[f.id])===stable(old?.[f.id])))return prev;
+   return {first:prev?.first||at,last:at,...(prev&&(prev.reversed||prev.last>at)?{reversed:true}:{})};
+  });
+ }
+ function timing(clocks,at){
+  const end=Date.parse(at);
+  return {v:1,parts:clocks.map(c=>{
+   if(!c||c.reversed)return null;
+   const firstBeforeMs=end-Date.parse(c.first),lastBeforeMs=end-Date.parse(c.last);
+   return firstBeforeMs>=lastBeforeMs&&lastBeforeMs>=0?{firstBeforeMs,lastBeforeMs}:null;
+  })};
+ }
+ function validTiming(t,q){
+  return obj(t)&&t.v===1&&Array.isArray(t.parts)&&t.parts.length===q.parts.length&&
+    t.parts.every(c=>c===null||obj(c)&&Number.isSafeInteger(c.firstBeforeMs)&&Number.isSafeInteger(c.lastBeforeMs)&&
+     c.firstBeforeMs>=c.lastBeforeMs&&c.lastBeforeMs>=0);
+ }
+ // Exclude records after the device time, even when dated today. Secondary
+ // monotonic revision clocks can lead a fixed device clock by a few milliseconds.
+ function cutoff(before){
+  const wall=Date.now()+1;
+  return new Date(before?Math.min(wall,Date.parse(before)):wall).toISOString();
+ }
+ function inScope(e,before){
+  if(!e.at||e.type==='quiz-v1')return true; // replay the entire chain before filtering finished sessions
+  return e.at<before||(e.type==='plan-v1'||e.type==='active-v1'||e.type==='mistake-mark')&&
+    Date.parse(e.at)-Date.parse(before)<1000&&new Date(e.at).toDateString()===new Date(before).toDateString();
+ }
  function grade(q,draft,legacy=false){
   const a=draft?.answers||{};
   const hasInput=q.parts.some(p=>p.fields.some(f=>{
@@ -65,8 +104,9 @@ window.DTHQuiz=(()=>{
  function apply(s,r,recheck=false){
   const {action,index}=r;
   valid(r.rev===(s.last?.rev??-1)+1&&r.previous===(s.last?.token??null),'缺少前一版本或存在冲突');
+  if(!s.finish&&s.last?.at>r.at)s.reversed=true;
   if(action==='start'){
-   s.start=r;s.drafts=[];s.checked=new Set();s.ratings=[];s.reasons=new Map();s.index=0;
+   s.start=r;s.drafts=[];s.clocks=[];s.checked=new Set();s.ratings=[];s.ratedAt=[];s.reasons=new Map();s.index=0;
   }else{
    valid(s.start&&(!s.finish||action==='rate'||action==='cause'),'交卷后不能改写原答');
    if(action==='finish'){
@@ -89,6 +129,7 @@ window.DTHQuiz=(()=>{
       valid(f&&(f.kind==='multiple'?Array.isArray(v)&&v.every(x=>typeof x==='string'):
        ['matrix','table','journal'].includes(f.kind)?Array.isArray(v)&&v.length===f.rows.length&&v.every(row=>Array.isArray(row)&&row.length===f.columns.length&&row.every(x=>typeof x==='string'||Number.isFinite(x)||x===null)):typeof v==='string'),'作答字段或表格不匹配');
      }
+     s.clocks[index]=editTimes(q,s.clocks[index],s.drafts[index]?.answers,r.answers,r.at);
      s.drafts[index]=r;
     }else if(action==='check'){
      valid(s.start.mode==='practice'&&!s.checked.has(index),'核对时机无效');
@@ -99,7 +140,7 @@ window.DTHQuiz=(()=>{
      s.reasons.set(index+'/'+r.part,r.reason);
     }else{
      valid((s.finish||s.checked.has(index))&&grade(q,s.drafts[index]).status==='self','无法自评此题');
-     s.ratings[index]=r.rating;
+     s.ratings[index]=r.rating;s.ratedAt[index]=r.at;
     }
     s.index=index;
    }
@@ -139,7 +180,7 @@ window.DTHQuiz=(()=>{
  function continuations(course,events,answers=null){
   const ids=new Set(),current=new Map(course.questions.map(q=>[q.id,q]));
   for(const s of runs(events,course.id)){
-   if(s.finish||s.start.mode!=='test'||s.start.questions.length!==1)continue;
+   if(s.finish||s.start.mode!=='test'||s.start.questions.length!==1||s.reversed||s.last.at>=cutoff())continue;
    const q=s.start.questions[0];
    if(same(current.get(q.id),q)&&stable(s.start.papers)===stable(papers(course,new Set([q.id])))){
     if(!ids.has(q.id))answers?.set(q.id,s.drafts[0]?.answers||{});
@@ -152,21 +193,22 @@ window.DTHQuiz=(()=>{
   const current=new Map(course.questions.map(q=>[q.id,q])),out=[];
   for(const s of runs(events,course.id))if(s.finish)s.start.questions.forEach((q,i)=>{
    if(same(current.get(q.id),q)&&stable(papers(course,new Set([q.id])))===stable(s.start.papers.filter(e=>e.questionIds.includes(q.id))))
-    out.push({id:q.id,status:s.finish.results[i].status,at:s.finish.at,mode:s.start.mode,rating:s.ratings[i]||'',run:s.start.run,partialError:s.finish.results[i].parts?.some(p=>p.status==='incorrect'),judgment:s.finish.results[i],answers:s.drafts[i]?.answers});
+    out.push({id:q.id,status:s.finish.results[i].status,at:s.finish.at,reversed:s.reversed===true,responseTiming:timing(s.clocks[i]||q.parts.map(()=>null),s.finish.at),mode:s.start.mode,rating:s.ratedAt[i]<cutoff()?s.ratings[i]:'',run:s.start.run,partialError:s.finish.results[i].parts?.some(p=>p.status==='incorrect'),judgment:s.finish.results[i],answers:s.drafts[i]?.answers});
   });
   return out;
  }
  const failed=new Map();
  let writing=Promise.resolve(),pending=0;
  function write(ctx,s,changes){
+  const at=new Date().toISOString();
   pending++;ctx.D.pending++;
   const job=writing.then(async()=>{
    const r={type,courseId:ctx.course.id,run:s.start?.run||uuid(),token:uuid(),rev:(s.last?.rev??-1)+1,
-    previous:s.last?.token??null,at:new Date().toISOString(),attachments:[],...changes};
+    previous:s.last?.token??null,at,attachments:[],...changes};
    r.id=eid(r.run,r.rev);validate(r,ctx.course.id);
    // Check the state transition before writing. Commit the UI change only
    // after IndexedDB confirms the transaction including the previous revision.
-   const next={...s,drafts:s.drafts?.slice(),ratings:s.ratings?.slice(),checked:new Set(s.checked),reasons:new Map(s.reasons)};
+   const next={...s,clocks:s.clocks?.slice(),drafts:s.drafts?.slice(),ratings:s.ratings?.slice(),ratedAt:s.ratedAt?.slice(),checked:new Set(s.checked),reasons:new Map(s.reasons)};
    apply(next,r);
    const request=req=>new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)});
    await ctx.D.db.transaction(['events'],async tx=>{
@@ -189,22 +231,23 @@ window.DTHQuiz=(()=>{
  // A date boundary alone is not a delay. Reset on each setback, including
  // an earlier lapse on the same day. Never collapse or rewrite raw results.
  function reviewHours(course,events,before=null){
+  before=cutoff(before);
   let cfg=null;
   for(const e of events)if(e.type==='plan-v1'&&e.action==='config'&&e.courseId===course.id&&
-   (!before||e.at<before)&&(!cfg||e.at>cfg.at||e.at===cfg.at&&e.id>cfg.id))cfg=e;
+   inScope(e,before)&&(!cfg||e.at>cfg.at||e.at===cfg.at&&e.id>cfg.id))cfg=e;
   const n=cfg?.config?.reviewHours;
   return Number.isInteger(n)&&n>=1&&n<=168?n:12;
  }
- function advance(state,time,independent,hours){
+ function advance(state,time,independent,hours,first=time){
   const tied=state.lastTime===time;
   state.lastTime=time;
   if(!independent||tied||!Number.isFinite(time)){
    state.days=0;state.dates=0;state.anchor=null;state.lastDay=null;state.tied=tied;return;
   }
-  const day=new Date(time).toDateString();
-  if(day!==state.lastDay)state.dates=(state.dates||0)+1;
+  const day=new Date(first).toDateString();
+  if(!state.lastDay||day!==state.lastDay&&first>=state.anchor)state.dates=(state.dates||0)+1;
   state.lastDay=day;state.tied=false;
-  if(state.anchor==null||day!==new Date(state.anchor).toDateString()&&time-state.anchor>=hours*3600000){
+  if(state.anchor==null||first>=nextCheck(state.anchor,hours)){
    state.days=(state.days||0)+1;state.anchor=time;
   }
  }
@@ -231,8 +274,11 @@ window.DTHQuiz=(()=>{
   if(o.help)f.help=true;
   if(o.practice&&o.correct&&!o.wrong)return;
   const independent=!!(o.correct&&o.independent&&!o.wrong);
+  // A timestamp from a legacy draft is only a lower bound on its first edit.
+  // Missing or contradictory timing never promotes a cross-day retest.
+  if(independent&&o.first===null)return;
   f.interval??={};
-  advance(f.interval,time,independent,hours);
+  advance(f.interval,time,independent,hours,o.first);
   if(o.help&&o.correct)f.awaiting=true;
   if(independent&&!f.interval.tied)f.awaiting=false;
   f.last=o.at;
@@ -257,10 +303,11 @@ window.DTHQuiz=(()=>{
   return q.parts.map((p,i)=>({id:p.id,status:usable?rows[i].status:'uncertain'}));
  }
  function tags(course,attempts,events,before=null,completed=results(course,events)){
+  before=cutoff(before);
   const hours=reviewHours(course,events,before);
   const current=new Map(course.questions.map(q=>[q.id,q])),facts=new Map(),manual=new Map(),help=new Map(),observations=[];
   for(const e of [...events].sort((a,b)=>String(a.at).localeCompare(String(b.at)))){
-   if(e.courseId&&e.courseId!==course.id||before&&e.at>=before)continue;
+   if(e.courseId&&e.courseId!==course.id||!inScope(e,before))continue;
    if(e.type==='mistake-mark')manual.set(e.attemptId,e.marked);
    if(e.type==='active-v1'&&!e.data.afterSubmission&&(e.key.kind==='hint'&&e.action==='hint'||e.key.kind==='steps'&&['hint','submit','reveal'].includes(e.action))){
     const id=e.key.attempt||e.data.attempt;
@@ -287,27 +334,40 @@ window.DTHQuiz=(()=>{
     row.help=!!a.viewedAnswerBeforeSubmission||!!assistance&&(!point||assistance.has(null)||assistance.has(point));
     row.independent=tracked&&!row.help;
    }
-   observations.push({id:q.id,at:a.submittedAt,wrong:manual.get(a.id)||DTHMistakes.assessment(a).automatic,
+   observations.push({id:q.id,at:a.submittedAt,timing:a.responseTiming,start:a.startedAt,wrong:manual.get(a.id)||DTHMistakes.assessment(a).automatic,
     parts,ordinary:true,
     mistake:verified.status==='incorrect'&&a.judgment?.status==='incorrect',correct:verified.status==='correct'&&a.judgment?.status==='correct',help:a.viewedAnswerBeforeSubmission||help.has(a.id),
     independent:tracked&&!assistance});
   }
-  for(const e of completed)if(e.status!=='uncertain'&&(!before||e.at<before)){
+  for(const e of completed)if(!e.reversed&&e.status!=='uncertain'&&(!before||e.at<before)){
    const q=current.get(e.id);
    if(!q)continue;
    const verified=DTHGrading.grade(q,e.answers||{});
-   observations.push({id:e.id,at:e.at,wrong:e.status==='incorrect',mistake:e.status==='incorrect',
+   observations.push({id:e.id,at:e.at,timing:e.responseTiming,wrong:e.status==='incorrect',mistake:e.status==='incorrect',
     parts:scoreParts(q,verified,e.judgment,e.answers),correct:e.status==='correct'&&verified.status==='correct',independent:e.mode==='test',practice:e.mode==='practice',
     selfResolved:e.status==='self'&&e.rating==='掌握',selfWeak:e.status==='self'&&!!e.rating&&e.rating!=='掌握'});
   }
   for(const o of observations.sort((a,b)=>a.at.localeCompare(b.at))){
    const f=facts.get(o.id)||{answered:true,parts:new Map()};
+   const end=Date.parse(o.at);
+   if(o.timing!==undefined){
+    const valid=validTiming(o.timing,current.get(o.id));
+    const times=o.parts.map((p,i)=>{
+     const c=valid&&o.timing.parts[i];
+     p.first=c?end-c.firstBeforeMs:null;
+     return p.first;
+    });
+    o.first=times.length&&times.every(Number.isFinite)?Math.min(...times):null;
+   }else if(o.start){
+    const start=Date.parse(o.start);
+    o.first=start<=end?start:null;
+   }
    observe(f,o,hours);
    for(const row of o.parts){
     if(row.status==='self')continue;
     const sub=f.parts.get(row.id)||{};
     if(o.ordinary)sub.lastMode=row.help?'assisted':row.independent?'independent':'unknown';
-    observe(sub,{at:o.at,independent:row.independent??o.independent,help:row.help??o.help,practice:o.practice,
+    observe(sub,{at:o.at,first:row.first===undefined?o.first:row.first,independent:row.independent??o.independent,help:row.help??o.help,practice:o.practice,
       wrong:row.status==='incorrect',correct:row.status==='correct'},hours);
     f.parts.set(row.id,sub);
    }
@@ -334,7 +394,7 @@ window.DTHQuiz=(()=>{
    groups.get(cause).add(id);
   }
   for(const row of details)for(const c of row.causes)add(row.id,c.cause);
-  for(const s of sessions)if(s.finish&&s.reasons.size&&matches(s,course)){
+  for(const s of sessions)if(s.finish&&s.last.at<cutoff()&&!s.reversed&&s.reasons.size&&matches(s,course)){
    for(const [key,cause] of s.reasons)add(s.start.questions[Number(key.split('/')[0])].id,cause);
   }
   return [...groups].filter(([,ids])=>ids.size>=2).map(([cause,ids])=>({cause,ids})).sort((a,b)=>b.ids.size-a.ids.size);
@@ -584,7 +644,7 @@ window.DTHQuiz=(()=>{
  function selectPage(ctx,root,sessions,facts,weak,groups){
   const {course,link,esc,canWrite}=ctx;
   const index=topics(course),recent=new Set();
-  for(const s of sessions.filter(s=>s.finish&&matches(s,course)).sort((a,b)=>b.finish.at.localeCompare(a.finish.at)).slice(0,2))
+  for(const s of sessions.filter(s=>s.finish&&s.finish.at<cutoff()&&!s.reversed&&matches(s,course)).sort((a,b)=>b.finish.at.localeCompare(a.finish.at)).slice(0,2))
    for(const q of s.start.questions)recent.add(q.id);
   const history=sessions.map(s=>'<li>'+link('quiz/'+s.start.run,(s.finish?'查看结果':'继续作答')+' · '+name(s)+' · '+s.start.questions.length+' 题')+
    '<small>'+esc(when(s.start))+(s.start.strategy?' · '+esc(strategies[s.start.strategy]):'')+(s.start.edition!==String(course.version)?' · 版本 '+esc(s.start.edition):'')+'</small></li>').join('');
@@ -609,6 +669,7 @@ window.DTHQuiz=(()=>{
    '<small>限时按本机时间计算，离开页面继续计时。到时自动交卷，离线关闭后在下次进入本轮时结算。</small></details>'+
    '<p id="qz-count" role="status"></p><button type="submit" id="qz-start">开始本轮</button>　'+link('home','回到首页')+
    '<p class="qz-sub">保留完整题干与全部小问。新一轮单独保存，原题草稿和提交历史保持不变。</p></form>'+
+   (sessions.some(s=>s.reversed||s.last.at>=cutoff())?'<p class="warning">检测记录时间异常。已保留历史，请核对设备日期。</p>':'')+
    '<h2>本书练习记录</h2>'+(history?'<ul class="qz-history">'+history+'</ul>':'<p>完成第一轮后，可在这里查看记录。</p>');
   const el=id=>root.querySelector('#qz-'+id);
   let pool=[],sample=[],due=null,loading=false,selection='';
@@ -886,5 +947,5 @@ window.DTHQuiz=(()=>{
   if(isCurrent(seq))selectPage(ctx,root,sessions,tags(course,attempts,events),weak,
     causeGroups(rows.filter(r=>r.id===r.sectionId).flatMap(r=>r.details),sessions,course));
  }
- return {render,summary,results,continuations,advance,reviewHours,nextCheck,readyLabel,tags,causeGroups,choose,diagnose,validate,checkMerge,flush,dirty:()=>pending>0||!!failed.size,unsaved:()=>[...failed.values()]};
+ return {editTimes,timing,validTiming,cutoff,inScope,render,summary,results,continuations,advance,reviewHours,nextCheck,readyLabel,tags,causeGroups,choose,diagnose,validate,checkMerge,flush,dirty:()=>pending>0||!!failed.size,unsaved:()=>[...failed.values()]};
 })();

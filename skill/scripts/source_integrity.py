@@ -131,17 +131,19 @@ def _scan_digest(ev):
     if 'scanVersion' in ev:
         data['scanVersion'] = ev['scanVersion']
         data['fragments'] = [[f[k] for k in ('page','line','kind')] for f in ev['fragments']]
-    if ev.get('scanVersion') in (3,4):
+    if ev.get('scanVersion') in (3,4,5):
         data['paragraphs']=[[p[k] for k in ('page','line','column','sha256')] for p in ev['paragraphs']]
         data['columns']=[c['column'] for c in ev['candidates']]
-    if ev.get('scanVersion')==4:
+    if ev.get('scanVersion') in (4,5):
         data['sentences']=[p.get('sentences') for p in ev['paragraphs']]
+    if ev.get('scanVersion')==5:
+        data['visualHints']=[[f['column'],f.get('hint')] for f in ev['fragments']]
     return _digest(data)
 
 
-def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=False, version=4):
+def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=False, version=5):
     """Read UTF-8 text with form-feed page separators, without access to course data."""
-    if version not in (2,3,4):
+    if version not in (2,3,4,5):
         raise ValueError('Unsupported scan version')
     if not _text(source_id) or first < 1 or (count is not None and count < 1):
         raise ValueError('positive first page and page count required')
@@ -157,8 +159,8 @@ def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=F
         for line_no, column, line in _segments(body,version,numbered):
             if version>=3:
                 paragraphs.append({'page':page,'line':line_no,'column':column,'sha256':_sha(line.encode())})
-                if version==4:
-                    paragraphs[-1]['sentences']=coverage29.observe(line)
+                if version>=4:
+                    paragraphs[-1]['sentences']=coverage29.observe(line,strict=version==5)
             # Keep circled part markers intact while normalizing the heading.
             heading = unicodedata.normalize('NFKC', line)
             hit = _HEAD.match(heading) or (numbered and _PLAIN.match(heading))
@@ -188,6 +190,11 @@ def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=F
                 current = None
             if frag:
                 fragments.append({'page':page, 'line':line_no, 'kind':frag[1]})
+                if version==5:
+                    fragments[-1]['column']=column
+                    if frag[1] in ('图','表','图表'):
+                        import visual30
+                        fragments[-1]['hint']=visual30.hint(line)
             if current is not None:
                 if _CONT.match(heading) or (frag and frag[1] in ('图','图表','表')):
                     current['lastPage'] = page
@@ -207,19 +214,20 @@ def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=F
 
 
 def upgrade_scan(ev, raw, content, *, original=None, numbered=False):
-    """Suggest v4 anchors only for unchanged, verified v3 input. Never copy approvals."""
+    """Suggest v4/v5 anchors only from unchanged v3/v4 input. Never copy approvals."""
     import copy
-    if ev.get('scanVersion')!=3 or _scan_digest(ev)!=ev['scanDigest']:
-        raise ValueError('requires a complete scan v3')
+    old_version=ev.get('scanVersion')
+    if old_version not in (3,4) or _scan_digest(ev)!=ev['scanDigest']:
+        raise ValueError('requires a complete scan v3 or v4')
     params=dict(original=original,first=ev['first'],count=ev['count'],numbered=numbered)
-    prior=scan_pages(ev['sourceId'],raw,version=3,**params)
+    prior=scan_pages(ev['sourceId'],raw,version=old_version,**params)
     if prior['scanDigest']!=ev['scanDigest']:
         raise ValueError('source changed; compare all pages again')
-    next_scan=scan_pages(ev['sourceId'],raw,version=4,**params)
+    next_scan=scan_pages(ev['sourceId'],raw,version=old_version+1,**params)
     for collection in ('pages','paragraphs','fragments','candidates'):
         for old,new in zip(ev[collection],next_scan[collection]):
             new.update(copy.deepcopy({k:v for k,v in old.items() if k not in new
-                                      and k not in ('binding','passages')}))
+                                      and k not in ('binding','passages','visual','visualCount','unlabelled')}))
             if collection=='pages':
                 new['itemIds']=old['itemIds'][:]
             if collection=='paragraphs' and new.get('targetId'):
@@ -238,7 +246,7 @@ def main():
     ap.add_argument('--first', type=int, default=1)
     ap.add_argument('--count', type=int, required=True, help='expected physical pages in the agreed scope')
     ap.add_argument('--numbered', action='store_true', help='also look for unprefixed numbered problems')
-    ap.add_argument('--scan-version', type=int, choices=[2,3,4],default=4)
+    ap.add_argument('--scan-version', type=int, choices=[2,3,4,5],default=5)
     ap.add_argument('--out', type=Path, required=True)
     args = ap.parse_args()
     if args.out.exists():
@@ -331,7 +339,7 @@ def _numbered_spans(text):
     return explicit
 
 
-def _conclusion(row, blocks, position, claims, advanced, multi, scoped=True):
+def _conclusion(row, blocks, position, claims, advanced, multi, scoped=True, leaf=None):
     """Check location, not truth. Cross-question semantics need an independent reading."""
     binding = row.get('conclusion')
     if not advanced and binding is None:
@@ -360,7 +368,11 @@ def _conclusion(row, blocks, position, claims, advanced, multi, scoped=True):
         start = text.index(quote)
         end = start+len(quote)
         if multi:
-            markers = (_numbered_spans if scoped else _old_spans)(text)
+            if leaf:
+                markers=_answer_leaves(text,leaf)
+                position=leaf
+            else:
+                markers = (_numbered_spans if scoped else _old_spans)(text)
             if any(offset < end and (markers[i+1][0] if i+1<len(markers) else len(text))>start
                    and number != position for i,(offset,number) in enumerate(markers)):
                 return '结论对应了其他小问的编号'
@@ -473,7 +485,7 @@ _ALL_PARTS=re.compile(
     r'(?:^|[。？！；\n])\s*(?:要求[：:]|答题要求|(?:均|都|统一)(?:须|应|需|要))|\b(?:for (?:each|all|both) parts?)\b)',re.I)
 
 
-def _scope(prompt,position):
+def _scope29(prompt,position):
     markers=_numbered_spans(prompt)
     if not markers:
         return prompt
@@ -491,24 +503,191 @@ def _scope(prompt,position):
     return ' '.join(chunks)
 
 
-def part_obligations(q,part,position,*,scoped=True):
+
+# Identify selectors before numbering. In particular “第（2）问须…” is not
+# another body heading, nor does its requirement belong to the preceding part.
+_N30 = r'[0-9０-９'+_CN+r']{1,4}'
+_NUM30 = r'(?:[（(]\s*)?'+_N30+r'(?:\s*[）)])?'
+_LIST30 = _NUM30+r'(?:\s*(?:小?问\s*)?(?:、|和|与|及|至|到|[-~—～])\s*第?\s*'+_NUM30+r')*'
+_SELECT30 = re.compile(
+    r'(?:^|(?<=[。；;，,？！!?\n：:]))[ \t]*(?:仅|只|其中)?\s*'
+    r'(?:(?P<except>除)\s*)?'
+    r'(?:(?P<end>前|后)\s*(?P<count>'+_N30+r')|第\s*(?P<list>'+_LIST30+r')|'
+    r'(?P<adjacent>(?:[（(]'+_N30+r'[)）]、?\s*){2,})[两二三四五]?|(?P<rest>其余各?|其他各?))'
+    r'\s*(?:小)?问(?:中(?:的)?(?P<child>['+_CIRCLED+r'、]+))?'
+    r'(?P<outside>\s*(?:以?外|之外)[的，,]?\s*(?:其余|其他|剩下)?(?:各(?:小)?问)?)?'
+    r'(?=\s*(?:[：:]|分别|都|均|须|应|需|要|不必|无需|无须|不用|不要求|可省略|请|写|列|说|给|标|注|画|作图|证明|推导|代回|验算|解释|阐明|分析|讨论|分情形|结合|比较|可不|求|计|判断|描述))')
+_UNCLEAR30 = re.compile(r'(?:部分|某些|若干|指定|相应|有关|前几|后几|个别)(?:小)?问\s*(?:均|应|需|须|要|写|说|列|请|注|给)')
+_WAIVE30 = re.compile(r'(?:无需|不必|不用|无须|不要求|可省略|可不)(?:给出|说明|写出|列出|注明|标出|解释)?'
+                      r'(计算过程|计算步骤|理由|证明|推导|作图|原因|经济含义|适用条件|单位|方法)')
+
+
+def _directed30(prompt):
+    """Remove addressed imperatives before finding the surviving numbered leaves."""
+    if _UNCLEAR30.search(prompt):
+        raise ValueError('小问范围含糊，须核对原题')
+    # An exception may follow the instruction (every part ... except X).
+    prompt=re.sub(r'(?:各|所有|每一?)(?:小)?问([^。；;，,？！!?\n]+)[，,]\s*除(第'+
+                  _LIST30+r'(?:小)?问)(?:以?外|之外)',r'除\2外，其余各问\1',prompt)
+    # Standardize selectors on a scratch string only. Keep original wording
+    # and stable question identifiers untouched.
+    prompt=re.sub(r'((?:[（(]'+_N30+r'[)）]、?\s*){2,})(?=均须|须|应|需)',r'\1问',prompt)
+    found=[]
+    masked=list(prompt)
+    for m in _SELECT30.finditer(prompt):
+        if m['list'] and re.fullmatch(_N30,m['list']) and re.match(r'\s*[：:]',prompt[m.end():]) and _ORDINAL.match(prompt,m.start()):
+            continue
+        clause=re.match(r'[^。；;？！!?\n]*',prompt[m.end():])[0]
+        stops=[hit.start() for hit in (_SELECT30.search(clause),re.search(
+            r'[，,]\s*(?:每一?|各|全部|所有)(?:小)?问',clause)) if hit]
+        if stops:
+            clause=clause[:min(stops)]
+        if not clause.strip():
+            raise ValueError('小问要求范围不清，须核对原题')
+        found.append((m,clause))
+        end=m.end()+len(clause)
+        masked[m.start():end]=' '*(end-m.start())
+    return ''.join(masked),found
+
+
+def _addresses30(match,total,previous):
+    if match['rest']:
+        if not previous:
+            raise ValueError('其余各问范围缺少明确参照')
+        selected=set(range(1,total+1))-previous
+    elif match['count']:
+        n=_number(match['count'])
+        if not 1<=n<=total:
+            raise ValueError('指定范围越界，须核对小问数量')
+        selected=set(range(1,n+1) if match['end']=='前' else range(total-n+1,total+1))
+    else:
+        spec=match['list'] or match['adjacent']
+        selected=set()
+        last=None
+        for token in re.finditer(_N30,spec):
+            n=_number(token[0])
+            if not 1<=n<=total:
+                raise ValueError('题后范围与实际小问数不符')
+            if last and re.search(r'[至到~—～-]',spec[last.end():token.start()]):
+                start=_number(last[0])
+                if start>n:
+                    raise ValueError('范围顺序有误，须核对原件')
+                selected.update(range(start,n+1))
+            elif n in selected:
+                raise ValueError('指定范围重复，请核实')
+            selected.add(n)
+            last=token
+    if match['except'] or match['outside']:
+        selected=set(range(1,total+1))-selected
+    if not selected:
+        raise ValueError('题意没有对应的小问范围')
+    return selected
+
+
+def _scope(prompt,position,count=None,*,location=False):
+    """Map a top-level ordinal or circled subpart to an explicit answer leaf."""
+    base,directed=_directed30(prompt)
+    # References are dependencies, not sibling headings.
+    base=re.sub(r'(?:根据|利用|由|代入|结合|依照|按)\s*第?\s*'+_NUM30+r'\s*(?:小)?问','根据上一问',base)
+    ordinal=[(m.start(),_number(m[1])) for m in _ORDINAL.finditer(base)]
+    outer=[(m.start(),next(_markers(m[0]))) for m in _PART.finditer(base) if m[1] is not None]
+    if ordinal:
+        outer=ordinal
+    nested=bool(outer and re.search('['+_CIRCLED+']',base[outer[0][0]:]))
+    if not directed and not nested:
+        return None if location else _scope29(base,position)
+    headers=outer if nested else _numbered_spans(base)
+    total=len(headers) if headers else count
+    if not total or headers and [n for _,n in headers]!=list(range(1,total+1)):
+        raise ValueError('原题编号范围不连续，须核对指定小问')
+    leaves=[]
+    head=base[:headers[0][0]] if headers else base
+    for i,(start,num) in enumerate(headers):
+        end=headers[i+1][0] if i+1<len(headers) else len(base)
+        local=base[start:end]
+        # Tail commands such as “各小问均须注明单位” apply to all leaves.
+        shared=_ALL_PARTS.search(local) if i==len(headers)-1 else None
+        if shared:
+            head+=' '+local[shared.start():]
+            local=local[:shared.start()]
+        children=list(re.finditer('['+_CIRCLED+']',local)) if nested else []
+        if not children:
+            leaves.append((num,None,local))
+            continue
+        for k,m in enumerate(children,1):
+            if k!=_CIRCLED.index(m[0])+1:
+                raise ValueError('嵌套小问范围不连续，请核对层级')
+            right=children[k].start() if k<len(children) else len(local)
+            leaves.append((num,k,local[:children[0].start()]+' '+local[m.end():right]))
+    if not leaves:
+        leaves=[(n,None,'') for n in range(1,total+1)]
+    if (count and len(leaves)!=count) or not 1<=position<=len(leaves):
+        raise ValueError('小问层级范围与作答区不符，每个末级小问须独立映射')
+    parent,child,body=leaves[position-1]
+    if location:
+        return (parent,child) if nested else None
+    clauses=[]
+    selected=set()
+    for match,clause in directed:
+        selected=_addresses30(match,total,selected)
+        if match['child']:
+            kids={_CIRCLED.index(c)+1 for c in match['child'] if c!='、'}
+            if not kids or any(not kids<={j for n,j,_ in leaves if n==i} for i in selected):
+                raise ValueError('指定子问范围不明确，须核对原件')
+            if child not in kids:
+                continue
+        if parent in selected:
+            clauses.append(clause)
+    # Explicit waivers override inherited instructions only, never erase a
+    # separate affirmative requirement in the body of this question.
+    for clause in clauses:
+        for waiver in _WAIVE30.finditer(clause):
+            head=head.replace(waiver[1],'')
+    return ' '.join([head,body,*clauses])
+
+
+def _prompt30(q):
+    # Formula variables are not headings. Collect instructions represented
+    # as list entries and nested prose without reading answer choices.
+    prose=[]
+    for block in _walk(q['prompt']):
+        if block.get('type')=='list':
+            prose.extend(block['items'])
+        elif block.get('type')=='paragraph':
+            prose.append(_answer_text(block))
+        elif block.get('type')=='heading':
+            prose.append(block.get('text',''))
+    return '\n'.join(prose)
+
+
+def _answer_leaves(text,expected):
+    """Keep the source's own parent/child ordinals in quoted solutions."""
+    markers=[]
+    parent=expected[0]
+    for match in _PART.finditer(text):
+        if match[1] is None:
+            at=(parent,_CIRCLED.index(match[0])+1)
+        else:
+            parent=next(_markers(match[0]))
+            at=(parent,None)
+        # “（2）①” is one label, not two separate solutions.
+        if markers and markers[-1][1]==(parent,None) and at[1] is not None:
+            start=markers[-1][0]
+            if _PART.sub('',text[start:match.start()]).strip('：:、 \t')=='':
+                markers[-1]=(start,at)
+                continue
+        markers.append((match.start(),at))
+    return markers
+
+
+def part_obligations(q,part,position,*,scoped=True,strict=True):
     """Use an ordinal scope where available; avoid copying a sibling's instructions."""
     if scoped:
-        # Formula variables are not headings. Collect instructions represented
-        # as list entries and nested prose without reading answer choices.
-        prose=[]
-        for block in _walk(q['prompt']):
-            if block.get('type')=='list':
-                prose.extend(block['items'])
-            elif block.get('type')=='paragraph':
-                prose.append(_answer_text(block))
-            elif block.get('type')=='heading':
-                prose.append(block.get('text',''))
-        prompt='\n'.join(prose)
+        prompt=_prompt30(q)
     else:
         prompt='\n'.join(_answer_text(b) for b in q['prompt'])
     if len(q['parts'])>1 and scoped:
-        prompt=_scope(prompt,position)
+        prompt=_scope(prompt,position,len(q['parts'])) if strict else _scope29(prompt,position)
     elif len(q['parts'])>1:
         markers=_old_spans(prompt)
         prompt=' '.join(prompt[left:(markers[i+1][0] if i+1<len(markers) else None)]
@@ -516,6 +695,8 @@ def part_obligations(q,part,position,*,scoped=True):
     if scoped:
         # An explicit waiver (e.g. 不要求写出计算过程) removes only this
         # occurrence, not a separate demand for the same element elsewhere.
+        if strict:
+            prompt=_WAIVE30.sub('',prompt)
         prompt=re.sub(r'(?:无需|不必|不用|无须|不要求|可省略)(?:给出|说明|写出|列出)?'
                       r'(?:计算过程|计算步骤|理由|证明|推导|作图|原因|经济含义|适用条件)', '',prompt)
         prompt=re.sub(r'\s+',' ',prompt)
@@ -537,14 +718,18 @@ def part_obligations(q,part,position,*,scoped=True):
     return needed|{'result'}
 
 
-def _requirements(q,part,position,row,blocks,scoped):
+def _requirements(q,part,position,row,blocks,scoped,strict=True,leaf=None):
     errors=[]
     req=row.get('requirements')
     if not _text(row.get('reviewNote')) or row.get('reviewedDigest')!=part_fingerprint(q,part,row):
         errors.append('题意、答案或证据变化，须重新逐问复核并记录依据')
     if not isinstance(req,dict) or not req or set(req)-set(_NAMES):
         return errors+['缺少有效回答要素 requirements']
-    for missing in sorted(part_obligations(q,part,position,scoped=scoped)-set(req)):
+    try:
+        needed=part_obligations(q,part,position,scoped=scoped,strict=strict)
+    except ValueError as e:
+        return errors+[str(e)]
+    for missing in sorted(needed-set(req)):
         errors.append('缺少题意要求的'+_NAMES[missing]+'证据')
     if req.get('result')!=row.get('conclusion'):
         errors.append('逐问复核的结论与展示结论不一致')
@@ -552,7 +737,7 @@ def _requirements(q,part,position,row,blocks,scoped):
         if name=='result':
             continue
         probe={'conclusion':binding,'blocks':row['blocks']}
-        error=_conclusion(probe,blocks,position,{},True,len(q['parts'])>1,scoped)
+        error=_conclusion(probe,blocks,position,{},True,len(q['parts'])>1,scoped,leaf)
         if error:
             errors.append(_NAMES[name]+'：'+error)
             continue
@@ -627,12 +812,19 @@ def _parts(solution_map, questions, sources, result, issue, advanced):
                     r not in answer.get('sourceRefs', []) for r in refs):
                 issue(prefix + '答案出处不在本题来源中', qid)
                 continue
-            problem = _conclusion(row,blocks,part_no,claims,advanced,len(expected)>1,result['profile']=='2.9')
+            leaf=None
+            if result['profile']=='3.0' and len(expected)>1:
+                try:
+                    leaf=_scope(_prompt30(q),part_no,len(q['parts']),location=True)
+                except ValueError as exc:
+                    issue(prefix+str(exc),qid)
+                    continue
+            problem = _conclusion(row,blocks,part_no,claims,advanced,len(expected)>1,result['profile'] in ('2.9','3.0'),leaf)
             if problem:
                 issue(prefix + problem,qid)
                 continue
-            if result['profile'] in ('2.8','2.9'):
-                problems=_requirements(q,part,part_no,row,blocks,result['profile']=='2.9')
+            if result['profile'] in ('2.8','2.9','3.0'):
+                problems=_requirements(q,part,part_no,row,blocks,result['profile'] in ('2.9','3.0'),strict=result['profile']=='3.0',leaf=leaf)
                 if problems:
                     for msg in problems:
                         issue(prefix+msg,qid)
@@ -669,7 +861,9 @@ def _pages(course, inventory, questions, sources, scans, result, issue, advanced
     if not isinstance(scans, list) or not scans:
         issue('缺少原页独立观察 pageEvidence')
         return
-    audit=coverage29.Verifier(course) if result['profile']=='2.9' else None
+    audit=coverage29.Verifier(course) if result['profile'] in ('2.9','3.0') else None
+    strict=result['profile']=='3.0'
+    checked_visuals=set()
     for ev in scans:
         sid = ev['sourceId']
         if sid not in sources or sid in seen:
@@ -679,11 +873,13 @@ def _pages(course, inventory, questions, sources, scans, result, issue, advanced
         src = sources[sid]
         if ev['sha256'] != src.get('sha256') or not re.fullmatch('[0-9a-f]{64}', ev['sha256']):
             issue(sid + ' 原件摘要与来源不一致', source=sid)
-        if result['profile']=='2.9' and ev.get('scanVersion')!=4:
+        if strict and ev.get('scanVersion')!=5:
+            issue(sid+' 3.0 需用版本 5 从原件重新扫描数学符号及图表',source=sid)
+        elif result['profile']=='2.9' and ev.get('scanVersion')!=4:
             issue(sid+' 2.9 需从原件重新扫描每个原段和字句',source=sid)
         elif result['profile']=='2.8' and ev.get('scanVersion')!=3:
             issue(sid+' 2.8 需从原件重新扫描每个原段',source=sid)
-        elif (advanced or 'scanVersion' in ev) and ev.get('scanVersion') not in (2,3,4):
+        elif (advanced or 'scanVersion' in ev) and ev.get('scanVersion') not in (2,3,4,5):
             issue(sid+' 需从原页重新扫描以核查无编号段落和图表',source=sid)
         if _scan_digest(ev) != ev['scanDigest']:
             issue(sid + ' 原页观察或候选清单已改动，请从原页重新扫描', source=sid)
@@ -707,8 +903,11 @@ def _pages(course, inventory, questions, sources, scans, result, issue, advanced
                 issue(label + '提取不清晰，需回看原页', source=sid)
             by_page[p['page']] = set(ids)
             accounted.update(ids)
-        if result['profile'] in ('2.8','2.9'):
+        if result['profile'] in ('2.8','2.9','3.0'):
             _paragraphs(ev,content,target_ids,by_page,result,issue,audit)
+        if strict:
+            import visual30
+            visual30.check(ev,by_page,target_ids,content,checked_visuals,result,issue)
         illustrated = set()
         for frag in ev.get('fragments',[]):
             result['fragments'] += 1
@@ -724,7 +923,7 @@ def _pages(course, inventory, questions, sources, scans, result, issue, advanced
                 issue(label+'需关联同页清单条目',source=sid)
                 continue
             kind = frag['kind']
-            if kind in ('图','表','图表'):
+            if kind in ('图','表','图表') and not strict:
                 wanted = {'image','diagram','table'}-({'table'} if kind=='图' else {'diagram'} if kind=='表' else set())
                 # Count a shared coverage target once, even if the inventory
                 # uses several source IDs for its individual figures.
@@ -800,14 +999,16 @@ def report_integrity(course, inventory):
         if not ('sourceIntegrity' in course or 'partSolutions' in course or 'pageEvidence' in inventory):
             return result
         setting = course.get('sourceIntegrity', {})
-        advanced = isinstance(setting,dict) and setting.get('profile') in ('2.7','2.8','2.9')
+        advanced = isinstance(setting,dict) and setting.get('profile') in ('2.7','2.8','2.9','3.0')
         result['profile'] = setting['profile'] if advanced else '2.6'
-        if result['profile'] in ('2.8','2.9'):
+        if result['profile'] in ('2.8','2.9','3.0'):
             result.update(paragraphs=0,mappedParagraphs=0,excludedParagraphs=0,requirements=0,
                           note='已核查段落去向和逐问回答要素的绑定。语义、图像与学科正确性仍须对读。')
-        if result['profile']=='2.9':
+        if result['profile'] in ('2.9','3.0'):
             result.update(sentences=0,locatedSentences=0,reviewedParaphrases=0,
                           note='逐句定位与要素校验只检查可追溯依据。条件等价性、图表和学科结论仍须对读。')
+        if result['profile']=='3.0':
+            result.update(visuals=0,verifiedVisuals=0,manualVisuals=0)
         if not isinstance(setting, dict) or set(setting) != ({'required','profile'} if advanced else {'required'}) or setting['required'] is not True:
             issue('新制资料需要 sourceIntegrity.required 为 true')
         _parts(course.get('partSolutions', {}), questions, sources, result, issue, advanced)

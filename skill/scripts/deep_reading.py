@@ -96,7 +96,7 @@ def validate(course):
         if not s:
             errors.append(path+': unknown section')
             continue
-        if set(g)-{'origin','title','sourceRefs','layers','links','explore','review','coach'} or (
+        if set(g)-{'origin','title','sourceRefs','layers','links','explore','review','coach','bridge'} or (
                 g.get('origin') not in ('adapted','ai') or not _text(g.get('title'))):
             errors.append(path+': invalid fields or origin')
         refs = _rows(g.get('sourceRefs'))
@@ -114,6 +114,14 @@ def validate(course):
                 errors.append(path+': invalid or duplicate layer')
             else:
                 seen.add(row['kind'])
+        if 'bridge' in g:
+            bridge=_obj(g['bridge'])
+            wanted={'question','intuition','reason','contrast','check'}
+            if (set(bridge)!=wanted or any(not _text(t) or len(re.sub(r'[\W_]','',t))<5 for t in bridge.values())
+                    or len({t.strip() for t in bridge.values()})!=len(wanted)
+                    or any(t.strip() in {_obj(layer).get('text','') for layer in _rows(g.get('layers')) if _text(_obj(layer).get('text'))}
+                           for t in bridge.values())):
+                errors.append(path+': bridge needs a distinct question, intuition, reasoning, contrast and check')
         if 'links' in g and not _rows(g['links']):
             errors.append(path+': expected a nonempty links array')
         seen = set()
@@ -180,3 +188,25 @@ def formulas(course):
         for layer in _rows(_obj(g).get('layers')):
             if _text(_obj(layer).get('tex')):
                 yield layer['tex']
+
+
+def validate_transfer(course):
+    """Classify only existing authored variants. Never award a transfer grade."""
+    kinds={'number':'numbers','reverse':'method','condition':'conditions',
+           'combined':'combined','context':'conditions'}
+    supplied=course.get('transferKinds',{})
+    if not isinstance(supplied,dict):
+        return ['transferKinds: expected question map']
+    questions=_obj(_obj(course.get('active')).get('questions'))
+    errors=[]
+    for qid,labels in supplied.items():
+        variants={v['id']:v for v in _rows(_obj(questions.get(qid)).get('variants'))
+                  if isinstance(v,dict) and _text(v.get('id')) and not v.get('questionId')}
+        if not isinstance(labels,dict) or not labels:
+            errors.append('transferKinds: invalid variant map '+qid)
+            continue
+        for vid,label in labels.items():
+            v=variants.get(vid,{})
+            if not _text(label) or not _text(v.get('kind')) or label!=kinds.get(v.get('kind')):
+                errors.append('transferKinds: unknown or misclassified training '+qid+'/'+vid)
+    return errors

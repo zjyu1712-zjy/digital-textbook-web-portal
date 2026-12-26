@@ -106,9 +106,9 @@ async function runOne(b,html,name,width){
   if(name==='subjects')await p.clock.setFixedTime(new Date('2026-04-01T03:00:00Z'));
   await p.goto(pathToFileURL(html).href);await ready(p);
   const c=await p.evaluate(()=>DTH.course);
-  assert.equal(c.generator.skillVersion,'2.9.0');
+  assert.equal(c.generator.skillVersion,'3.0.0');
   assert.equal(c.generator.name,'digital-textbook-web-portal');
-  assert.equal(c.validation.sourceIntegrity.profile,'2.9');
+  assert.equal(c.validation.sourceIntegrity.profile,'3.0');
   assert.equal(c.sourceIntegrity.required,true);
   const n=name==='subjects'?12:3;
   const integrity=c.validation.sourceIntegrity,review=name==='targeted-review',subjects=name==='subjects';

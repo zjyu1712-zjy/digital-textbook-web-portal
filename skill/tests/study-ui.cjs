@@ -507,7 +507,7 @@ async function migration(){
  fs.copyFileSync(old,entry);
  let p=await open(entry,1280,'upgrade');
  const previous=await p.evaluate(()=>DTH.course.version);
- assert.ok(['2.1.1','2.2.0','2.2.1','2.3.0','2.4.0','2.5.0','2.6.0','2.7.0','2.8.0'].includes(previous));
+ assert.ok(['2.1.1','2.2.0','2.2.1','2.3.0','2.4.0','2.5.0','2.6.0','2.7.0','2.8.0','2.9.0'].includes(previous));
  const identity=page=>page.evaluate(()=>[DTH.course.id,DTH.course.questions.map(q=>[q.id,q.version,q.answer.version])]);
  const keys=await identity(p);
  await go(p,'question/q-mean');
@@ -530,8 +530,10 @@ async function migration(){
  await close();
  fs.copyFileSync(book,entry);
  p=await open(entry,1280,'upgrade');
- assert.equal(await p.evaluate(()=>DTH.course.version),'2.9.0');
- assert.deepEqual(await identity(p),[keys[0],[...keys[1],['q-mixed','1','1']]]);
+ assert.equal(await p.evaluate(()=>DTH.course.version),'3.0.0');
+ const expectedKeys=previous==='2.9.0'?keys:[keys[0],[...keys[1],['q-mixed','1','1']]];
+ assert.deepEqual(await identity(p),expectedKeys);
+ assert.deepEqual(expectedKeys[1].filter(([qid])=>qid==='q-mixed'),[['q-mixed','1','1']]);
  assert.equal(await p.evaluate(()=>DTH.course.questions.at(-1).origin),'ai_supplement');
  assert.deepEqual(await data(p),before);
  assert.equal(await p.evaluate(()=>location.hash),'#question/q-table');

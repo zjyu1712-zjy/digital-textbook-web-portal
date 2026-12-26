@@ -59,7 +59,10 @@ def synthetic_passages(requests):
               8:'（1）写出标签的三个必要字段'}
     return [dict(id=r['id'],refs=[dict(block=r['blocks'][0],quote=quotes[r['line']])],
                  review='合成替身核对题号、原解标注和原句内容分别保留。',
-                 differences={'number':'题号另在题目编号中呈现，正文保留原样本代号与条件。'})
+                 differences={'number':'题号另在题目编号中呈现，正文保留原样本代号与条件。',
+                              'math':{6:'例号中的横线起分隔作用，两个样本代号仍为 S01 与 S10。',
+                                      7:'原资料解答的冒号标注已单列，保留两种代号和回查步骤。',
+                                      8:'题号与冒号在题目首行单列，第一问和第二问保持独立。'}[r['line']]})
             for r in requests]
 
 
@@ -96,7 +99,7 @@ class FixtureModel:
                 elif line in metadata:
                     excluded.append(dict(ref, classification='heading' if line in (3, 4) else 'metadata',
                                          reason=metadata[line]))
-            return dict(readability='clear', pageKind='teaching', reason='自编测试节选', issues=[],
+            return dict(visualCount=0, readability='clear', pageKind='teaching', reason='自编文字节选仅有标签字段和练习，逐行核对未见图表', issues=[],
                         items=items, excludedParagraphs=excluded)
         if stage == 'plan':
             return {'title':'测试用标本记录','edition':'自编测试版','mode':'textbook','reason':'仅一本节选','disciplines':['general'],

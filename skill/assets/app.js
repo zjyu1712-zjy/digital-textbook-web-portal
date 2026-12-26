@@ -73,9 +73,15 @@ function gather(){const a={};if(!active)return a;for(const part of active.q.part
  else if(f.kind==='choice')a[f.id]=els.find(el=>el.checked)?.value??'';
  else a[f.id]=els[0]?.value??'';
  }return a}
-function save(){const e=active;if(!e||e.submitted)return Promise.resolve();if(!canWrite()){e.error=Error('此入口不能写入，请保持页面并导出已有记录及未保存草稿');status('保存失败 · 当前不能写入，输入未可靠保存',true);return Promise.resolve()}const answers=gather();e.draft.answers=clone(answers);memoryDrafts.set(e.q.id,clone(e.draft));unsavedDraftIds.add(e.q.id);D.pending++;status('正在保存…');
+function save(){const e=active;if(!e||e.submitted)return Promise.resolve();if(!canWrite()){e.error=Error('此入口不能写入，请保持页面并导出已有记录及未保存草稿');status('保存失败 · 当前不能写入，输入未可靠保存',true);return Promise.resolve()}const answers=gather(),at=new Date().toISOString();
+ // Keep the input clock separate from the previous async write's result.
+ if(!e.edits)e.edits=e.draft.partEdits||DTHQuiz.editTimes(e.q,[],{},e.draft.answers,e.draft.startedAt||e.draft.updatedAt||at);
+ const partEdits=e.edits=DTHQuiz.editTimes(e.q,e.edits,e.lastAnswers||e.draft.answers,answers,at);
+ e.lastAnswers=answers;
+ const viewedAt=e.viewedAt||e.draft.viewedAt,viewedAnswer=!!viewedAt||!!e.draft.viewedAnswer;
+ e.draft.answers=clone(answers);memoryDrafts.set(e.q.id,clone(e.draft));unsavedDraftIds.add(e.q.id);D.pending++;status('正在保存…');
  const job=e.chain=(e.chain||Promise.resolve()).catch(()=>{}).then(async()=>{if(!canWrite())throw Error('此入口无法保存到浏览器，请保持页面并导出未保存草稿');
- const next={...e.draft,answers};try{e.draft=await D.db.saveDraft(next)}catch(err){if(err.name==='DraftConflictError'){e.draft=await D.db.saveDraft({...next,id:uid(),rev:0,forkOf:next.id});notice('检测到另一页面修改，已另存独立草稿。')}else throw err}e.error=null;
+ const next={...e.draft,answers,partEdits,viewedAnswer,...(viewedAt?{viewedAt}:{})};try{e.draft=await D.db.saveDraft(next)}catch(err){if(err.name==='DraftConflictError'){e.draft=await D.db.saveDraft({...next,id:uid(),rev:0,forkOf:next.id});notice('检测到另一页面修改，已另存独立草稿。')}else throw err}e.error=null;
  // Only the newest write owns the cached answers and the draft indicator. Reading events also use D.pending.
  if(e.chain===job){memoryDrafts.set(e.q.id,clone(e.draft));unsavedDraftIds.delete(e.q.id);}
  }).catch(err=>{e.error=err;if(e.chain===job&&active===e){status('保存失败 · 当前输入未可靠保存',true);notice(err.message)}}).finally(()=>{D.pending--;if(e.chain===job&&active===e&&!e.submitted&&!e.error&&canWrite())status('已保存 · 本次草稿');});return e.chain}
@@ -158,7 +164,7 @@ async function retry(){
   }
  }
 }
-async function showAnswer(){const e=active,seq=sequence;if(!e)return;if(canWrite()){if(!e.submitted){e.draft.viewedAnswer=true;await save()}else await D.db.event('view-answer-after-submit',{attemptId:e.draft.id,questionId:e.q.id})}if(active!==e||seq!==sequence)return;document.getElementById('answer-slot').innerHTML='<section class="answer-content"><h2>答案与解析</h2><p class="badge">'+esc(DTHParts.label(e.q)||labels[e.q.answer.provenance])+'</p>'+DTHParts.render(e.q)+blocks(e.q.answer.blocks)+(e.q.answer.status!=='ready'?'<p class="warning">答案待核对，不能据此自动判定。</p>':'')+source(e.q.answer.sourceRefs)+'</section>';DTHLibrary.mount()}
+async function showAnswer(){const e=active,seq=sequence;if(!e)return;if(canWrite()){if(!e.submitted){e.viewedAt??=e.draft.viewedAt||new Date().toISOString();e.draft.viewedAnswer=true;await save()}else await D.db.event('view-answer-after-submit',{attemptId:e.draft.id,questionId:e.q.id})}if(active!==e||seq!==sequence)return;document.getElementById('answer-slot').innerHTML='<section class="answer-content"><h2>答案与解析</h2><p class="badge">'+esc(DTHParts.label(e.q)||labels[e.q.answer.provenance])+'</p>'+DTHParts.render(e.q)+blocks(e.q.answer.blocks)+(e.q.answer.status!=='ready'?'<p class="warning">答案待核对，不能据此自动判定。</p>':'')+source(e.q.answer.sourceRefs)+'</section>';DTHLibrary.mount()}
 function renderHome(){main.innerHTML=head('学习首页',course.title,course.scope.description)+'<p class="badge">'+({complete:'本次约定范围完整',excerpt:'明确节选范围',incomplete:'存在缺项，请查看覆盖说明'}[course.scope.completeness])+'</p>'+(window.DTHQuality?.progress(course)||'')+'<div class="chapter-grid">'+course.chapters.map((c,i)=>'<a class="chapter-card" href="#chapter/'+esc(c.id)+'"><span>'+String(i+1).padStart(2,'0')+'</span>'+(window.DTHExperiments?.badge(c.sections.find(s=>s.teaching?.experiment)?.teaching.experiment)||'')+'<h2>'+esc(c.title)+'</h2>'+DTHReader.teaser(c,esc,course,math)+'<p>'+c.sections.length+' 个学习小节 · '+course.questions.filter(q=>q.chapterIds.includes(c.id)).length+' 个题目条目</p>'+(window.DTHQuality?.summary(course,c.id)||'')+'</a>').join('')+'</div><section class="help"><h2>学习与记录</h2><p>每次提交单独保存。解析默认折叠；主观题、数学等价表达和分录采用参考对照或自评。记录保存在当前浏览器，不会写回本 HTML。</p><p>请定期导出完整备份。清理浏览器数据、换浏览器、换设备或改变文件使用入口后，不保证自动恢复；可使用备份导入。存储不可用时页面会明确提示。</p>'+link('backup','打开备份与恢复')+'</section>'}
 function renderChapter(id){
  const c=course.chapters.find(x=>x.id===id);if(!c)throw Error('章节不存在');

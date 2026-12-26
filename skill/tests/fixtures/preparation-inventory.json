@@ -72,7 +72,7 @@
   ],
   "pageEvidence": [
     {
-      "scanVersion": 4,
+      "scanVersion": 5,
       "fragments": [],
       "sourceId": "prep-source",
       "sha256": "2632105534554695b618c1a0e80f305a30f3192c912a8fca80315e4f5757d8ef",
@@ -92,7 +92,8 @@
             "bank-4",
             "bank-5",
             "bank-6"
-          ]
+          ],
+          "visualCount": 0
         }
       ],
       "candidates": [
@@ -172,15 +173,21 @@
           "sentences": [
             {
               "digest": "808f5fd860d19512f89aecb3e693f9a184c61b4206d35fec2f065f72b3b0c7d2",
-              "features": {}
+              "features": {
+                "math": [
+                  "b0d3c9cfa0e1ef6799ec266c5467a1dc04e54e2f22b853c2f35d1dec1bbd2e71"
+                ]
+              },
+              "precision": 5
             },
             {
-              "digest": "b2e31575ae63573770bb0aaf731743b1477b4062cbd9c885c3d6f62b2a4c76e5",
+              "digest": "0600125771974bb77a7a109293f9bfd824d8036edd88e30b87727617a260524a",
               "features": {
                 "negative": [
                   "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -193,12 +200,16 @@
           "sha256": "6d4e0946e8c32079f7eafd3684c479e798ccd779038a8c78d52b03ada391a156",
           "sentences": [
             {
-              "digest": "f8a82b02923304a9b0293e4e01b79abc064730675ef367e3bf16381ed7141a55",
+              "digest": "a785d56a76520df3b32f248785a7a43f5ae71249f0b4281cba045a84ebe82c72",
               "features": {
                 "number": [
                   "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306"
+                ],
+                "math": [
+                  "b0d3c9cfa0e1ef6799ec266c5467a1dc04e54e2f22b853c2f35d1dec1bbd2e71"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "a64a92ff4685919d08267d0f78926df1f060a319a8e6d771d73e02c85e1666c9",
@@ -206,15 +217,26 @@
                 "number": [
                   "72da55d317fd997b93138b8646a2238e806a4c4566d1e854277b5a583d8aef23",
                   "a30a043314fa89294fa2c1c989a01fbb5329e5c085a5c5a8d27317656de24ae0"
+                ],
+                "math": [
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "9f10ae670a2bbb882b3f8f880c3619ea2f9699248988f9660ed9720714be8cbf",
-              "features": {}
+              "digest": "7c89af14cf0d7e4faecfbfe2fa74976739e7b924ae249e4f99a19fec0829d535",
+              "features": {
+                "math": [
+                  "8db71ed28b0f2f1432561e8d8a0dc3878f2da540c53a2ab82335b6f716da2ef3"
+                ]
+              },
+              "precision": 5
             },
             {
-              "digest": "dd4b8bfeb20384178e8f9f88afb9c04b50177e9769d5bc8521d58d0c6ea585bd",
+              "digest": "eab7f6e66bab83c4967e76db1c1d30b2e0066a6c80e2aa823286f9375faa692c",
               "features": {
                 "number": [
                   "dc934fe30a942bca07b4c288b4b3e48aa79a717d6db2b586553cd2416dc8b9b8",
@@ -224,8 +246,14 @@
                 ],
                 "unit": [
                   "05e23c0c120ea75bec10288fcccb780108b8196f181c0a3a393d9c349d8b3cd6"
+                ],
+                "math": [
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec",
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec",
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "outline-a",
@@ -255,7 +283,12 @@
                 }
               ],
               "review": "每百份的25%为0.25；乘比例求部分量；表格区分增加5个百分点与相对增长25%。",
-              "audited": "b5a4a79bb523a93518cdaf0a21112f6ed343d082f1991a182e5be049dd0cb4b8"
+              "differences": {
+                "math": "每百份的25%为0.25；乘比例求部分量；表格区分增加5个百分点与相对增长25%。",
+                "number": "每百份的25%为0.25；乘比例求部分量；表格区分增加5个百分点与相对增长25%。",
+                "unit": "每百份的25%为0.25；乘比例求部分量；表格区分增加5个百分点与相对增长25%。"
+              },
+              "audited": "e108be9249b58186abbeb02422bca0ea87489839ddf64072cac3487e8c4428c7"
             },
             {
               "refs": [
@@ -268,7 +301,12 @@
               ],
               "sharedReason": "每百份的25%为0.25；乘比例求部分量；表格区分增加5个百分点与相对增长25%。",
               "review": "每百份的25%为0.25；乘比例求部分量；表格区分增加5个百分点与相对增长25%。",
-              "audited": "c54ad3b488504ac6ae8d1341fd0e82630e8b49846613aecbb05834d9047e6b62"
+              "differences": {
+                "math": "每百份的25%为0.25；乘比例求部分量；表格区分增加5个百分点与相对增长25%。",
+                "number": "每百份的25%为0.25；乘比例求部分量；表格区分增加5个百分点与相对增长25%。",
+                "unit": "每百份的25%为0.25；乘比例求部分量；表格区分增加5个百分点与相对增长25%。"
+              },
+              "audited": "28e8350170f43f2bf3ffc7885d8a7a2216a7bfe56b3ca0c7278547362fa0b2d1"
             },
             {
               "refs": [
@@ -280,7 +318,10 @@
                 }
               ],
               "review": "每百份的25%为0.25；乘比例求部分量；表格区分增加5个百分点与相对增长25%。",
-              "audited": "3a1aa276dabfc024ae5f256bcccbca5b3954a8e7468e5df4406c8181e3bfea77"
+              "differences": {
+                "math": "每百份的25%为0.25；乘比例求部分量；表格区分增加5个百分点与相对增长25%。"
+              },
+              "audited": "9c42bdd8bb0172041dadb3110e322df7177faca41097004b4e7de77b8b2c2a3d"
             },
             {
               "refs": [
@@ -292,10 +333,15 @@
                 }
               ],
               "review": "每百份的25%为0.25；乘比例求部分量；表格区分增加5个百分点与相对增长25%。",
-              "audited": "7858672205c1000dafeac3eb36d49e1e25a00b105f6170b452e470f337ac7dc2"
+              "differences": {
+                "math": "每百份的25%为0.25；乘比例求部分量；表格区分增加5个百分点与相对增长25%。",
+                "number": "每百份的25%为0.25；乘比例求部分量；表格区分增加5个百分点与相对增长25%。",
+                "unit": "每百份的25%为0.25；乘比例求部分量；表格区分增加5个百分点与相对增长25%。"
+              },
+              "audited": "a2486ae474491962c5c9214525845b05b23730a5f4562368be25ee02f974ffd7"
             }
           ],
-          "binding": "ed53e06e1ec9d2d2a4f2ab994c97ff16a2f0d3cdcc651b7a2b8e1a969e94a5f5"
+          "binding": "31a7582622eca392f3331bdc8deedc23080fcb72ffd4643aa39d6d69b56bf57a"
         },
         {
           "page": 1,
@@ -304,8 +350,13 @@
           "sha256": "4543c1a783782e82d4bf821586667b47a4dd7a251186af52d3eedbb3bc212f49",
           "sentences": [
             {
-              "digest": "a9583f003dd3597c8e12757916c56fa44aa71461e6ade33e507f035458b8deb2",
-              "features": {}
+              "digest": "381b6bf3c93834460fc411c00e985d56322cd05e01a4d1205617d2caecb51107",
+              "features": {
+                "math": [
+                  "b0d3c9cfa0e1ef6799ec266c5467a1dc04e54e2f22b853c2f35d1dec1bbd2e71"
+                ]
+              },
+              "precision": 5
             },
             {
               "digest": "ad21a535a70c3dbcecacd272237fead9632575d2478f78b3ebfe259a1b9f38e4",
@@ -313,15 +364,17 @@
                 "number": [
                   "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "e9665874fb9acb4c7cc85a07665019eabcea5554f8e34ca9ccd0342d71195390",
+              "digest": "7e69fc23b0737f9465ea33c9cf845f0a9a3d2b597b644a8f41840fc03394a99c",
               "features": {
                 "negative": [
                   "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "outline-b",
@@ -345,7 +398,11 @@
                 }
               ],
               "review": "加权均值公式用两组权重求和，权重和为一；等量和不等量两种算法对比。",
-              "audited": "ad38ba93bb0a4d5e73d7b7ba04009d9a04ee8d18cd8943f82bd2b2ad3d27064a"
+              "differences": {
+                "math": "加权均值公式用两组权重求和，权重和为一；等量和不等量两种算法对比。",
+                "number": "加权均值公式用两组权重求和，权重和为一；等量和不等量两种算法对比。"
+              },
+              "audited": "c49d871ce74b064deb6186a63e2b6217843b0e42e7cd961107a6ceb3f9e7b5cc"
             },
             {
               "refs": [
@@ -357,7 +414,7 @@
                 }
               ],
               "review": "加权均值公式用两组权重求和，权重和为一；等量和不等量两种算法对比。",
-              "audited": "56fe22c97c73fcb183095e3254532e141b03648e97987d851b6987c7dd7ebb95"
+              "audited": "85640e8f354f8a0189027eeda4b7dcbfd343169fe8486763e35bf6a6a07889b6"
             },
             {
               "refs": [
@@ -375,10 +432,14 @@
                 }
               ],
               "review": "加权均值公式用两组权重求和，权重和为一；等量和不等量两种算法对比。",
-              "audited": "6866a54076f4e3d1d684cfbdb8b2ff7b344ffcb77009091c7cceab5abe664ab3"
+              "differences": {
+                "math": "加权均值公式用两组权重求和，权重和为一；等量和不等量两种算法对比。",
+                "number": "加权均值公式用两组权重求和，权重和为一；等量和不等量两种算法对比。"
+              },
+              "audited": "d8c6a04c6f9c5f98a71ddcaf7a687d4bf6720e8c79356af0142661804a21d119"
             }
           ],
-          "binding": "191035e6ebb9bc9fe6b2d8883db1ecebe9db9f1745fa1056f8ed277640ad49dd"
+          "binding": "3796c79ae9b7fb7c5bc461da79d9e48c9fac12e7bc0d42b8493867125800d6dd"
         },
         {
           "page": 1,
@@ -387,7 +448,7 @@
           "sha256": "8f4dd6996f43bafd70ba45ddfc2ff9fe7afecadfb258d03fb9be1458018918f3",
           "sentences": [
             {
-              "digest": "cf0603b1c58e8c58b7597aa07c4a4c466ef9d877838013ee3a605b1c0fd02644",
+              "digest": "1a7285ce25514d5d20c778ef57f3c408e946009da9cf2e385ab5a284040e9250",
               "features": {
                 "number": [
                   "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
@@ -396,22 +457,28 @@
                 ],
                 "unit": [
                   "7c00255577088ec97073b119d89568137dd45b0ae2a515aaefc6eef4523d1865"
+                ],
+                "math": [
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "2c761421220dee26712f40a7a9397924469264c60370b3e94f46cb50e030fcfd",
+              "digest": "9600301fb8561c93fc5f1e675341417bd58dbbe8198c4aa456cd35cd9e0e5d9b",
               "features": {
                 "number": [
                   "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4",
                   "b7a56873cd771f2c446d369b649430b65a756ba278ff97ec81bb6f55b2e73569",
                   "ddfe0e8d462af661f81db36589c39882dc0f2330785b5d80cd34f2f520ad618f"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "6237c684c0252e2a6b0a6e9be4c524df6d6f480de68b6085836976a1e5776134",
-              "features": {}
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-1",
@@ -434,7 +501,7 @@
               "differences": {
                 "number": "第1题按原序核对全部选项，正确项A与题库一致，题号由页面另列。"
               },
-              "audited": "9d21cca31ab172f3200fc2be20b9e81eace124f1e0cf85e21e4027b98784026d"
+              "audited": "e22a7a08f9c2d1d7e60e6a45ef7db3849a9a00e672dda196986bfaf341575ebe"
             },
             {
               "refs": [
@@ -446,7 +513,11 @@
                 }
               ],
               "review": "第1题按原序核对全部选项，正确项A与题库一致，题号由页面另列。",
-              "audited": "f3810fbef6867d06195e3d15d46acfdfc151a95f482f5aa5c17732e331fb5831"
+              "differences": {
+                "math": "第1题按原序核对全部选项，正确项A与题库一致，题号由页面另列。",
+                "unit": "第1题按原序核对全部选项，正确项A与题库一致，题号由页面另列。"
+              },
+              "audited": "f7d297d5854fafece1170b7adea08d3de42c4cd9c86a316dec30dd6fb15769ff"
             },
             {
               "refs": [
@@ -458,10 +529,10 @@
                 }
               ],
               "review": "第1题按原序核对全部选项，正确项A与题库一致，题号由页面另列。",
-              "audited": "8132b8b512d41c87e9372373e51d92ca71a7b44047c7b2283cbe128828d2d2be"
+              "audited": "c0c667c3f10a362c1795f6db11e91a215ed9bd6af8c0b4d0e07de2f4ef9d2f19"
             }
           ],
-          "binding": "47f9bcbcf88296b651be37bd78afa8c3e7ce5559b30b8aca63773e0ff57f6fa8"
+          "binding": "757af87602989d12e6a98a28b783966b7b29ce49f6753433cbb1f2b72284514d"
         },
         {
           "page": 1,
@@ -470,7 +541,7 @@
           "sha256": "74493524a853e71e3cf1140e012904ac6762a2f3e1ac58c6cb41cdfec24a02db",
           "sentences": [
             {
-              "digest": "9b303260ac3903999dd16fafbf9f070823421f9c3cfa216164810100e2a87819",
+              "digest": "8d1b65c8730d52caa604153d2c94d8c0f39337785c2d43355879ce3c55cae3fe",
               "features": {
                 "number": [
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
@@ -479,22 +550,32 @@
                 ],
                 "unit": [
                   "05e23c0c120ea75bec10288fcccb780108b8196f181c0a3a393d9c349d8b3cd6"
+                ],
+                "math": [
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec",
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "b877279a8ee94d97f66bad3e441d47beba0078b9d780bcebfc6c22a1afd137a4",
+              "digest": "326c8c1023bd23a9583a2dde8e6b20b04b6c37327cc9e0b3045ce5def8629cf1",
               "features": {
                 "number": [
                   "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
                   "b7a56873cd771f2c446d369b649430b65a756ba278ff97ec81bb6f55b2e73569",
                   "0602d7c813c1f6e7351a5832730f29daf739674976caba8d9dd955be838d46ea"
+                ],
+                "math": [
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "6237c684c0252e2a6b0a6e9be4c524df6d6f480de68b6085836976a1e5776134",
-              "features": {}
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-2",
@@ -517,7 +598,7 @@
               "differences": {
                 "number": "第2题按原序核对全部选项，正确项A与题库一致，题号由页面另列。"
               },
-              "audited": "69b364c18eb1fb59cafe3eb9cb2f53c6b6ac03b9ad4b4245ea58b1b03ea01e70"
+              "audited": "3b23f87d829c0d1b4e033b645a0b12b207387122cae70ad461b55541d694badf"
             },
             {
               "refs": [
@@ -529,7 +610,11 @@
                 }
               ],
               "review": "第2题按原序核对全部选项，正确项A与题库一致，题号由页面另列。",
-              "audited": "c1cf5b57ba491bc9be9eacf14eb1f4a2815f0e07cf7548b123095e0549cc45f9"
+              "differences": {
+                "math": "第2题按原序核对全部选项，正确项A与题库一致，题号由页面另列。",
+                "unit": "第2题按原序核对全部选项，正确项A与题库一致，题号由页面另列。"
+              },
+              "audited": "78415c335b0cb65167f90c182dbe68e99741f3a563f21d07b916c015b8cfb5d7"
             },
             {
               "refs": [
@@ -541,10 +626,10 @@
                 }
               ],
               "review": "第2题按原序核对全部选项，正确项A与题库一致，题号由页面另列。",
-              "audited": "f6e5ababfea821ab64a7e19a6df66cba86719fd3774598994d4250ad1818995f"
+              "audited": "0e257e1d08ec7331fc027e3e38cc316504d9aa9fe963ef73be3cd7f94e40c15d"
             }
           ],
-          "binding": "f3577db0f79bc3d2b5d5143b2f5500c99afb1ba5d1412d4bd243980577659377"
+          "binding": "d6f36c81f14efc8bedd649fff02e4915d243da516815927ee3f5e47e593882b3"
         },
         {
           "page": 1,
@@ -553,28 +638,40 @@
           "sha256": "7a5adf1d5adce231940d2c902f65d3c585d3dadb9ca7694a01d682cedcbc6958",
           "sentences": [
             {
-              "digest": "b0e553e1bf32bfb959517b6ec5da0e886c5981b00ac85a20d49c5c3959a7c764",
+              "digest": "24ee24e1eeb2e9df23cc47cdb18049a971436c0dc1c2254f70cfc19d1f189804",
               "features": {
                 "number": [
                   "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
                   "dc934fe30a942bca07b4c288b4b3e48aa79a717d6db2b586553cd2416dc8b9b8",
                   "72da55d317fd997b93138b8646a2238e806a4c4566d1e854277b5a583d8aef23"
+                ],
+                "math": [
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec",
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "0b521a511b761dab49ef5c9207315541962e3adc3968577eeab951bd0fa48619",
+              "digest": "3c6eecf5c5f51808a82e4163ca9e1d68d76dd7fb57c15fb97ffe08dba835e41a",
               "features": {
                 "number": [
                   "d1ce334b6a7f364b1e97ebb9e661f6d4cf6e20aa741aba4b8f198417aea18326",
                   "72da55d317fd997b93138b8646a2238e806a4c4566d1e854277b5a583d8aef23",
                   "38cb31c410c629cf7fd83cd8cad8deaee3e4a1d635a0d3dc6007e03f2f78781a"
+                ],
+                "math": [
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec",
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec",
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "6bd2499543b6517c6f05c5364579bc643f5446df1fcc38bad35f2c0a8129d09e",
-              "features": {}
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-3",
@@ -597,7 +694,7 @@
               "differences": {
                 "number": "第3题按原序核对全部选项，正确项B与题库一致，题号由页面另列。"
               },
-              "audited": "16b245053002424e381e500c20fb95981e2995e530669d0b410abf34325025fd"
+              "audited": "cfa999d8fd3abf3d7709fa1eb0489e436a98294f8e04daefc158fa4f9b8c5b98"
             },
             {
               "refs": [
@@ -609,7 +706,10 @@
                 }
               ],
               "review": "第3题按原序核对全部选项，正确项B与题库一致，题号由页面另列。",
-              "audited": "31ffc6d799a615deab0b5cc1d417b376cc4f223e7a777706d92fdc386258384a"
+              "differences": {
+                "math": "第3题按原序核对全部选项，正确项B与题库一致，题号由页面另列。"
+              },
+              "audited": "2ac2f052bc77606ad53b9028b4e71ab689527d9638746d499e0bdb5e04c680eb"
             },
             {
               "refs": [
@@ -621,10 +721,10 @@
                 }
               ],
               "review": "第3题按原序核对全部选项，正确项B与题库一致，题号由页面另列。",
-              "audited": "3942118d442b018843cae5558c4d55561e7c0aed422a7c21434ffc21d1d7ae44"
+              "audited": "b60cba0bcc4101650db7238dd383e3f68d9d8c1861ec9e027a898feed5e30928"
             }
           ],
-          "binding": "9ceebe7509fa3bfa2abb98a40f5282a0f7637421442ad2946f3555f387c90e7e"
+          "binding": "51cc700562f773ea903d95da85786c015776f08bdb8621e14e8d0ed04dbeeebd"
         },
         {
           "page": 1,
@@ -633,7 +733,7 @@
           "sha256": "e440ccf33e3098ab0adbd879dbe34bafd6a900cb1e4874fbd0a70f2f8ab52b9f",
           "sentences": [
             {
-              "digest": "0cd520d0695cebdd6805d3543f7a50f2fb7909f8b717d505b046ed09145ca857",
+              "digest": "da62cc08350f5827e4fb0cddaeffbf8271ce5945958de187fa9cf0932a7441b5",
               "features": {
                 "number": [
                   "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
@@ -646,21 +746,24 @@
                   "b6a993c256ef577abb04b0c353affde222af27a0e4254d66bb697a154cfec553",
                   "b6a993c256ef577abb04b0c353affde222af27a0e4254d66bb697a154cfec553"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "c2cc6b50e6194ece5980fc489ac2bbc367c5230bd6f52ec889e9a336e8039c07",
+              "digest": "7261e5610a96dbaff277e7481a21663fda28efab7c611e7becffdb6496420412",
               "features": {
                 "number": [
                   "e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb",
                   "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4",
                   "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "6237c684c0252e2a6b0a6e9be4c524df6d6f480de68b6085836976a1e5776134",
-              "features": {}
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-4",
@@ -683,7 +786,7 @@
               "differences": {
                 "number": "第4题按原序核对全部选项，正确项A与题库一致，题号由页面另列。"
               },
-              "audited": "a54042dd614a9228197df9d2f8b38e32bb726e0c8f68cb8ca79a32c17ab27058"
+              "audited": "58e0d3062997c499fadb21ce3e34dcd673305ede29ea19516354995f89a7c78d"
             },
             {
               "refs": [
@@ -695,7 +798,11 @@
                 }
               ],
               "review": "第4题按原序核对全部选项，正确项A与题库一致，题号由页面另列。",
-              "audited": "169ec26ee769c78c1cb0c46cf1da3c57c90d8f0e7bf046a69fcdcf09b5904f34"
+              "differences": {
+                "math": "第4题按原序核对全部选项，正确项A与题库一致，题号由页面另列。",
+                "unit": "第4题按原序核对全部选项，正确项A与题库一致，题号由页面另列。"
+              },
+              "audited": "a0027aa9e8062ed561f6449c1821f3f9f1d2ab988679f4a86c7672ee62390604"
             },
             {
               "refs": [
@@ -707,10 +814,10 @@
                 }
               ],
               "review": "第4题按原序核对全部选项，正确项A与题库一致，题号由页面另列。",
-              "audited": "0ddb2d3c11d82552952bd28d545f91873a3eca7cf48fd6831300698cf9099d0b"
+              "audited": "26876c806eb02650b4e7f172a317d0716f668bca7ffb3086bde4baf957869282"
             }
           ],
-          "binding": "bb703ae7ee15c40a1ca7a54efcf74d2aff85b354221aa514194b5c8e035d54db"
+          "binding": "09511b9929cbe85c56d683849f620d38d046988fab72c6d8f3955565a8354b64"
         },
         {
           "page": 1,
@@ -719,7 +826,7 @@
           "sha256": "b2c945fb3be0dd56f1f3c3cd5efc42d21427372916c99b77e7bbaa9a2deff93b",
           "sentences": [
             {
-              "digest": "35d3c68e4cc936ae6b2faa49c9da816a15bdc732037961181bf51c08f0ec731a",
+              "digest": "f912ee3759042a74b9171fd64ce312049a275cc931c2ce94679a50e4df02286f",
               "features": {
                 "number": [
                   "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
@@ -734,21 +841,24 @@
                   "50f5d65d57290f7542201743eb314ab3440188a934e8ee36a4b4b41933c840f0",
                   "b6a993c256ef577abb04b0c353affde222af27a0e4254d66bb697a154cfec553"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "fe2d57e553d634772cca5bd9d66aaf392141276623eea79a4d3fbb9ca1431196",
+              "digest": "d8975bd4f7668f01f14ca496cd333bdc6f596b93c1ab5bd570d697b4948d48a0",
               "features": {
                 "number": [
                   "e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb",
                   "4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a",
                   "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "6bd2499543b6517c6f05c5364579bc643f5446df1fcc38bad35f2c0a8129d09e",
-              "features": {}
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-5",
@@ -771,7 +881,7 @@
               "differences": {
                 "number": "第5题按原序核对全部选项，正确项B与题库一致，题号由页面另列。"
               },
-              "audited": "c370f5a8d90730cb16406cd8ecd6eeb04b0ba3abc0ce932cad4a6311674cf7ee"
+              "audited": "1c159ade279334c4ac3d60f7f8ee97d7abbea7ceea733402b483383fa71e8cd2"
             },
             {
               "refs": [
@@ -783,7 +893,11 @@
                 }
               ],
               "review": "第5题按原序核对全部选项，正确项B与题库一致，题号由页面另列。",
-              "audited": "eb29de5e2994c076b6455cb94d8626fd3ed8e125c914a8f142d2ccba69779774"
+              "differences": {
+                "math": "第5题按原序核对全部选项，正确项B与题库一致，题号由页面另列。",
+                "unit": "第5题按原序核对全部选项，正确项B与题库一致，题号由页面另列。"
+              },
+              "audited": "97302f803a7bcbbe9b2034e55dba27bb514f8e3948e585ef1ede22a97113b6cf"
             },
             {
               "refs": [
@@ -795,10 +909,10 @@
                 }
               ],
               "review": "第5题按原序核对全部选项，正确项B与题库一致，题号由页面另列。",
-              "audited": "b0fed2937fc5131c67b33982be2c059d9b335e3aa283d53ff3f382b2558fc61a"
+              "audited": "38885240e4830fec42fefe45b05ebdd478cfb843576713da28f7825215bab9d0"
             }
           ],
-          "binding": "3b2233e8ee33398380b12d8c6132f8fc2b372a5f727a08c4798ca4705c612d54"
+          "binding": "110010d40571a179bb59e51972194f73cffb6713e795d9c3ea9fc42a7546915d"
         },
         {
           "page": 1,
@@ -807,7 +921,7 @@
           "sha256": "b0ed9dfee984a8a89982c19ff24162348fa238542dc0492fc267561cf762572f",
           "sentences": [
             {
-              "digest": "07985678c589c38b24e59aaad3177a3111e02d88ced041f38aa792fb30211df5",
+              "digest": "ddb118e3ed46c3fee4ef585a94b2ade0517131271c39b254ed0405700e82778e",
               "features": {
                 "number": [
                   "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
@@ -824,20 +938,29 @@
                   "b6a993c256ef577abb04b0c353affde222af27a0e4254d66bb697a154cfec553",
                   "50f5d65d57290f7542201743eb314ab3440188a934e8ee36a4b4b41933c840f0",
                   "b6a993c256ef577abb04b0c353affde222af27a0e4254d66bb697a154cfec553"
+                ],
+                "math": [
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "8a5edab282632443219e051e4ade2d1d5bbc671c781051bf1437897cbdfea0f1"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "4444b0e1b3fe572760ca20eebbdb75423214f240acfb16417b05716b105d446b",
+              "digest": "5079d861d6085c9e53114597d3ebfed2dd7514b70f7ffa5a81fff9a162376489",
               "features": {
                 "negative": [
                   "6c475741193526c640360dd499285c1ad7199350a136ddb5e2af715c5912de47"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "6bd2499543b6517c6f05c5364579bc643f5446df1fcc38bad35f2c0a8129d09e",
-              "features": {}
+              "features": {},
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-6",
@@ -860,7 +983,7 @@
               "differences": {
                 "number": "第6题按原序核对全部选项，正确项B与题库一致，题号由页面另列。"
               },
-              "audited": "d31824e1bb95dd926a152b59d370413454e1b245259f998b132c4e70d16c38a2"
+              "audited": "0be16d0fa0b11e6f337fb298b7fd340f4010858ccf868798420f74d7c12d5561"
             },
             {
               "refs": [
@@ -872,7 +995,10 @@
                 }
               ],
               "review": "第6题按原序核对全部选项，正确项B与题库一致，题号由页面另列。",
-              "audited": "0d2e383c4ac713ffa6f9bdd668c1830ce50419bdf01e9cb0c3efa92a55b150ac"
+              "differences": {
+                "math": "第6题按原序核对全部选项，正确项B与题库一致，题号由页面另列。"
+              },
+              "audited": "e851c48484903a1d3ea4c2ae20115dc045e251af57df6b41af18f3d824f9c314"
             },
             {
               "refs": [
@@ -884,10 +1010,10 @@
                 }
               ],
               "review": "第6题按原序核对全部选项，正确项B与题库一致，题号由页面另列。",
-              "audited": "8813538aeb116579044b9ada4a2a0ce632f226d4e0280ee019c2d582bfb8a63c"
+              "audited": "c4bf1107c2eb2c91bdf3f2aecc100977a71a1af5fd539e78ffbc18034c11ac8f"
             }
           ],
-          "binding": "9835b6975589d3b3fe48a5033f68320e2ecdb27862892edbdb539463e9ec81cf"
+          "binding": "4d0122c8d8d56db0a7aa75fa7ae6b978a77fa88c9421b4c408552b9f1a7a6dd0"
         },
         {
           "page": 1,
@@ -896,25 +1022,32 @@
           "sha256": "b1ab96d7b1c7b3521f6d16c56e89f8ca9c40489145128bde2e041a85cb2334b4",
           "sentences": [
             {
-              "digest": "e9671cb2d7cabf0c5e2cc20e70526ef7d4b4674418e0ee1dd1ff15ff25dd437d",
+              "digest": "fa15f63075789ff5b3e88883bdbdbc7e035d67b29de23dce5d27441a2cfc6024",
               "features": {
                 "number": [
                   "ec6c168f4411ec8fa9ab8d47dd25954ce53728404fed0e7a9bc7f29dab38c30d",
                   "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b"
+                ],
+                "math": [
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "bd6a20587ea45ee58523c32dccc585e57c04b7a1334c81c129666e016fbe8332",
-              "features": {}
+              "features": {},
+              "precision": 5
             },
             {
-              "digest": "91d01ae0728e896166af581e0bda4a7f8497e9b84291cee64e3212cc77b29a04",
+              "digest": "c447a5e7b73a565ddc43e476d8591cf7f54cdf3085bba2f0d49deb8a76b5ca2d",
               "features": {
                 "negative": [
                   "f48551bc8b4d466cffce49a7fbe97665106ba42901a13034e6b9cbacf0d94251"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "classification": "metadata",
@@ -927,32 +1060,43 @@
           "sha256": "33f0ab403148b6da454001a4ba95097c426f4ebabfa09ed3605512f5e60702e0",
           "sentences": [
             {
-              "digest": "7ecf5f6a25aad24ac55e48d2dc23dc481c58f4d3aa54654544b409d985a7a7a2",
+              "digest": "0d2a690ba18224cd97efb26d58d969dd5577a63a8ccb41856dce3fdd5d148a61",
               "features": {
                 "number": [
                   "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
                   "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477",
                   "72da55d317fd997b93138b8646a2238e806a4c4566d1e854277b5a583d8aef23"
+                ],
+                "math": [
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "6f1bf9916ef6eed44fdbd774fa7739ba7f695037de22a886913e2411c99519c5",
+              "digest": "098be5e44d74a04e85bb3e0954c9fe074d5f3325dade4308786629223792908a",
               "features": {
                 "number": [
                   "2abaca4911e68fa9bfbf3482ee797fd5b9045b841fdff7253557c5fe15de6477",
                   "a30a043314fa89294fa2c1c989a01fbb5329e5c085a5c5a8d27317656de24ae0",
                   "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4"
+                ],
+                "math": [
+                  "8db71ed28b0f2f1432561e8d8a0dc3878f2da540c53a2ab82335b6f716da2ef3",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "960448578e00eaa876c3fd8bd8056c71ea7d6c469c0350a53ddad4fc064ff459",
+              "digest": "00cea65f1377c6fb6dd2fb56395cfb628ca3652cd6473bbcbb862ba12b757308",
               "features": {
                 "condition": [
                   "142d843e71639506116872ffa95dc6364baf270c1195cccddb2a6386fb31fcb6"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-1",
@@ -974,7 +1118,7 @@
               "differences": {
                 "number": "第1题讲解标签另列，已核对公式、数值和条件，原句保留。"
               },
-              "audited": "5d3dca96d86c5e8b9b02159a43909e3efecf35538170adb7891684264bc3d409"
+              "audited": "32595926327f95b6aa7fa37e306ca6ad793246cf6f756c6be15d073a24ab0d36"
             },
             {
               "refs": [
@@ -997,7 +1141,7 @@
               ]
             }
           ],
-          "binding": "83b926cb21ad38056c609ca263f0c590843d6a77e4255d9930d07257198363c0"
+          "binding": "7b3646f867352018ebb6442d1d2223853fc64aab4790e1dbbf31e75d77670c42"
         },
         {
           "page": 1,
@@ -1006,7 +1150,7 @@
           "sha256": "80ac9d72f11e1f7eda65c6901e36f87a3a1e39a7e101b587b34cbfe708daa034",
           "sentences": [
             {
-              "digest": "b5790868b16ea104bafc90e7e9624f684bbb2cabc212d807413becc83a128dcc",
+              "digest": "d0d170c0ea5badc59060998c236de53546a061c0e7ff70970885bcf2626842a1",
               "features": {
                 "number": [
                   "6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
@@ -1016,17 +1160,24 @@
                 "condition": [
                   "7ca71b72d778ca8abba467191a8c38d701e55f8e32ddd1648d4bf5b81de7d404"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "13dca92136223780e2bad98582cfd6c2d58702e757cebd1b629486f5f8eeb9c2",
+              "digest": "abd470f861fd71bd948f12eb14121039290325a1cc3ba7d25359e7a9d5f6eab3",
               "features": {
                 "number": [
                   "624b60c58c9d8bfb6ff1886c2fd605d2adeb6ea4da576068201b6c6958ce93f4",
                   "9ae2bdd7beedc2e766c6b76585530e16925115707dc7a06ab5ee4aa2776b2c7b",
                   "dc934fe30a942bca07b4c288b4b3e48aa79a717d6db2b586553cd2416dc8b9b8"
+                ],
+                "math": [
+                  "bfac282afe5118435f2503b84965f28a7c6198a787a2e06f867ba2a3edd715ec",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-1",
@@ -1048,7 +1199,7 @@
               "differences": {
                 "number": "第1题变式标签另列，已核对公式、数值和条件，原句保留。"
               },
-              "audited": "b8297ffa4ee697532d0ec3b5bfb508cf91207539266ebd99ed15fec772fc30ca"
+              "audited": "195c40715e9b68cd574c276aa0a6cf9355a8a03dcd3f90eceb0165c4e206760c"
             },
             {
               "refs": [
@@ -1061,7 +1212,7 @@
               ]
             }
           ],
-          "binding": "832f9ddd2db787a86222a73e3a71699a8fac7438f687e251bb57295e35a6bc34"
+          "binding": "5d803afa6762ce868b57271636fa6485a4698fc0200d7ae42c81bc3a96186bf0"
         },
         {
           "page": 1,
@@ -1070,31 +1221,41 @@
           "sha256": "b009afdf45a3cdd78d6e5d3fbdb25fe0737d1eb959a1cf9c6cd0614f1fbc767f",
           "sentences": [
             {
-              "digest": "cb642effa09d47bc86f16c30866d698f0656e246d6844a508155e8753c021606",
+              "digest": "bc9db25533d69c4512e5fa62d1f82a942fcffa3aa1da21953ec00128af996795",
               "features": {
                 "number": [
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "90bff4a324a5fc7bfa25e3b7e970938f128c6295ce342737c49347c19153f655",
+              "digest": "cdac9926acd2d85ad2915f05a6672d918849f793a8f188f45dc631c0a6750a85",
               "features": {
                 "number": [
                   "b7a56873cd771f2c446d369b649430b65a756ba278ff97ec81bb6f55b2e73569",
                   "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
                   "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d"
+                ],
+                "math": [
+                  "afba2418d6aec23dc4b24c079b26350d3715faa050fa131943ad0b6962f4255a",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "976c3575d8307db7a9d372171a41b201722cc24df6886ea948d399a02b8d97ae",
+              "digest": "f283e54e93b2c91c4af3208f48c019b85a0c65a7972e3a9ff754c23e1ac3c0cd",
               "features": {
                 "number": [
                   "0602d7c813c1f6e7351a5832730f29daf739674976caba8d9dd955be838d46ea",
                   "ad57366865126e55649ecb23ae1d48887544976efea46a48eb5d85a6eeb4d306"
+                ],
+                "math": [
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-2",
@@ -1116,7 +1277,7 @@
               "differences": {
                 "number": "第2题讲解标签另列，已核对公式、数值和条件，原句保留。"
               },
-              "audited": "c496612f0f8d6546672f1365d62bfbeead9cda1d9c538dd2cb32d0a36fa412f6"
+              "audited": "6743b1a740e950177d2d80c1c8b1bb3eb673f91314606eb1556c2aa6ca7111f2"
             },
             {
               "refs": [
@@ -1139,7 +1300,7 @@
               ]
             }
           ],
-          "binding": "1f8b25ec3992fa2b89c8447b85bbf7201fc858e0b2d96755229ae8333896f7f2"
+          "binding": "ab4bf864f32afcad03fd979ed1eea6e9da81c7e7334f659267b91a330b2b2595"
         },
         {
           "page": 1,
@@ -1148,7 +1309,7 @@
           "sha256": "2472cd45c34bde53e5e54c3cfb9a02eef3e3e2e6cecd855e7eff12a03f5faa49",
           "sentences": [
             {
-              "digest": "434d9f979b5eee070d458158df0c11d9f9957f69f1266f699e407850ae1dc4d0",
+              "digest": "bc4a59260505dc01ad6737f1f9e7887740b8ba468a3b278d48373a9f865f4455",
               "features": {
                 "number": [
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
@@ -1161,18 +1322,29 @@
                 ],
                 "unit": [
                   "05e23c0c120ea75bec10288fcccb780108b8196f181c0a3a393d9c349d8b3cd6"
+                ],
+                "math": [
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec",
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "a43fe96ae7c3c63c256e8929b70093b8188f16f2ce7de7debc8a388fe4cfa976",
+              "digest": "e887b2e16428580714d7b52dd6c36f2f7e46bbda4524156e51cf37fb5c7df742",
               "features": {
                 "number": [
                   "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
                   "b7a56873cd771f2c446d369b649430b65a756ba278ff97ec81bb6f55b2e73569",
                   "dc934fe30a942bca07b4c288b4b3e48aa79a717d6db2b586553cd2416dc8b9b8"
+                ],
+                "math": [
+                  "bfac282afe5118435f2503b84965f28a7c6198a787a2e06f867ba2a3edd715ec",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-2",
@@ -1194,7 +1366,7 @@
               "differences": {
                 "number": "第2题变式标签另列，已核对公式、数值和条件，原句保留。"
               },
-              "audited": "d60a4c584fcfb36fc589fa2a39bb962e802dec304e91b479489e3b519d56ca12"
+              "audited": "36d81633f6815e939c42e098e86c2f265dd4b7dbe427f5f3a443d402e8791019"
             },
             {
               "refs": [
@@ -1207,7 +1379,7 @@
               ]
             }
           ],
-          "binding": "65b57efb23b6a0bd41a987ffe6228cfca5731980021b14f2e71cb997b1e6dd24"
+          "binding": "588d5d71ed745083e37b4a20d1557717d633c05616332dc3e8224fc517b79dd0"
         },
         {
           "page": 1,
@@ -1216,15 +1388,16 @@
           "sha256": "e8aaf18f549b7894d0d9e4d92d0992d058ca6eea6f9891d20763c694d0e4a291",
           "sentences": [
             {
-              "digest": "25a2a530f354407b597051e6ab35a7708af71399f183883ba7c0df00b2faf716",
+              "digest": "289c7b190d2072ab8529327096d469e219e518f98b6045b34a1c9fbbd7240690",
               "features": {
                 "number": [
                   "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "5ad2db890eb4c493f341975491478121c5f8c8bf408a7d8e372907c946749c70",
+              "digest": "a71d506d91abfac25b8d85cc281d5de9379b31de792a4ae287d31c2d06e4d228",
               "features": {
                 "number": [
                   "a30a043314fa89294fa2c1c989a01fbb5329e5c085a5c5a8d27317656de24ae0",
@@ -1233,17 +1406,33 @@
                   "0e1a3f9422355b9afe6d53b976c5dc9c638e6a66d70cf2320d02c14761197e92",
                   "a30a043314fa89294fa2c1c989a01fbb5329e5c085a5c5a8d27317656de24ae0",
                   "72da55d317fd997b93138b8646a2238e806a4c4566d1e854277b5a583d8aef23"
+                ],
+                "math": [
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "afba2418d6aec23dc4b24c079b26350d3715faa050fa131943ad0b6962f4255a",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "db264158be6722f5e6f8981beebf6917512fd24fd9734ff372a439848213b48c",
+              "digest": "7c4e738778a9044ad9979239153bee9799ba91ff2a66babaaedbbb3276b4b9d3",
               "features": {
                 "number": [
                   "38cb31c410c629cf7fd83cd8cad8deaee3e4a1d635a0d3dc6007e03f2f78781a",
                   "32e48995f98ce3b76f2d3f5e2d2acddfeff6650b7b18628cfa739bfef4a03312"
+                ],
+                "math": [
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec",
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-3",
@@ -1265,7 +1454,7 @@
               "differences": {
                 "number": "第3题讲解标签另列，已核对公式、数值和条件，原句保留。"
               },
-              "audited": "1c8564fe422aff8035acca61c9282ac0aeac712c79873de3ab3760533f9b3ee6"
+              "audited": "413b0fb0b9245932fafd69403e68d0e0eeffdc11bd4aad6abbb756df81894324"
             },
             {
               "refs": [
@@ -1288,7 +1477,7 @@
               ]
             }
           ],
-          "binding": "2504e735659dd50af7cebd4aaeab87031f9781222ae775d2479923ce402001eb"
+          "binding": "0237b9cc29ed0a84d7d9183c49c1caca950eb6d0c103844f07b102933ff75724"
         },
         {
           "page": 1,
@@ -1297,7 +1486,7 @@
           "sha256": "79b0de929d7788df48adcec8ff1d7d6c7ebf90c7b7f4d52281fe3d778ada7d1a",
           "sentences": [
             {
-              "digest": "baaed66b9d3d69ed55805b5c5cc0ed2271c435f7051aa46a54f2f576dbc0e7f4",
+              "digest": "0bfe47de0d82aac31d6f3a3197dd9c374e7774f297cd2a6a546a373a6f1282dd",
               "features": {
                 "number": [
                   "4e07408562bedb8b60ce05c1decfe3ad16b72230967de01f640b7e4729b49fce",
@@ -1312,8 +1501,15 @@
                 ],
                 "unit": [
                   "05e23c0c120ea75bec10288fcccb780108b8196f181c0a3a393d9c349d8b3cd6"
+                ],
+                "math": [
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec",
+                  "bfac282afe5118435f2503b84965f28a7c6198a787a2e06f867ba2a3edd715ec",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-3",
@@ -1335,10 +1531,10 @@
               "differences": {
                 "number": "第3题变式标签另列，已核对公式、数值和条件，原句保留。"
               },
-              "audited": "9ba919e3600777d9e476c04b5639c66fe77499d2e27f1809b36ac61e24eabb0c"
+              "audited": "691e632af2b5d203b4b9c31bbe9d98214f613bbb1e7d32c50b53de3205ead86d"
             }
           ],
-          "binding": "803aaf15f2342d659f21b86798904f0b08841a10be85e709ba7ab2c3b489af14"
+          "binding": "6487478f67a783ad8f38a97d05f7b5dd0525df6b7faa03d0257036f2b5eeaaec"
         },
         {
           "page": 1,
@@ -1347,7 +1543,7 @@
           "sha256": "29c65ff8f78de7b6dad5714ea071dfbc69533a04a5aa00daaae1ec637f80a017",
           "sentences": [
             {
-              "digest": "b5707bc108801d51e26c6ca30f2b83d343c203b1115bd6a95678bd1e8ae80e11",
+              "digest": "4faf4713cb3946ac9deea0a8a5fe85d4968bb81a944f81b006ca1c93c72af4b0",
               "features": {
                 "number": [
                   "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
@@ -1358,27 +1554,40 @@
                   "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",
                   "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
                   "27badc983df1780b60c2b3fa9d3a19a00e46aac798451f0febdca52920faaddf"
+                ],
+                "math": [
+                  "8db71ed28b0f2f1432561e8d8a0dc3878f2da540c53a2ab82335b6f716da2ef3",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "8db71ed28b0f2f1432561e8d8a0dc3878f2da540c53a2ab82335b6f716da2ef3",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "6d2d8981be3a1d4feb5eae2ab5f8545274287ac584fb40211a0250ddb83fac93",
+              "digest": "7ab2ff04abc8ff4382976ea2ca5506e430d06ca0f2ac8483cc2f0d109be5b915",
               "features": {
                 "number": [
                   "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
                   "983bd614bb5afece5ab3b6023f71147cd7b6bc2314f9d27af7422541c6558389",
                   "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
                   "e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb"
+                ],
+                "math": [
+                  "bfac282afe5118435f2503b84965f28a7c6198a787a2e06f867ba2a3edd715ec",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "28a025d1cedd3a526b72c7d6176776c960232580ff9cc1a19441148b43fe23ae",
+              "digest": "71ee600510215853feca80deb9f00b424943f14d39a8cf67064c0e52ae5e678a",
               "features": {
                 "number": [
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-4",
@@ -1400,7 +1609,7 @@
               "differences": {
                 "number": "第4题讲解标签另列，已核对公式、数值和条件，原句保留。"
               },
-              "audited": "916f644e1ddf9f6a7bb378a2d3af2c55877a4d82a5405af8699d9f5fa87d0da5"
+              "audited": "f3e2f9a4c1e434897b2ea5d15fcc771e1884d39b67ba80fe4ec5483d790f63e8"
             },
             {
               "refs": [
@@ -1423,7 +1632,7 @@
               ]
             }
           ],
-          "binding": "6cac13acb1f0b2e564baf7d275cf901ca0f552a9b0ff93395ba24959c1f549b9"
+          "binding": "8e867ad8e1be9aef31dbbff9fd15c2c199b9e9052781f19be85157787c7b5e46"
         },
         {
           "page": 1,
@@ -1432,7 +1641,7 @@
           "sha256": "0c868e3b7451156e7e1804ea6794eb6e2f47c8dd6847b0555ad624f955860e1e",
           "sentences": [
             {
-              "digest": "058cab0316bfde23f8777819c2730fab95b64a8619a8c14c48781173cb7d11d3",
+              "digest": "5b883caf19f9aeb61246cd872751625895829ceff27c9742055452c4cb4b993b",
               "features": {
                 "number": [
                   "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
@@ -1445,7 +1654,8 @@
                 "negative": [
                   "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
               "digest": "570130ed4ae080054fa777ae561ebf974c7e0d85193f19e26e23348a838322b2",
@@ -1453,7 +1663,8 @@
                 "negative": [
                   "f127804b9227e152766662c76e1946d5272c70f34d5013261c524bab98b40c91"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-4",
@@ -1475,7 +1686,7 @@
               "differences": {
                 "number": "第4题变式标签另列，已核对公式、数值和条件，原句保留。"
               },
-              "audited": "d4198748bc16af864e8838992b62cda00500b45d0071739b79ec69ec29266b4c"
+              "audited": "47a820fb7adbeb83bbd964146608799ab24b72764ec8fb0a9f24ffbd83a35279"
             },
             {
               "refs": [
@@ -1488,7 +1699,7 @@
               ]
             }
           ],
-          "binding": "b977b66eb7689b373dd74933d394e05329b284f21092a3ae132aefba9341c8ac"
+          "binding": "da8141b2b632a785bf6927a18219cb8b793cd8c1be47041efd2d4ce8e0a57596"
         },
         {
           "page": 1,
@@ -1497,7 +1708,7 @@
           "sha256": "a97731ca1ea811c75b22d806ec5f67029452d3236b67928ff689b4bf1761ea82",
           "sentences": [
             {
-              "digest": "61d4a8393897d29e14750344d6e218ea37cadf1c41c341528845e7e34b37b46f",
+              "digest": "d09300dd2788281c1a5b085229db8277582c42a894e1d89ff4a19ac8039a8342",
               "features": {
                 "number": [
                   "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
@@ -1507,11 +1718,18 @@
                   "2c624232cdd221771294dfbb310aca000a0df6ac8b66b696d90ef06fdefb64a3",
                   "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
                   "a512db2741cd20693e4b16f19891e72b9ff12cead72761fc5e92d2aaf34740c1"
+                ],
+                "math": [
+                  "8db71ed28b0f2f1432561e8d8a0dc3878f2da540c53a2ab82335b6f716da2ef3",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "8db71ed28b0f2f1432561e8d8a0dc3878f2da540c53a2ab82335b6f716da2ef3",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "e424d6774f4c0f107ddf3823ea8c991e9ef6bab8dad1997de01b23b5470b9b36",
+              "digest": "d9e8ba63025863d929e414edb1d09fe76ea7b92a3c21765da41fecd89356ac7a",
               "features": {
                 "number": [
                   "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",
@@ -1519,17 +1737,29 @@
                   "a512db2741cd20693e4b16f19891e72b9ff12cead72761fc5e92d2aaf34740c1",
                   "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5",
                   "4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a"
+                ],
+                "math": [
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "bfac282afe5118435f2503b84965f28a7c6198a787a2e06f867ba2a3edd715ec",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "27fe10bff1245589a32f7a0650e7e448a81fafbfbe34b1bb3cc428de8a2654cc",
+              "digest": "ff6536a1ef26767d45a32ffaba5fcaf359ccabbbf8e74c264e740ebff075e98e",
               "features": {
                 "number": [
                   "f39dda09980ef9a67b8524c7ab4fe02526c9c91d00f11fae1824c7d0954d257a",
                   "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b"
+                ],
+                "math": [
+                  "bbf3f11cb5b43e700273a78d12de55e4a7eab741ed2abf13787a4d2dc832b8ec"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-5",
@@ -1551,7 +1781,7 @@
               "differences": {
                 "number": "第5题讲解标签另列，已核对公式、数值和条件，原句保留。"
               },
-              "audited": "57e6b28c7208d955b1fad1203173a615daf14cd1ba642cf06606bf7d21246747"
+              "audited": "1b7f3c8e94c1b33bbad84f64c31c8728c6340e17a857aaf95310e904befffa5e"
             },
             {
               "refs": [
@@ -1574,7 +1804,7 @@
               ]
             }
           ],
-          "binding": "1b2b71c1d71f31326079f537ea3cb2f4440ca19abe1688b5ec5d8d91c18ec17c"
+          "binding": "8c93cce1147d047db21bac1b2151a3a39d0c850fb8a0876f5b16af1a2748fe1d"
         },
         {
           "page": 1,
@@ -1583,7 +1813,7 @@
           "sha256": "5e09f1c05ac9d5208ee451e042a196f52c4b9054591954f3207fadeee4da33a2",
           "sentences": [
             {
-              "digest": "63e34d892a66cc235f2fb3effebe9149080cf1c65be320ff4de906e24aaabd51",
+              "digest": "599f1d6c39a1161903d2ad78b6f46dcd2bc09f3c93da11b3139a9b88f222d173",
               "features": {
                 "number": [
                   "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
@@ -1596,16 +1826,27 @@
                 ],
                 "condition": [
                   "f94b903fd9bd0e5cbada2672c79cb79d689c624ccc5f0bebff1afff05b5263e3"
+                ],
+                "math": [
+                  "32ebb1abcc1c601ceb9c4e3c4faba0caa5b85bb98c4f1e6612c40faa528a91c9",
+                  "8db71ed28b0f2f1432561e8d8a0dc3878f2da540c53a2ab82335b6f716da2ef3",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "8db71ed28b0f2f1432561e8d8a0dc3878f2da540c53a2ab82335b6f716da2ef3",
+                  "ba5ec51d07a4ac0e951608704431d59a02b21a4e951acc10505a8dc407c501ee",
+                  "bfac282afe5118435f2503b84965f28a7c6198a787a2e06f867ba2a3edd715ec",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "cd542a51a8377500c59eb2cc72b8f80d8b87d36da3b8c1547d8d5c97e3f8f787",
+              "digest": "8df4455e543137e013f411364cd9ef3cb56c1a528b4176054465fd17d7c87039",
               "features": {
                 "number": [
                   "4a44dc15364204a80fe80e9039455cc1608281820fe2b24f1e5233ade6af1dd5"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-5",
@@ -1627,7 +1868,7 @@
               "differences": {
                 "number": "第5题变式标签另列，已核对公式、数值和条件，原句保留。"
               },
-              "audited": "1a631ec871bdfce5339c03aea0d34b4bc49a1a56e13aa15829a385daae0ad7e5"
+              "audited": "8898a15554b16e450276b0f91f35bfe8ec782d71b395841f097c4c319988cc73"
             },
             {
               "refs": [
@@ -1640,7 +1881,7 @@
               ]
             }
           ],
-          "binding": "e7cf09cd08b729abe6f6ec8910ad70292d6be398f890b8b4a35b170139662c9f"
+          "binding": "63bb7999f5e1ba24da96c1c6172c0cca7e444137632dfa68fbe6f89b6c11ace4"
         },
         {
           "page": 1,
@@ -1649,17 +1890,18 @@
           "sha256": "7c17013ca483346478d7e87781aff80da9e73908d714fe960dd5927f2af70606",
           "sentences": [
             {
-              "digest": "c386f98efff103807c5398d4cf59caa0fc091c16e46984a144c59de9c7ef3da7",
+              "digest": "e17def8804d4e5156f3ddc2f04ef34a9d63d07412bdf3d61054df7e063f38dc4",
               "features": {
                 "number": [
                   "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
                   "e629fa6598d732768f7c726b4b621285f9c3b85303900aa912017db7617d8bdb"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "4c8884af75bf4e7e96d116cb1ac0065ea9a2db205cc26dd90a2e4015f74bae85",
+              "digest": "1e99377f09ab406023ce95d45d7ef3a0c7fc82202df1d232bf4de980b69794e7",
               "features": {
                 "number": [
                   "d4735e3a265e16eee03f59718b9b5d03019c07d8b6c51f90da3a666eec13ab35",
@@ -1673,8 +1915,23 @@
                   "1e9d7c27c8bbc8ddf0055c93e064a62fa995d177fee28cc8fa949bc8a4db06f4",
                   "f5ca38f748a1d6eaf726b8a42fb575c3c71f1864a8143301782de13da2d9202b",
                   "4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a"
+                ],
+                "math": [
+                  "bfac282afe5118435f2503b84965f28a7c6198a787a2e06f867ba2a3edd715ec",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "bfac282afe5118435f2503b84965f28a7c6198a787a2e06f867ba2a3edd715ec",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "8db71ed28b0f2f1432561e8d8a0dc3878f2da540c53a2ab82335b6f716da2ef3",
+                  "a318c24216defe206feeb73ef5be00033fa9c4a74d0b967f6532a26ca5906d3b",
+                  "cdb4ee2aea69cc6a83331bbe96dc2caa9a299d21329efb0336fc02a82e1839a8",
+                  "8db71ed28b0f2f1432561e8d8a0dc3878f2da540c53a2ab82335b6f716da2ef3",
+                  "380918b946a526640a40df5dced6516794f3d97bbd9e6bb553d037c4439f31c3"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-6",
@@ -1696,7 +1953,7 @@
               "differences": {
                 "number": "第6题讲解标签另列，已核对公式、数值和条件，原句保留。"
               },
-              "audited": "82ec200f43fac18d6598ff4f8151348006bc2fcce8ed60985c87fed6a8f44cb7"
+              "audited": "47a33a9678000010547aa7ed0ec84775fa12e8820fb36bd3790fbec78130fb99"
             },
             {
               "refs": [
@@ -1709,7 +1966,7 @@
               ]
             }
           ],
-          "binding": "b4e5a6bc1b17a2574429eaa8913b2621c3eced9e370d4609194e94a285db61db"
+          "binding": "ccee7758529ff140a4799248bfdab594862d49c52bfae0e2efe868fb6d9991fa"
         },
         {
           "page": 1,
@@ -1718,7 +1975,7 @@
           "sha256": "c69cb4b968ee00d6064b01b04d88b9cef00bd321340e626b942af057dbc15f9a",
           "sentences": [
             {
-              "digest": "a865cc6cc84aac109be65503039720a3902ba6a5a8fb5a22db2ec4e775b263fa",
+              "digest": "c88349981e91987744626a8cf001b0a891cb2ffbeb8870e0a12edb6eaef36e82",
               "features": {
                 "number": [
                   "e7f6c011776e8db7cd330b54174fd76f7d0216b612387a5ffcfb81e6f0919683",
@@ -1731,16 +1988,18 @@
                 "negative": [
                   "b02dfe2160c687c22f0762f388d6e2bca93d7bca18f55ca9b5ab9ae920de4f62"
                 ]
-              }
+              },
+              "precision": 5
             },
             {
-              "digest": "a8ed96df8021e62635cb4750e00f48f009eaf410bb9c478c55b1600d2f188280",
+              "digest": "effe901f0e3dd4c18023ed2e502581431ef55ee5ddf9ff7e49fce7d46c5aaa97",
               "features": {
                 "negative": [
                   "0c70665b6eb65f1aebf3b59f684ce52ed3473b2443ed4b4e0b815e2e9d66b8c2",
                   "0c70665b6eb65f1aebf3b59f684ce52ed3473b2443ed4b4e0b815e2e9d66b8c2"
                 ]
-              }
+              },
+              "precision": 5
             }
           ],
           "sourceItemId": "bank-6",
@@ -1762,7 +2021,7 @@
               "differences": {
                 "number": "第6题变式标签另列，已核对公式、数值和条件，原句保留。"
               },
-              "audited": "5c8693a3827ef3d6764468486326897d67139944cf56811e8cf767c7acb6cf75"
+              "audited": "fd8e89939d34b738763c21357c0b3927dc921f32b962fbc2d1f3e02dacc385ed"
             },
             {
               "refs": [
@@ -1775,10 +2034,10 @@
               ]
             }
           ],
-          "binding": "99453ae7da9f80b5c2002766ba620157b6a5242c4cd33a0894f91ab2ff7e457a"
+          "binding": "d5ab084157d7dc665a885fdecd2bd269315bec3df0370829eaa6afc529b03b2b"
         }
       ],
-      "scanDigest": "8a1e686f63db956e8d344469105eeb33d71a043ee764a7e1e725fad5e50baea2"
+      "scanDigest": "311ef20f91a2145db591c820a5a0b06569075db29a71584fdb66f818e019cf72"
     }
   ]
 }

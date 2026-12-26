@@ -8,14 +8,23 @@ def _hash(s):
     return hashlib.sha256(s.encode()).hexdigest()
 
 
-def _normal(s):
+def _normal(s, strict=False):
+    if strict:
+        # v5. NFC keeps superscripts, subscripts, circled part labels and
+        # compatibility symbols distinct. Preserve cell and token boundaries.
+        return re.sub(r'[^\S\t\n]+',' ',unicodedata.normalize('NFC',s)).strip().rstrip('。；;？?')
     # Keep signs, decimals and punctuation inside a formula. Never compare by
     # stripping negation, mathematical operators, or every non-ASCII character.
     return re.sub(r'\s+', '', unicodedata.normalize('NFKC',s).replace('−','-')).rstrip('。；;！？!?')
 
 
-def sentences(line):
+def sentences(line, strict=False):
     # A table row or an unpunctuated formula can be a single sentence.
+    # Preserve factorials, decimal points and TeX commands such as \!.
+    if strict:
+        # A semicolon can also separate rows of a matrix or delimit a case.
+        return [v.strip() for v in re.split(r'[。？?]+|(?<=[;；])',line)
+                if v.strip()] or [line]
     return [v.strip() for v in re.split(r'[。；;！？!?]+|(?<!\d)\.(?=\s|$)',line)
             if v.strip()] or [line]
 
@@ -27,15 +36,25 @@ _KEYS = re.compile(
     r'|(?P<negative>不一定|不得|不能|不应|禁止|不可|切勿|不|没有|无|未|非|否|缺失|\b(?:no|not|never)\b)',re.I)
 
 
-def _keys(s):
+_MATH = re.compile(
+    r'\\[a-zA-Z]+|[\\^_!！=+*/%×÷∓±≠≤≥∈∉∞→≈<>|‖()\[\]{}√∑∫∏′″°;；\t\n\-−]'
+    r'|[\u2070-\u209f²³¹ᵀᵗ]+|(?<=\d)[.,，、](?=\d)')
+
+
+def _keys(s,strict=False):
     keys={}
-    for m in _KEYS.finditer(unicodedata.normalize('NFKC',s).replace('−','-')):
+    for m in _KEYS.finditer(unicodedata.normalize('NFC' if strict else 'NFKC',s).replace('−','-')):
         keys.setdefault(m.lastgroup,[]).append(_hash(m[0].replace(',','')))
+    if strict:
+        tokens=[_hash(m[0]) for m in _MATH.finditer(s)]
+        if tokens:
+            keys['math']=tokens
     return keys
 
 
-def observe(line):
-    return [{'digest':_hash(_normal(x)), 'features':_keys(x)} for x in sentences(line)]
+def observe(line,strict=False):
+    return [{'digest':_hash(_normal(x,strict)), 'features':_keys(x,strict),
+             **({'precision':5} if strict else {})} for x in sentences(line,strict)]
 
 
 def flatten(block):
@@ -100,17 +119,22 @@ def propose(p,blocks):
     # Auto-bind only literal matches. Unmatched or ambiguous claims remain
     # empty until a reader locates the actual reformulation.
     index={}
+    strict=any(x.get('precision')==5 for x in p['sentences'])
     for k in p['blocks']:
         text=flatten(blocks[k])
-        for sentence in sentences(text):
+        for sentence in sentences(text,strict):
             if text.count(sentence)==1:
-                index.setdefault(_hash(_normal(sentence)),[]).append(anchor(k,text,sentence))
+                index.setdefault(_hash(_normal(sentence,strict)),[]).append(anchor(k,text,sentence))
     return [{'refs':refs if len(refs)==1 else []}
             for x in p['sentences'] for refs in [index.get(x['digest'],[])]]
 
 
 def differences(observation,text):
-    target=_keys(text)
+    strict=observation.get('precision')==5
+    target=_keys(text,strict)
+    if strict:
+        features=observation['features']
+        return sorted(k for k in set(features)|set(target) if features.get(k)!=target.get(k))
     return sorted(kind for kind,tokens in observation['features'].items()
                   if set(tokens)-set(target.get(kind,[])))
 
@@ -123,6 +147,7 @@ class Verifier:
     def __init__(self,course):
         self.extra=slots(course)
         self.claims={}
+        self.strict=course.get('sourceIntegrity',{}).get('profile')=='3.0'
 
     def verify(self,p,blocks,result):
         observed=p.get('sentences')
@@ -145,6 +170,8 @@ class Verifier:
         return errors
 
     def check(self,p,blocks,observation,claim,result):
+        if self.strict and observation.get('precision')!=5:
+            return '缺少数学符号和数值边界观察，须重新扫描'
         if not isinstance(claim,dict) or not isinstance(claim.get('refs'),list) or not claim['refs']:
             return '须定位实际教学内容'
         target=p['targetId']
@@ -161,7 +188,7 @@ class Verifier:
             if not (type(left) is int and type(right) is int and 0<=left<right<=len(blob)):
                 return '定位超出教学内容'
             text=blob[left:right]
-            if not _normal(text) or _hash(text)!=ref.get('stamp'):
+            if not _normal(text,self.strict) or _hash(text)!=ref.get('stamp'):
                 return '引用字句发生变化，重新核对'
             texts.append(text)
             spans.append((target,block,left,right))
@@ -171,14 +198,16 @@ class Verifier:
         if shared and not explanation(claim.get('sharedReason')):
             return '多处原文共用同一处讲解，需逐句核对并说明合并依据'
         rendered=' '.join(texts)
-        if _hash(_normal(rendered))!=observation['digest']:
+        if (_hash(_normal(rendered,self.strict))!=observation['digest']
+                or (self.strict and differences(observation,rendered))):
             if not explanation(claim.get('review')):
                 return '非原句，需记录转述中实际保留的条件、限制和原意'
             missing=differences(observation,rendered)
             if missing:
                 reasons=claim.get('differences',{})
                 if not isinstance(reasons,dict) or any(not explanation(reasons.get(k)) for k in missing):
-                    names=dict(number='数值或符号',condition='条件或例外',unit='单位',negative='否定或限制')
+                    names=dict(number='数值或符号',condition='条件或例外',unit='单位',negative='否定或限制',
+                               math='公式记号、行列边界或运算关系')
                     return '请对读可能缺失的'+ '、'.join(names[k] for k in missing)+'，逐类说明等价依据'
             if claim.get('audited')!=reviewed_stamp(observation,claim):
                 return '原句或转述证据变更，须重新审阅'

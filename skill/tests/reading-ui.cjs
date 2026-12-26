@@ -222,7 +222,7 @@ async function migration(){
  fs.copyFileSync(old,entry);
  let p=await open(entry,1280,'upgrade');
  const previous=await p.evaluate(()=>DTH.course.version);
- assert.ok(['1.6.1','2.0.0','2.1.0','2.1.1','2.2.0','2.2.1','2.3.0','2.4.0','2.5.0','2.6.0','2.7.0','2.8.0'].includes(previous));
+ assert.ok(['1.6.1','2.0.0','2.1.0','2.1.1','2.2.0','2.2.1','2.3.0','2.4.0','2.5.0','2.6.0','2.7.0','2.8.0','2.9.0'].includes(previous));
  await go(p,'question/q1');await p.locator('#answer-form input[type=radio]').first().check();
  await p.click('#answer-form button[type=submit]');
  await p.waitForFunction(()=>document.querySelector('#question-status').textContent.startsWith('已提交'));
@@ -234,7 +234,7 @@ async function migration(){
  const keys=await identity();
  await context.close();context=null;
  fs.copyFileSync(prep,entry);p=await open(entry,1280,'upgrade');
- assert.equal(await p.evaluate(()=>DTH.course.version),'2.9.0');
+ assert.equal(await p.evaluate(()=>DTH.course.version),'3.0.0');
  assert.deepEqual(await identity(),keys);assert.deepEqual(await records(p),before);
  assert.equal(await p.evaluate(()=>location.hash),'#question/q2');
  assert.ok(await p.locator('#answer-form input[type=radio]').nth(1).isChecked());

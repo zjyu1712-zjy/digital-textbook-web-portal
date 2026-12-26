@@ -82,7 +82,7 @@ class SourceGuardTests(unittest.TestCase):
         book = json.loads((self.root/'course.json').read_text())
         pipeline = load_pipeline(ROOT/'skill')
         audit = pipeline.report_integrity(book, inv)
-        self.assertEqual((audit['profile'], audit['sentences'], audit['locatedSentences']), ('2.9', 12, 12))
+        self.assertEqual((audit['profile'], audit['sentences'], audit['locatedSentences']), ('3.0', 12, 12))
         self.assertGreater(audit['reviewedParaphrases'], 0)
         html = (self.root/job['artifact']).read_text()
         for private in ('passageRequests','passageReviews','paragraphBindings','gradeProofs','pageEvidence'):
@@ -182,7 +182,7 @@ class SourceGuardTests(unittest.TestCase):
     def test_continuation_requires_same_processing_unit_and_parent(self):
         from portal.source_checks import attach_pages, bind_candidates
         pages=[dict(id='p'+str(i),sourceId='src',locator='页'+str(i),image=None,text='test') for i in range(2)]
-        audits=[dict(pageId=p['id'],items=[dict(kind='exercise',label='练习1',id=str(i),
+        audits=[dict(pageId=p['id'],visualCount=0,items=[dict(kind='exercise',label='练习1',id=str(i),
                 paragraphRefs=[dict(line=1,column=1)],
                 expectedParts=['a','b'],continuesFromPrevious=bool(i),continuesOnNext=not i)])
                 for i,p in enumerate(pages)]
@@ -236,10 +236,10 @@ class SourceGuardTests(unittest.TestCase):
         result=self.convert(Bind)
         self.assertEqual(result['status'],'ready',result)
         book=json.loads((self.root/'course.json').read_text())
-        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='2.9'))
+        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='3.0'))
         inv=json.loads((self.root/'source-inventory.json').read_text())
         ev=inv['pageEvidence'][0]
-        self.assertEqual(ev['scanVersion'],4)
+        self.assertEqual(ev['scanVersion'],5)
         self.assertEqual([r['sourceItemId'] for r in ev['fragments']],[inv['items'][0]['id']]*2)
         self.assertEqual(len([item['conclusion'] for rows in book['partSolutions'].values() for item in rows.values()]),3)
         pipeline=load_pipeline(ROOT/'skill')
@@ -300,7 +300,7 @@ class SourceGuardTests(unittest.TestCase):
                for n,c in enumerate(scan['candidates'])]
         plan=dict(taskContract=dict(sourceUses=[dict(sourceId='src',usage='primary')]),
                   chapters=[dict(units=[dict(id='u',itemIds=['0','1'])])])
-        attach_pages([scan],pages,[dict(pageId='p',items=items)],plan)
+        attach_pages([scan],pages,[dict(pageId='p',visualCount=0,items=items)],plan)
         self.assertEqual([p['sourceItemId'] for p in scan['paragraphs']],['0','1'])
 
     def test_coach_and_mixed_grading_bound_to_reviewed_question(self):
@@ -360,6 +360,11 @@ class SourceGuardTests(unittest.TestCase):
             def ask(self,stage,instructions,data,images=()):
                 result=super().ask(stage,instructions,data,images)
                 if stage.startswith('inventory:'):
+                    result.update(visualCount=2,reason='逐行核对图一的方向与图二的大小，共两图。')
+                    result['items'][0]['visualSources']=[
+                        dict(kind='图',line=12+i,column=1,locator='第%d行图形'%(12+i),
+                             source=dict(type='diagram',labels=[label],directions=[direction]))
+                        for i,(label,direction) in enumerate([('A','down'),('B','horizontal')])]
                     result['items'][0]['fragmentLines']=[f['line'] for f in data['fragmentCandidates']]
                     result['items'][0]['paragraphRefs'].extend(dict(line=f['line'],column=1) for f in data['fragmentCandidates'])
                 if stage.startswith('unit:'):
@@ -381,6 +386,9 @@ class SourceGuardTests(unittest.TestCase):
                         lines=[dict(points=[[20,50],[180,50]])],labels=[dict(x=30,y=50,text='B')]))
                 if stage.startswith('review:'):
                     assert len(data['context']['pageFragments'])==2
+                    result['visualReviews']={f['visualId']:dict(targetId=data['candidate']['sections'][0]['id'],
+                        path=[i+1],evidence='逐图对照了各自的原页标签与线段方向，位置相符。')
+                        for i,f in enumerate(data['context']['pageFragments'])}
                     assert len([b for b in data['candidate']['sections'][0]['blocks'] if b['type']=='diagram'])==2
                 return result
         result=self.convert(Repair)
@@ -389,7 +397,7 @@ class SourceGuardTests(unittest.TestCase):
     def test_duplicate_or_wrong_page_fragment_bindings_rejected(self):
         from portal.source_checks import attach_pages
         pages=[dict(id='p'+str(i),sourceId='s',locator='页'+str(i),image=None,text='test') for i in range(2)]
-        audits=[dict(pageId=p['id'],pageKind='teaching',items=[dict(kind='lesson',label='字段',id=str(i))])
+        audits=[dict(pageId=p['id'],visualCount=0,pageKind='teaching',items=[dict(kind='lesson',label='字段',id=str(i))])
                 for i,p in enumerate(pages)]
         plan=dict(taskContract=dict(sourceUses=[dict(sourceId='s',usage='primary')]),
                   chapters=[dict(units=[dict(id='u',itemIds=['0','1'])])])
@@ -403,7 +411,7 @@ class SourceGuardTests(unittest.TestCase):
     def test_unnumbered_page_chain_cannot_change_label_or_part(self):
         from portal.source_checks import attach_pages
         pages=[dict(id='p'+str(i),sourceId='s',locator='页'+str(i),image=None,text='test') for i in range(3)]
-        audits=[dict(pageId=p['id'],items=[dict(kind='exercise',label='讨论',id=str(i),
+        audits=[dict(pageId=p['id'],visualCount=0,items=[dict(kind='exercise',label='讨论',id=str(i),
                 expectedParts=['a','b'],continuesFromPrevious=i>0,continuesOnNext=i<2)])
                 for i,p in enumerate(pages)]
         plan=dict(taskContract=dict(sourceUses=[dict(sourceId='s',usage='primary')]),

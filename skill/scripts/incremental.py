@@ -3,7 +3,7 @@ import hashlib,json
 from collections import defaultdict
 
 def current(d):
-    return isinstance(d.get('sourceIntegrity'),dict) and d['sourceIntegrity'].get('profile')=='2.9'
+    return isinstance(d.get('sourceIntegrity'),dict) and d['sourceIntegrity'].get('profile') in ('2.9','3.0')
 
 def digest(x):
     return hashlib.sha256(json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -33,7 +33,7 @@ def manifest(inv):
 
 def local_inputs(d, targets):
     return {key:{t:v for t,v in d.get(key,{}).items() if t in targets}
-            for key in ('gradeProofs','deepReading') if isinstance(d.get(key),dict)}
+            for key in ('gradeProofs','deepReading','transferKinds') if isinstance(d.get(key),dict)}
 
 def review_checkpoint(d,inv):
     from review_audit import review_fingerprint,_context
@@ -60,10 +60,11 @@ def review_checkpoint(d,inv):
             rule_ids[tid].append(rule)
             dependencies[tid].update(ids-{tid})
     active=bindings(d)
-    targets_meta={tid:digest([review_fingerprint(d,inv,[tid]),rule_ids[tid],active.get(tid),
+    local,locinv=scope_inputs(d,inv)
+    targets_meta={tid:digest([review_fingerprint(local,locinv,[tid]),rule_ids[tid],active.get(tid),
                  d.get('studyPoints',{}).get(tid),[r for r in d.get('recallItems',[]) if r.get('sectionId')==tid]])
                  for tid in targets}
-    return dict(format='review-checkpoint-1',book=d['id'],targets=targets_meta,locations=locations,
+    return dict(**changes_by_source(d,inv),format='review-checkpoint-1',book=d['id'],targets=targets_meta,locations=locations,
                 dependencies={k:sorted(v) for k,v in dependencies.items()},
                 chapterConfig={cid:digest({k:v for k,v in ch.items() if k!='sections'}|{'order':[s['id'] for s in ch['sections']]}) for cid,ch in chapters.items()},
                 sources=digest([sources,manifest(inv),d.get('scope'),d.get('taskContract'),d.get('organization')]),
@@ -90,6 +91,45 @@ def review_delta(a,b):
         for t in dirty:chapters.update(data.get('locations',{}).get(t,[]))
     global_change=a.get('globalSettings')!=b['globalSettings']
     if global_change:chapters.update(b['chapterConfig'])
-    return dict(targets=sorted(dirty),chapters=sorted(chapters),reconcileSources=a.get('sources')!=b['sources'],
+    changes=changed('sourceDigests')
+    unresolved=changes-changed('sourceParts')
+    return dict(changedPages=sorted(changed('pageDigests')),unresolvedSources=sorted(unresolved),
+                targets=sorted(dirty),chapters=sorted(chapters),reconcileSources=a.get('sources')!=b['sources'],
                 sharedSettingsChanged=global_change,retestRenderer=a.get('renderer')!=b['renderer'],
                 note='仅用于安排重审。仍需全局对账、严格校验与实际成品回归。')
+
+
+def scope_inputs(d,inv):
+    """Local scheduling only. The authoritative full review still binds the original bytes."""
+    if d.get('sourceIntegrity',{}).get('profile')!='3.0':
+        return d,inv
+    # Do not use aggregate file/page digests to assign unrelated academic work.
+    # Reconciliation and the full audit below separately retain those digests.
+    def drop(obj,*fields):
+        return {k:v for k,v in obj.items() if k not in fields}
+    local={**d,'sources':[drop(x,'sha256') for x in d.get('sources',[])]}
+    local['deepReading']={sid:drop(g,'review') for sid,g in d.get('deepReading',{}).items()}
+    scans=[]
+    for ev in inv.get('pageEvidence',[]):
+        if ev.get('scanVersion')!=5:
+            scans.append(ev)
+            continue
+        # Only mapped textual content can be scoped to individual targets.
+        # Figures, ambiguous pages and new/missing observations stay conservative.
+        scans.append({**drop(ev,'sha256','scanDigest','pages'),
+                      'pages':[drop(p,'sha256','itemIds') if p.get('state')=='readable' and
+                               p.get('visualCount')==0 else p for p in ev['pages']]})
+    return local,{**inv,'pageEvidence':scans}
+
+
+def changes_by_source(d,inv):
+    out={'pageDigests':{},'sourceDigests':{},'sourceParts':{}}
+    if d.get('sourceIntegrity',{}).get('profile')!='3.0':return out
+    for row in d.get('sources',[]):
+        out['sourceDigests'][row['id']]=row.get('sha256')
+    for ev in inv.get('pageEvidence',[]):
+        sid=ev['sourceId']
+        out['sourceParts'][sid]=digest([ev.get('paragraphs'),ev.get('fragments'),ev.get('candidates')])
+        for page in ev['pages']:
+            out['pageDigests'][sid+'/'+str(page['page'])]=digest(page)
+    return out

@@ -46,7 +46,7 @@ def sections(course):
         yield from chapter.get('sections',[])
 
 def reading_errors(course,blocks):
-    errors=deep_reading.validate(course)
+    errors=deep_reading.validate(course)+deep_reading.validate_transfer(course)
     for s in sections(course):
         if 'teaching' in s:
             errors.extend(str(s.get('id'))+'.teaching: '+error for error in validate_teaching(s['teaching']))
