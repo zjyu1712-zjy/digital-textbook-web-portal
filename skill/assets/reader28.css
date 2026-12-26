@@ -28,3 +28,10 @@
  #main #study-home .plan-entry.has-agenda{display:flex;gap:.1em 1em;justify-content:space-between}
  #main #study-home .plan-entry.has-agenda span{flex:1 1 100%}
 }
+/* 2.9 · Optional trials use the same figure and do not add a reading mode. */
+#main .deep-live>small,.coach-scenario{display:block;color:var(--muted);font-size:.83em;line-height:1.6;font-weight:400}
+#main :is(.coach-first,.coach-apply){background:transparent;border:0;border-radius:.4em;box-shadow:none;color:var(--accent);font:inherit;font-size:.86em;font-weight:550;white-space:normal;line-height:1.5;padding:.45em .2em;min-height:40px;margin:0;text-align:start}
+#main .coach-apply{margin-top:.5em}
+#main .coach-first{border:1px dashed var(--control);padding:.45em .75em;font-size:15px}
+#main :is(.coach-first,.coach-apply):hover{text-decoration:underline}
+#main :is(.experiment,.lab-root,.deep-live,.coach-first)[hidden]{display:none}

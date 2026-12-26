@@ -135,8 +135,8 @@ class LearningConversionTests(unittest.TestCase):
         self.assertEqual(len(course['questions']), 2)
         self.assertEqual(course['reviewSelection']['selectionSummary']['unsubmittedCount'], 1)
         scan, = json.loads((self.root / 'source-inventory.json').read_text())['pageEvidence']
-        self.assertEqual(scan['scanVersion'], 3)
-        # Each complete selection snapshot occupies one source line, including its old answer.
+        self.assertEqual(scan['scanVersion'], 4)
+        # Scan saved prompts, never JSON timestamps. The full selection is hashed and old answers are verified below.
         self.assertEqual([(p['page'], p['line'], p['column']) for p in scan['paragraphs']], [(1, 1, 1), (2, 1, 1)])
         self.assertEqual({p['targetId'] for p in scan['paragraphs']}, {q['id'] for q in course['questions']})
         self.assertTrue(all(p['binding'] for p in scan['paragraphs']))
@@ -161,6 +161,23 @@ class LearningConversionTests(unittest.TestCase):
         result = self.run_conversion(manifest, CitesOldAnswer)
         self.assertEqual(result['status'], 'needs_attention', result)
         self.assertIn('本次补充解析', result['message'])
+
+    def test_selected_prompt_scan_preserves_question_heads_and_definitions_without_raw_records(self):
+        course=json.loads((ROOT/'skill/tests/fixtures/general.json').read_text())
+        for q,prefix in zip(course['questions'],('例题2：','定义：')):
+            q['prompt'][0]['text']=prefix+q['prompt'][0]['text']
+        _,_,manifest=review_inputs(self.root,course)
+        job=self.run_conversion(manifest)
+        self.assertEqual(job['status'],'ready',job)
+        inv=json.loads((self.root/'source-inventory.json').read_text())
+        scan,=inv['pageEvidence']
+        self.assertEqual(len(scan['candidates']),1)
+        self.assertEqual(len(scan['fragments']),1)
+        self.assertTrue(scan['candidates'][0]['questionId'])
+        self.assertEqual(scan['fragments'][0]['sourceItemId'],inv['items'][1]['id'])
+        for item in inv['items']:
+            self.assertNotIn('sourceEvent',item['summary'])
+            self.assertNotIn('questionSnapshot',item['summary'])
 
     def test_orphan_review_section_is_repaired_before_review_or_blocks_download(self):
         attempts = []

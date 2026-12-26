@@ -50,6 +50,35 @@ def fingerprints(course):
     return result
 
 
+def _demo_value(section, guide, value):
+    """Display units for coordinates, deltas for shifts, zero-based case indices."""
+    if type(value) is not int:
+        return False
+    explore = _obj(guide.get('explore')).get('kind')
+    if explore == 'missingMean':
+        return value in (0, 1)
+    if explore != 'linked':
+        return False
+    teaching = _obj(section.get('teaching'))
+    widget = _obj(teaching.get('experiment') or teaching.get('lab'))
+    kind = widget.get('kind')
+    if kind == 'ledger':
+        return 0 <= value < len(_rows(widget.get('cases')))
+    if kind == 'evidence':
+        return 0 <= value < len(_rows(widget.get('fragments')))
+    if kind == 'multiplier':
+        base = widget.get('investment')
+        return type(base) is int and -100 <= value <= 100 and base + value >= 0
+    if kind == 'sample':
+        lo, hi = widget.get('min'), widget.get('max')
+        return type(lo) is int and type(hi) is int and lo <= value <= hi
+    for name, (lo, hi) in {'basis':(-6, 6), 'ratio':(0, 100), 'weighted':(1, 10),
+                           'market':(-20, 20)}.items():
+        if kind == name:
+            return lo <= value <= hi
+    return False
+
+
 def validate(course):
     if 'deepReading' not in course:
         return []
@@ -116,9 +145,11 @@ def validate(course):
                 errors.append(path+': unknown exploration')
         if 'coach' in g:
             c = _obj(g.get('coach'))
-            if (set(c)-{'prompt','choices','steps','boundary','practiceId'}
+            if (set(c)-{'prompt','choices','steps','boundary','practiceId','demoValue'}
                 or not _text(c.get('prompt')) or not _text(c.get('boundary'))):
                 errors.append(path+': coach needs a concrete question and boundary')
+            if 'demoValue' in c and not _demo_value(s, g, c['demoValue']):
+                errors.append(path+': coach.demoValue requires a reachable value in this exploration')
             choices = _rows(c.get('choices'))
             if (not 2 <= len(choices) <= 4 or sum(_obj(x).get('fits') is True for x in choices)!=1
                 or any(set(_obj(x))!={'label','why','fits'} or type(x.get('fits'))!=bool or

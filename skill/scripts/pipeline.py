@@ -10,6 +10,8 @@ from preparation import validate_preparation
 from experiments import bundles
 from reading import reading_errors, teaching_math, reading_report
 from grading import validate_grading
+from grade_proofs import grade_report
+from incremental import review_checkpoint,review_delta
 from independent_audit import create_plan,review_packet,audit_independent
 from chapter_status import chapter_binding,chapter_status,validate_chapter_checks,validate_learning_scope
 from resource_budget import analyze_html,enforce_budget,ResourceBudgetExceeded
@@ -175,6 +177,7 @@ def validate(d,inv,*,strict_integrity=False,require_profile=None):
  e.extend(point_locations.validate_point_locations(d))
  integrity=report_integrity(d,inv)
  e.extend(integrity['errors'])
+ e.extend(grade_report(d)['errors'])
  if require_profile is not None and integrity.get('profile')!=require_profile:
   e.append('sourceIntegrity: 新教材须使用核查规则 '+str(require_profile))
  if (strict_integrity or require_profile is not None) and integrity['status']=='not-configured':e.append('sourceIntegrity: 缺少严格模式原页和逐问核查')
@@ -261,6 +264,19 @@ def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warn
  if errors:d['scope']['completeness']='incomplete'
  d['validation']={'structuralErrors':errors,'sourceItems':len(inventory['items']),'counts':{k:sum(q['origin']==k for q in d['questions'])for k in sorted(ORIGINS)},'assurance':audit_reviews(d,inventory),'independent':audit_independent(d,inventory),'disciplineChecks':report_discipline_checks(d),'chapterStatus':chapter_status(d,inventory),'note':'结构和审校时效验证不证明学术正确；语义核查仍须实际对读。'}
  d['validation']['sourceIntegrity']=report_integrity(d,inventory)
+ gr=grade_report(d,probes=True)
+ probes=gr.pop('probes',[])
+ if gr['errors']:raise ValueError('判分依据存在冲突，修正或明确改为自评后再构建：'+' / '.join(gr['errors']))
+ if probes:
+  exe=node or os.environ.get('NODE_BINARY') or shutil.which('node')
+  if not exe:raise ValueError('需 Node 运行实际判分器复核客观题')
+  trial=subprocess.run([exe,str(SKILL/'scripts/check_grading.cjs')],input=json.dumps(probes),text=True,encoding='utf-8',capture_output=True,timeout=90)
+  if trial.returncode:raise ValueError('判分器复核失败 '+trial.stderr[:600])
+  gr['simulatedInputs']=json.loads(trial.stdout)['checks']
+  if gr['simulatedInputs']!=2*gr['fields']:raise ValueError('判分探针数目不完整')
+ d['validation']['gradeChecks']=gr
+ # Incorrect sample inputs and proof notes belong only to the build workspace.
+
  # Physical-page observations stay in the private workspace, never the learning file.
  d['sourceInventory']={k:v for k,v in inventory.items() if k!='pageEvidence'}
  d['validation']['reading']=reading_report(d)
@@ -298,6 +314,7 @@ def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warn
   for b in placements:
    b.pop('data',None)
    b['imageRef']=index
+ d.pop('gradeProofs',None)
  payload=json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
  modules=bundles(d['validation']['reading'])
  values={'TITLE':html.escape(d['title']),'MATH_CSS':embedded_math_css(),'MATH_JS':(SKILL/'assets/vendor/katex.min.js').read_text(encoding='utf-8'),'CSS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['style.css','mistakes.css','quality.css','preparation.css','reading.css','deep-reading.css','story.css','labs.css',*(m+'.css' for m in modules),'preferences.css','study.css','recap.css','anchors.css','mastery.css','library.css','active.css','recall.css','practice.css','plan.css','quiz.css','reader26.css','reader27.css','reader28.css']),'DATA':payload,'JS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['storage.js','grading.js','mistakes.js','mistake_review.js','mistake_exports.js','quality.js','preparation.js','story.js','labs.js',*(m+'.js' for m in modules),'deep-reading.js','reading.js','preferences.js','study.js','recap.js','anchors.js','notebook-store.js','mastery.js','library-exports.js','library.js','active-store.js','active.js','recall.js','practice.js','quiz.js','plan.js','parts.js','backup-tools.js','coach.js','app.js'])}
@@ -340,7 +357,7 @@ def main():
   if cmd=='chapter-binding':a.add_argument('--chapter',required=True)
  for cmd in ('validate','build'):
   a=sp.add_parser(cmd);a.add_argument('course');a.add_argument('--inventory',required=True);a.add_argument('--out',required=True)
-  a.add_argument('--require-profile',choices=['2.7','2.8'],help='Enforce the current strict page scan and per-part conclusion contract')
+  a.add_argument('--require-profile',choices=['2.7','2.8','2.9'],help='Enforce the current strict page scan and per-part conclusion contract')
   a.add_argument('--strict-integrity',action='store_true',help='Require source-page reverse checks and answers for every part, including incomplete builds')
   if cmd=='build':
    a.add_argument('--assets',default='.');a.add_argument('--allow-incomplete',action='store_true');a.add_argument('--node')
@@ -348,6 +365,7 @@ def main():
  a=sp.add_parser('inspect');a.add_argument('html')
  a=sp.add_parser('active-binding');a.add_argument('course');a.add_argument('--out',required=True)
  a=sp.add_parser('checkpoint');a.add_argument('course');a.add_argument('--out',required=True);a.add_argument('--previous')
+ a=sp.add_parser('review-diff');a.add_argument('course');a.add_argument('--inventory',required=True);a.add_argument('--previous');a.add_argument('--out',required=True)
  args=ap.parse_args()
  try:
   if args.cmd=='inventory':write(args.out,inventory_files(args.files))
@@ -370,7 +388,7 @@ def main():
   elif args.cmd=='chapter-state':
    report=chapter_status(read(args.course),read(args.inventory));write(args.out,report);print(json.dumps({'chapters':len(report['chapters']),'errors':report['errors'],'note':report['note']},ensure_ascii=False));return bool(report['errors'])
   elif args.cmd=='validate':
-   d=read(args.course);inv=read(args.inventory);e=validate(d,inv,strict_integrity=args.strict_integrity,require_profile=args.require_profile);write(args.out,{'errors':e,'sourceIntegrity':report_integrity(d,inv),'structuralPass':not e,'reading':reading_report(d) if not e else None,'assurance':audit_reviews(d,inv),'independent':audit_independent(d,inv),'disciplineChecks':report_discipline_checks(d),'chapterStatus':chapter_status(d,inv),'semanticMeaning':'结构及审校时效通过不等于学术正确；旧v1自由文本记录不证明本轮审校完成'});print(json.dumps({'errors':e},ensure_ascii=False));return bool(e)
+   d=read(args.course);inv=read(args.inventory);e=validate(d,inv,strict_integrity=args.strict_integrity,require_profile=args.require_profile);write(args.out,{'errors':e,'sourceIntegrity':report_integrity(d,inv),'gradeChecks':grade_report(d),'structuralPass':not e,'reading':reading_report(d) if not e else None,'assurance':audit_reviews(d,inv),'independent':audit_independent(d,inv),'disciplineChecks':report_discipline_checks(d),'chapterStatus':chapter_status(d,inv),'semanticMeaning':'结构及审校时效通过不等于学术正确；旧v1自由文本记录不证明本轮审校完成'});print(json.dumps({'errors':e},ensure_ascii=False));return bool(e)
   elif args.cmd=='build':
    report_path=args.size_report or args.out+'.size.json'
    inputs={Path(args.course).resolve(),Path(args.inventory).resolve()}
@@ -378,6 +396,11 @@ def main():
    print(json.dumps(build(read(args.course),read(args.inventory),args.out,args.assets,args.allow_incomplete,args.node,warning_bytes=args.warn_mib*1024**2,limit_bytes=args.max_mib*1024**2,size_report=report_path,strict_integrity=args.strict_integrity,require_profile=args.require_profile),ensure_ascii=False))
   elif args.cmd=='inspect':
    e=inspect_html(args.html);print(json.dumps(e,ensure_ascii=False));return bool(e)
+  elif args.cmd=='review-diff':
+   if Path(args.out).resolve() in {Path(p).resolve() for p in [args.course,args.inventory,args.previous] if p}:raise ValueError('不能覆盖已有输入或检查点')
+   state=review_checkpoint(read(args.course),read(args.inventory))
+   delta=review_delta(read(args.previous) if args.previous else {},state)
+   write(args.out,state);print(json.dumps(delta,ensure_ascii=False))
   elif args.cmd=='checkpoint':
    a=checkpoint(read(args.course));print(json.dumps({'affected':changed(read(args.previous),a)if args.previous else list(a)},ensure_ascii=False));write(args.out,a)
  except (ValueError,KeyError,OSError,json.JSONDecodeError)as e:print(str(e),file=sys.stderr);return 1

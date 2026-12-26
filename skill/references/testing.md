@@ -123,7 +123,7 @@ node tests/upgrade26-ui.cjs 通用.html 结果/恢复
 
 ## 2.7 原页、定位与学习证据
 
-新教材与升级到新版核查的课程执行 `--strict-integrity --require-profile 2.8`。对照原页检查不同编号、夹在两页小问之间的材料、同页多图、共同推导、结论错位及答案来源。全套 Python 测试包含漏题、漏图、错位、推导与数字错误等反例。对应检查不能替代逐问对读。
+新教材与升级到新版核查的课程执行 `--strict-integrity --require-profile 2.9`。对照原页检查不同编号、夹在两页小问之间的材料、同页多图、共同推导、结论错位及答案来源。全套 Python 测试包含漏题、漏图、错位、推导与数字错误等反例。对应检查不能替代逐问对读。
 
 在原有全套回归基础上追加下列测试，分别使用随包数据生成的离线示例和独立空目录。浏览器直接打开本地文件，切勿使用含个人记录的环境。
 
@@ -150,3 +150,18 @@ node tests/coach28-ui.cjs 通用.html 五学科.html 备考.html 结果/讲解28
 ```
 
 检查混合题分问结果和整题自评，数学负号及受控分数，跨午夜短间隔、跳过任务、休息日、变式重做和备份恢复。讲解在 320 与 1240 像素宽度下应默认折叠，各选项反馈和推理可读，练习跳转不泄露答案或产生作答。真实教材另须核对原段阅读顺序、排除理由、题设和每问应答要素。
+
+## 2.9 新增验收
+
+新制内容使用扫描版本 4 和 `--strict-integrity --require-profile 2.9`。保留旧版测试，另运行以下用例。检查上游和当前教材的真实题目，原页、语义审校、浏览器与视觉范围分别记录。三个自编示例不含整卷真题。
+
+```sh
+python3 -B -m unittest discover -s tests -p 'test_*.py'
+node tests/grading29.cjs
+node tests/learning29.cjs
+node tests/learning29-ui.cjs demo-subjects.html checks/time
+node tests/reader29-ui.cjs demo-general.html demo-subjects.html demo-preparation.html checks/reader
+node tests/mixed29-ui.cjs demo-general.html checks/mixed
+```
+
+复测共同题干、题后统一要求、遗漏否定和单位、映射复用、判分与解析冲突、提前练习、休息日、主客观混合题、旧记录、知识点独立性、预测和返回、搜索与笔记。对照备份原始记录，检查未改动题目的作答快照、提示与训练版本。测试反例包含故意错误的输入，不能从包内删除。章节无关的排版备注不应使整本教学审阅失效。

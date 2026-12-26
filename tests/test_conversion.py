@@ -52,12 +52,23 @@ def synthetic_evidence(unit):
             for q in unit['questions']}
 
 
+def synthetic_passages(requests):
+    # Headings live in number / provenance while substantive clauses remain in the text.
+    quotes = {6:'实物标签为 S01，登记表为 S10，其他信息相同',
+              7:'保留两种代号，标记冲突，回查采集笔记',
+              8:'（1）写出标签的三个必要字段'}
+    return [dict(id=r['id'],refs=[dict(block=r['blocks'][0],quote=quotes[r['line']])],
+                 review='合成替身核对题号、原解标注和原句内容分别保留。',
+                 differences={'number':'题号另在题目编号中呈现，正文保留原样本代号与条件。'})
+            for r in requests]
+
+
 def synthetic_bindings(data, coverage):
     """Use prompt + answer indices for the example, and the saved prompt for each review snapshot."""
     targets = {row['sourceItemId']: row['targets'][-1] for row in coverage}
     review = data['userRequest'].get('learningTask') == 'targeted-review'
     return [dict(sourceItemId=p['sourceItemId'], line=p['line'], column=p['column'],
-                 targetId=targets[p['sourceItemId']], blocks=[1 if not review and p['line'] == 7 else 0])
+                 targetId=targets[p['sourceItemId']], blocks=([p['line']-1] if review else [1 if p['line'] == 7 else 0]))
             for p in data['pageParagraphs']]
 
 
@@ -111,7 +122,8 @@ class FixtureModel:
                                     'emphasisNote':'按用户学习目标解释字段和冲突，不推测考纲','evidence':'合成来源条目进入对应讲解或完整原题'} for row in fixture['coverage']],
                     'exams':[],'issues':[]}
         if stage.startswith('review:'):
-            return {'pass':True,'partReviews':synthetic_evidence(data['candidate']),
+            return {'pass':True,'passageReviews':synthetic_passages(data['passageRequests']),
+                    'partReviews':synthetic_evidence(data['candidate']),
                     'pointReviews':{k:'合成替身对照小节位置及别名' for k in data['candidate'].get('pointLocations',{})},
                     'reviewedItemIds':[i['id'] for i in data['context']['inventory']], 'evidence':'测试替身：核查三项来源，仅用于测试流程', 'issues':[]}
         if stage == 'global-review':

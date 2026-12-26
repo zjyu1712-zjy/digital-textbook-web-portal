@@ -195,9 +195,10 @@
       (!unfinished.has(q.id)||(d.updatedAt||'')>(unfinished.get(q.id).updatedAt||'')))unfinished.set(q.id,d);
   }
   const unfinishedTests=new Map();
-  const facts=DTHQuiz.tags(course,records,events,new Date(dateAdd(today,1)+'T00:00:00').toISOString());
+  const completed=DTHQuiz.results(course,events);
+  const facts=DTHQuiz.tags(course,records,events,new Date(dateAdd(today,1)+'T00:00:00').toISOString(),completed);
   const tests=new Map(),ongoing=window.DTHQuiz?.continuations?.(course,events,unfinishedTests)||new Set();
-  for(const r of DTHQuiz.results(course,events)){
+  for(const r of completed){
    if(r.mode!=='test')continue;
    if(local(r.at)>today){prefs.future=true;continue}
    if(!tests.has(r.id))tests.set(r.id,[]);
@@ -234,8 +235,9 @@
   for(const q of course.questions){
    const a=current.get(q.id),bad=wrong.has(q.id)&&!facts.get(q.id)?.retained,used=a&&help.has(a.id),unclear=readings.get(q.id)==='unclear';
    const submissions=original.get(q.id)||[];
-   const history=(tests.get(q.id)||[]).filter(r=>['correct','incorrect'].includes(r.status)||r.status==='self'&&r.rating)
-    .map(r=>({at:r.at,rating:r.status==='correct'||r.status==='self'&&r.rating==='掌握'?'完整想起':'没想起来'}));
+   const history=(tests.get(q.id)||[]).filter(r=>['correct','incorrect'].includes(r.status)||r.status==='self'&&(r.rating||r.partialError!==undefined))
+    .map(r=>({at:r.at,original:r.status==='self'&&!r.rating,
+      hints:r.partialError===true,rating:r.status==='correct'||r.status==='self'&&!r.partialError&&(!r.rating||r.rating==='掌握')?'完整想起':'没想起来'}));
    const schedule=spacing([...submissions,...history]);
    const grades=history.filter(r=>!a||r.at>=a.submittedAt).sort(order);
    const s=grades.length?schedule:null;
@@ -248,19 +250,32 @@
    if(ongoing.has(q.id)){
     all.push({...t,resume:true,hasEvidence:false,score:105,due:today,why:'继续未交的单题检测，按剩余输入估时'});continue;
    }
-   if(s&&s.day===today||attemptedToday.has(q.id))complete.set(key,t);
+   const practiced=(s&&s.day===today)||attemptedToday.has(q.id);
    const fact=facts.get(q.id),needsCheck=fact?.unconfirmed||fact?.awaiting||fact?.partialPending;
+   const pendingLabels=q.parts.filter(p=>fact?.parts.get(p.id)?.unconfirmed).map(p=>p.label||p.id);
+   const focus=pendingLabels.length&&q.parts.length>1?' · 优先核对'+pendingLabels.slice(0,2).join('、')+
+      (pendingLabels.length>2?'等 '+pendingLabels.length+' 问':''):'';
    const cause=fact?.partialPending?'客观小问待独立验证':fact?.awaiting?'辅助后待独立验证':fact?.unconfirmed?'曾错题，待间隔复测':s?'上次独立检测'+(grades.at(-1).rating==='完整想起'?'已核对':'仍需巩固'):
      unclear?'你标记了仍不懂':bad?'错题本待复习':used?'上次使用过辅助':a?'隔日再独立试一次':'尚未作答';
    // Old submissions without tracking can motivate review but never prove independence.
    let due=s?s.due:bad||unclear?today:schedule?.due||today;
    if(needsCheck){
-    const anchor=fact.interval?.anchor;
-    const retry=anchor!=null?local(anchor+(prefs.config.reviewHours||12)*3600000):dateAdd(local(fact.last),1);
-    const target=anchor!=null&&retry===local(anchor)?dateAdd(retry,1):retry;
-    if(target<due)due=target;
+    // Schedule at the first valid instant, not midnight of its calendar day.
+    // Today's early success is saved, but cannot consume the delayed offer.
+    if(fact.readyAt!=null){
+     t.readyAt=fact.readyAt;
+     due=local(t.readyAt);
+    }else if(fact.last){
+     const target=dateAdd(local(fact.last),1);
+     if(target<due)due=target;
+    }
    }
-   all.push({...t,prerequisiteFor:needsCheck||bad||unclear?q.id:null,reviews:history.length+submissions.length,why:cause,score:bad||unclear||needsCheck?100:used?86:s||a?77:42,due});
+   const beganToday=practiced&&t.readyAt&&due>today&&[fact,...(fact?.parts.values()||[])].some(v=>{
+    const anchor=v?.interval?.anchor;
+    return anchor!=null&&local(anchor)===today;
+   });
+   if(practiced&&(!t.readyAt||beganToday))complete.set(key,t);
+   all.push({...t,prerequisiteFor:needsCheck||bad||unclear?q.id:null,reviews:history.length+submissions.length,why:cause+focus,score:bad||unclear||needsCheck?100:used?86:s||a?77:42,due});
   }
   for(const [sid,r] of sections){
    const state=marks.get(sid)?.state;
@@ -285,7 +300,7 @@
   }
   return {all,complete,prefs,stats,today,sections:sections.size};
  }
- function agenda(data,config=data.prefs.config){
+ function agenda(data,config=data.prefs.config,now=Date.now()){
   const {all,prefs,today,complete}=data,eligible=[],held=[],future=[],done=[];
   const remaining=config.exam?days(today,config.exam):null;
   const pin=[...prefs.pinned.entries()].sort((a,b)=>a[1].localeCompare(b[1]));
@@ -300,6 +315,9 @@
    if(control?.action==='pause'||control?.action==='defer'&&control.until>today){
     held.push({...task,until:control.until});continue;
    }
+   if(task.readyAt>now&&due===today&&mark?.action!=='skip'){
+    future.push(task);continue;
+   }
    if(mark?.action==='done'||complete.has(task.key)&&mark?.action!=='undo'){
     done.push(task);
     if(due<=today)continue;
@@ -310,7 +328,7 @@
     future.push({...task,skipped:true});continue;
    }
    if(mark?.action==='done')continue;
-   if(due>today&&mark?.action!=='undo'){
+   if(due>today&&(task.readyAt||mark?.action!=='undo')){
     future.push(task);continue;
    }
    let score=task.score;
@@ -340,9 +358,13 @@
   }
   // Forecast the known queue without writing synthetic completions or moving due dates.
   const open=new Map(eligible.map(t=>[t.key,t]));
+  // Later checks are included in the forecast even though they cannot
+  // occupy a current task or an overdue quota before the due instant.
+  const later=future.filter(t=>!t.skipped&&t.readyAt>now&&t.due===today).sort((a,b)=>a.readyAt-b.readyAt);
   for(const t of [...future,...held.filter(t=>t.until)])open.set(t.key,{...t,due:t.until&&t.until>t.due?t.until:t.due});
   for(const [i,f] of forecast.entries()){
-   const scheduled=i?select([...open.values()].filter(t=>!t.due||t.due<=f.date),f.capacity):tasks;
+   const scheduled=i?select([...open.values()].filter(t=>!t.due||t.due<=f.date),f.capacity):[...tasks,
+    ...select(later,Math.max(0,budget-tasks.reduce((n,t)=>n+t.minutes,0)),daily).slice(0,12-tasks.length)];
    for(const t of scheduled){
     const old=open.get(t.key);if(!old)continue;
     f.planned+=t.minutes;
@@ -350,7 +372,7 @@
     else open.set(t.key,{...old,minutes:old.minutes-t.minutes,score:Math.max(105,old.score)});
    }
   }
-  return {daily,tasks,eligible,held,future:future.sort((a,b)=>a.due.localeCompare(b.due)),done,used,remaining,forecast,examWork,afterExam};
+  return {daily,tasks,eligible,held,later,future:future.sort((a,b)=>a.due.localeCompare(b.due)||(a.readyAt||0)-(b.readyAt||0)),done,used,remaining,forecast,examWork,afterExam};
 
  }
 
@@ -368,8 +390,8 @@
   return e.type==='study-time-v1'&&e.courseId===book&&['recall','new','practice'].includes(e.kind)&&Number.isInteger(e.seconds)&&
    e.seconds>=15&&e.seconds<=7200&&typeof e.at==='string'&&Number.isFinite(Date.parse(e.at))&&new Date(e.at).toISOString()===e.at;
  }
- let finishTime=null;
- function stopTime(){if(finishTime){const f=finishTime;finishTime=null;f()}}
+ let finishTime=null,dayTimer;
+ function stopTime(){clearTimeout(dayTimer);if(finishTime){const f=finishTime;finishTime=null;f()}}
  function startTime({D,notice,canWrite},kind){
   const ctl=new AbortController(),options={signal:ctl.signal,passive:true,capture:true};
   let start=performance.now(),ms=0,visible=!document.hidden;
@@ -445,6 +467,19 @@
    const view=agenda(data,cfg);
    const {tasks,done,future,held,remaining,used,eligible}=view;
    const {today,stats,sections,prefs}=data;
+   const next=view.later[0];
+   clearTimeout(dayTimer);
+   if(next){
+    // Do not interrupt an edit or change focus during a keyboard action.
+    const refresh=()=>{
+     if(!isCurrent(seq)||!wrap.isConnected||datestr(new Date())!==today)return;
+     if(busy||wrap.querySelector('details[open]')||wrap.contains(document.activeElement)){
+      dayTimer=setTimeout(refresh,15000);return;
+     }
+     draw();
+    };
+    dayTimer=setTimeout(refresh,Math.max(100,next.readyAt-Date.now()+5));
+   }
    const muted=canWrite()?'':' disabled';
    const button=(key,text,extra='')=>'<button type="button" data-day="'+key+'" '+extra+muted+'>'+text+'</button>';
    const actions=[],choice=(act,text,task)=>{
@@ -473,7 +508,8 @@
     if(!items.length)return '';
     const id='day-more-'+(items===done?'completed':act);
     return '<details class="day-panel" id="'+id+'"><summary>'+title+' · '+items.length+'</summary><div class="day-mini">'+
-     items.slice(0,30).map(t=>'<div><span>'+esc(line(t))+'</span>'+choice(act,text,t)+'</div>').join('')+
+     items.slice(0,30).map(t=>'<div><span>'+esc(line(t))+'</span>'+
+      (items===future&&t.readyAt>Date.now()&&!t.skipped?link(t.route,'提前练习'):choice(act,text,t))+'</div>').join('')+
      (items.length>30?'<small>先列前 30 项，调整后顺次递补。</small>':'')+'</div></details>';
    };
    const plan=remaining===null||remaining<0?'':(()=>{
@@ -495,12 +531,14 @@
     '</b><span>今日预算 '+view.daily+' 分钟'+(done.length?' · 已完成 '+done.length+' 项，约 '+used+' 分钟':'')+(top?' · 随时可以调整顺序':' · 也可自由阅读或检测')+'</span></div>'+
     (top?link(top.route,'开始学习 →','class="day-start" data-task="0"'):link('home','自由学习 →','class="day-start"'))+'</div>'+
     '<div role="status" class="day-status">'+esc(message)+'</div>'+
+    (next&&view.daily?'<p class="day-note" id="day-later">稍后复测 · '+esc(DTHQuiz.readyLabel(next.readyAt).replace(today+' ',''))+
+     ' 起　'+esc(next.title)+'　'+link(next.route,'提前练习')+'<small>提前答对会保留记录，到时仍可正式复测。</small></p>':'')+
     (tasks.length?'<ol class="day-list">'+tasks.map(row).join('')+'</ol>':'')+
     '<p class="day-note">按日估算，每轮最多 12 项。'+(eligible.length>tasks.length?'其余 '+(eligible.length-tasks.length)+' 项会在后续安排中重新考虑。':'')+
     '完成阅读可在“调整”中标记，不改变知识点自评。</p>'+
     week+mini(done,'今天已完成',t=>t.title,'undo','再练一次')+
     mini(held,'暂停和延期',t=>(t.until?t.until:'暂停')+' · '+t.title,'resume','恢复')+
-    mini(future,'后续复习',t=>(t.skipped?'今天已跳过，后续继续':t.due)+' · '+t.title,'undo','今天练')+
+    mini(future,'后续复习',t=>(t.skipped?'今天已跳过，后续继续':t.readyAt?DTHQuiz.readyLabel(t.readyAt)+' 起可复测':t.due)+' · '+t.title,'undo','今天练')+
     '<details class="day-panel" id="day-config"><summary>学习计划与考试范围</summary><form><div class="day-inputs">'+
     '<label>每日分钟<input name="minutes" type="number" min="5" max="240" required value="'+cfg.minutes+'"></label>'+
     '<label>考试日期（选填）<input type="date" name="exam" value="'+cfg.exam+'"></label>'+

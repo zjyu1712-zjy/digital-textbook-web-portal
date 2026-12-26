@@ -95,7 +95,9 @@ function field(f,value,question=active?.q){const id='field-'+f.id,label='<label 
  if(['fill','number'].includes(f.kind)){const g=question?.grading;
   const numeric=(g?.kind==='mixed'&&Array.isArray(g.parts)?g.parts:[g]).find(z=>z?.kind==='numeric'&&Array.isArray(z.rules)&&z.rules.some(x=>x?.fieldId===f.id));
   const fraction=numeric?.rules.some(r=>r?.fieldId===f.id&&r.allowFraction===true);
-  const hint=fraction?'<small id="'+esc(id)+'-hint">可填十进制数或整数分数，例如 −2/3。分母不能为零。</small>':numeric?'<small id="'+esc(id)+'-hint">请填数字，不要附带单位或算式；支持规范千分位、科学计数法和全角数字。</small>':'';return '<div class="field">'+label+'<input id="'+esc(id)+'"'+at+' value="'+esc(value)+'" '+(f.kind==='number'&&!fraction?'inputmode="decimal"':'')+(numeric?' aria-describedby="'+esc(id)+'-hint"':'')+'>'+hint+'</div>'}
+  const rule=numeric?.rules.find(r=>r?.fieldId===f.id);
+  const forms=[fraction?'整数分数':'',rule?.allowPercent?'百分数':'',...Object.keys(rule?.units||{})].filter(Boolean);
+  const hint=(rule?.allowPercent||rule?.units)?'<small id="'+esc(id)+'-hint">可填数字，也接受'+esc(forms.join('、'))+'。</small>':fraction?'<small id="'+esc(id)+'-hint">可填十进制数或整数分数，例如 −2/3。分母不能为零。</small>':numeric?'<small id="'+esc(id)+'-hint">请填数字，不要附带单位或算式；支持规范千分位、科学计数法和全角数字。</small>':'';return '<div class="field">'+label+'<input id="'+esc(id)+'"'+at+' value="'+esc(value)+'" '+(f.kind==='number'&&!fraction&&!rule?.units&&!rule?.allowPercent?'inputmode="decimal"':'')+(numeric?' aria-describedby="'+esc(id)+'-hint"':'')+'>'+hint+'</div>'}
  return '<div class="field">'+label+'<textarea id="'+esc(id)+'"'+at+(f.kind==='formula'?' data-formula="true"':'')+' rows="5">'+esc(value)+'</textarea>'+(f.kind==='formula'?'<div class="formula-preview">'+(value?math(value):'可输入 LaTeX；下方实时预览。')+'</div>':'')+'</div>';
 }
 function previewFormula(el){el.nextElementSibling.innerHTML=el.value?math(el.value):'可输入 LaTeX；下方实时预览。'}

@@ -232,7 +232,7 @@ window.DTHStudy=(()=>{
 
  // A stable section, its block and the block's position relative to the reading edge.
  // Never persist DOM text or accept selectors from an imported backup.
- const nodes=el=>[...el.querySelectorAll(':scope>h2,:scope>.tutorial>*, :scope>.lesson-body>*, :scope>.reflect,:scope>.source,:scope>.knowledge,:scope>.related')];
+ const nodes=el=>[...el.querySelectorAll(':scope>h2,:scope>.tutorial>*:not(.coach-first), :scope>.lesson-body>*, :scope>.reflect,:scope>.source,:scope>.knowledge,:scope>.related')];
  const edge=()=>Math.ceil(document.querySelector('header').getBoundingClientRect().height+(main.querySelector('.study-tools')?.getBoundingClientRect().height||0))+12;
  function capture(){
   const recap=view()==='recap'?DTHRecap.snapshot?.():undefined;

@@ -98,6 +98,13 @@ def validate_grading(question, part_solutions=None):
         if field is None:
             errors.append(label + 'unknown field ' + field_id)
             continue
+        units=rule.get('units')
+        if ('units' in rule or 'allowPercent' in rule) and (
+                kind!='numeric' or type(rule.get('allowPercent',False)) is not bool or
+                'units' in rule and (not isinstance(units,dict) or not units or
+                any(not isinstance(k,str) or not re.fullmatch(r'[A-Za-z\u4e00-\u9fffμ°²³]{1,12}',k)
+                    or not _finite(v) or v<=0 for k,v in units.items()))):
+            errors.append(label + 'invalid unit or percent rule for '+field_id)
         if kind == 'numeric':
             if field.get('kind') not in ('number', 'fill'):
                 errors.append(label + 'numeric requires number/fill field ' + field_id)

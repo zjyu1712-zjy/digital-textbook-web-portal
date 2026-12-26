@@ -64,6 +64,9 @@ function expectedCount(f) {
   return 1;
 }
 async function fillQuestion(p,q,seed) {
+  // A fill field can carry a numeric rule, including a subpart of a mixed question.
+  const grading=q.grading||{},parts=grading.kind==='mixed'?grading.parts:[grading];
+  const numeric=new Set(parts.filter(g=>g.kind==='numeric').flatMap(g=>g.rules.map(r=>r.fieldId)));
   for(const f of fields(q)) {
     const els=fieldLocator(p,f.id);
     if(f.kind==='choice'){await els.nth(seed%f.options.length).check();continue}
@@ -72,7 +75,7 @@ async function fillQuestion(p,q,seed) {
       continue;
     }
     for(let i=0;i<await els.count();i++) {
-      const v=f.kind==='formula'?`\\frac{${seed+1}}{2}`:f.kind==='number'?`${seed+1}.25`:
+      const v=f.kind==='formula'?`\\frac{${seed+1}}{2}`:(f.kind==='number'||numeric.has(f.id))?`${seed+1}.25`:
         `${seed}：输入-${i} <script>window.__dthInjected=1</script>`;
       await els.nth(i).fill(v);
     }

@@ -75,6 +75,54 @@ class SourceGuardTests(unittest.TestCase):
         course['partSolutions'][course['questions'][1]['id']].pop('b')
         self.assertNotEqual(pipeline.audit_reviews(course,inv)['status'],'pass')
 
+    def test_every_sentence_bound_and_private(self):
+        job = self.convert()
+        self.assertEqual(job['status'], 'ready', job)
+        inv = json.loads((self.root/'source-inventory.json').read_text())
+        book = json.loads((self.root/'course.json').read_text())
+        pipeline = load_pipeline(ROOT/'skill')
+        audit = pipeline.report_integrity(book, inv)
+        self.assertEqual((audit['profile'], audit['sentences'], audit['locatedSentences']), ('2.9', 12, 12))
+        self.assertGreater(audit['reviewedParaphrases'], 0)
+        html = (self.root/job['artifact']).read_text()
+        for private in ('passageRequests','passageReviews','paragraphBindings','gradeProofs','pageEvidence'):
+            self.assertNotIn('"' + private + '"', html)
+        p = next(x for x in inv['pageEvidence'][0]['paragraphs'] if x['line']==5)
+        self.assertEqual(len(p['passages']), 5)
+        p['passages'].pop()
+        self.assertEqual(pipeline.report_integrity(book, inv)['status'], 'fail')
+
+    def test_unread_or_forged_paraphrases_never_pass(self):
+        for mode in ('missing','duplicate','forged','stale-quote','changed-number','author'):
+            class Broken(FixtureModel):
+                def ask(self,stage,instructions,data,images=()):
+                    result=super().ask(stage,instructions,data,images)
+                    if stage.startswith('unit:') and mode=='author':
+                        result['passageReviews']=[]
+                    if stage.startswith('review:') and mode!='author':
+                        rows=result['passageReviews']
+                        if mode=='missing': rows.pop()
+                        if mode=='duplicate': rows.append(rows[0])
+                        if mode=='forged': rows[0]['audited']='forged'
+                        if mode=='stale-quote': rows[0]['refs'][0]['quote']='未在正文出现的范围'
+                        if mode=='changed-number': rows[0].pop('differences',None)
+                    return result
+            with self.subTest(mode=mode):
+                result=self.convert(Broken)
+                self.assertEqual(result['status'],'needs_attention',result)
+                self.assertNotIn('artifact',result)
+
+    def test_private_evidence_nested_in_answer_is_blocked(self):
+        class Embedded(FixtureModel):
+            def ask(self,stage,*args):
+                result=super().ask(stage,*args)
+                if stage.startswith('unit:'):
+                    result['questions'][0]['answer']['blocks'][0]['gradeProofs']={'wrong':'private'}
+                return result
+        result=self.convert(Embedded)
+        self.assertEqual(result['status'],'needs_attention',result)
+        self.assertNotIn('artifact',result)
+
     def test_guidance_review_and_numeric_locations(self):
         def emit(mode):
             class Guide(FixtureModel):
@@ -167,7 +215,7 @@ class SourceGuardTests(unittest.TestCase):
         self.assertEqual(result['status'],'needs_attention')
         self.assertIn('练习3',result['message'])
 
-    def test_28_binds_observations_and_every_conclusion(self):
+    def test_29_binds_observations_and_every_conclusion(self):
         self.data += '\n定义：采集日期用来区分批次。\n注：同日不等于同批。'.encode()
         class Bind(FixtureModel):
             def ask(self,stage,instructions,data,images=()):
@@ -179,14 +227,19 @@ class SourceGuardTests(unittest.TestCase):
                     result['items'][0]['paragraphRefs'].extend(dict(line=f['line'],column=1) for f in fragments)
                 if stage.startswith('unit:'):
                     assert 'conclusion' in instructions and 'pointLocations' in instructions
+                    for line,text in enumerate(('定义：采集日期用来区分批次。','注：同日不等于同批。'),12):
+                        row=next(r for r in result['paragraphBindings'] if r['line']==line)
+                        blocks=result['sections'][0]['blocks']
+                        row['blocks']=[len(blocks)]
+                        blocks.append(dict(type='paragraph',text=text))
                 return result
         result=self.convert(Bind)
         self.assertEqual(result['status'],'ready',result)
         book=json.loads((self.root/'course.json').read_text())
-        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='2.8'))
+        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='2.9'))
         inv=json.loads((self.root/'source-inventory.json').read_text())
         ev=inv['pageEvidence'][0]
-        self.assertEqual(ev['scanVersion'],3)
+        self.assertEqual(ev['scanVersion'],4)
         self.assertEqual([r['sourceItemId'] for r in ev['fragments']],[inv['items'][0]['id']]*2)
         self.assertEqual(len([item['conclusion'] for rows in book['partSolutions'].values() for item in rows.values()]),3)
         pipeline=load_pipeline(ROOT/'skill')
@@ -258,7 +311,11 @@ class SourceGuardTests(unittest.TestCase):
                     section=r['sections'][0]
                     q=r['questions'][1]
                     q['parts'][0]['fields']=[dict(id='fields',kind='choice',label='三个字段',
-                        options=[dict(value='a',label='代号、日期、观察者'),dict(value='b',label='只有代号')])]
+                        options=[dict(value='a',label='样本代号、采集日期、观察者'),dict(value='b',label='只有代号')])]
+                    row=r['partSolutions'][q['id']]['a']
+                    row['conclusion']['quote']='样本代号、采集日期、观察者'
+                    row['requirements']['result']=dict(row['conclusion'])
+                    r['gradeProofs']={q['id']:{'fields':dict(quote='样本代号、采集日期、观察者',wrong='b')}}
                     q['grading']=dict(kind='mixed',rationale='第一问使用固定选项，第二问须说明理由。',parts=[
                         dict(partId='a',kind='choice',provenance='ai',rules=[dict(fieldId='fields',expected='a')]),
                         dict(partId='b',kind='self',provenance='ai')])
@@ -277,6 +334,10 @@ class SourceGuardTests(unittest.TestCase):
         guide=next(iter(book['deepReading'].values()))
         q=book['questions'][1]
         self.assertEqual(q['grading']['kind'],'mixed')
+        self.assertEqual(book['gradeProofs'][q['id']]['fields']['wrong'],'b')
+        html=(self.root/result['artifact']).read_text()
+        self.assertNotIn('"gradeProofs"',html)
+        self.assertIn('"simulatedInputs":2',html)
         self.assertEqual(guide['coach']['practiceId'],q['id'])
         pipeline=load_pipeline(ROOT/'skill')
         self.assertEqual(pipeline.deep_reading.validate(book),[])
@@ -302,7 +363,10 @@ class SourceGuardTests(unittest.TestCase):
                     result['items'][0]['fragmentLines']=[f['line'] for f in data['fragmentCandidates']]
                     result['items'][0]['paragraphRefs'].extend(dict(line=f['line'],column=1) for f in data['fragmentCandidates'])
                 if stage.startswith('unit:'):
-                    result['sections'][0]['blocks'].append(dict(type='diagram',caption='方向',alt='方向',
+                    for line,text in enumerate(('图1：方向。','图2：大小。'),12):
+                        row=next(r for r in result['paragraphBindings'] if r['line']==line)
+                        row['blocks']=[line-11]
+                    result['sections'][0]['blocks'].append(dict(type='diagram',caption='图1：方向。',alt='方向。',
                         lines=[dict(points=[[20,30],[180,150]])],labels=[dict(x=20,y=30,text='A')]))
                 return result
         result=self.convert(OneFigure)
@@ -313,7 +377,7 @@ class SourceGuardTests(unittest.TestCase):
                 result=super().ask(stage,instructions,data,images)
                 if stage.startswith('unit:') and data['repairErrors']:
                     assert '图表数量' in str(data['repairErrors'])
-                    result['sections'][0]['blocks'].append(dict(type='diagram',caption='大小',alt='大小',
+                    result['sections'][0]['blocks'].append(dict(type='diagram',caption='图2：大小。',alt='大小。',
                         lines=[dict(points=[[20,50],[180,50]])],labels=[dict(x=30,y=50,text='B')]))
                 if stage.startswith('review:'):
                     assert len(data['context']['pageFragments'])==2

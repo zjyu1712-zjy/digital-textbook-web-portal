@@ -106,13 +106,20 @@ async function runOne(b,html,name,width){
   if(name==='subjects')await p.clock.setFixedTime(new Date('2026-04-01T03:00:00Z'));
   await p.goto(pathToFileURL(html).href);await ready(p);
   const c=await p.evaluate(()=>DTH.course);
-  assert.equal(c.generator.skillVersion,'2.8.0');
+  assert.equal(c.generator.skillVersion,'2.9.0');
   assert.equal(c.generator.name,'digital-textbook-web-portal');
-  assert.equal(c.validation.sourceIntegrity.profile,'2.8');
+  assert.equal(c.validation.sourceIntegrity.profile,'2.9');
   assert.equal(c.sourceIntegrity.required,true);
   const n=name==='subjects'?12:3;
   const integrity=c.validation.sourceIntegrity,review=name==='targeted-review',subjects=name==='subjects';
   const mapped=subjects?15:review?2:4,excluded=review?0:6,requirements=subjects?31:6;
+  assert.equal(c.gradeProofs,undefined);assert.equal(c.sourceInventory.pageEvidence,undefined);
+  assert.equal(integrity.locatedSentences,subjects?90:review?5:12);
+  assert.equal(integrity.sentences,integrity.locatedSentences);
+  const grade=c.validation.gradeChecks;
+  assert.equal(grade.status,subjects?'pass':'not-applicable');
+  assert.equal(grade.fields,subjects?10:0);assert.equal(grade.recomputed,grade.fields);
+  assert.equal(grade.simulatedInputs??0,2*grade.fields);
   assert.equal(integrity.mappedParagraphs,mapped);assert.equal(integrity.excludedParagraphs,excluded);
   assert.equal(integrity.paragraphs,mapped+excluded);assert.equal(integrity.requirements,requirements);
   await go(p,'home');await p.locator('.plan-entry.has-agenda').waitFor();
@@ -125,6 +132,8 @@ async function runOne(b,html,name,width){
   await sources.locator('summary').click();
   assert.ok((await sources.innerText()).includes('已绑定解析的小问 '+n+' / '+n));
   assert.ok((await sources.innerText()).includes('各问结论已定位 '+n+' / '+n));
+  assert.ok((await sources.innerText()).includes('已定位原句 '+integrity.locatedSentences+' / '+integrity.sentences));
+  if(subjects)assert.ok((await sources.innerText()).includes('按题设复算 10 项'));
   assert.ok((await sources.innerText()).includes('原段共 '+(mapped+excluded)+' 处 · 已关联 '+mapped+
    ' 处 · 说明排除理由 '+excluded+' 处 · 已核对回答要素 '+requirements+' 项'));
   await checkSize(p);

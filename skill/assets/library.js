@@ -149,17 +149,44 @@ window.DTHLibrary=(()=>{
    }
   }
  }
- function mount(){hide();A.mount();paint();mountPoints()}
+ function mount(){hide();A.mount();paint();mountPoints();if($('search').value)refreshSearch()}
+ function guardedTarget(a){
+  if(!a?.path?.startsWith('deep.coach.')||a.path==='deep.coach.prompt')return false;
+  const el=A.locate(a);
+  return !el?.closest('.coach-path')?.open||!el.closest('.deep-guide')?.open;
+ }
  async function jump(anchor,fromSearch=false){
   const r=A.resolve(anchor);
   if(r.status==='orphan')throw Error('原文位置无法唯一确认，请到知识库重新定位。');
   const a=r.anchor||anchor;
   const unit=!fromSearch&&a.scope==='section'&&units.get(a.id);
+  const guarded=fromSearch&&guardedTarget(a);
   const path=unit?'prep-unit/'+unit:routeOf(a);
   await go(path,false,{atStart:true});
   if(ctx.route()!==path)return;
   if(a.scope==='answer')await ctx.showAnswer();
   if(ctx.route()!==path)return;
+  if(guarded){
+   // Search identifies the destination but opening the reasoning stays voluntary.
+   const details=A.locate(a)?.closest('.coach-path');
+   const summary=details?.querySelector('summary');
+   if(details&&summary){
+    details.closest('.deep-guide').open=true;
+    const part=a.path.endsWith('boundary')?'适用条件':'第 '+(Number(a.path.split('step').at(-1))+1)+' 步';
+    const old=summary.textContent;
+    summary.textContent='展开查看匹配的'+part;
+    summary.scrollIntoView({block:'center',behavior:'instant'});flash(summary);
+    const revealMatch=()=>{
+     if(!details.open)return;
+     details.removeEventListener('toggle',revealMatch);
+     summary.textContent=old;
+     if(details.isConnected)flash(A.reveal(a));
+    };
+    details.addEventListener('toggle',revealMatch);
+    return;
+   }
+   notice('无法定位折叠讲解，请在本节展开推理。');return;
+  }
   const el=await A.reveal(a);
   if(!el){notice('当前版本未能显示该位置。请保留原摘录并核对。');return}
   flash(el);
@@ -524,6 +551,9 @@ function dataRows(marks,errors){
  function setupSearch(){
   const input=$('search');input.placeholder='搜索正文、题目和笔记';
   input.oninput=()=>refreshSearch();
+  main.addEventListener('toggle',e=>{
+   if(input.value&&e.target.matches?.('.coach-path,.deep-guide'))refreshSearch();
+  },true);
  }
  function refreshSearch(){
   const input=$('search'),out=$('search-results'),term=input.value.trim().toLowerCase(),n=++searchRun;
@@ -547,7 +577,7 @@ function dataRows(marks,errors){
    for(const r of A.searchIndex()){
     const t=sections.get(r.id)?.s.teaching;
     if(t&&['story','lab','experiment'].includes(r.type))r.text=visibleText(t[r.type])||r.text;
-    const type=r.scope==='question'?'题目':['math','matrix'].includes(r.type)?'公式':r.path.startsWith('deep.')?'分层讲解':
+    const type=r.scope==='question'?'题目':['math','matrix'].includes(r.type)?'公式':r.path.startsWith('deep.coach.')?'条件对比':r.path.startsWith('deep.')?'分层讲解':
       r.type==='table'?'表格':['story','experiment','lab','image','diagram'].includes(r.type)?'图解':'正文';
     catalog.push({type,text:r.text,anchor:r.anchor,extra:r.formulas?.map(f=>f.tex).join(' ')});
    }
@@ -560,6 +590,7 @@ function dataRows(marks,errors){
   function anchorOf(r){return typeof r.anchor==='function'?r.anchor():r.anchor}
   function snippet(r,a){
    const {type,text}=r,i=text.toLowerCase().indexOf(term);
+   if(guardedTarget(a))return '推理与适用范围 · 前往本节后展开';
    if(type==='公式')return E.excerpt(a,ctx);
    if(i<0){
     // A normalized match or inline formula may not have a literal offset.

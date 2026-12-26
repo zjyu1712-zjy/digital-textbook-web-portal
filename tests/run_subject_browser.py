@@ -36,6 +36,30 @@ KINDS = ['basis','ledger','evidence','multiplier','sample']
 assert len(SOURCE) == 10 and len(BOOK['chapters']) == len(BOOK['questions']) == len(KINDS)
 assert hashlib.sha256(RAW).hexdigest() == BOOK['sources'][0]['sha256']
 
+def reviewed_passages(data):
+    """Replay only quotes and explanations. Public IDs, offsets and stamps must be rechecked."""
+    from portal.runner import load_pipeline
+    coverage=load_pipeline(ROOT/'skill').source_integrity.coverage29
+    slots=coverage.slots(BOOK)
+    blocks={s['id']:s['blocks'] for c in BOOK['chapters'] for s in c['sections']}
+    blocks.update({q['id']:q['prompt']+q['answer']['blocks'] for q in BOOK['questions']})
+    replies=[]
+    for req in data['passageRequests']:
+        para=next(p for p in PARAGRAPHS if p['line']==req['line'] and p['column']==req['column'])
+        tid=para['targetId']
+        claim=para['passages'][req['sentence']-1]
+        row={k:v for k,v in claim.items() if k not in ('refs','audited')}
+        row.update(id=req['id'],refs=[])
+        for ref in claim['refs']:
+            k=ref['block']
+            text=coverage.flatten(blocks[tid][k]) if type(k) is int else slots[tid][k]
+            quote=text[ref['start']:ref['end']]
+            assert hashlib.sha256(quote.encode()).hexdigest()==ref['stamp']
+            row['refs'].append(dict(block=k,quote=quote,start=ref['start']))
+        replies.append(row)
+    return replies
+
+
 class SubjectsModel(FixtureModel):
     def ask(self, stage, instructions, data, images=()):
         if stage.startswith('inventory:'):
@@ -149,7 +173,9 @@ class SubjectsModel(FixtureModel):
                     rule['id'] = prefix + original['id']
                     rule['target']['targetId'] = question['id']
                     rules.append(rule)
+            proofs=BOOK['gradeProofs'].get(BOOK['questions'][n]['id'])
             return dict(sections=[section],questions=[question],learningMap=learning,coverage=coverage,active=unit,recallItems=recalls,
+                        gradeProofs={question['id']:copy.deepcopy(proofs)} if proofs else {},
                         paragraphBindings=bindings, pointLocations=locations, disciplineChecks=rules,
                         deepReading={section['id']:guide},partSolutions={question['id']:parts},
                         studyPoints={section['id']:points} if points else {},
@@ -182,7 +208,7 @@ class SubjectsModel(FixtureModel):
             qid = data['candidate']['questions'][0]['id']
             expected_parts = BOOK['partSolutions'][BOOK['questions'][n]['id']]
             assert data['candidate']['deepReading'][next(iter(data['candidate']['deepReading']))]['coach']['practiceId'] == qid
-            return dict(partReviews={qid:{pid:row['reviewNote'] for pid,row in expected_parts.items()}},
+            return dict(passageReviews=reviewed_passages(data),partReviews={qid:{pid:row['reviewNote'] for pid,row in expected_parts.items()}},
                         pointReviews={pid:'合成样本的知识点映射核查，匹配知识点别名和对应的讲解层。'+loc['aliases'][0]+' '+loc['layer']
                                       for pid,loc in locations.items()},
                         deepReviews={data['candidate']['sections'][0]['id']:'合成核查响应，核对参数关联。'+KINDS[n]},
@@ -197,7 +223,7 @@ class SubjectsModel(FixtureModel):
 def run(dst):
     dst.mkdir(exist_ok=False, parents=True)
     lock=read(ROOT/'skill-lock.json')
-    assert lock['version']==BOOK['version']=='2.8.0'
+    assert lock['version']==BOOK['version']=='2.9.0'
     data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
             'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
             'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}

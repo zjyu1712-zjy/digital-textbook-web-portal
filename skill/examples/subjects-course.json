@@ -3,7 +3,7 @@
   "id": "dth-subjects-guide",
   "title": "五门课，五个小实验",
   "edition": "AI 自编教学示例",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "scope": {
     "description": "动手改变一个条件，观察结果，再用一道新题检验理解。五个独立片段与五道练习均为 AI 自编。",
     "completeness": "excerpt",
@@ -1421,78 +1421,6 @@
       "evidence": "第 5 节 · 练习 · 四次等候与一条更正记录"
     }
   ],
-  "semanticReviews": [
-    {
-      "targetIds": [
-        "s-math",
-        "q-math"
-      ],
-      "reviewer": "2.8 自编示例复核（AI）",
-      "method": "逐段核对来源、例题推理、各问的作答条件和结论，对照辅助讲解的适用范围。",
-      "result": "pass",
-      "evidence": "第 1 节中 (−c,a)·(b,d)=ad−bc，首列为零时面积为零，交换列仅改变有向面积的符号。t 取 2、0、−2 时，行列式依次为 6、0、−6，面积为 6、0、6，仅 t=0 时不可逆。练习 1 由 2t−3=0 得 t=1.5，代入 t=−1 得行列式 −5，面积 5 平方单位。第2、3问在同一段，分别指向−5与正面积5，首问指向方程求根。 对比推理核对。核算单位法向投影、零向量分支及 3t 的符号。",
-      "binding": {
-        "version": 1,
-        "fingerprint": "1b07f3a001c64eabbc6fff8162bae46f973a3ca041ff98ca32d280b32de6de9b"
-      }
-    },
-    {
-      "targetIds": [
-        "s-accounting",
-        "q-accounting"
-      ],
-      "reviewer": "2.8 自编示例复核（AI）",
-      "method": "逐段核对来源、例题推理、各问的作答条件和结论，对照辅助讲解的适用范围。",
-      "result": "pass",
-      "evidence": "第 2 节按实际成本、不计税费，独立核算两种购入。均借记原材料 1,200 元，现购贷记银行存款，存款余 3,800 元，赊购贷记应付账款，存款仍为 5,000 元，资产和负债各增 1,200 元。练习 2 材料上月已入账，付款借应付账款、贷银行存款各 650 元。月末银行存款借余 6,350 元，应付账款贷余 1,150 元。清偿往来款分录与余额分开定位，不将购料重复入账。 对比推理核对。核对入库与付款时点、负债方向和两种存款余额。",
-      "binding": {
-        "version": 1,
-        "fingerprint": "b3a73d6e74220711d0167973a8629013ffab655b7226a84bedfaf195701f648e"
-      }
-    },
-    {
-      "targetIds": [
-        "s-theory",
-        "q-theory"
-      ],
-      "reviewer": "2.8 自编示例复核（AI）",
-      "method": "逐段核对来源、例题推理、各问的作答条件和结论，对照辅助讲解的适用范围。",
-      "result": "pass",
-      "evidence": "第 3 节三段材料区分预约与到场。现场核查提供认识依据，一楼试行检验判断但未排除人流变化，二楼入座率未升也不足以断定无人候补。练习 3 点餐队缩短、取餐队变长且全程平均用时不变，仅支持局部改善。后续保持菜单公布方式，在相近客流、餐品及时段下比较一个和两个取餐口的分段等候与全程用时，若取餐等候缩短且全程平均用时下降，则为增开取餐口提供支持。从点餐局部改善转向取餐比较，条件与检验指标分列两问。 对比推理核对。区分两层楼的观察、实践检验与尚待验证的通知假设。",
-      "binding": {
-        "version": 1,
-        "fingerprint": "992787bea7350f066ec2059b0242ddb97fdb6684453a9ac5910bb27c7ad984c8"
-      }
-    },
-    {
-      "targetIds": [
-        "s-models",
-        "q-models"
-      ],
-      "reviewer": "2.8 自编示例复核（AI）",
-      "method": "逐段核对来源、例题推理、各问的作答条件和结论，对照辅助讲解的适用范围。",
-      "result": "pass",
-      "evidence": "第 4 节在两部门、价格固定、产能有余和投资外生条件下，E=Y 给出 0.25Y=40+I。支出线截距从 100 升至 120，乘数为 4，均衡产出由 400 增至 480，消费增加 60 亿元。练习 4 乘数为 1÷(1−0.8)=5，产出变动 5×(23−35)=−60 亿元，新均衡 340 亿元，代回 45+0.8×340+23=340。逐问指向乘数、带符号的变动、代回均衡，各问的单位与原题一致。 对比推理核对。核对两条支出线、意外存货变动方向和新旧均衡。",
-      "binding": {
-        "version": 1,
-        "fingerprint": "d1b05b1f5362c70a051a6ad74d13a7a966e55aa591665f02aaadb83552ff7556"
-      }
-    },
-    {
-      "targetIds": [
-        "s-statistics",
-        "q-statistics"
-      ],
-      "reviewer": "2.8 自编示例复核（AI）",
-      "method": "逐段核对来源、例题推理、各问的作答条件和结论，对照辅助讲解的适用范围。",
-      "result": "pass",
-      "evidence": "第 5 节保留两次 5 分钟和有效零值。末项为 x 时均值为 (20+x)÷5，x 取 0、10、30 时分别为 4、6、10 分钟，0 至 30 范围内排序第三项始终为 5。练习 5 更正前均值 40÷4=10，中位数 (6+12)÷2=9。更正后重排为 4、6、8、12，均值 30÷4=7.5，中位数 (6+8)÷2=7，均以分钟计。两次分别排序，4、6、8、12的中间两项为6和8，7.5和7的含义明确。 对比推理核对。复算原样本、替换最大值及更换中间值的反例，结论限于样本。",
-      "binding": {
-        "version": 1,
-        "fingerprint": "f12d3420cd22000b39a05ff5848245ff2cbb79515ebf2b32919f5fcc65d00a80"
-      }
-    }
-  ],
   "studyPoints": {
     "s-math": [
       {
@@ -2299,7 +2227,7 @@
   },
   "sourceIntegrity": {
     "required": true,
-    "profile": "2.8"
+    "profile": "2.9"
   },
   "deepReading": {
     "s-math": {
@@ -2332,8 +2260,8 @@
       ],
       "review": {
         "reviewer": "2.8 自编示例对照复核（AI）",
-        "evidence": "核对矩阵两列 (3,0)、(1,t)，法向量 (0,3)，有向面积 3t，面积 3|t|，t 为 0 时退化。 对比推理已核对。核算单位法向投影、零向量分支及 3t 的符号。",
-        "fingerprint": "a06ba9432a55545b856418130c2ee6313b835e165d01cb781ef517f0793f2b95"
+        "evidence": "核对矩阵两列 (3,0)、(1,t)，法向量 (0,3)，有向面积 3t，面积 3|t|，t 为 0 时退化。 对比推理已核对。核算单位法向投影、零向量分支及 3t 的符号。 核对对比情境与实验取值，另设情境独立推理。",
+        "fingerprint": "7e4462fdb4ee9c510011b62946748d1ba2879ca3272270032f42726b37d86dad"
       },
       "explore": {
         "kind": "linked"
@@ -2359,7 +2287,8 @@
           "取绝对值得几何面积。让 t 经过 0，图形恰在共线时压成一条线。"
         ],
         "boundary": "首列为零时没有单位底边方向，不能除以底长。此时直接判定图形退化，面积为零。",
-        "practiceId": "q-math"
+        "practiceId": "q-math",
+        "demoValue": -2
       }
     },
     "s-accounting": {
@@ -2391,8 +2320,8 @@
       ],
       "review": {
         "reviewer": "2.8 自编示例对照复核（AI）",
-        "evidence": "按示例核对现购时银行余额 3800 元，赊购时银行余额 5000 元且欠款 1200 元，未将两笔业务累加。 对比推理已核对。核对入库与付款时点、负债方向和两种存款余额。",
-        "fingerprint": "9fe712473fd2268107db7a9616f6f3fb7d3fe95ab0e4f7a6679ce91435fc17c7"
+        "evidence": "按示例核对现购时银行余额 3800 元，赊购时银行余额 5000 元且欠款 1200 元，未将两笔业务累加。 对比推理已核对。核对入库与付款时点、负债方向和两种存款余额。 核对对比情境与实验取值，另设情境独立推理。",
+        "fingerprint": "d9b37a91f8df7fbedd76411f0ff2732c85776be80dd6b16653c1bcf7aca6de88"
       },
       "explore": {
         "kind": "linked"
@@ -2417,7 +2346,8 @@
           "若下月才付，本月贷记应付账款 1,200 元，银行存款仍有 5,000 元。用银行流水和欠款记录交叉核对。"
         ],
         "boundary": "这里按实际成本核算，未计税费，两种情境互相独立，不能把两笔分录连续过账。",
-        "practiceId": "q-accounting"
+        "practiceId": "q-accounting",
+        "demoValue": 1
       }
     },
     "s-theory": {
@@ -2449,8 +2379,8 @@
       ],
       "review": {
         "reviewer": "2.8 自编示例对照复核（AI）",
-        "evidence": "按材料逐段对应实地核查、试行、反馈修正。区分预约数与实际入座率，保留客流和候补需求的不确定性。 对比推理已核对。区分两层楼的观察、实践检验与尚待验证的通知假设。",
-        "fingerprint": "962daa701785f948957a63d208aee48127a8119df72ec896defa31a1ca33bf3d"
+        "evidence": "按材料逐段对应实地核查、试行、反馈修正。区分预约数与实际入座率，保留客流和候补需求的不确定性。 对比推理已核对。区分两层楼的观察、实践检验与尚待验证的通知假设。 核对对比情境与实验取值，另设情境独立推理。",
+        "fingerprint": "af71e697311cb158f76b3fc78d94123ab77770201dbaa1aab1613a60a44c0011"
       },
       "links": [
         {
@@ -2483,7 +2413,8 @@
           "根据实测结果调整规则，再比较实际入座率。这样才能说明实践如何推动认识修正。"
         ],
         "boundary": "通知迟只是待检验的解释。材料没有给出通知记录，不能把它写成已经查明的原因。",
-        "practiceId": "q-theory"
+        "practiceId": "q-theory",
+        "demoValue": 2
       }
     },
     "s-models": {
@@ -2516,8 +2447,8 @@
       ],
       "review": {
         "reviewer": "2.8 自编示例对照复核（AI）",
-        "evidence": "按两部门模型核对 40+0.75Y+I，初始均衡 400 亿元，投资增加 20 时均衡 480，投资乘数为 4。 对比推理已核对。核对两条支出线、意外存货变动方向和新旧均衡。",
-        "fingerprint": "99da44f61ab86dfeca1a675f10f58b86a682984a71d24fb1e52db2c8a04011b1"
+        "evidence": "按两部门模型核对 40+0.75Y+I，初始均衡 400 亿元，投资增加 20 时均衡 480，投资乘数为 4。 对比推理已核对。核对两条支出线、意外存货变动方向和新旧均衡。 核对对比情境与实验取值，另设情境独立推理。",
+        "fingerprint": "7759441a2f1f7972004f263c3892628b3a3959bdd781e05fd6865d8e95a16cc4"
       },
       "explore": {
         "kind": "linked"
@@ -2543,7 +2474,8 @@
           "在新交点代回，120 + 0.75 × 480 = 480。纵向移动 20 和均衡收入增加 80 衡量的是不同变化。"
         ],
         "boundary": "假定价格固定、产能闲置、投资外生，且没有政府和对外交易。接近满产时不能直接沿用这个数量结论。",
-        "practiceId": "q-models"
+        "practiceId": "q-models",
+        "demoValue": 20
       }
     },
     "s-statistics": {
@@ -2576,8 +2508,8 @@
       ],
       "review": {
         "reviewer": "2.8 自编示例对照复核（AI）",
-        "evidence": "按原五次记录、排序和取值上下界核对总量与中位数。末项 10→30 时均值 6→10 分钟，中位数始终 5。 对比推理已核对。复算原样本、替换最大值及更换中间值的反例，结论限于样本。",
-        "fingerprint": "176176ad61cbf846e4760d2d2438110e2ed95b3de452f46de30b5224566d194a"
+        "evidence": "按原五次记录、排序和取值上下界核对总量与中位数。末项 10→30 时均值 6→10 分钟，中位数始终 5。 对比推理已核对。复算原样本、替换最大值及更换中间值的反例，结论限于样本。 核对对比情境与实验取值，另设情境独立推理。",
+        "fingerprint": "eb81444cb71db63fb4fca8ab83645d72c5cc5b85e0561a0362c5b689212ba5ad"
       },
       "explore": {
         "kind": "linked"
@@ -2602,7 +2534,8 @@
           "试着改动中间的数。若从原样本中把一个 5 改为 9，排序变成 4、5、6、9、10，中位数也会变为 6。"
         ],
         "boundary": "这里比较五次已观测的等候时间。无法据此断定所有顾客的典型等候时间都没变。",
-        "practiceId": "q-statistics"
+        "practiceId": "q-statistics",
+        "demoValue": 30
       }
     }
   },
@@ -2652,250 +2585,319 @@
       ]
     }
   ],
-  "chapterChecks": [
+  "gradeProofs": {
+    "q-math": {
+      "t": {
+        "quote": "t=1.5",
+        "wrong": "0",
+        "compute": {
+          "op": "ratio",
+          "indices": [
+            2,
+            1
+          ],
+          "tokens": [
+            "3",
+            "2"
+          ]
+        }
+      },
+      "det": {
+        "quote": "= −5",
+        "wrong": "5",
+        "compute": {
+          "op": "det2",
+          "indices": [
+            1,
+            2,
+            3,
+            0
+          ],
+          "tokens": [
+            "2",
+            "3",
+            "1",
+            "−1"
+          ]
+        }
+      },
+      "area": {
+        "quote": "面积 5",
+        "wrong": "-5",
+        "compute": {
+          "op": "area2",
+          "indices": [
+            1,
+            2,
+            3,
+            0
+          ],
+          "tokens": [
+            "2",
+            "3",
+            "1",
+            "−1"
+          ]
+        }
+      }
+    },
+    "q-models": {
+      "multiplier": {
+        "quote": "=5",
+        "wrong": "0",
+        "compute": {
+          "op": "multiplier",
+          "indices": [
+            3
+          ],
+          "tokens": [
+            "0.8"
+          ]
+        }
+      },
+      "change": {
+        "quote": "=-60",
+        "wrong": "60",
+        "compute": {
+          "op": "outputChange",
+          "indices": [
+            3,
+            1,
+            0
+          ],
+          "tokens": [
+            "0.8",
+            "23",
+            "35"
+          ]
+        }
+      },
+      "income": {
+        "quote": "340 亿元",
+        "wrong": "400",
+        "compute": {
+          "op": "income",
+          "indices": [
+            3,
+            2,
+            1
+          ],
+          "tokens": [
+            "0.8",
+            "45",
+            "23"
+          ]
+        }
+      }
+    },
+    "q-statistics": {
+      "before_mean": {
+        "quote": "= 10 分钟",
+        "wrong": "0",
+        "compute": {
+          "op": "mean",
+          "indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "tokens": [
+            "4",
+            "6",
+            "12",
+            "18"
+          ]
+        }
+      },
+      "before_median": {
+        "quote": "= 9 分钟",
+        "wrong": "0",
+        "compute": {
+          "op": "median",
+          "indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "tokens": [
+            "4",
+            "6",
+            "12",
+            "18"
+          ]
+        }
+      },
+      "after_mean": {
+        "quote": "= 7.5 分钟",
+        "wrong": "0",
+        "compute": {
+          "op": "mean",
+          "indices": [
+            0,
+            1,
+            2,
+            4
+          ],
+          "tokens": [
+            "4",
+            "6",
+            "12",
+            "8"
+          ]
+        }
+      },
+      "after_median": {
+        "quote": "中位数为 7 分钟",
+        "wrong": "0",
+        "compute": {
+          "op": "median",
+          "indices": [
+            0,
+            1,
+            2,
+            4
+          ],
+          "tokens": [
+            "4",
+            "6",
+            "12",
+            "8"
+          ]
+        }
+      }
+    }
+  },
+  "semanticReviews": [
     {
-      "chapterId": "math",
-      "kind": "offline",
-      "result": "pass",
-      "reviewer": "Playwright 与 Edge",
-      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.8.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-26T16:04:30+08:00",
       "targetIds": [
-        "s-math",
+        "s-math"
+      ],
+      "reviewer": "自编示例复核（AI）",
+      "method": "按来源逐段对照，按小问核对结论与判分，检查条件对比及图示。",
+      "result": "pass",
+      "evidence": "第 1 节中 (−c,a)·(b,d)=ad−bc，首列为零时面积为零，交换列仅改变有向面积的符号。t 取 2、0、−2 时，行列式依次为 6、0、−6，面积为 6、0、6，仅 t=0 时不可逆。练习 1 由 2t−3=0 得 t=1.5，代入 t=−1 得行列式 −5，面积 5 平方单位。第2、3问在同一段，分别指向−5与正面积5，首问指向方程求根。 对比推理核对。核算单位法向投影、零向量分支及 3t 的符号。 对照本项及关联内容。",
+      "binding": {
+        "version": 1,
+        "fingerprint": "9507c9c8d4ef0d64c5bf3286c8985d94ef4a8b5009a0e1abbb19c9d31c45aa27"
+      }
+    },
+    {
+      "targetIds": [
         "q-math"
       ],
-      "checks": [
-        "断网打开与远程请求检查",
-        "章节和题目定位",
-        "作答控件、答案隐藏与展开",
-        "公式错误与页面横向溢出"
-      ],
-      "artifactSHA256": "d83e7d562e4517c00099814a92fd045e5a87f804a5f6526d8c552179c92b87b1",
+      "reviewer": "自编示例复核（AI）",
+      "method": "按来源逐段对照，按小问核对结论与判分，检查条件对比及图示。",
+      "result": "pass",
+      "evidence": "第 1 节中 (−c,a)·(b,d)=ad−bc，首列为零时面积为零，交换列仅改变有向面积的符号。t 取 2、0、−2 时，行列式依次为 6、0、−6，面积为 6、0、6，仅 t=0 时不可逆。练习 1 由 2t−3=0 得 t=1.5，代入 t=−1 得行列式 −5，面积 5 平方单位。第2、3问在同一段，分别指向−5与正面积5，首问指向方程求根。 对比推理核对。核算单位法向投影、零向量分支及 3t 的符号。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "22e86f74fff5b7dcbc402854b74cddaabb343d3a9d8f0fed9285585a9d37f1aa",
-        "rendererFingerprint": "285a7ad0d62cfbf6fb372012cc484a754e43729f6cf2c97017704e44bc969867"
+        "fingerprint": "3cbe1d97ea56ff98247bd866e595505a092fc23c3d80523dae01276ad90a8bde"
       }
     },
     {
-      "chapterId": "math",
-      "kind": "visual",
-      "result": "pass",
-      "reviewer": "候选页截图复核（AI）",
-      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.8.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-26T16:04:30+08:00",
       "targetIds": [
-        "s-math",
-        "q-math"
+        "s-accounting"
       ],
-      "checks": [
-        "正文与图示可读性",
-        "题干、输入区和展开解析",
-        "数字换行、遮挡与截断"
-      ],
-      "artifactSHA256": "d83e7d562e4517c00099814a92fd045e5a87f804a5f6526d8c552179c92b87b1",
+      "reviewer": "自编示例复核（AI）",
+      "method": "按来源逐段对照，按小问核对结论与判分，检查条件对比及图示。",
+      "result": "pass",
+      "evidence": "第 2 节按实际成本、不计税费，独立核算两种购入。均借记原材料 1,200 元，现购贷记银行存款，存款余 3,800 元，赊购贷记应付账款，存款仍为 5,000 元，资产和负债各增 1,200 元。练习 2 材料上月已入账，付款借应付账款、贷银行存款各 650 元。月末银行存款借余 6,350 元，应付账款贷余 1,150 元。清偿往来款分录与余额分开定位，不将购料重复入账。 对比推理核对。核对入库与付款时点、负债方向和两种存款余额。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "22e86f74fff5b7dcbc402854b74cddaabb343d3a9d8f0fed9285585a9d37f1aa",
-        "rendererFingerprint": "285a7ad0d62cfbf6fb372012cc484a754e43729f6cf2c97017704e44bc969867"
+        "fingerprint": "5a20c53c2a9440985a2eec4fd0ebe82e308475a4532c563bcac6581a2e4d80b3"
       }
     },
     {
-      "chapterId": "accounting",
-      "kind": "offline",
-      "result": "pass",
-      "reviewer": "Playwright 与 Edge",
-      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.8.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-26T16:04:30+08:00",
       "targetIds": [
-        "s-accounting",
         "q-accounting"
       ],
-      "checks": [
-        "断网打开与远程请求检查",
-        "章节和题目定位",
-        "作答控件、答案隐藏与展开",
-        "公式错误与页面横向溢出"
-      ],
-      "artifactSHA256": "d83e7d562e4517c00099814a92fd045e5a87f804a5f6526d8c552179c92b87b1",
+      "reviewer": "自编示例复核（AI）",
+      "method": "按来源逐段对照，按小问核对结论与判分，检查条件对比及图示。",
+      "result": "pass",
+      "evidence": "第 2 节按实际成本、不计税费，独立核算两种购入。均借记原材料 1,200 元，现购贷记银行存款，存款余 3,800 元，赊购贷记应付账款，存款仍为 5,000 元，资产和负债各增 1,200 元。练习 2 材料上月已入账，付款借应付账款、贷银行存款各 650 元。月末银行存款借余 6,350 元，应付账款贷余 1,150 元。清偿往来款分录与余额分开定位，不将购料重复入账。 对比推理核对。核对入库与付款时点、负债方向和两种存款余额。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "67bcd7533548ed34ab6f97e7838c08afafdc04b363c08b3134026db3a6f4f2ab",
-        "rendererFingerprint": "285a7ad0d62cfbf6fb372012cc484a754e43729f6cf2c97017704e44bc969867"
+        "fingerprint": "f65f59f412e0078f0a46d2dcf62723a879511492a206d72d55094505eadb7329"
       }
     },
     {
-      "chapterId": "accounting",
-      "kind": "visual",
-      "result": "pass",
-      "reviewer": "候选页截图复核（AI）",
-      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.8.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-26T16:04:30+08:00",
       "targetIds": [
-        "s-accounting",
-        "q-accounting"
+        "s-theory"
       ],
-      "checks": [
-        "正文与图示可读性",
-        "题干、输入区和展开解析",
-        "数字换行、遮挡与截断"
-      ],
-      "artifactSHA256": "d83e7d562e4517c00099814a92fd045e5a87f804a5f6526d8c552179c92b87b1",
+      "reviewer": "自编示例复核（AI）",
+      "method": "按来源逐段对照，按小问核对结论与判分，检查条件对比及图示。",
+      "result": "pass",
+      "evidence": "第 3 节三段材料区分预约与到场。现场核查提供认识依据，一楼试行检验判断但未排除人流变化，二楼入座率未升也不足以断定无人候补。练习 3 点餐队缩短、取餐队变长且全程平均用时不变，仅支持局部改善。后续保持菜单公布方式，在相近客流、餐品及时段下比较一个和两个取餐口的分段等候与全程用时，若取餐等候缩短且全程平均用时下降，则为增开取餐口提供支持。从点餐局部改善转向取餐比较，条件与检验指标分列两问。 对比推理核对。区分两层楼的观察、实践检验与尚待验证的通知假设。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "67bcd7533548ed34ab6f97e7838c08afafdc04b363c08b3134026db3a6f4f2ab",
-        "rendererFingerprint": "285a7ad0d62cfbf6fb372012cc484a754e43729f6cf2c97017704e44bc969867"
+        "fingerprint": "da55090d203a2b8b83ff94f7cdeab43a18d88b76776dbfe449ef7221d4caaea6"
       }
     },
     {
-      "chapterId": "theory",
-      "kind": "offline",
-      "result": "pass",
-      "reviewer": "Playwright 与 Edge",
-      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.8.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-26T16:04:30+08:00",
       "targetIds": [
-        "s-theory",
         "q-theory"
       ],
-      "checks": [
-        "断网打开与远程请求检查",
-        "章节和题目定位",
-        "作答控件、答案隐藏与展开",
-        "公式错误与页面横向溢出"
-      ],
-      "artifactSHA256": "d83e7d562e4517c00099814a92fd045e5a87f804a5f6526d8c552179c92b87b1",
+      "reviewer": "自编示例复核（AI）",
+      "method": "按来源逐段对照，按小问核对结论与判分，检查条件对比及图示。",
+      "result": "pass",
+      "evidence": "第 3 节三段材料区分预约与到场。现场核查提供认识依据，一楼试行检验判断但未排除人流变化，二楼入座率未升也不足以断定无人候补。练习 3 点餐队缩短、取餐队变长且全程平均用时不变，仅支持局部改善。后续保持菜单公布方式，在相近客流、餐品及时段下比较一个和两个取餐口的分段等候与全程用时，若取餐等候缩短且全程平均用时下降，则为增开取餐口提供支持。从点餐局部改善转向取餐比较，条件与检验指标分列两问。 对比推理核对。区分两层楼的观察、实践检验与尚待验证的通知假设。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "5e777d8f9c1296ebab3f9a62020659de7c4f898a0a119606595801972d0b0a2e",
-        "rendererFingerprint": "285a7ad0d62cfbf6fb372012cc484a754e43729f6cf2c97017704e44bc969867"
+        "fingerprint": "5d46b106f10235acc3fba155412f35c839eb69b5537c7e4380732f8a7a48e7ba"
       }
     },
     {
-      "chapterId": "theory",
-      "kind": "visual",
-      "result": "pass",
-      "reviewer": "候选页截图复核（AI）",
-      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.8.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-26T16:04:30+08:00",
       "targetIds": [
-        "s-theory",
-        "q-theory"
+        "s-models"
       ],
-      "checks": [
-        "正文与图示可读性",
-        "题干、输入区和展开解析",
-        "数字换行、遮挡与截断"
-      ],
-      "artifactSHA256": "d83e7d562e4517c00099814a92fd045e5a87f804a5f6526d8c552179c92b87b1",
+      "reviewer": "自编示例复核（AI）",
+      "method": "按来源逐段对照，按小问核对结论与判分，检查条件对比及图示。",
+      "result": "pass",
+      "evidence": "第 4 节在两部门、价格固定、产能有余和投资外生条件下，E=Y 给出 0.25Y=40+I。支出线截距从 100 升至 120，乘数为 4，均衡产出由 400 增至 480，消费增加 60 亿元。练习 4 乘数为 1÷(1−0.8)=5，产出变动 5×(23−35)=−60 亿元，新均衡 340 亿元，代回 45+0.8×340+23=340。逐问指向乘数、带符号的变动、代回均衡，各问的单位与原题一致。 对比推理核对。核对两条支出线、意外存货变动方向和新旧均衡。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "5e777d8f9c1296ebab3f9a62020659de7c4f898a0a119606595801972d0b0a2e",
-        "rendererFingerprint": "285a7ad0d62cfbf6fb372012cc484a754e43729f6cf2c97017704e44bc969867"
+        "fingerprint": "b5ff8a2f7c90c422c4200ec6198a04672fbae3d512f53fe9c3e1bd99fe1ce762"
       }
     },
     {
-      "chapterId": "models",
-      "kind": "offline",
-      "result": "pass",
-      "reviewer": "Playwright 与 Edge",
-      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.8.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-26T16:04:30+08:00",
       "targetIds": [
-        "s-models",
         "q-models"
       ],
-      "checks": [
-        "断网打开与远程请求检查",
-        "章节和题目定位",
-        "作答控件、答案隐藏与展开",
-        "公式错误与页面横向溢出"
-      ],
-      "artifactSHA256": "d83e7d562e4517c00099814a92fd045e5a87f804a5f6526d8c552179c92b87b1",
+      "reviewer": "自编示例复核（AI）",
+      "method": "按来源逐段对照，按小问核对结论与判分，检查条件对比及图示。",
+      "result": "pass",
+      "evidence": "第 4 节在两部门、价格固定、产能有余和投资外生条件下，E=Y 给出 0.25Y=40+I。支出线截距从 100 升至 120，乘数为 4，均衡产出由 400 增至 480，消费增加 60 亿元。练习 4 乘数为 1÷(1−0.8)=5，产出变动 5×(23−35)=−60 亿元，新均衡 340 亿元，代回 45+0.8×340+23=340。逐问指向乘数、带符号的变动、代回均衡，各问的单位与原题一致。 对比推理核对。核对两条支出线、意外存货变动方向和新旧均衡。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "d0fb7215f150db1e655a5a4770c096b3745cbe439cbac0fd0a5e10ae68a76d0e",
-        "rendererFingerprint": "285a7ad0d62cfbf6fb372012cc484a754e43729f6cf2c97017704e44bc969867"
+        "fingerprint": "599f152707f4e15995844173204a8b8b86a34292781996161dbc510ec2ad1478"
       }
     },
     {
-      "chapterId": "models",
-      "kind": "visual",
-      "result": "pass",
-      "reviewer": "候选页截图复核（AI）",
-      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.8.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-26T16:04:30+08:00",
       "targetIds": [
-        "s-models",
-        "q-models"
+        "s-statistics"
       ],
-      "checks": [
-        "正文与图示可读性",
-        "题干、输入区和展开解析",
-        "数字换行、遮挡与截断"
-      ],
-      "artifactSHA256": "d83e7d562e4517c00099814a92fd045e5a87f804a5f6526d8c552179c92b87b1",
+      "reviewer": "自编示例复核（AI）",
+      "method": "按来源逐段对照，按小问核对结论与判分，检查条件对比及图示。",
+      "result": "pass",
+      "evidence": "第 5 节保留两次 5 分钟和有效零值。末项为 x 时均值为 (20+x)÷5，x 取 0、10、30 时分别为 4、6、10 分钟，0 至 30 范围内排序第三项始终为 5。练习 5 更正前均值 40÷4=10，中位数 (6+12)÷2=9。更正后重排为 4、6、8、12，均值 30÷4=7.5，中位数 (6+8)÷2=7，均以分钟计。两次分别排序，4、6、8、12的中间两项为6和8，7.5和7的含义明确。 对比推理核对。复算原样本、替换最大值及更换中间值的反例，结论限于样本。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "d0fb7215f150db1e655a5a4770c096b3745cbe439cbac0fd0a5e10ae68a76d0e",
-        "rendererFingerprint": "285a7ad0d62cfbf6fb372012cc484a754e43729f6cf2c97017704e44bc969867"
+        "fingerprint": "92685b67afc5efa0d5d414ce4400c18c8fca85a9befec8caaae1ebf17a028388"
       }
     },
     {
-      "chapterId": "statistics",
-      "kind": "offline",
-      "result": "pass",
-      "reviewer": "Playwright 与 Edge",
-      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "2.8.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-26T16:04:30+08:00",
       "targetIds": [
-        "s-statistics",
         "q-statistics"
       ],
-      "checks": [
-        "断网打开与远程请求检查",
-        "章节和题目定位",
-        "作答控件、答案隐藏与展开",
-        "公式错误与页面横向溢出"
-      ],
-      "artifactSHA256": "d83e7d562e4517c00099814a92fd045e5a87f804a5f6526d8c552179c92b87b1",
-      "binding": {
-        "version": 1,
-        "fingerprint": "b62aff7b198e3b323d152d57b4b44e1311c2c0fa15f5f93cc95fc4a1c4dbe5ef",
-        "rendererFingerprint": "285a7ad0d62cfbf6fb372012cc484a754e43729f6cf2c97017704e44bc969867"
-      }
-    },
-    {
-      "chapterId": "statistics",
-      "kind": "visual",
+      "reviewer": "自编示例复核（AI）",
+      "method": "按来源逐段对照，按小问核对结论与判分，检查条件对比及图示。",
       "result": "pass",
-      "reviewer": "候选页截图复核（AI）",
-      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "2.8.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-26T16:04:31+08:00",
-      "targetIds": [
-        "s-statistics",
-        "q-statistics"
-      ],
-      "checks": [
-        "正文与图示可读性",
-        "题干、输入区和展开解析",
-        "数字换行、遮挡与截断"
-      ],
-      "artifactSHA256": "d83e7d562e4517c00099814a92fd045e5a87f804a5f6526d8c552179c92b87b1",
+      "evidence": "第 5 节保留两次 5 分钟和有效零值。末项为 x 时均值为 (20+x)÷5，x 取 0、10、30 时分别为 4、6、10 分钟，0 至 30 范围内排序第三项始终为 5。练习 5 更正前均值 40÷4=10，中位数 (6+12)÷2=9。更正后重排为 4、6、8、12，均值 30÷4=7.5，中位数 (6+8)÷2=7，均以分钟计。两次分别排序，4、6、8、12的中间两项为6和8，7.5和7的含义明确。 对比推理核对。复算原样本、替换最大值及更换中间值的反例，结论限于样本。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "b62aff7b198e3b323d152d57b4b44e1311c2c0fa15f5f93cc95fc4a1c4dbe5ef",
-        "rendererFingerprint": "285a7ad0d62cfbf6fb372012cc484a754e43729f6cf2c97017704e44bc969867"
+        "fingerprint": "b562e30e12cc9a1590f8a9729a9fe4bd53f3c3d6087d7fd2022eacab5594ea7b"
       }
     }
   ],
@@ -2904,7 +2906,7 @@
     "plan": {
       "version": 1,
       "algorithm": "chapter-source-kind-v1",
-      "producerId": "author28",
+      "producerId": "author29",
       "minimumPerGroup": 1,
       "extraItemIds": [
         "item-q-accounting",
@@ -2919,7 +2921,7 @@
         "item-s-theory"
       ],
       "candidateCount": 10,
-      "universeFingerprint": "1e810932f180a833730e69577de45e40468a3cb6c0a1c97382f9511719691e1e",
+      "universeFingerprint": "6f3f0026356c6188a3036f79b7564c230383fec8414d417cdc0c19ff9479cf07",
       "samples": [
         {
           "sampleId": "item-q-accounting",
@@ -2937,7 +2939,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "e912b40853bb1b23fcbc9161ffcad5e4b595e9baa28819fb0762bb5961ef010c"
+          "sampleFingerprint": "2a0aa1d84cc79c98ec302c4c2cac0bfa912c4dbf781c3d0cf443997e9a78926b"
         },
         {
           "sampleId": "item-q-math",
@@ -2955,7 +2957,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "ea41f909c517d1a43b296e0e2f9eb209872134174d6f74ef748b40f3afb7c9b1"
+          "sampleFingerprint": "97c3e8de4f684ae809a8a77031cd85aa980d2e5226cb68a0ac0de0fe64690f08"
         },
         {
           "sampleId": "item-q-models",
@@ -2973,7 +2975,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "3f22b5d2d8b0cc4a365ec4c773759f226543519a976d3e63e0e0b7a45e911a78"
+          "sampleFingerprint": "1dbeb279c09464640e64414dee0796c7c0315d859d70dce9b0315e1f3cddccdd"
         },
         {
           "sampleId": "item-q-statistics",
@@ -2991,7 +2993,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "269b08a6b6f8fbbd7241eefb291cd04c3ccbc6e74e40fc02bbfac5831f92e1a5"
+          "sampleFingerprint": "3f834b70e09a91e2e0093392f5822cd227ec60455dee8a12ec7a962a8859079f"
         },
         {
           "sampleId": "item-q-theory",
@@ -3009,7 +3011,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "1d3bb196fbf55732ff8d26e1b8c129a89406d1bee702ef169bb4aca78b20bb13"
+          "sampleFingerprint": "53d7def8bdf3095d8451df6eabe4b43906f039a0fca45c76fe0e8424b2a10e5e"
         },
         {
           "sampleId": "item-s-accounting",
@@ -3027,7 +3029,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "2650eb0a0540d798d7b336b1c7c078bd44247ab8f5e5d41e365b2a17107b21cb"
+          "sampleFingerprint": "7f95c10aac4e1c4a00d70eb17b45409c23e3692ee69905ee85a269764f744083"
         },
         {
           "sampleId": "item-s-math",
@@ -3045,7 +3047,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "83d7ecce28fa980bd470ac8e956e2f4a0bcb2c1fe5e9badddaff358188332488"
+          "sampleFingerprint": "e9e1c0dc5aa41c64ce0a2bc08544d17556fa44d34638aec56a878f00b57886ea"
         },
         {
           "sampleId": "item-s-models",
@@ -3063,7 +3065,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "38cf56dfc782870f15a50878f5ab8f133f8c1ebe770652225704fd7ca4fd64af"
+          "sampleFingerprint": "93b761421bad3966e8b97c02143d1fc6a934714039d30e7e9cfb93946f9db987"
         },
         {
           "sampleId": "item-s-statistics",
@@ -3081,7 +3083,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "b6845384250cbf4f28b76cb758f4961e16c0d5911adad171b8153131328e2a0b"
+          "sampleFingerprint": "693a173c6cfcb62c5c36987e8ef123e1d149303254f5a0d4a0085971373c6e0b"
         },
         {
           "sampleId": "item-s-theory",
@@ -3099,128 +3101,127 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "2d3e912822fb5a4c4d05e9e3d743cd9daa6c9902649c6aba5d2ddd28fc2f6f5e"
+          "sampleFingerprint": "682cb00089e7fe1a3ac81beacdbfadb4473ba2054fd48c6d3c1bc3ec79edbc60"
         }
       ],
-      "planFingerprint": "83ff2a89f82b9d68b62c5f6eaa083af23cb0098f059164ca33f89f78c6d5516c"
+      "planFingerprint": "1fcb888bfa554f96b5e37fc98bb4fdfebd3d1fdb6d8f6897fdb0ce8fac3f0023"
     },
     "sourceRead": {
-      "reviewerId": "fresh28",
-      "sameModel": true,
+      "reviewerId": "independent29",
       "contextMode": "fresh-source-first",
-      "packetFingerprint": "7ac889db31697bd752a673551d3fcaf8dde20ded354d1a81525e67b612e6969d",
+      "packetFingerprint": "bba41b1a6379f67c838ecf09320823523e292a534b8a1e4f078d18436c84f656",
       "observations": [
         {
           "sampleId": "item-q-accounting",
           "sourceId": "src",
           "locator": "第 2 节 · 练习",
           "expectedPoints": [
-            "a 上月已入账，本月偿还650，借应付账款贷银行存款各650元",
-            "b 无其他业务，银行借7000降至6350，应付贷1800降至1150元"
+            "偿还上月已记账的货款 650 元",
+            "列分录并算月末余额"
           ],
-          "evidence": "第13、15行明确无折扣手续费，付款不再计入原材料。"
+          "evidence": "练习 2 借应付贷银行，存款 7000 减至 6350，应付 1800 减至 1150。"
         },
         {
           "sampleId": "item-q-math",
           "sourceId": "src",
           "locator": "第 1 节 · 练习",
           "expectedPoints": [
-            "a 两列 (2,1)、(3,t) 共线时 2t−3=0，t=1.5",
-            "b 代 −1 得 −5，c 面积5平方单位"
+            "两列 (2,1)、(3,t) 的共线条件",
+            "t=−1 时区分行列式和面积"
           ],
-          "evidence": "第6、8行给出三个精确值问题，变式的底向量已改变。"
+          "evidence": "练习 1 的 2t−3 在 t=1.5 时为零，另两问为 −5 和 5。"
         },
         {
           "sampleId": "item-q-models",
           "sourceId": "src",
           "locator": "第 4 节 · 练习",
           "expectedPoints": [
-            "a 保持模型假设，C=45+0.8Y，乘数5",
-            "b 投资35降至23，产出变化−60亿元；c 新均衡340亿元"
+            "消费函数改为 45+0.8Y",
+            "求乘数、带符号的变化、新均衡"
           ],
-          "evidence": "第27、29行要求带符号，用初值400及45+0.8×340+23=340双验。"
+          "evidence": "练习 4 投资自 35 降至 23，乘数 5，产出下降 60 至 340 亿元。"
         },
         {
           "sampleId": "item-q-statistics",
           "sourceId": "src",
           "locator": "第 5 节 · 练习",
           "expectedPoints": [
-            "a 四项4、6、12、18总和40，均值10中位数9分钟",
-            "b 18更正为8后重排4、6、8、12，均值7.5中位数7分钟"
+            "四次等候末项 18 改 8",
+            "分别求更正前后均值与中位数"
           ],
-          "evidence": "第34、36行要求更正前后均计算两个精确指标，每人一次。"
+          "evidence": "练习 5 原均值 10、中位数 9，重排 4、6、8、12 后依次为 7.5 和 7 分钟。"
         },
         {
           "sampleId": "item-q-theory",
           "sourceId": "src",
           "locator": "第 3 节 · 练习",
           "expectedPoints": [
-            "a 公布菜单后点餐缩短、取餐延长、全程不变，局部改善不足以支持整体提速，反馈推动再试",
-            "b 固定菜单方式与相近客流时段餐品，对照一、两取餐口分段及全程用时，可接受合理替代"
+            "区分点餐局部改善和全程未变",
+            "设计增开取餐口的可比试验"
           ],
-          "evidence": "第20、22行要求分析首次实践和提出后续一周的可检验比较。"
+          "evidence": "练习 3 指出取餐队变长，应控制时段等条件，比较分段和全程用时，可有其他方案。"
         },
         {
           "sampleId": "item-s-accounting",
           "sourceId": "src",
           "locator": "第 2 节 · 讲解",
           "expectedPoints": [
-            "实际成本，验收入库不计税费，初银行借5000，其余两账户零，两个独立情境均借原材料1200",
-            "现购贷银行余3800，赊购贷应付1200存款不动，资产负债同增；核凭证与期间"
+            "实际成本、验收入库且不计税费",
+            "现购与赊购分别影响银行存款和应付账款"
           ],
-          "evidence": "第11行限定无其他发生额，借贷平衡不保证科目、期间正确。"
+          "evidence": "第 2 节以期初存款 5000 独立比较 1200 元的两笔假设，平衡仍须核对凭证。"
         },
         {
           "sampleId": "item-s-math",
           "sourceId": "src",
           "locator": "第 1 节 · 讲解",
           "expectedPoints": [
-            "标准平面列向量 (a,c)、(b,d)，垂向量点积得 ad−bc，首列为零时退化，交换列反号，面积取绝对值",
-            "列 (3,0)、(1,t) 得3t，t 为2、0、−2时为6、0、−6，零时共线不可逆"
+            "有向面积 ad−bc 与几何面积的绝对值",
+            "逆时针旋转点积、零列退化、换列变号"
           ],
-          "evidence": "subjects-source 第4行以逆时针直角旋转解释有向面积，并区分非零时张成平面。"
+          "evidence": "第 1 节以 (3,0)、(1,t) 得 3t，t 取 2、0、−2 对应 6、0、−6，零时不可逆。"
         },
         {
           "sampleId": "item-s-models",
           "sourceId": "src",
           "locator": "第 4 节 · 讲解",
           "expectedPoints": [
-            "无政府和对外交易，固定价格、闲置产能、产出随需求调整、外生投资，横Y纵E，45度线相交无意外库存",
-            "C=40+0.75Y，投资60到80，支出线上移20，乘数4，产出400到480，消费增加60亿元"
+            "两部门、价格固定、产能闲置、外生投资",
+            "计划支出与 45° 线相交确定均衡"
           ],
-          "evidence": "第25行提到边际消费倾向固定和价格、产能对结论的限制。"
+          "evidence": "第 4 节 C=40+0.75Y，投资由 60 到 80，乘数 4，产出由 400 到 480，消费增加 60 亿元。"
         },
         {
           "sampleId": "item-s-statistics",
           "sourceId": "src",
           "locator": "第 5 节 · 讲解",
           "expectedPoints": [
-            "五人各一次、无缺失，4、5、5、6、10总和30均值6中位5；末值30则总和50均值10中位仍5分钟",
-            "末值0至30时排序第三项不变，保留重复及有效零，偶数取中间两项平均，仅作样本描述"
+            "均值按人数、中位数按排序位置",
+            "保留重复观测与有效零值"
           ],
-          "evidence": "第32行以两个5固定排序中项，说明样本计数规则。"
+          "evidence": "第 5 节五次等候中末项 10 改 30，均值 6 变 10，在 0 至 30 范围中项都为 5。"
         },
         {
           "sampleId": "item-s-theory",
           "sourceId": "src",
           "locator": "第 3 节 · 讲解",
           "expectedPoints": [
-            "实践提供认识的来源、动力、目的及真理性检验的唯一标准，检验受具体历史条件限制",
-            "预约满不等于到场，一楼15分钟释放试一周入座率升，二楼未升；分层对照释放、候补、实际到场"
+            "实践的来源、动力、目的和唯一检验标准作用",
+            "实践检验有确定性和具体条件限制"
           ],
-          "evidence": "第18行不能用一楼排除人流差异或由二楼推断无人候补。"
+          "evidence": "第 3 节释放迟到 15 分钟未签到的预约，一楼改善二楼未改善，须对照候补与实际到场。"
         }
       ]
     },
     "records": [
       {
         "sampleId": "item-q-accounting",
-        "reviewerId": "fresh28",
+        "reviewerId": "independent29",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "83ff2a89f82b9d68b62c5f6eaa083af23cb0098f059164ca33f89f78c6d5516c",
-        "sampleFingerprint": "e912b40853bb1b23fcbc9161ffcad5e4b595e9baa28819fb0762bb5961ef010c",
-        "sourceReadFingerprint": "971bd226df4cfb11e1ad56b0661ea2000e354050ddec0f473d0ea7150bbad6f4",
+        "planFingerprint": "1fcb888bfa554f96b5e37fc98bb4fdfebd3d1fdb6d8f6897fdb0ce8fac3f0023",
+        "sampleFingerprint": "2a0aa1d84cc79c98ec302c4c2cac0bfa912c4dbf781c3d0cf443997e9a78926b",
+        "sourceReadFingerprint": "03f5529be2fece10060df95f6792ceac4d50f2cbc3f67f3b17f6ecb7b3525f5f",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3228,17 +3229,17 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "q-accounting 保留上月已入账、无其他业务的前提。a 借应付、贷银行各 650 元，b 借余 6350、贷余 1150 元。末段自评归纳方向和余额，强调重记原材料会虚增存货，未单列总结。",
+        "evidence": "q-accounting 按已入账材料偿债，借应付账款、贷银行存款各 650，月末借余 6350、贷余 1150。自评归纳科目方向和余额，指出重复入账风险。",
         "issues": []
       },
       {
         "sampleId": "item-q-math",
-        "reviewerId": "fresh28",
+        "reviewerId": "independent29",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "83ff2a89f82b9d68b62c5f6eaa083af23cb0098f059164ca33f89f78c6d5516c",
-        "sampleFingerprint": "ea41f909c517d1a43b296e0e2f9eb209872134174d6f74ef748b40f3afb7c9b1",
-        "sourceReadFingerprint": "971bd226df4cfb11e1ad56b0661ea2000e354050ddec0f473d0ea7150bbad6f4",
+        "planFingerprint": "1fcb888bfa554f96b5e37fc98bb4fdfebd3d1fdb6d8f6897fdb0ce8fac3f0023",
+        "sampleFingerprint": "97c3e8de4f684ae809a8a77031cd85aa980d2e5226cb68a0ac0de0fe64690f08",
+        "sourceReadFingerprint": "03f5529be2fece10060df95f6792ceac4d50f2cbc3f67f3b17f6ecb7b3525f5f",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3246,17 +3247,17 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "q-math 三项精确判定依次为 1.5、−5、5。由 2t−3=0 回验列倍数，改取 −1 后以绝对值求面积。末段归纳有向与几何面积的区别，重点落实在后两问，未单列总结。",
+        "evidence": "q-math 保留两列 (2,1)、(3,t)。解答由 2t−3=0 得 1.5，回代后再取 t=−1，末句区分 −5 和面积 5。三项评分与推导一致。",
         "issues": []
       },
       {
         "sampleId": "item-q-models",
-        "reviewerId": "fresh28",
+        "reviewerId": "independent29",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "83ff2a89f82b9d68b62c5f6eaa083af23cb0098f059164ca33f89f78c6d5516c",
-        "sampleFingerprint": "3f22b5d2d8b0cc4a365ec4c773759f226543519a976d3e63e0e0b7a45e911a78",
-        "sourceReadFingerprint": "971bd226df4cfb11e1ad56b0661ea2000e354050ddec0f473d0ea7150bbad6f4",
+        "planFingerprint": "1fcb888bfa554f96b5e37fc98bb4fdfebd3d1fdb6d8f6897fdb0ce8fac3f0023",
+        "sampleFingerprint": "1dbeb279c09464640e64414dee0796c7c0315d859d70dce9b0315e1f3cddccdd",
+        "sourceReadFingerprint": "03f5529be2fece10060df95f6792ceac4d50f2cbc3f67f3b17f6ecb7b3525f5f",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3264,17 +3265,17 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "q-models 沿用两部门假设，C=45+0.8Y。三问依次判 5、−60、340，投资变动 23−35 保留负号。末段从原均衡 400 算到 340 并代回验证，归纳和重点在题解内，无单列总结。",
+        "evidence": "q-models 沿用模型、改用 45+0.8Y 和投资 35 到 23。解析归纳乘数 5、带符号变动 −60、新均衡 340，代回等式成立，三项判分相符。",
         "issues": []
       },
       {
         "sampleId": "item-q-statistics",
-        "reviewerId": "fresh28",
+        "reviewerId": "independent29",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "83ff2a89f82b9d68b62c5f6eaa083af23cb0098f059164ca33f89f78c6d5516c",
-        "sampleFingerprint": "269b08a6b6f8fbbd7241eefb291cd04c3ccbc6e74e40fc02bbfac5831f92e1a5",
-        "sourceReadFingerprint": "971bd226df4cfb11e1ad56b0661ea2000e354050ddec0f473d0ea7150bbad6f4",
+        "planFingerprint": "1fcb888bfa554f96b5e37fc98bb4fdfebd3d1fdb6d8f6897fdb0ce8fac3f0023",
+        "sampleFingerprint": "3f834b70e09a91e2e0093392f5822cd227ec60455dee8a12ec7a962a8859079f",
+        "sourceReadFingerprint": "03f5529be2fece10060df95f6792ceac4d50f2cbc3f67f3b17f6ecb7b3525f5f",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3282,17 +3283,17 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "q-statistics 两问四框依次为 10、9、7.5、7 分钟，原和 40 更正至 30，排序后中间两项为 6 与 8。末段指出不重排的错误，构成题内归纳和重点，无单列总结。",
+        "evidence": "q-statistics 两问四栏均以分钟计，原均值和中位数为 10 和 9。末项改为 8 后重排 4、6、8、12，得到 7.5 和 7。评分四值一致，结尾提醒重排。",
         "issues": []
       },
       {
         "sampleId": "item-q-theory",
-        "reviewerId": "fresh28",
+        "reviewerId": "independent29",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "83ff2a89f82b9d68b62c5f6eaa083af23cb0098f059164ca33f89f78c6d5516c",
-        "sampleFingerprint": "1d3bb196fbf55732ff8d26e1b8c129a89406d1bee702ef169bb4aca78b20bb13",
-        "sourceReadFingerprint": "971bd226df4cfb11e1ad56b0661ea2000e354050ddec0f473d0ea7150bbad6f4",
+        "planFingerprint": "1fcb888bfa554f96b5e37fc98bb4fdfebd3d1fdb6d8f6897fdb0ce8fac3f0023",
+        "sampleFingerprint": "53d7def8bdf3095d8451df6eabe4b43906f039a0fca45c76fe0e8424b2a10e5e",
+        "sourceReadFingerprint": "03f5529be2fece10060df95f6792ceac4d50f2cbc3f67f3b17f6ecb7b3525f5f",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3300,17 +3301,17 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "q-theory 首问用两条队伍及全程未变说明局部改善，次问固定公布方式，比较相近条件下一、两取餐口的分段与全程时间。题末自评归纳证据与检验标准，允许其他合理方案，未单列总结。",
+        "evidence": "q-theory 两问完整。解析区分点餐局部改善和全程未提速，并要求相近客流等条件下比较一、二取餐口的全程和分段等待。自评归纳证据、范围、检验方法，接受合理替代方案。",
         "issues": []
       },
       {
         "sampleId": "item-s-accounting",
-        "reviewerId": "fresh28",
+        "reviewerId": "independent29",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "83ff2a89f82b9d68b62c5f6eaa083af23cb0098f059164ca33f89f78c6d5516c",
-        "sampleFingerprint": "2650eb0a0540d798d7b336b1c7c078bd44247ab8f5e5d41e365b2a17107b21cb",
-        "sourceReadFingerprint": "971bd226df4cfb11e1ad56b0661ea2000e354050ddec0f473d0ea7150bbad6f4",
+        "planFingerprint": "1fcb888bfa554f96b5e37fc98bb4fdfebd3d1fdb6d8f6897fdb0ce8fac3f0023",
+        "sampleFingerprint": "7f95c10aac4e1c4a00d70eb17b45409c23e3692ee69905ee85a269764f744083",
+        "sourceReadFingerprint": "03f5529be2fece10060df95f6792ceac4d50f2cbc3f67f3b17f6ecb7b3525f5f",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3318,17 +3319,17 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "s-accounting 按实际成本、无税费独立列示两种购入。均借材料 1200，现购银行余 3800，赊购银行仍 5000、负债增 1200。余额复核和错贷自测突出凭证、期间，归纳与重点在正文内，未单列。",
+        "evidence": "s-accounting 保留实际成本、已入库、无税费等条件，按同一起点独立比较 1200 元现购与赊购。余额分别体现存款降至 3800 和负债增加 1200，自测归纳核对凭证的必要性。",
         "issues": []
       },
       {
         "sampleId": "item-s-math",
-        "reviewerId": "fresh28",
+        "reviewerId": "independent29",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "83ff2a89f82b9d68b62c5f6eaa083af23cb0098f059164ca33f89f78c6d5516c",
-        "sampleFingerprint": "83d7ecce28fa980bd470ac8e956e2f4a0bcb2c1fe5e9badddaff358188332488",
-        "sourceReadFingerprint": "971bd226df4cfb11e1ad56b0661ea2000e354050ddec0f473d0ea7150bbad6f4",
+        "planFingerprint": "1fcb888bfa554f96b5e37fc98bb4fdfebd3d1fdb6d8f6897fdb0ce8fac3f0023",
+        "sampleFingerprint": "e9e1c0dc5aa41c64ce0a2bc08544d17556fa44d34638aec56a878f00b57886ea",
+        "sourceReadFingerprint": "03f5529be2fece10060df95f6792ceac4d50f2cbc3f67f3b17f6ecb7b3525f5f",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3336,17 +3337,17 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "s-math 以 3t 和 3",
+        "evidence": "s-math 的 3t 表给出 6、0、−6 与面积 6、0、6，说明共线退化和可逆条件。点积推导注明首列非零，换列自测归纳变号与绝对值不变。",
         "issues": []
       },
       {
         "sampleId": "item-s-models",
-        "reviewerId": "fresh28",
+        "reviewerId": "independent29",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "83ff2a89f82b9d68b62c5f6eaa083af23cb0098f059164ca33f89f78c6d5516c",
-        "sampleFingerprint": "38cf56dfc782870f15a50878f5ab8f133f8c1ebe770652225704fd7ca4fd64af",
-        "sourceReadFingerprint": "971bd226df4cfb11e1ad56b0661ea2000e354050ddec0f473d0ea7150bbad6f4",
+        "planFingerprint": "1fcb888bfa554f96b5e37fc98bb4fdfebd3d1fdb6d8f6897fdb0ce8fac3f0023",
+        "sampleFingerprint": "93b761421bad3966e8b97c02143d1fc6a934714039d30e7e9cfb93946f9db987",
+        "sourceReadFingerprint": "03f5529be2fece10060df95f6792ceac4d50f2cbc3f67f3b17f6ecb7b3525f5f",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3354,17 +3355,17 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "s-models 保留价格固定、产能闲置、投资外生等条件及 Y、E 轴与均衡库存解释。投资多 20、消费多 60 对应 400 到 480，乘数 4。结尾概括产能和价格限制，归纳与重点见表和正文，无单列映射。",
+        "evidence": "s-models 明确两部门、外生投资、价格固定、产能闲置。交点表和算式归纳投资加 20、消费加 60、产出 400 到 480，乘数为 4。末段提示价格和产能限制。",
         "issues": []
       },
       {
         "sampleId": "item-s-statistics",
-        "reviewerId": "fresh28",
+        "reviewerId": "independent29",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "83ff2a89f82b9d68b62c5f6eaa083af23cb0098f059164ca33f89f78c6d5516c",
-        "sampleFingerprint": "b6845384250cbf4f28b76cb758f4961e16c0d5911adad171b8153131328e2a0b",
-        "sourceReadFingerprint": "971bd226df4cfb11e1ad56b0661ea2000e354050ddec0f473d0ea7150bbad6f4",
+        "planFingerprint": "1fcb888bfa554f96b5e37fc98bb4fdfebd3d1fdb6d8f6897fdb0ce8fac3f0023",
+        "sampleFingerprint": "693a173c6cfcb62c5c36987e8ef123e1d149303254f5a0d4a0085971373c6e0b",
+        "sourceReadFingerprint": "03f5529be2fece10060df95f6792ceac4d50f2cbc3f67f3b17f6ecb7b3525f5f",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3372,17 +3373,17 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "s-statistics 限定五人样本，保留两个 5，末值从 10 到 30 时均值 6 变 10，中位数仍 5。术语含偶数规则，零值自测仍计五人。归纳与重点按总量和排序的文内比较核查，未单列。",
+        "evidence": "s-statistics 限定五人样本，表格和公式比较均值从 6 到 10、中位数保持 5。保留两个 5，给出偶数规则，零值自测仍计五人，归纳总量与次序的区别。",
         "issues": []
       },
       {
         "sampleId": "item-s-theory",
-        "reviewerId": "fresh28",
+        "reviewerId": "independent29",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "83ff2a89f82b9d68b62c5f6eaa083af23cb0098f059164ca33f89f78c6d5516c",
-        "sampleFingerprint": "2d3e912822fb5a4c4d05e9e3d743cd9daa6c9902649c6aba5d2ddd28fc2f6f5e",
-        "sourceReadFingerprint": "971bd226df4cfb11e1ad56b0661ea2000e354050ddec0f473d0ea7150bbad6f4",
+        "planFingerprint": "1fcb888bfa554f96b5e37fc98bb4fdfebd3d1fdb6d8f6897fdb0ce8fac3f0023",
+        "sampleFingerprint": "682cb00089e7fe1a3ac81beacdbfadb4473ba2054fd48c6d3c1bc3ec79edbc60",
+        "sourceReadFingerprint": "03f5529be2fece10060df95f6792ceac4d50f2cbc3f67f3b17f6ecb7b3525f5f",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3390,9 +3391,256 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "s-theory 将实践的来源、动力、目的与检验标准落实到现场核查和 15 分钟释放试行。一楼一周提高未排除人流，二楼未升尚需查候补。末段和自测归纳释放、候补、到场三项对照，重点在结论条件，无单列映射。",
+        "evidence": "s-theory 保留四方面原理、15 分钟规则与一周比较，区分预约和到场。一楼人流未控制，二楼候补不足仍待验证，自测归纳释放、候补和到场三个观察点。",
         "issues": []
       }
     ]
-  }
+  },
+  "chapterChecks": [
+    {
+      "chapterId": "math",
+      "kind": "offline",
+      "result": "pass",
+      "reviewer": "Playwright 与 Edge",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
+      "evidence": "2.9.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-26T20:59:05+08:00",
+      "targetIds": [
+        "s-math",
+        "q-math"
+      ],
+      "checks": [
+        "断网打开与远程请求检查",
+        "章节和题目定位",
+        "作答控件、答案隐藏与展开",
+        "公式错误与页面横向溢出"
+      ],
+      "artifactSHA256": "55812503a78ef53e563e04fe9a2dab5620e0629f535336ab44b75af35ef200ff",
+      "binding": {
+        "version": 1,
+        "fingerprint": "316a1d14311656c16872efd16cb9cd54fcf7ad03c83e6afd65b3019becb0aeed",
+        "rendererFingerprint": "1a12a0b9806c7d9b8c57554ae4c5e22563930f449a9cbbacbcdac59dba7391b8"
+      }
+    },
+    {
+      "chapterId": "math",
+      "kind": "visual",
+      "result": "pass",
+      "reviewer": "候选页截图复核（AI）",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
+      "evidence": "2.9.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-26T20:59:05+08:00",
+      "targetIds": [
+        "s-math",
+        "q-math"
+      ],
+      "checks": [
+        "正文与图示可读性",
+        "题干、输入区和展开解析",
+        "数字换行、遮挡与截断"
+      ],
+      "artifactSHA256": "55812503a78ef53e563e04fe9a2dab5620e0629f535336ab44b75af35ef200ff",
+      "binding": {
+        "version": 1,
+        "fingerprint": "316a1d14311656c16872efd16cb9cd54fcf7ad03c83e6afd65b3019becb0aeed",
+        "rendererFingerprint": "1a12a0b9806c7d9b8c57554ae4c5e22563930f449a9cbbacbcdac59dba7391b8"
+      }
+    },
+    {
+      "chapterId": "accounting",
+      "kind": "offline",
+      "result": "pass",
+      "reviewer": "Playwright 与 Edge",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
+      "evidence": "2.9.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-26T20:59:05+08:00",
+      "targetIds": [
+        "s-accounting",
+        "q-accounting"
+      ],
+      "checks": [
+        "断网打开与远程请求检查",
+        "章节和题目定位",
+        "作答控件、答案隐藏与展开",
+        "公式错误与页面横向溢出"
+      ],
+      "artifactSHA256": "55812503a78ef53e563e04fe9a2dab5620e0629f535336ab44b75af35ef200ff",
+      "binding": {
+        "version": 1,
+        "fingerprint": "b8198034bbdc368fde088232570a15f855a508f39572b7bb1a048634beae25d3",
+        "rendererFingerprint": "1a12a0b9806c7d9b8c57554ae4c5e22563930f449a9cbbacbcdac59dba7391b8"
+      }
+    },
+    {
+      "chapterId": "accounting",
+      "kind": "visual",
+      "result": "pass",
+      "reviewer": "候选页截图复核（AI）",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
+      "evidence": "2.9.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-26T20:59:05+08:00",
+      "targetIds": [
+        "s-accounting",
+        "q-accounting"
+      ],
+      "checks": [
+        "正文与图示可读性",
+        "题干、输入区和展开解析",
+        "数字换行、遮挡与截断"
+      ],
+      "artifactSHA256": "55812503a78ef53e563e04fe9a2dab5620e0629f535336ab44b75af35ef200ff",
+      "binding": {
+        "version": 1,
+        "fingerprint": "b8198034bbdc368fde088232570a15f855a508f39572b7bb1a048634beae25d3",
+        "rendererFingerprint": "1a12a0b9806c7d9b8c57554ae4c5e22563930f449a9cbbacbcdac59dba7391b8"
+      }
+    },
+    {
+      "chapterId": "theory",
+      "kind": "offline",
+      "result": "pass",
+      "reviewer": "Playwright 与 Edge",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
+      "evidence": "2.9.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-26T20:59:05+08:00",
+      "targetIds": [
+        "s-theory",
+        "q-theory"
+      ],
+      "checks": [
+        "断网打开与远程请求检查",
+        "章节和题目定位",
+        "作答控件、答案隐藏与展开",
+        "公式错误与页面横向溢出"
+      ],
+      "artifactSHA256": "55812503a78ef53e563e04fe9a2dab5620e0629f535336ab44b75af35ef200ff",
+      "binding": {
+        "version": 1,
+        "fingerprint": "26abae9226a826f17254c150cb162fda99696ec654d9e51aac64b2a19d791576",
+        "rendererFingerprint": "1a12a0b9806c7d9b8c57554ae4c5e22563930f449a9cbbacbcdac59dba7391b8"
+      }
+    },
+    {
+      "chapterId": "theory",
+      "kind": "visual",
+      "result": "pass",
+      "reviewer": "候选页截图复核（AI）",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
+      "evidence": "2.9.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-26T20:59:05+08:00",
+      "targetIds": [
+        "s-theory",
+        "q-theory"
+      ],
+      "checks": [
+        "正文与图示可读性",
+        "题干、输入区和展开解析",
+        "数字换行、遮挡与截断"
+      ],
+      "artifactSHA256": "55812503a78ef53e563e04fe9a2dab5620e0629f535336ab44b75af35ef200ff",
+      "binding": {
+        "version": 1,
+        "fingerprint": "26abae9226a826f17254c150cb162fda99696ec654d9e51aac64b2a19d791576",
+        "rendererFingerprint": "1a12a0b9806c7d9b8c57554ae4c5e22563930f449a9cbbacbcdac59dba7391b8"
+      }
+    },
+    {
+      "chapterId": "models",
+      "kind": "offline",
+      "result": "pass",
+      "reviewer": "Playwright 与 Edge",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
+      "evidence": "2.9.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-26T20:59:05+08:00",
+      "targetIds": [
+        "s-models",
+        "q-models"
+      ],
+      "checks": [
+        "断网打开与远程请求检查",
+        "章节和题目定位",
+        "作答控件、答案隐藏与展开",
+        "公式错误与页面横向溢出"
+      ],
+      "artifactSHA256": "55812503a78ef53e563e04fe9a2dab5620e0629f535336ab44b75af35ef200ff",
+      "binding": {
+        "version": 1,
+        "fingerprint": "fe017b5c9b1986b02d2937b02da33e1b2e18601a42d099d0202b9391a2f2869b",
+        "rendererFingerprint": "1a12a0b9806c7d9b8c57554ae4c5e22563930f449a9cbbacbcdac59dba7391b8"
+      }
+    },
+    {
+      "chapterId": "models",
+      "kind": "visual",
+      "result": "pass",
+      "reviewer": "候选页截图复核（AI）",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
+      "evidence": "2.9.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-26T20:59:05+08:00",
+      "targetIds": [
+        "s-models",
+        "q-models"
+      ],
+      "checks": [
+        "正文与图示可读性",
+        "题干、输入区和展开解析",
+        "数字换行、遮挡与截断"
+      ],
+      "artifactSHA256": "55812503a78ef53e563e04fe9a2dab5620e0629f535336ab44b75af35ef200ff",
+      "binding": {
+        "version": 1,
+        "fingerprint": "fe017b5c9b1986b02d2937b02da33e1b2e18601a42d099d0202b9391a2f2869b",
+        "rendererFingerprint": "1a12a0b9806c7d9b8c57554ae4c5e22563930f449a9cbbacbcdac59dba7391b8"
+      }
+    },
+    {
+      "chapterId": "statistics",
+      "kind": "offline",
+      "result": "pass",
+      "reviewer": "Playwright 与 Edge",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
+      "evidence": "2.9.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-26T20:59:05+08:00",
+      "targetIds": [
+        "s-statistics",
+        "q-statistics"
+      ],
+      "checks": [
+        "断网打开与远程请求检查",
+        "章节和题目定位",
+        "作答控件、答案隐藏与展开",
+        "公式错误与页面横向溢出"
+      ],
+      "artifactSHA256": "55812503a78ef53e563e04fe9a2dab5620e0629f535336ab44b75af35ef200ff",
+      "binding": {
+        "version": 1,
+        "fingerprint": "3228e7c6fd1dd1b91c9174abf9e9685035e1c42707862a57f459e8a49198561f",
+        "rendererFingerprint": "1a12a0b9806c7d9b8c57554ae4c5e22563930f449a9cbbacbcdac59dba7391b8"
+      }
+    },
+    {
+      "chapterId": "statistics",
+      "kind": "visual",
+      "result": "pass",
+      "reviewer": "候选页截图复核（AI）",
+      "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
+      "evidence": "2.9.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-26T20:59:05+08:00",
+      "targetIds": [
+        "s-statistics",
+        "q-statistics"
+      ],
+      "checks": [
+        "正文与图示可读性",
+        "题干、输入区和展开解析",
+        "数字换行、遮挡与截断"
+      ],
+      "artifactSHA256": "55812503a78ef53e563e04fe9a2dab5620e0629f535336ab44b75af35ef200ff",
+      "binding": {
+        "version": 1,
+        "fingerprint": "3228e7c6fd1dd1b91c9174abf9e9685035e1c42707862a57f459e8a49198561f",
+        "rendererFingerprint": "1a12a0b9806c7d9b8c57554ae4c5e22563930f449a9cbbacbcdac59dba7391b8"
+      }
+    }
+  ]
 }

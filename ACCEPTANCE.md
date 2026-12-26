@@ -2,6 +2,14 @@
 
 本页区分当前升级检查和历史验收，历史容器测试不自动代表新版容器已经通过。
 
+## 网页端 0.16.0 · 数字教材 2.9.0
+
+[随包清单](skill-lock.json)固定 [Skill 提交 97bfbf4](https://github.com/zjyu1712-zjy/digital-textbook-html/commit/97bfbf41e4cdad0975857808eef43d64c2ab5460) 的 306 个文件。源码和 ZIP 解压副本分别复测，详见 [0.16.0 发布记录](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.16.0)。
+
+本次验收使用自编资料、模拟模型响应和真实本机 HTTP 请求。覆盖教材、备考、专题复盘、五学科样本的上传与下载。逐句检查原文定位，逐问检查共用要求和结论。检查自动判分与解析的对应关系。浏览器直接断网打开成品，验证分层讲解、作答、学习记录及备份恢复。
+
+用 0.15.0 和 Skill 2.8.0 的样本检查课程、题目、答案及训练标识，核对升级前后草稿、笔记、主动学习、计划和检测记录。桌面浏览器模拟窄屏与触控。真实模型返回内容、真实手机体验和其他教材的语义质量仍需单独核查。
+
 ## 网页端 0.15.0 · 数字教材 2.8.0
 
 [本版清单](skill-lock.json)固定 [Skill 提交 9ecb3f7](https://github.com/zjyu1712-zjy/digital-textbook-html/commit/9ecb3f77f54b812e5435b301085bb4a21fac2cff) 的 293 个文件。源码和发布压缩包须与上游逐项一致，详见 [0.15.0 发布记录](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.15.0)。

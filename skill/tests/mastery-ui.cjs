@@ -88,7 +88,7 @@ async function journey(){
  await mastery(p);await p.click(filter('errors'));
  const whole=await get(p,'k-mean'),point=await get(p,'mean-calc');
  assert.deepEqual([point.graded,point.correct,point.errors,point.viewed,point.self,point.attempts,point.state],[1,0,1,1,1,4,'practice']);
- assert.deepEqual([whole.state,whole.errors,whole.weak,whole.unanswered],['mastered',1,false,2]);
+ assert.deepEqual([whole.state,whole.errors,whole.weak,whole.unanswered],['mastered',1,false,3]);
  assert.equal((await get(p,'mean-count')).attempts,0);
  assert.equal(await p.locator('.mastery-row').count(),2);
  assert.match(await p.innerText(row('k-mean')),/提交前看过解析/);
@@ -110,7 +110,9 @@ async function journey(){
  await ready(p,'history/q-mean');assert.equal(await p.locator('.history-card').count(),3);
  await mastery(p);await p.click(filter('weak'));
  await p.locator(row('mean-calc')+' a').filter({hasText:'继续练习'}).click();
- await ready(p,'question/q-mean');assert.equal(await p.locator('#answer-form').count(),1);
+ // The new untouched mixed exercise takes priority over another attempt at q-mean.
+ await ready(p,'question/q-mixed');assert.equal(await p.locator('#answer-form').count(),1);
+ assert.equal(await p.locator('[data-field="n"]').count(),1);
  await p.reload();await ready(p);
  assert.equal((await get(p,'mean-count')).state,'unclear');
  pass('desktop-and-narrow-screen-no-overflow-history-retry-links-and-reload');

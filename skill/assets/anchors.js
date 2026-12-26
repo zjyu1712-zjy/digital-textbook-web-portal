@@ -121,11 +121,22 @@ window.DTHAnchors=(()=>{
     if(layer.tex)add(path+'.math','math',layer.tex,null,path,true);
    }
    g.guideDigest=signature(stable(guide.layers));
+   // Keep both legacy hashes untouched. Store only static teaching text, never
+   // the chosen option, generated result or current graph coordinates.
+   const c=guide.coach;
+   if(c){
+    add('deep.coach.prompt','paragraph',c.prompt,null,'coach.prompt');
+    c.steps.forEach((step,i)=>add('deep.coach.step'+i,'paragraph',step,null,['coach.step',c.prompt]));
+    add('deep.coach.boundary','paragraph',c.boundary,null,['coach.boundary',c.prompt]);
+    g.coachDigest=signature(stable([c.prompt,c.steps,c.boundary]));
+   }
   }
   return g;
  }
  const isGuide=path=>path?.startsWith('deep.');
- const groupHash=(g,path)=>isGuide(path)?g.guideDigest:g.digest;
+ const isCoach=path=>path?.startsWith('deep.coach.');
+ const isStep=path=>path?.startsWith('deep.coach.step');
+ const groupHash=(g,path)=>isCoach(path)?g.coachDigest:isGuide(path)?g.guideDigest:g.digest;
  const title=g=>({scope:g.scope,id:g.id,quote:''});
  function make(d,start=0,end=d.text.length){
   const {g,path,type,digest,blockId}=d;
@@ -177,7 +188,7 @@ window.DTHAnchors=(()=>{
   if(!a.quote)return {status,anchor:title(g)};
   const entries=catalogue(g).entries;
   const matches=d=>d&&d.type===a.type&&(!a.blockId||d.blockId===a.blockId)&&
-    (isGuide(a.path)?a.path===d.path:!isGuide(d.path));
+    (isStep(a.path)?isStep(d.path):isGuide(a.path)?a.path===d.path:!isGuide(d.path));
   const same=d=>{
    if(!matches(d)||d.digest!==a.digest||d.atomic&&!a.whole)return false;
    const b=make(d,a.start,a.end);
@@ -192,7 +203,7 @@ window.DTHAnchors=(()=>{
   const candidates=[...entries.values()].filter(matches),exact=candidates.filter(same);
   if(exact.length===1)return {status:'moved',anchor:make(exact[0],a.start,a.end)};
   // Never migrate a changed graph, table cell, entire block, or formula by caption.
-  if(exact.length||a.whole||a.type==='table'||a.quote.includes(inline))return orphan();
+  if(exact.length||isCoach(a.path)||a.whole||a.type==='table'||a.quote.includes(inline))return orphan();
   let hit;
   for(const d of candidates){
    if(d.atomic||d.text.includes(inline))continue;
@@ -248,6 +259,9 @@ window.DTHAnchors=(()=>{
    bind(g,layer.querySelector('.deep-text'),path);
    bind(g,layer.querySelector('.deep-math'),path+'.math');
   }
+  bind(g,get('.deep-guide .coach-prompt'),'deep.coach.prompt');
+  bind(g,get('.deep-guide .coach-limit span'),'deep.coach.boundary');
+  box.querySelectorAll('.deep-guide .coach-path li').forEach((el,i)=>bind(g,el,'deep.coach.step'+i));
   if(!g.obj.teaching)return;
   for(const [path,selector] of Object.entries({
    ask:'.tutorial>.big-idea',lead:'.tutorial>.tutorial-lead',experiment:'.tutorial>.experiment',

@@ -1,14 +1,15 @@
 /* A comparison inside the current explanation. No assessment, clock or learner writes. */
 window.DTHCoach=(()=>{
  'use strict';
- function panel(c,esc){
+ function panel(c,esc,linked){
   if(!c)return '';
   const pick=c.choices.map((x,i)=>'<button type="button" aria-pressed="false" data-compare="'+i+'">'+
    '<span aria-hidden="true">'+String.fromCharCode(65+i)+'</span>'+esc(x.label)+'</button>').join('');
-  return '<div class="coach" data-k-skip><b class="coach-flag">换个条件想一想 · AI 辅助</b>'+
+  return '<div class="coach"><b class="coach-flag">换个条件想一想 · AI 辅助</b>'+
+   (linked?'<span class="coach-scenario">题设固定，不随实验变化</span>':'')+
    '<p class="coach-prompt">'+esc(c.prompt)+'</p><div role="group" aria-label="'+esc(c.prompt)+'" class="coach-pick">'+pick+
    '</div><p class="coach-reason" role="status" hidden></p><details class="coach-path"><summary>看推理与适用范围</summary>'+
-   '<ol>'+c.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><div class="coach-limit"><strong>注意条件</strong> '+esc(c.boundary)+'</div>'+
+   '<ol>'+c.steps.map(step=>'<li>'+esc(step)+'</li>').join('')+'</ol><div class="coach-limit"><strong>注意条件</strong> <span>'+esc(c.boundary)+'</span></div>'+
    (c.practiceId?'<a class="coach-try" href="#question/'+esc(c.practiceId)+'">带着方法做一道题 →</a>':'')+
    '</details></div>';
  }
@@ -40,6 +41,14 @@ window.DTHCoach=(()=>{
     const hint=document.createElement('small');
     hint.className='coach-next';
     hint.textContent=(top.resume?'接着完成':'建议先学')+'　'+top.title;
+    note.append(hint);
+   }
+   // Follow the planner's actual eligibility, including rest days and skips.
+   const later=v.daily&&v.later?.[0];
+   if(later){
+    const hint=document.createElement('small'),when=DTHQuiz.readyLabel(later.readyAt);
+    hint.className='coach-next';
+    hint.textContent='稍后复测　'+(when.startsWith(data.today)?when.slice(11):when)+' 后 · '+later.title;
     note.append(hint);
    }
    panel.classList.add('has-agenda');

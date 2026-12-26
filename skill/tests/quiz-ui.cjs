@@ -109,8 +109,8 @@ async function run(){
   await p.click('#answer-form [type=submit]');await p.waitForFunction(()=>document.querySelector('#question-status').textContent.includes('已提交'));
   await p.evaluate(()=>DTH.db.knowledge('k-mean','state','practice'));
   await go(p,'');await p.selectOption('#qz-filter','help');assert.match(await p.innerText('#qz-count'),/符合条件 1 题/);
-  await p.selectOption('#qz-filter','weak');assert.match(await p.innerText('#qz-count'),/符合条件 4 题/);
-  await p.selectOption('#qz-filter','unseen');assert.match(await p.innerText('#qz-count'),/符合条件 5 题/);
+  await p.selectOption('#qz-filter','weak');assert.match(await p.innerText('#qz-count'),/符合条件 5 题/);
+  await p.selectOption('#qz-filter','unseen');assert.match(await p.innerText('#qz-count'),/符合条件 6 题/);
   await p.selectOption('#qz-filter','help');await p.click('#qz-start');await p.waitForSelector('#qz-fields');
   assert.equal(await p.inputValue('[data-field]'),'');await p.fill('[data-field]','1+1');await submit(p);
   assert.equal((await results(p))[0].status,'uncertain');

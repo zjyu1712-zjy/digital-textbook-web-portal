@@ -45,7 +45,7 @@ window.DTHDeepReading=(()=>{
     '<button type="button" data-deep-option="missing" aria-pressed="true">末行空白</button>'+
     '<button type="button" data-deep-option="zero" aria-pressed="false">测到有效零</button></div>'+
     '<div class="deep-plot" aria-label="有效观测与均值"></div>':'';
-  const detail=kind?controls+'<div class="deep-result" role="status" aria-atomic="true"></div><ol class="deep-steps"></ol>':'';
+  const detail=kind?'<div class="deep-live"><small>当前实验 · 随操作更新</small>'+controls+'<div class="deep-result" role="status" aria-atomic="true"></div><ol class="deep-steps"></ol></div>':'';
   const badge=id=>'<small data-deep-state="'+esc(id)+'"></small>';
   const routes=neighbors.get(sid).map(n=>{
    const target=sections.get(n.sid);
@@ -58,7 +58,7 @@ window.DTHDeepReading=(()=>{
     '<a href="#recall/'+esc(c.id)+'/'+esc(sid)+'/!new">不看讲解，自己回想 →</a>';
   const sources=g.sourceRefs.map(r=>esc(r.locator)).join('、');
   return '<details class="deep-guide" data-deep-id="'+esc(sid)+'"><summary><b>'+badgeText+
-   '</b>'+esc(g.title)+'</summary><div class="deep-content">'+detail+DTHCoach.panel(g.coach,esc)+'<div class="deep-layers">'+steps+
+   '</b>'+esc(g.title)+'</summary><div class="deep-content">'+detail+DTHCoach.panel(g.coach,esc,!!kind)+'<div class="deep-layers">'+steps+
    '</div><div class="deep-route"><div class="deep-here">当前小节 · '+esc(section.title)+badge(sid)+'</div>'+
    routes+'<div class="deep-test">'+review+'</div></div><small class="deep-foot">'+
    (g.origin==='ai'?'AI 辅助讲解':'据本节资料改编')+' · '+sources+'</small></div></details>';
@@ -164,7 +164,9 @@ window.DTHDeepReading=(()=>{
     try{await DTH.go(returning.from,false,{anchor:returning.anchor})}
     finally{returning=null}
    };
-   root.querySelector('.lesson')?.prepend(back);
+   // Outside the question content so the return button can never shift source indices.
+   if(root.querySelector('#question-content'))root.prepend(back);
+   else root.querySelector('.lesson')?.prepend(back);
   }
   for(const box of root.querySelectorAll('.deep-guide')){
    if(seen.has(box))continue;
@@ -177,6 +179,19 @@ window.DTHDeepReading=(()=>{
    const options=[...box.querySelectorAll('[data-deep-option]')];
    const selected=()=>slider?Number(slider.value):choices.length?choices.findIndex(v=>v.getAttribute('aria-pressed')==='true'):
        Number(options[1]?.getAttribute('aria-pressed')==='true');
+   const compare=box.querySelector('.coach'),path=compare?.querySelector('.coach-path');
+   const trial=compare?[...compare.querySelectorAll('[data-compare]')]:[];
+   const apply=n=>{
+    if(slider){slider.value=n;slider.dispatchEvent(new Event('input',{bubbles:true}))}
+    else (choices[n]||options[n])?.click();
+   };
+   const live=box.querySelector('.deep-live');
+   const experiment=source.teaching?.experiment||source.teaching?.lab;
+   const matrix=experiment?.kind==='basis'?experiment.matrix:null;
+   const tick=matrix?Math.max(Math.abs(matrix[0][0]),Math.abs(matrix[1][0])):1;
+   const target=g.coach?.demoValue;
+   const linked=Number.isInteger(target)&&live&&(slider||choices.length||options.length);
+   let compareMode=false,match,check;
    const refresh=()=>{
     if(!g.explore)return;
     if(g.explore.kind==='linked'&&(!widget||(!slider&&selected()<0))){
@@ -185,6 +200,11 @@ window.DTHDeepReading=(()=>{
     }
     const x=selected(),values=g.explore.kind==='missingMean'?mean(g.explore,x,box.querySelector('.deep-plot')):
       derive(source.teaching.experiment||source.teaching.lab,x);
+    if(match){
+     const same=x===target*tick;
+     match.textContent=compareMode?'选一个判断，再用实验验证':same?'实验已与题设一致':'题设固定，当前实验条件不同';
+     check.textContent=compareMode?'直接看实验':same?'查看实验 ↑':'把题设应用到实验 ↑';
+    }
     box.querySelector('.deep-result').textContent=values[0];
     box.querySelector('.deep-steps').replaceChildren(...values.slice(1).map(text=>{
      const step=document.createElement('li');step.textContent=text;return step;
@@ -197,19 +217,62 @@ window.DTHDeepReading=(()=>{
     widget?.addEventListener('input',refresh);
     widget?.addEventListener('click',e=>{if(e.target.closest('button'))refresh()});
    }
+   if(linked){
+    const origin=widget||box,hero=widget||live;
+    match=compare.querySelector('.coach-scenario');
+    const start=document.createElement('button');
+    start.type='button';start.className='coach-first';
+    start.textContent='遮住实验，先猜一猜';
+    origin.before(start);
+    check=document.createElement('button');
+    check.type='button';check.className='coach-apply';
+    compare.querySelector('.coach-reason').after(check);
+    const hideResult=hide=>{
+     compareMode=hide;
+     start.hidden=hide;
+     live.hidden=hide;
+     if(widget)widget.hidden=hide;
+    };
+    const verify=(jump)=>{
+     hideResult(false);
+     apply(target*tick);
+     refresh();
+     if(jump)hero.scrollIntoView({block:'center',behavior:'instant'});
+    };
+    start.onclick=()=>{
+     path.open=false;
+     for(const b of trial)b.setAttribute('aria-pressed','false');
+     compare.querySelector('.coach-reason').hidden=true;
+     hideResult(true);box.open=true;refresh();
+     compare.scrollIntoView({block:'center',behavior:'instant'});
+     trial[0].focus({preventScroll:true});
+    };
+    check.onclick=()=>verify(true);
+    for(const b of trial)b.addEventListener('click',()=>{
+     if(compareMode){
+      verify(false);
+      compare.scrollIntoView({block:'center',behavior:'instant'});
+     }
+    });
+    box.addEventListener('toggle',()=>{
+     if(!box.open&&compareMode){hideResult(false);refresh()}
+    });
+   }
    if(returning?.sid===sid){
     box.open=true;
-    const n=returning.selected;
-    if(slider){slider.value=n;slider.dispatchEvent(new Event('input',{bubbles:true}))}
-    else (choices[n]||options[n])?.click();
+    apply(returning.selected);
+    if(path)path.open=returning.open;
+    trial[returning.answer]?.click();
    }
    refresh();
-   for(const link of box.querySelectorAll('[data-deep-sid]')){
-    link.onclick=()=>{
-     trail.push({from:here,to:link.hash.slice(1),anchor:DTHStudy.capture(),sid,selected:selected()});
-     if(trail.length>24)trail.shift();
-    };
-   }
+   // The trail is local to this tab and never supplies a mastery event.
+   box.addEventListener('click',ev=>{
+    const link=ev.target.closest('a[data-deep-sid],a.coach-try,.point-practice a');
+    if(!link)return;
+    trail.push({from:here,to:link.hash.slice(1),anchor:DTHStudy.capture(),sid,selected:selected(),
+      open:!!path?.open,answer:trial.findIndex(b=>b.getAttribute('aria-pressed')==='true')});
+    if(trail.length>24)trail.shift();
+   });
   }
   syncMarks(marks);
  }

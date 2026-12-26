@@ -40,6 +40,11 @@
    if(!object(r)||typeof r.fieldId!=='string'){errors.push('判分规则格式无效');continue}
    if(seen.has(r.fieldId))errors.push('同一字段存在重复规则');seen.add(r.fieldId);
    const f=fields.get(r.fieldId);if(!f){errors.push('判分规则引用了不存在的字段');continue}
+   if('allowPercent'in r||'units'in r){
+    if(g.kind!=='numeric'||('allowPercent'in r&&typeof r.allowPercent!=='boolean')||
+       ('units'in r&&(!object(r.units)||!Object.keys(r.units).length||Object.entries(r.units).some(
+        ([k,v])=>!/^[a-zA-Z\u4e00-\u9fffμ°²³]{1,12}$/.test(k)||!finite(v)||v<=0))))errors.push('请核对单位与百分数规则');
+   }
    if(g.kind==='numeric'){
     if(!['number','fill'].includes(f.kind))errors.push('数值判分只支持数值或填空字段');
     if('allowFraction' in r&&typeof r.allowFraction!=='boolean')errors.push('分数开关须为布尔值');
@@ -79,6 +84,7 @@
   return d===0n?null:d<0n?[-n,-d]:[n,d];
  }
  function ratio(value){
+  if(Array.isArray(value))return value;
   if(typeof value==='string')return fraction(value);
   const {digits,power,negative}=decimal(String(value)),n=BigInt(digits)*(negative?-1n:1n);
   return power<0?[n,10n**BigInt(-power)]:[n*10n**BigInt(power),1n];
@@ -98,6 +104,20 @@
   const normalized=text.replace(/,/g,''),value=Number(normalized);
   if(!finite(value)||decimalKey(decimal(normalized))!==decimalKey(decimal(String(value))))return {ok:false,message:'数字超出可判定精度或范围，请核对数值或参考答案。'};
   return {ok:true,value,normalized};
+ }
+ function parseField(input,r){
+  if(typeof input!=='string'||(!r.allowPercent&&!r.units))return parseNumeric(input,r.allowFraction);
+  let s=input.trim(),factor=null;
+  if(r.allowPercent&&/[%％]$/.test(s)){factor=0.01;s=s.slice(0,-1)}
+  else if(r.units){
+   const suffix=Object.keys(r.units).sort((a,b)=>b.length-a.length).find(k=>s.endsWith(k));
+   if(suffix){factor=r.units[suffix];s=s.slice(0,-suffix.length)}
+  }
+  const parsed=parseNumeric(s,r.allowFraction);
+  if(!parsed.ok)return {ok:false,message:'请核对数字格式和题目允许的单位。'};
+  if(factor===null)return parsed;
+  const [a,b]=ratio(parsed.value),[c,d]=ratio(factor);
+  return {ok:true,value:[a*c,b*d]};
  }
  function partQuestion(q,p,spec){
   const g=q.grading||{kind:'self'};
@@ -130,7 +150,7 @@
   }
   const fields=new Map(q.parts.flatMap(p=>p.fields).map(f=>[f.id,f])),errors=[];let correct=true;
   for(const r of g.rules){const value=answers?.[r.fieldId],f=fields.get(r.fieldId);
-   if(g.kind==='numeric'){const parsed=parseNumeric(value,r.allowFraction);if(!parsed.ok){errors.push({fieldId:r.fieldId,message:(f.label||r.fieldId)+'：'+parsed.message});continue}if(!equivalent(parsed.value,r.expected,r.tolerance??0))correct=false}
+   if(g.kind==='numeric'){const parsed=parseField(value,r);if(!parsed.ok){errors.push({fieldId:r.fieldId,message:(f.label||r.fieldId)+'：'+parsed.message});continue}if(!equivalent(parsed.value,r.expected,r.tolerance??0))correct=false}
    else{const values=options(f);if(f.kind==='choice'){if(typeof value!=='string'||!values.includes(value)){errors.push({fieldId:r.fieldId,message:(f.label||r.fieldId)+'：请选择一个有效选项。'});continue}if(value!==r.expected)correct=false}
     else{if(!Array.isArray(value)||!value.length||value.some(v=>!values.includes(v))||new Set(value).size!==value.length){errors.push({fieldId:r.fieldId,message:(f.label||r.fieldId)+'：请选择有效且不重复的选项。'});continue}if(value.length!==r.expected.length||value.some(v=>!r.expected.includes(v)))correct=false}}
   }

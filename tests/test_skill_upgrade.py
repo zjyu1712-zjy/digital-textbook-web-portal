@@ -24,11 +24,16 @@ class SkillSyncTests(unittest.TestCase):
     def test_loader_isolates_other_cached_skill_modules(self):
         marker = object()
         before = list(sys.path)
-        with patch.dict(sys.modules, {'task_contract': marker, 'review_audit': marker, 'grading': marker}):
+        with patch.dict(sys.modules, {'task_contract': marker, 'review_audit': marker, 'grading': marker, 'incremental':marker}):
             pipeline = load_pipeline(ROOT / 'skill')
             self.assertTrue(callable(pipeline.validate_contract))
             self.assertIs(sys.modules['task_contract'], marker)
             self.assertIs(sys.modules['review_audit'], marker)
+            book=json.loads((ROOT/'skill/examples/demo-course.json').read_text())
+            inventory=json.loads((ROOT/'skill/examples/demo-inventory.json').read_text())
+            checkpoint=pipeline.review_checkpoint(book,inventory)
+            self.assertEqual(set(checkpoint['chapterConfig']),{'ch1','ch2'})
+            self.assertIs(sys.modules['incremental'],marker)
         self.assertEqual(sys.path, before)
 
     def test_sync_pins_exact_files_then_detects_drift(self):

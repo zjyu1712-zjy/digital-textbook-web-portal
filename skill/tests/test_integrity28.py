@@ -14,6 +14,24 @@ class Integrity28(unittest.TestCase):
     def setUp(self):
         read = lambda name: json.loads((ROOT/'examples'/name).read_text(encoding='utf-8'))
         self.book, self.inv = read('demo-course.json'), read('demo-inventory.json')
+        # Recreate the exact v3 contract when the distributed demo is v4.
+        # Additional synthetic exercises in the demo are not v2.8 source items.
+        if self.book['sourceIntegrity']['profile']=='2.9':
+            self.book['sourceIntegrity']['profile']='2.8'
+            self.book['questions']=[q for q in self.book['questions'] if q['origin']!='ai_supplement']
+            rows=self.book['partSolutions']
+            self.book['partSolutions']={q['id']:rows[q['id']] for q in self.book['questions']}
+            blocks={s['id']:s['blocks'] for c in self.book['chapters'] for s in c['sections']}
+            blocks.update({q['id']:q['prompt']+q['answer']['blocks'] for q in self.book['questions']})
+            for ev in self.inv['pageEvidence']:
+                self.assertEqual(ev['scanVersion'],4)
+                ev['scanVersion']=3
+                for p in ev['paragraphs']:
+                    del p['sentences']
+                    if p.get('targetId'):
+                        del p['passages']
+                        p['binding']=source.paragraph_fingerprint(p,blocks[p['targetId']])
+                ev['scanDigest']=source._scan_digest(ev)
         self.ev = self.inv['pageEvidence'][0]
         self.q = next(q for q in self.book['questions'] if q['id']=='q1')
         self.row = self.book['partSolutions']['q1']['b']
@@ -48,7 +66,7 @@ class Integrity28(unittest.TestCase):
 
     def test_added_ordinary_condition_is_not_covered_by_page(self):
         raw=(ROOT/'tests/fixtures/general-source.txt').read_bytes()
-        ev=source.scan_pages('s1',raw+'\n若观察时间跨越午夜，另注明具体时刻。'.encode())
+        ev=source.scan_pages('s1',raw+'\n若观察时间跨越午夜，另注明具体时刻。'.encode(),version=3)
         self.assertNotIn('午夜',str(ev))
         self.book['sources'][0]['sha256']=ev['sha256']
         for key in ['pages','candidates','paragraphs']:

@@ -1,6 +1,7 @@
 """Connect the pinned reader's page scan and evidence bindings to web jobs."""
 import copy
 import json
+import hashlib
 
 
 def _require(condition, message):
@@ -13,6 +14,39 @@ def review_text(text):
     return json.dumps(json.loads(text),ensure_ascii=False,separators=(',',':'),allow_nan=False)
 
 
+def _scan_text(pipeline, text, targeted):
+    if targeted:
+        # Keep the digest of the full selected record. The teaching material is
+        # the saved prompt, never the JSON keys, attachment metadata or a score.
+        prompt = json.loads(text)['questionSnapshot']['prompt']
+        text = '\n'.join(pipeline.source_integrity.coverage29.flatten(b) for b in prompt)
+        _require(text.strip(), '没有可核对的原题文字或图表说明。')
+    return text.replace('\f', '\n').replace('\r\n','\n').replace('\r','\n')
+
+
+def sentence_texts(pipeline, scans, sources, pages, targeted):
+    """Join original page text to observations privately. Never store strings in scans."""
+    result = {}
+    core = pipeline.source_integrity
+    for scan, source in zip(scans, sources):
+        sid = scan['sourceId']
+        numbered = source['role'] in ('question_bank', 'exam', 'past_exam') and not targeted
+        observed = iter(scan['paragraphs'])
+        for n, page in enumerate((page for page in pages if page['sourceId']==sid),1):
+            text = _scan_text(pipeline,page['text'],targeted)
+            if n==1:
+                text = text.removeprefix('\ufeff')
+            for line, column, original in core._segments(text,4,numbered):
+                p = next(observed,None)
+                _require(p and (p['page'],p['line'],p['column'])==(n,line,column)
+                         and hashlib.sha256(original.encode()).hexdigest()==p['sha256'],
+                         '原句定位与原件内容不一致。')
+                if 'sourceItemId' in p:
+                    result[_paragraph_key(p)] = core.coverage29.sentences(original)
+        _require(next(observed,None) is None,'原句定位缺少对应原文。')
+    return result
+
+
 def scan_sources(pipeline, root, manifest, sources, pages):
     """Capture observations before any authoring request, including empty PDF pages."""
     files = {row['id']: row for row in manifest['files']}
@@ -21,16 +55,31 @@ def scan_sources(pipeline, root, manifest, sources, pages):
         sid = source['id']
         texts = [p['text'] for p in pages if p['sourceId'] == sid]
         _require(texts, source['title'] + ' 缺少可核查原页。')
-        if manifest['learningTask'] == 'targeted-review':
+        targeted = manifest['learningTask'] == 'targeted-review'
+        if targeted:
             # Same canonical selection bytes as prepare_review_sources, not the whole backup.
             original = json.dumps(texts, ensure_ascii=False, sort_keys=True, allow_nan=False).encode()
-            texts = [review_text(text) for text in texts]
         else:
             original = (root / files[sid]['path']).read_bytes()
         # Only extraction boundaries are pages. The scanner consumes one final separator.
-        raw = ('\f'.join(text.replace('\f', '\n') for text in texts) + '\f').encode()
-        scan = pipeline.source_integrity.scan_pages(sid,raw,original,count=len(texts),version=3,
-            numbered=source['role'] in ('question_bank', 'exam', 'past_exam'))
+        raw = ('\f'.join(_scan_text(pipeline,text,targeted) for text in texts) + '\f').encode()
+        core = pipeline.source_integrity
+        if targeted:
+            # Each snapshot already has its own question and part IDs. Never
+            # attach a following selected question's parts to the preceding one.
+            scan = None
+            for n,body in enumerate(raw[:-1].split(b'\f'),1):
+                entry = core.scan_pages(sid,body+b'\f',original,first=n,count=1,version=4)
+                if scan is None:
+                    scan = entry
+                else:
+                    for key in ('pages','candidates','fragments','paragraphs'):
+                        scan[key].extend(entry[key])
+            scan['count'] = len(texts)
+            scan['scanDigest'] = core._scan_digest(scan)
+        else:
+            scan = core.scan_pages(sid,raw,original,count=len(texts),version=4,
+                numbered=source['role'] in ('question_bank', 'exam', 'past_exam'))
         _require(scan['sha256'] == source['sha256'] and len(scan['pages']) == len(texts),
                  source['title'] + ' 原件摘要或分页数目不符。')
         observations.append(scan)
@@ -44,7 +93,7 @@ def scan_index(scans, pages, key='candidates'):
         local = [p for p in pages if p['sourceId'] == scan['sourceId']]
         by_page = {}
         for row in scan[key]:
-            by_page.setdefault(row['page'],[]).append({k:v for k,v in row.items() if k!='sha256'})
+            by_page.setdefault(row['page'],[]).append({k:v for k,v in row.items() if k not in ('sha256','sentences')})
         for p, info in zip(local,scan['pages']):
             by_id[p['id']] = copy.deepcopy(by_page.get(info['page'],[]))
     return by_id
@@ -57,7 +106,7 @@ def _bind_fragments(page, audit, fragments, excluded, reference):
         for entry in fragments:
             entry['excludedReason'] = '本资料已由使用者指定为仅作对照。'
         return
-    # Scan v3 may split several figures/notes on one line. Their legacy fragment
+    # Scan v4 may split several figures/notes on one line. Their legacy fragment
     # records have no column, so keep every observation under the line decision.
     by_line = {}
     for entry in fragments:
@@ -137,7 +186,7 @@ def attach_pages(scans, pages, audits, plan):
     for scan in scans:
         sid = scan['sourceId']
         local = [p for p in pages if p['sourceId']==sid]
-        _require(scan.get('scanVersion') == 3 and len(local) == len(scan['pages']), '原页观察版本或分页不符。')
+        _require(scan.get('scanVersion') == 4 and len(local) == len(scan['pages']), '原页观察版本或分页不符。')
         fragments = {}
         for fragment in scan['fragments']:
             fragments.setdefault(fragment['page'], []).append(fragment)
@@ -234,12 +283,24 @@ def attach_pages(scans, pages, audits, plan):
                          c['label']+' 原段须归属对应原题，不能排除或挪至其他条目。')
 
 
+def has_private_evidence(value):
+    """Do not allow model-authored copies of private review records in reader data."""
+    if isinstance(value, dict):
+        if set(value) & {'gradeProofs','passageReviews','passageRequests','paragraphBindings',
+                         'pageEvidence','pageParagraphs','paragraphRefs','gradeChecks'}:
+            return True
+        return any(has_private_evidence(x) for x in value.values())
+    return isinstance(value,list) and any(has_private_evidence(x) for x in value)
+
+
 def _paragraph_key(row):
     return row['sourceItemId'],row['line'],row['column']
 
 
 def check_paragraphs(pipeline, unit, paragraphs):
     """Only validate author choices here. No digest is issued before independent review."""
+    if set(unit) & {'passageReviews','passageRequests','pageEvidence','passages','gradeChecks'}:
+        return ['生成阶段不能自行填写逐句核查记录或判分结果。']
     expected = {_paragraph_key(p):p for p in paragraphs}
     bindings = unit.get('paragraphBindings',[])
     if not isinstance(bindings,list):
@@ -270,6 +331,80 @@ def check_paragraphs(pipeline, unit, paragraphs):
     return errors
 
 
+def _passage_inputs(pipeline, chapter, unit, paragraphs):
+    """Prepare exact-match suggestions in the same order as the frozen source."""
+    api = pipeline.source_integrity.coverage29
+    book = {'chapters':[dict(title=chapter['title'],sections=unit['sections'])], 'questions':unit['questions']}
+    verifier = api.Verifier(book)
+    content = {s['id']:s['blocks'] for s in unit['sections']}
+    content.update({q['id']:q['prompt']+q['answer']['blocks'] for q in unit['questions']})
+    bindings = {_paragraph_key(row):row for row in unit.get('paragraphBindings',[])}
+    proposals, requests = [], []
+    for p in paragraphs:
+        binding = bindings[_paragraph_key(p)]
+        target = binding['targetId']
+        observed = dict(binding, sentences=p['sentences'])
+        claims = api.propose(observed,content[target])
+        for i,claim in enumerate(claims):
+            if not claim['refs']:
+                requests.append(dict(id=len(requests)+1, sourceItemId=p['sourceItemId'],
+                     line=p['line'],column=p['column'],sentence=i+1,targetId=target,blocks=binding['blocks']))
+        proposals.append((binding,observed,claims))
+    return api,verifier,content,proposals,requests
+
+
+def passage_requests(pipeline,chapter,unit,paragraphs):
+    return _passage_inputs(pipeline,chapter,unit,paragraphs)[-1]
+
+
+def review_passages(pipeline, chapter, unit, paragraphs, review):
+    """Accept only the independent reader's exact quotes, never a model-generated stamp."""
+    api, verifier, content, proposals, requests = _passage_inputs(pipeline, chapter, unit, paragraphs)
+    records = review.get('passageReviews',[])
+    if (not isinstance(records,list) or len(records)!=len(requests)
+            or not all(isinstance(r,dict) and type(r.get('id')) is int and
+                       set(r)<={'id','refs','review','differences','sharedReason'} for r in records)
+            or {r['id'] for r in records}!=set(range(1,len(requests)+1))):
+        return ['逐句核查缺项、重复或含未获准的证据字段。']
+    by_id = {r['id']:r for r in records}
+    metrics = dict(sentences=0,locatedSentences=0,reviewedParaphrases=0)
+    index = 0
+    errors = []
+    for binding,observed,claims in proposals:
+        target = binding['targetId']
+        blocks = content[target]
+        label = f"{binding['sourceItemId']} 第{binding['line']}行第{binding['column']}列"
+        for observation,claim in zip(observed['sentences'],claims):
+            if claim['refs']:
+                continue
+            index += 1
+            rec = by_id[index]
+            refs = rec.get('refs')
+            if not isinstance(refs,list) or not refs:
+                return [label+' 缺少成品逐句定位。']
+            for ref in refs:
+                if (not isinstance(ref,dict) or set(ref)-{'block','quote','start'} or
+                        not isinstance(ref.get('quote'),str) or not ref['quote'].strip() or
+                        ('start' in ref and type(ref['start']) is not int)):
+                    return [label+' 成品逐句定位字段无效。']
+                key = ref.get('block')
+                if type(key) is int and key in binding['blocks']:
+                    text = api.flatten(blocks[key])
+                elif isinstance(key,str) and key in verifier.extra[target]:
+                    text = verifier.extra[target][key]
+                else:
+                    return [label+' 逐句定位超出该段对应的教学内容。']
+                try:
+                    claim['refs'].append(api.anchor(key,text,ref['quote'],ref.get('start')))
+                except ValueError:
+                    return [label+' 逐句引用须准确唯一，重复时须提供准确起点。']
+            claim.update({k:v for k,v in rec.items() if k not in ('id','refs')})
+            claim['audited'] = api.reviewed_stamp(observation,claim)
+        errors.extend(label+msg for msg in verifier.verify(dict(observed,passages=claims),blocks,metrics))
+        binding['passages'] = claims
+    return errors
+
+
 def bind_reviewed(pipeline, scans, course, receipts, aliases):
     """Use only verified receipts, after the deterministic public-ID rewrite."""
     bindings = {_paragraph_key(row):row for receipt in receipts
@@ -287,7 +422,7 @@ def bind_reviewed(pipeline, scans, course, receipts, aliases):
                 continue
             row = bindings.pop(_paragraph_key(p),None)
             _require(row is not None,'原段缺少独立复核记录。')
-            p.update(targetId=aliases[row['targetId']],blocks=row['blocks'])
+            p.update(targetId=aliases[row['targetId']],blocks=row['blocks'],passages=row['passages'])
             p['binding'] = pipeline.source_integrity.paragraph_fingerprint(p,content[p['targetId']])
     _require(not bindings,'存在未对应原段的复核记录。')
 
@@ -351,21 +486,21 @@ def check_answers(pipeline, unit, sources, items):
                 not any(r['sourceId']==item['sourceId'] for r in q['sourceRefs'])):
             errors.append(item['label']+' 小问或来源与原题不一致。')
     solutions = unit.get('partSolutions',{})
-    # Check indices, conclusions and origin first. The 2.8 obligation validator also
-    # expects the independent receipt, which cannot exist at authoring time.
-    pipeline.source_integrity._parts(solutions, questions,
-        {s['id']:s for s in sources}, {'verifiedParts':0,'profile':'2.7'},
-        lambda msg,*_:errors.append(msg), advanced=True)
+    # The complete 2.9 validator requires a signed review and stops counting
+    # unreviewed answer blocks. Check provenance and coverage before review,
+    # then apply 2.9 obligations and the full signed audit after review.
+    pipeline.source_integrity._parts(solutions,questions,{s['id']:s for s in sources},
+        dict(verifiedParts=0,profile='2.7'),lambda msg,*_:errors.append(msg),advanced=True)
     if errors:
         return errors
     for qid,q in questions.items():
-        for position,part in enumerate(q['parts'],1):
-            row = solutions[qid][part['id']]
-            prefix = qid+'/'+part['id']+' '
+        for pos,part in enumerate(q['parts'],1):
+            row=solutions[qid][part['id']]
+            prefix=qid+'/'+part['id']+' '
             if 'reviewNote' in row or 'reviewedDigest' in row:
                 errors.append(prefix+'生成阶段不得自行填写逐问复核证据。')
                 continue
-            issues = pipeline.source_integrity._requirements(q,part,position,row,q['answer']['blocks'])
+            issues=pipeline.source_integrity._requirements(q,part,pos,row,q['answer']['blocks'],scoped=True)
             errors.extend(prefix+msg for msg in issues if msg!='题意、答案或证据变化，须重新逐问复核并记录依据')
     return errors
 
@@ -395,7 +530,7 @@ def review_extras(unit, review, reviewer):
 
 
 def remap(course, aliases):
-    for name in ('deepReading','partSolutions'):
+    for name in ('deepReading','partSolutions','gradeProofs'):
         if name in course:
             course[name] = {aliases[k]:v for k,v in course[name].items()}
     if 'pointLocations' in course:

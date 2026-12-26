@@ -84,7 +84,12 @@ const run=async()=>{
   const first=await rows([bad]);
   assert.equal(first[0].self,1);assert.equal(first[0].dimensions.partialPending,1);assert.equal(first[1].errors,1);
   const second=await rows([bad,ok]);
-  assert.equal(second[0].dimensions.independent,0);assert.equal(second[0].dimensions.partialPending,0);
+  assert.equal(second[0].dimensions.independent,0);assert.equal(second[0].dimensions.partialPending,1);
+  // 2.9 keeps the mixed error pending through the first correction.
+  const confirmed=await rows([bad,ok,submission(4,answers)]);
+  assert.equal(confirmed[0].dimensions.partialPending,0);
+  assert.equal(confirmed[0].dimensions.independent,0);
+  assert.equal(confirmed[1].dimensions.retained,1);
   assert.equal(second[1].dimensions.independent,1);
   assert.deepEqual(DTHQuiz.diagnose(c,test,answers).map(x=>x.status),['correct','correct','self']);
   assert.deepEqual(DTHQuiz.diagnose(c,test,{...answers,n:''}).map(x=>x.status),['uncertain','correct','self']);

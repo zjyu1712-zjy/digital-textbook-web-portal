@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import unicodedata
+import coverage29
 
 
 def _sha(raw):
@@ -130,15 +131,17 @@ def _scan_digest(ev):
     if 'scanVersion' in ev:
         data['scanVersion'] = ev['scanVersion']
         data['fragments'] = [[f[k] for k in ('page','line','kind')] for f in ev['fragments']]
-    if ev.get('scanVersion')==3:
+    if ev.get('scanVersion') in (3,4):
         data['paragraphs']=[[p[k] for k in ('page','line','column','sha256')] for p in ev['paragraphs']]
         data['columns']=[c['column'] for c in ev['candidates']]
+    if ev.get('scanVersion')==4:
+        data['sentences']=[p.get('sentences') for p in ev['paragraphs']]
     return _digest(data)
 
 
-def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=False, version=3):
+def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=False, version=4):
     """Read UTF-8 text with form-feed page separators, without access to course data."""
-    if version not in (2,3):
+    if version not in (2,3,4):
         raise ValueError('Unsupported scan version')
     if not _text(source_id) or first < 1 or (count is not None and count < 1):
         raise ValueError('positive first page and page count required')
@@ -152,13 +155,15 @@ def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=F
         state = 'readable' if body.strip() and '\ufffd' not in body else 'pending'
         pages.append({'page': page, 'sha256': _sha(body.encode()), 'state': state, 'itemIds': []})
         for line_no, column, line in _segments(body,version,numbered):
-            if version==3:
+            if version>=3:
                 paragraphs.append({'page':page,'line':line_no,'column':column,'sha256':_sha(line.encode())})
+                if version==4:
+                    paragraphs[-1]['sentences']=coverage29.observe(line)
             # Keep circled part markers intact while normalizing the heading.
             heading = unicodedata.normalize('NFKC', line)
             hit = _HEAD.match(heading) or (numbered and _PLAIN.match(heading))
             unnumbered = _UNNUMBERED.match(heading) if not hit else None
-            if version==3 and not hit and not unnumbered:
+            if version>=3 and not hit and not unnumbered:
                 hit=_EXTRA.match(heading) or _WRAP.match(heading)
                 unnumbered=_BARE.match(heading) if not hit else None
             frag = _FRAGMENT.match(heading)
@@ -176,7 +181,7 @@ def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=F
                     prior[key] = position
                 current = {'label': label, 'page': page, 'line': line_no, 'lastPage': page,
                            'parts': [], 'warnings': warnings}
-                if version==3:
+                if version>=3:
                     current['column']=column
                 candidates.append(current)
             elif _STOP.match(line):
@@ -195,10 +200,34 @@ def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=F
                     current['lastPage'] = page
     ev = {'scanVersion':version,'fragments':fragments,'sourceId': source_id, 'sha256': _sha(raw if original is None else original),
           'first': first, 'count': len(pages) if count is None else count, 'pages': pages, 'candidates': candidates}
-    if version==3:
+    if version>=3:
         ev['paragraphs']=paragraphs
     ev['scanDigest'] = _scan_digest(ev)
     return ev
+
+
+def upgrade_scan(ev, raw, content, *, original=None, numbered=False):
+    """Suggest v4 anchors only for unchanged, verified v3 input. Never copy approvals."""
+    import copy
+    if ev.get('scanVersion')!=3 or _scan_digest(ev)!=ev['scanDigest']:
+        raise ValueError('requires a complete scan v3')
+    params=dict(original=original,first=ev['first'],count=ev['count'],numbered=numbered)
+    prior=scan_pages(ev['sourceId'],raw,version=3,**params)
+    if prior['scanDigest']!=ev['scanDigest']:
+        raise ValueError('source changed; compare all pages again')
+    next_scan=scan_pages(ev['sourceId'],raw,version=4,**params)
+    for collection in ('pages','paragraphs','fragments','candidates'):
+        for old,new in zip(ev[collection],next_scan[collection]):
+            new.update(copy.deepcopy({k:v for k,v in old.items() if k not in new
+                                      and k not in ('binding','passages')}))
+            if collection=='pages':
+                new['itemIds']=old['itemIds'][:]
+            if collection=='paragraphs' and new.get('targetId'):
+                blocks=content[new['targetId']]
+                new['passages']=coverage29.propose(new,blocks)
+                if all(x['refs'] for x in new['passages']):
+                    new['binding']=paragraph_fingerprint(new,blocks)
+    return next_scan
 
 
 def main():
@@ -209,7 +238,7 @@ def main():
     ap.add_argument('--first', type=int, default=1)
     ap.add_argument('--count', type=int, required=True, help='expected physical pages in the agreed scope')
     ap.add_argument('--numbered', action='store_true', help='also look for unprefixed numbered problems')
-    ap.add_argument('--scan-version', type=int, choices=[2,3],default=3)
+    ap.add_argument('--scan-version', type=int, choices=[2,3,4],default=4)
     ap.add_argument('--out', type=Path, required=True)
     args = ap.parse_args()
     if args.out.exists():
@@ -261,7 +290,7 @@ def _answer_text(block):
 _ORDINAL = re.compile(r'第\s*([0-9０-９]{1,3}|['+_CN+r']{1,5})\s*问(?=\s|[：:、。]|$)')
 
 
-def _numbered_spans(text):
+def _old_spans(text):
     # A numbered solution may be split over several blocks. Do not treat a
     # variable inside a paragraph or references to earlier steps as a heading.
     explicit = _ORDINAL.match(text, len(text)-len(text.lstrip()))
@@ -278,7 +307,31 @@ def _numbered_spans(text):
     return markers
 
 
-def _conclusion(row, blocks, position, claims, advanced, multi):
+def _numbered_spans(text):
+    # Numbered objectives may follow a shared introduction. A standalone
+    # parenthesized variable inside prose does not start a new part.
+    explicit=[(m.start(),_number(m[1])) for m in _ORDINAL.finditer(text)]
+    if explicit and (explicit[0][0]==len(text)-len(text.lstrip()) or len(explicit)>1):
+        return explicit
+    matches=[]
+    for m in _PART.finditer(text):
+        n=next(_markers(m[0]))
+        if not matches:
+            if n!=1 and text[:m.start()].strip():
+                continue
+        elif n!=matches[-1][1]+1:
+            continue
+        matches.append((m.start(),n))
+    if len(matches)>1 or (matches and not text[:matches[0][0]].strip()):
+        return matches
+    title=re.match(r'^\s*(?:(?:参考|本题)?(?:答案|解析|解答|证明)|答)\s*[。:：]\s*',text)
+    if title and _PART.match(text,title.end()):
+        m=_PART.match(text,title.end())
+        return [(m.start(),next(_markers(m[0])))]
+    return explicit
+
+
+def _conclusion(row, blocks, position, claims, advanced, multi, scoped=True):
     """Check location, not truth. Cross-question semantics need an independent reading."""
     binding = row.get('conclusion')
     if not advanced and binding is None:
@@ -307,7 +360,7 @@ def _conclusion(row, blocks, position, claims, advanced, multi):
         start = text.index(quote)
         end = start+len(quote)
         if multi:
-            markers = _numbered_spans(text)
+            markers = (_numbered_spans if scoped else _old_spans)(text)
             if any(offset < end and (markers[i+1][0] if i+1<len(markers) else len(text))>start
                    and number != position for i,(offset,number) in enumerate(markers)):
                 return '结论对应了其他小问的编号'
@@ -340,11 +393,14 @@ def _content(block):
 
 def paragraph_fingerprint(p, blocks):
     """Bind the reviewed source fragment to its exact selected learning blocks."""
-    return _digest([p['page'],p['line'],p['column'],p['sha256'],p['sourceItemId'],p['targetId'],
-                    [[i,blocks[i]] for i in p['blocks']]])
+    binding=[p['page'],p['line'],p['column'],p['sha256'],p['sourceItemId'],p['targetId'],
+             [[i,blocks[i]] for i in p['blocks']]]
+    if 'sentences' in p:
+        binding.extend((p['sentences'],p.get('passages')))
+    return _digest(binding)
 
 
-def _paragraphs(ev,content,targets,by_page,result,issue):
+def _paragraphs(ev,content,targets,by_page,result,issue,audit):
     sid=ev['sourceId']
     present=set()
     candidates={(c['page'],c['line'],c.get('column')): c for c in ev['candidates'] if c.get('questionId')}
@@ -361,7 +417,7 @@ def _paragraphs(ev,content,targets,by_page,result,issue):
                 continue
         if p.get('excludedReason') is not None:
             if (p.get('classification') not in ('heading','header','footer','metadata','layout','out-of-scope')
-                    or not _text(p['excludedReason']) or any(k in p for k in ('sourceItemId','targetId','blocks','binding'))):
+                    or not _text(p['excludedReason']) or any(k in p for k in ('sourceItemId','targetId','blocks','binding','passages'))):
                 issue(loc+'排除须标明非教学类型和依据，不能同时绑定内容',source=sid)
                 continue
             result['excludedParagraphs']+=1
@@ -375,6 +431,12 @@ def _paragraphs(ev,content,targets,by_page,result,issue):
         elif p.get('binding')!=paragraph_fingerprint(p,blocks):
             issue(loc+'或对应正文已变化，重新对照原件',source=sid)
         else:
+            if audit:
+                problems=audit.verify(p,blocks,result)
+                if problems:
+                    for msg in problems:
+                        issue(loc+msg,source=sid)
+                    continue
             result['mappedParagraphs']+=1
     for p in ev['pages']:
         if p['state']=='readable' and p['page'] not in present:
@@ -405,28 +467,84 @@ _NAMES={'result':'结论','reason':'理由','proof':'证明或推导','cases':'�
         'material':'材料','entry':'分录','unit':'单位','method':'方法','check':'代回'}
 
 
-def part_obligations(q,part,position):
+_ALL_PARTS=re.compile(
+    r'(?:各(?:小)?问|每(?:一)?(?:小)?问|全部小问|所有(?:小)?问|以上[两三四五六七八九十0-9]*问|'
+    r'统一要求[：:]|共同要求[：:]|(?:说明|要求)[：:]\s*(?:都|均|分别)|'
+    r'(?:^|[。？！；\n])\s*(?:要求[：:]|答题要求|(?:均|都|统一)(?:须|应|需|要))|\b(?:for (?:each|all|both) parts?)\b)',re.I)
+
+
+def _scope(prompt,position):
+    markers=_numbered_spans(prompt)
+    if not markers:
+        return prompt
+    # Preserve the shared stem, but never copy demands from sibling parts.
+    chunks=[prompt[:markers[0][0]]]
+    for i,(left,no) in enumerate(markers):
+        right=markers[i+1][0] if i+1<len(markers) else len(prompt)
+        local=prompt[left:right]
+        if no==position:
+            chunks.append(local)
+        elif i==len(markers)-1:
+            common=_ALL_PARTS.search(local)
+            if common:
+                chunks.append(local[common.start():])
+    return ' '.join(chunks)
+
+
+def part_obligations(q,part,position,*,scoped=True):
     """Use an ordinal scope where available; avoid copying a sibling's instructions."""
-    prompt='\n'.join(_answer_text(b) for b in q['prompt'])
-    if len(q['parts'])>1:
-        markers=_numbered_spans(prompt)
+    if scoped:
+        # Formula variables are not headings. Collect instructions represented
+        # as list entries and nested prose without reading answer choices.
+        prose=[]
+        for block in _walk(q['prompt']):
+            if block.get('type')=='list':
+                prose.extend(block['items'])
+            elif block.get('type')=='paragraph':
+                prose.append(_answer_text(block))
+            elif block.get('type')=='heading':
+                prose.append(block.get('text',''))
+        prompt='\n'.join(prose)
+    else:
+        prompt='\n'.join(_answer_text(b) for b in q['prompt'])
+    if len(q['parts'])>1 and scoped:
+        prompt=_scope(prompt,position)
+    elif len(q['parts'])>1:
+        markers=_old_spans(prompt)
         prompt=' '.join(prompt[left:(markers[i+1][0] if i+1<len(markers) else None)]
                         for i,(left,no) in enumerate(markers) if no==position)
+    if scoped:
+        # An explicit waiver (e.g. 不要求写出计算过程) removes only this
+        # occurrence, not a separate demand for the same element elsewhere.
+        prompt=re.sub(r'(?:无需|不必|不用|无须|不要求|可省略)(?:给出|说明|写出|列出)?'
+                      r'(?:计算过程|计算步骤|理由|证明|推导|作图|原因|经济含义|适用条件)', '',prompt)
+        prompt=re.sub(r'\s+',' ',prompt)
     cue=' '.join([prompt,part.get('label','')]+[f.get('label','') for f in part['fields']])
     needed={name for name,pattern in _SIGNALS.items() if re.search(pattern,cue,re.I)}
+    if scoped:
+        extra={'condition':r'列出前提|说明条件|列明条件|指出前提|适用范围',
+               'unit':r'(?:注明|写出|标出|标明|保留)(?:结果的?)?单位',
+               'check':r'代回(?:检验|验证|核对|复核)|验算',
+               'calculation':r'列出算式|列出步骤|写出计算式|写出.*?计算过程|列出.*?计算过程|计算依据',
+               'method':r'说明方法|给出方法|写出方法',
+               'cases':r'分情形|按.*?分类|讨论.*?取值',
+               'reason':r'说明理由|写出依据|给出原因|阐明理由',
+               'interpretation':r'说明.*?含义|解释.*?意义',
+               'comparison':r'比较.*?异同'}
+        needed.update(k for k,pattern in extra.items() if re.search(pattern,cue,re.I))
     if any(f.get('kind')=='journal' for f in part['fields']):
         needed.add('entry')
     return needed|{'result'}
 
 
-def _requirements(q,part,position,row,blocks):
+def _requirements(q,part,position,row,blocks,scoped):
     errors=[]
     req=row.get('requirements')
     if not _text(row.get('reviewNote')) or row.get('reviewedDigest')!=part_fingerprint(q,part,row):
         errors.append('题意、答案或证据变化，须重新逐问复核并记录依据')
     if not isinstance(req,dict) or not req or set(req)-set(_NAMES):
         return errors+['缺少有效回答要素 requirements']
-    for missing in sorted(part_obligations(q,part,position)-set(req)):
+    for missing in sorted(part_obligations(q,part,position,scoped=scoped)-set(req)):
         errors.append('缺少题意要求的'+_NAMES[missing]+'证据')
     if req.get('result')!=row.get('conclusion'):
         errors.append('逐问复核的结论与展示结论不一致')
@@ -434,14 +552,20 @@ def _requirements(q,part,position,row,blocks):
         if name=='result':
             continue
         probe={'conclusion':binding,'blocks':row['blocks']}
-        error=_conclusion(probe,blocks,position,{},True,len(q['parts'])>1)
+        error=_conclusion(probe,blocks,position,{},True,len(q['parts'])>1,scoped)
         if error:
             errors.append(_NAMES[name]+'：'+error)
             continue
         block=blocks[binding['block']]
         quote=binding.get('quote','')
+        if scoped and block['type']=='paragraph':
+            words=re.sub(r'[\W_]+','',_PART.sub('',quote))
+            if re.fullmatch(r'(?:略|同上|见上文|见解析|如图|略去|待补|未给出|以下略|详见原文|计算略|计算过程略|理由略|证明略|略证|推导略|解答略|过程略|待补充|略去计算过程|无)',words):
+                errors.append(_NAMES[name]+'不能使用占位语')
         if name=='diagram' and block['type'] not in ('diagram','image'):
             errors.append('作图要素须指向实际图形')
+        if scoped and name in ('reason','proof') and block['type'] not in ('paragraph','math','details','list','table','matrix'):
+            errors.append(_NAMES[name]+'需有可读推理，图形另列')
         if name in ('reason','proof','material','interpretation','cases','comparison','condition','method'):
             text=re.sub(r'[\W_]+','',_PART.sub('',quote))
             if block['type']=='paragraph' and (len(text)<3 or text in ('不能确定','无法判断','不成立','不知道','不可以','是正确的','见解析','见上文')):
@@ -503,12 +627,12 @@ def _parts(solution_map, questions, sources, result, issue, advanced):
                     r not in answer.get('sourceRefs', []) for r in refs):
                 issue(prefix + '答案出处不在本题来源中', qid)
                 continue
-            problem = _conclusion(row,blocks,part_no,claims,advanced,len(expected)>1)
+            problem = _conclusion(row,blocks,part_no,claims,advanced,len(expected)>1,result['profile']=='2.9')
             if problem:
                 issue(prefix + problem,qid)
                 continue
-            if result['profile']=='2.8':
-                problems=_requirements(q,part,part_no,row,blocks)
+            if result['profile'] in ('2.8','2.9'):
+                problems=_requirements(q,part,part_no,row,blocks,result['profile']=='2.9')
                 if problems:
                     for msg in problems:
                         issue(prefix+msg,qid)
@@ -545,6 +669,7 @@ def _pages(course, inventory, questions, sources, scans, result, issue, advanced
     if not isinstance(scans, list) or not scans:
         issue('缺少原页独立观察 pageEvidence')
         return
+    audit=coverage29.Verifier(course) if result['profile']=='2.9' else None
     for ev in scans:
         sid = ev['sourceId']
         if sid not in sources or sid in seen:
@@ -554,9 +679,11 @@ def _pages(course, inventory, questions, sources, scans, result, issue, advanced
         src = sources[sid]
         if ev['sha256'] != src.get('sha256') or not re.fullmatch('[0-9a-f]{64}', ev['sha256']):
             issue(sid + ' 原件摘要与来源不一致', source=sid)
-        if result['profile']=='2.8' and ev.get('scanVersion')!=3:
+        if result['profile']=='2.9' and ev.get('scanVersion')!=4:
+            issue(sid+' 2.9 需从原件重新扫描每个原段和字句',source=sid)
+        elif result['profile']=='2.8' and ev.get('scanVersion')!=3:
             issue(sid+' 2.8 需从原件重新扫描每个原段',source=sid)
-        elif (advanced or 'scanVersion' in ev) and ev.get('scanVersion') not in (2,3):
+        elif (advanced or 'scanVersion' in ev) and ev.get('scanVersion') not in (2,3,4):
             issue(sid+' 需从原页重新扫描以核查无编号段落和图表',source=sid)
         if _scan_digest(ev) != ev['scanDigest']:
             issue(sid + ' 原页观察或候选清单已改动，请从原页重新扫描', source=sid)
@@ -580,8 +707,8 @@ def _pages(course, inventory, questions, sources, scans, result, issue, advanced
                 issue(label + '提取不清晰，需回看原页', source=sid)
             by_page[p['page']] = set(ids)
             accounted.update(ids)
-        if result['profile']=='2.8':
-            _paragraphs(ev,content,target_ids,by_page,result,issue)
+        if result['profile'] in ('2.8','2.9'):
+            _paragraphs(ev,content,target_ids,by_page,result,issue,audit)
         illustrated = set()
         for frag in ev.get('fragments',[]):
             result['fragments'] += 1
@@ -673,17 +800,20 @@ def report_integrity(course, inventory):
         if not ('sourceIntegrity' in course or 'partSolutions' in course or 'pageEvidence' in inventory):
             return result
         setting = course.get('sourceIntegrity', {})
-        advanced = isinstance(setting,dict) and setting.get('profile') in ('2.7','2.8')
+        advanced = isinstance(setting,dict) and setting.get('profile') in ('2.7','2.8','2.9')
         result['profile'] = setting['profile'] if advanced else '2.6'
-        if result['profile']=='2.8':
+        if result['profile'] in ('2.8','2.9'):
             result.update(paragraphs=0,mappedParagraphs=0,excludedParagraphs=0,requirements=0,
                           note='已核查段落去向和逐问回答要素的绑定。语义、图像与学科正确性仍须对读。')
+        if result['profile']=='2.9':
+            result.update(sentences=0,locatedSentences=0,reviewedParaphrases=0,
+                          note='逐句定位与要素校验只检查可追溯依据。条件等价性、图表和学科结论仍须对读。')
         if not isinstance(setting, dict) or set(setting) != ({'required','profile'} if advanced else {'required'}) or setting['required'] is not True:
             issue('新制资料需要 sourceIntegrity.required 为 true')
         _parts(course.get('partSolutions', {}), questions, sources, result, issue, advanced)
         _pages(course, inventory, questions, sources, inventory.get('pageEvidence'), result, issue, advanced)
-    except (KeyError, ValueError, TypeError, AttributeError, RecursionError) as exc:
-        issue('新校验输入无效 ' + str(exc))
+    except (KeyError, IndexError, ValueError, TypeError, AttributeError, RecursionError) as exc:
+        issue('新校验输入无效，请核对原页清单与定位字段（'+type(exc).__name__+'）')
     result['status'] = 'fail' if result['errors'] else 'pass'
     return result
 

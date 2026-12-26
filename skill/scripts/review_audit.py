@@ -325,6 +325,11 @@ def review_fingerprint(course, inventory, target_ids):
         if 'pageEvidence' in inventory:
             payload['pageEvidence'] = [ev for ev in _list(inventory.get('pageEvidence'))
                                        if isinstance(ev, dict) and ev.get('sourceId') in source_ids]
+        import incremental
+        if incremental.current(course):
+            payload['pageEvidence']=[ev for ev in incremental.evidence(inventory,related_items,related_targets)
+                                     if ev.get('sourceId') in source_ids]
+            payload['verificationInputs']=incremental.local_inputs(course,related_targets)
         if 'sourceIntegrity' in course:
             payload['sourceIntegrity'] = course['sourceIntegrity']
         encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True,
@@ -349,7 +354,8 @@ def audit_reviews(course, inventory):
     map_errors = [] if legacy else validate_learning_map(course, inventory)
     errors = list(map_errors)
     malformed_records = False
-    required = set()
+    import incremental
+    required = set(targets) if incremental.current(course) else set()
     for row in _list(course.get('coverage')):
         required.update(_coverage_targets(row))
     for row in _list(course.get('learningMap')):

@@ -152,7 +152,7 @@ window.DTHQuiz=(()=>{
   const current=new Map(course.questions.map(q=>[q.id,q])),out=[];
   for(const s of runs(events,course.id))if(s.finish)s.start.questions.forEach((q,i)=>{
    if(same(current.get(q.id),q)&&stable(papers(course,new Set([q.id])))===stable(s.start.papers.filter(e=>e.questionIds.includes(q.id))))
-    out.push({id:q.id,status:s.finish.results[i].status,at:s.finish.at,mode:s.start.mode,rating:s.ratings[i]||'',run:s.start.run,partialError:s.finish.results[i].parts?.some(p=>p.status==='incorrect'),answers:s.drafts[i]?.answers});
+    out.push({id:q.id,status:s.finish.results[i].status,at:s.finish.at,mode:s.start.mode,rating:s.ratings[i]||'',run:s.start.run,partialError:s.finish.results[i].parts?.some(p=>p.status==='incorrect'),judgment:s.finish.results[i],answers:s.drafts[i]?.answers});
   });
   return out;
  }
@@ -208,50 +208,120 @@ window.DTHQuiz=(()=>{
    state.days=(state.days||0)+1;state.anchor=time;
   }
  }
+ // A delayed check must satisfy BOTH the elapsed interval and the next local
+ // calendar day. Construct midnight in local time to include DST transitions.
+ function nextCheck(time,hours){
+  const day=new Date(time);
+  day.setHours(24,0,0,0);
+  return Math.max(day.getTime(),time+hours*3600000);
+ }
+ function readyLabel(time){
+  // Never round a fractional minute down to a time that is still too early.
+  const date=new Date(Math.ceil(time/60000)*60000);
+  const two=n=>String(n).padStart(2,'0');
+  return date.getFullYear()+'-'+two(date.getMonth()+1)+'-'+two(date.getDate())+
+    ' '+two(date.getHours())+':'+two(date.getMinutes());
+ }
+ // Reconstruct from immutable snapshots, never write a derived state to a backup.
+ // A correct ungraded practice run neither earns nor resets a delayed test.
+ function observe(f,o,hours){
+  const time=Date.parse(o.at);
+  if(o.correct&&f.wrong&&o.at>f.wrong)f.recovered=true;
+  if(o.wrong){f.wrong=o.at;f.recovered=false}
+  if(o.help)f.help=true;
+  if(o.practice&&o.correct&&!o.wrong)return;
+  const independent=!!(o.correct&&o.independent&&!o.wrong);
+  f.interval??={};
+  advance(f.interval,time,independent,hours);
+  if(o.help&&o.correct)f.awaiting=true;
+  if(independent&&!f.interval.tied)f.awaiting=false;
+  f.last=o.at;
+  if(f.wrong){
+   f.independentCorrection=f.interval.days>0;
+   f.retained=f.interval.days>=2;
+   f.unconfirmed=!f.retained;
+  }
+  f.readyAt=f.unconfirmed&&f.interval.anchor!=null?nextCheck(f.interval.anchor,hours):null;
+ }
+ // A disputed snapshot cannot supply a positive sub-grade. Old ordinary
+ // questions may lack part rows, but the exact whole result must still replay.
+ function scoreParts(q,verified,judgment,answers){
+  if(!q.grading||q.grading.kind==='self')return [];
+  const mixed=q.grading.kind==='mixed';
+  const rows=mixed?verified.parts:q.parts.length===1?[{id:q.parts[0].id,status:verified.status}]:DTHGrading.parts(q,answers||{});
+  const recorded=judgment?.parts;
+  const usable=Array.isArray(rows)&&judgment?.kind===verified.kind&&judgment?.status===verified.status&&
+   (mixed?verified.status==='self'&&stable(rows)===stable(recorded):
+    ['incorrect','correct'].includes(verified.status)&&(recorded===undefined||
+     Array.isArray(recorded)&&recorded.length===rows.length&&rows.every((p,i)=>p.id===recorded[i]?.id&&p.status===recorded[i]?.status)));
+  return q.parts.map((p,i)=>({id:p.id,status:usable?rows[i].status:'uncertain'}));
+ }
  function tags(course,attempts,events,before=null,completed=results(course,events)){
   const hours=reviewHours(course,events,before);
-  const current=new Map(course.questions.map(q=>[q.id,q])),facts=new Map(),manual=new Map(),help=new Set(),observations=[];
+  const current=new Map(course.questions.map(q=>[q.id,q])),facts=new Map(),manual=new Map(),help=new Map(),observations=[];
   for(const e of [...events].sort((a,b)=>String(a.at).localeCompare(String(b.at)))){
    if(e.courseId&&e.courseId!==course.id||before&&e.at>=before)continue;
    if(e.type==='mistake-mark')manual.set(e.attemptId,e.marked);
-   if(e.type==='active-v1'&&!e.data.afterSubmission&&(e.key.kind==='hint'&&e.action==='hint'||e.key.kind==='steps'&&['hint','submit','reveal'].includes(e.action)))help.add(e.key.attempt||e.data.attempt);
+   if(e.type==='active-v1'&&!e.data.afterSubmission&&(e.key.kind==='hint'&&e.action==='hint'||e.key.kind==='steps'&&['hint','submit','reveal'].includes(e.action))){
+    const id=e.key.attempt||e.data.attempt;
+    // A step may be attributed only when both its saved and its current
+    // version explicitly name the same point. Otherwise scope it to the parent.
+    const spec=e.key.kind==='steps'&&e.key.version&&e.key.version===course.activeVersions?.[e.key.target]&&
+     course.active?.questions?.[e.key.target]?.steps?.find(s=>s.id===e.data.itemId);
+    const saved=spec&&Array.isArray(e.data.items)&&e.data.items.find(s=>s.id===e.data.itemId);
+    const point=spec?.pointId&&spec.pointId===saved?.pointId?spec.pointId:null;
+    if(!help.has(id))help.set(id,new Set());
+    help.get(id).add(point);
+   }
   }
   for(const a of attempts){
    const q=current.get(a.questionId);
    if((before&&a.submittedAt>=before)||a.courseId&&a.courseId!==course.id||!Number.isFinite(Date.parse(a.submittedAt))||
       !q||a.questionVersion!==q.version||a.referenceAnswerVersion!==q.answer.version||!a.questionSnapshot||!same(q,a.questionSnapshot)||stable(q.answer)!==stable(a.referenceAnswer))continue;
    const verified=DTHGrading.grade(q,a.userAnswer);
-   const mixedWrong=verified.kind==='mixed'&&verified.status==='self'&&stable(verified.parts)===stable(a.judgment?.parts)?
-    verified.parts.some(p=>p.status==='incorrect'):undefined;
-   observations.push({id:q.id,at:a.submittedAt,wrong:manual.get(a.id)||DTHMistakes.assessment(a).automatic,partialError:mixedWrong,
-    mistake:verified.status==='incorrect'&&a.judgment?.status==='incorrect',correct:verified.status==='correct'&&a.judgment?.status==='correct',help:a.viewedAnswerBeforeSubmission||help.has(a.id),
-    independent:a.trainingTracking===1&&a.viewedAnswerBeforeSubmission===false&&!help.has(a.id)&&a.judgment?.kind===verified.kind});
-  }
-  for(const e of completed)if(e.status!=='uncertain'&&(!before||e.at<before))
-   observations.push({id:e.id,at:e.at,wrong:e.status==='incorrect',mistake:e.status==='incorrect',partialError:e.partialError,correct:e.status==='correct',independent:e.mode==='test',
-    selfResolved:e.status==='self'&&e.rating==='掌握',selfWeak:e.status==='self'&&!!e.rating&&e.rating!=='掌握'});
-  // Keep historical '曾错后答对' separate from independently demonstrating correction.
-  // Count each local date once. An ambiguous tie never establishes independence.
-  for(const o of observations.sort((a,b)=>a.at.localeCompare(b.at))){
-   const f=facts.get(o.id)||{answered:true};
-   if(o.correct&&f.wrong&&o.at>f.wrong)f.recovered=true;
-   if(o.wrong){f.wrong=o.at;f.recovered=false}
-   const independent=!!(o.correct&&o.independent&&!o.wrong);
-   f.interval??={};
-   advance(f.interval,Date.parse(o.at),independent,hours);
-   if(o.help&&(o.correct||o.partialError===false))f.awaiting=true;
-   if(o.partialError)f.partialPending=true;
-   if(o.partialError===false&&o.independent&&!f.interval.tied)f.partialPending=f.awaiting=false;
-   if(independent&&!f.interval.tied)f.awaiting=false;
-   if(f.wrong){
-    f.independentCorrection=f.interval.days>0;
-    f.retained=f.interval.days>=2;
-    f.unconfirmed=!f.retained;
+   const tracked=a.trainingTracking===1&&a.viewedAnswerBeforeSubmission===false&&a.judgment?.kind===verified.kind;
+   const assistance=help.get(a.id);
+   const parts=scoreParts(q,verified,a.judgment,a.userAnswer);
+   for(const row of parts){
+    const point=course.active?.questions?.[q.id]?.parts?.[row.id];
+    row.help=!!a.viewedAnswerBeforeSubmission||!!assistance&&(!point||assistance.has(null)||assistance.has(point));
+    row.independent=tracked&&!row.help;
    }
-   f.last=o.at;
+   observations.push({id:q.id,at:a.submittedAt,wrong:manual.get(a.id)||DTHMistakes.assessment(a).automatic,
+    parts,ordinary:true,
+    mistake:verified.status==='incorrect'&&a.judgment?.status==='incorrect',correct:verified.status==='correct'&&a.judgment?.status==='correct',help:a.viewedAnswerBeforeSubmission||help.has(a.id),
+    independent:tracked&&!assistance});
+  }
+  for(const e of completed)if(e.status!=='uncertain'&&(!before||e.at<before)){
+   const q=current.get(e.id);
+   if(!q)continue;
+   const verified=DTHGrading.grade(q,e.answers||{});
+   observations.push({id:e.id,at:e.at,wrong:e.status==='incorrect',mistake:e.status==='incorrect',
+    parts:scoreParts(q,verified,e.judgment,e.answers),correct:e.status==='correct'&&verified.status==='correct',independent:e.mode==='test',practice:e.mode==='practice',
+    selfResolved:e.status==='self'&&e.rating==='掌握',selfWeak:e.status==='self'&&!!e.rating&&e.rating!=='掌握'});
+  }
+  for(const o of observations.sort((a,b)=>a.at.localeCompare(b.at))){
+   const f=facts.get(o.id)||{answered:true,parts:new Map()};
+   observe(f,o,hours);
+   for(const row of o.parts){
+    if(row.status==='self')continue;
+    const sub=f.parts.get(row.id)||{};
+    if(o.ordinary)sub.lastMode=row.help?'assisted':row.independent?'independent':'unknown';
+    observe(sub,{at:o.at,independent:row.independent??o.independent,help:row.help??o.help,practice:o.practice,
+      wrong:row.status==='incorrect',correct:row.status==='correct'},hours);
+    f.parts.set(row.id,sub);
+   }
    if(o.mistake)f.mistakeCount=(f.mistakeCount||0)+1;
    if(o.selfWeak||o.correct||o.mistake||o.selfResolved)f.selfWeak=!!o.selfWeak;
-   if(o.help)f.help=true;facts.set(o.id,f);
+   facts.set(o.id,f);
+  }
+  // A mixed parent remains self-assessed. It stays in the weak queue until
+  // each previously incorrect objective part has its own delayed confirmation.
+  for(const [id,f] of facts)if(current.get(id).grading?.kind==='mixed'){
+   const parts=[...f.parts.values()],pending=parts.filter(p=>p.unconfirmed);
+   f.partialPending=pending.length>0;
+   f.awaiting=parts.some(p=>p.awaiting);
+   if(pending.length)f.readyAt=Math.min(...pending.map(p=>p.readyAt??nextCheck(Date.parse(p.last),0)));
   }
   return facts;
  }
@@ -563,7 +633,7 @@ window.DTHQuiz=(()=>{
     if(chapters.size&&!q.chapterIds.some(id=>chapters.has(id)))return false;
     if(el('source').checked&&q.origin==='ai_supplement')return false;
     const f=facts.get(q.id);
-    return filter==='all'||(filter==='weak'?weak.has(q.id):filter==='unseen'?!f?.answered:f?.[filter]);
+    return filter==='all'||(filter==='weak'?weak.has(q.id):filter==='unseen'?!f?.answered:f?.[filter]||filter==='unconfirmed'&&f?.partialPending);
    });
    const strategy=el('strategy').value,minutes=+el('time').value,size=+el('size').value;
    el('allocation').hidden=strategy!=='balanced';
@@ -816,5 +886,5 @@ window.DTHQuiz=(()=>{
   if(isCurrent(seq))selectPage(ctx,root,sessions,tags(course,attempts,events),weak,
     causeGroups(rows.filter(r=>r.id===r.sectionId).flatMap(r=>r.details),sessions,course));
  }
- return {render,summary,results,continuations,advance,reviewHours,tags,causeGroups,choose,diagnose,validate,checkMerge,flush,dirty:()=>pending>0||!!failed.size,unsaved:()=>[...failed.values()]};
+ return {render,summary,results,continuations,advance,reviewHours,nextCheck,readyLabel,tags,causeGroups,choose,diagnose,validate,checkMerge,flush,dirty:()=>pending>0||!!failed.size,unsaved:()=>[...failed.values()]};
 })();

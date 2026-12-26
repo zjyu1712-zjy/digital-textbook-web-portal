@@ -7,7 +7,6 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
@@ -101,9 +100,9 @@ class QualityCliTests(unittest.TestCase):
         self.course['independentReview'] = {'required': True,
             'plan': pipeline.create_plan(self.course, self.inventory, 'fixture-author'), 'records': []}
         dest = self.work / 'incomplete.html'
-        with patch.object(pipeline.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0, '', '')):
-            validation = pipeline.build(self.course, self.inventory, dest, self.work,
-                                        allow_incomplete=True, node='fixture-not-executed')
+        # The 2.9 build runs the real embedded grader as well as the math checker.
+        validation = pipeline.build(self.course, self.inventory, dest, self.work, allow_incomplete=True)
+        self.assertEqual(validation['gradeChecks']['simulatedInputs'],8)
         self.assertTrue(dest.exists())
         self.assertEqual(validation['chapterStatus']['chapters'][0]['verification']['offline']['status'], 'stale')
 

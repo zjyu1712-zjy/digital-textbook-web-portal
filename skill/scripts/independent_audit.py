@@ -152,6 +152,8 @@ def create_plan(course, inventory, producer_id, minimum_per_group=1, extra_item_
         ranked = sorted(rows, key=lambda row: (_digest([ALGORITHM, list(key), row['sourceItemId']]),
                                               row['sourceItemId']))
         selected.update(row['sampleId'] for row in ranked[:minimum_per_group])
+    import incremental
+    if incremental.current(course): inventory=incremental.manifest(inventory)
     universe = {'algorithm': ALGORITHM, 'book': {'id': course.get('id'), 'edition': course.get('edition')},
                 'organization': course.get('organization'), 'taskContract': course.get('taskContract'),
                 'sources': [sources[k] for k in sorted(sources)],
