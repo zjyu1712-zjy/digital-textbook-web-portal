@@ -26,6 +26,7 @@ const calibrated = structuredClone(sampled);
 calibrated.phase='显式条件估算测试';calibrated.calibrated=true;calibrated.priceSupplied=true;
 calibrated.metrics={inputTokens:{status:'conditional',low:1000,high:2000},outputTokens:{status:'conditional',low:100,high:200},
   elapsedSeconds:{status:'conditional',low:12,high:24},cost:{status:'conditional',low:.0024,high:.0048,currency:'EXAMPLE'}};
+partial.stageCoverage={status:'incomplete',unestimatedStages:['exclusion-review']};
 let estimate=partial;
 const job=()=>({id:'estimate-test',title:'自编样本 · 处理量展示测试',status:'needs_attention',stage:'needs_attention',
   message:'测试界面，未调用真实模型；下方数据仅用于验证未知值、限额与显示。',events:[],checks:[],downloadAvailable:false,
@@ -51,6 +52,7 @@ let browser,context;
  await context.route('**/*',route=>{if(new URL(route.request().url()).origin!==base){report.externalRequests.push(route.request().url());return route.abort();}return route.continue();});
  const page=await context.newPage();page.on('pageerror',error=>report.pageErrors.push(error.message));
  await page.goto(base);await page.locator('#work-estimate').waitFor();
+ assert.match(await page.locator('#estimate-note').innerText(),/高风险排除复核/);
  assert.match(await page.locator('#estimate-counts').innerText(),/300/);assert.match(await page.locator('#estimate-counts').innerText(),/待确定/);
  assert.match(await page.locator('#estimate-range').innerText(),/上限待确定/);
  assert.match(await page.locator('#estimate-metrics').innerText(),/费用 未知/);assert(!/费用 0/.test(await page.locator('#estimate-metrics').innerText()));

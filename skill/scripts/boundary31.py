@@ -24,7 +24,8 @@ def observe_page(page,body):
 
 
 class Seams:
-    def __init__(self):
+    def __init__(self,extended=False):
+        self.extended=extended
         self.rows=[]
         self.previous=None
         self.context=None
@@ -52,6 +53,9 @@ class Seams:
                 why='证明可能跨页'
             elif active and not last.endswith(('。','？','?','！','!','；',';')):
                 why='题干可能跨页'
+            elif self.extended and active:
+                from sources32 import possible_stem
+                why=possible_stem(last,text)
             else:
                 why=None
             if why:

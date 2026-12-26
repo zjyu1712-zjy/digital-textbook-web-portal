@@ -251,7 +251,7 @@ def renderer_fingerprint():
               ('pipeline.py', 'active_learning.py', 'chapter_status.py', 'independent_audit.py',
                'grading.py', 'grade_proofs.py', 'coverage29.py', 'visual30.py', 'incremental.py', 'check_grading.cjs', 'review_audit.py', 'task_contract.py', 'resource_budget.py',
                'discipline_checks.py', 'point_locations.py', 'preparation.py', 'reading.py', 'story.py', 'labs.py',
-               'experiments.py', 'quant.py', 'contexts.py', 'deep_reading.py', 'source_integrity.py')]
+               'steps31.py', 'steps32.py', 'boundary31.py', 'sources32.py', 'experiments.py', 'quant.py', 'contexts.py', 'deep_reading.py', 'source_integrity.py')]
     return _digest({p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in sorted(paths) if p.is_file()})
 

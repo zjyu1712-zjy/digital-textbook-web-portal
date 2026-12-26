@@ -75,6 +75,17 @@ def synthetic_bindings(data, coverage):
             for p in data['pageParagraphs']]
 
 
+def synthetic_exclusions(data):
+    """Only for the self-authored source fragments in these tests."""
+    reviews = []
+    for row in data['exclusions']:
+        line = row['line']
+        text = data['page']['text'].splitlines()[line-1]
+        note = f"合成测试替身核对{row['group']}第{line}行第{row['column']}列，测试说明与正文分列。{text}"
+        reviews.append(dict(id=row['id'],review=note))
+    return dict(issues=[],reviews=reviews)
+
+
 class FixtureModel:
     """Only for orchestration tests; assertions exercise real builder/validators."""
     def __init__(self, config, root, cancelled):
@@ -82,6 +93,8 @@ class FixtureModel:
 
     def ask(self, stage, instructions, data, images=()):
         self.calls.append(stage)
+        if stage.startswith('exclusion-review:'):
+            return synthetic_exclusions(data)
         if stage.startswith('inventory:'):
             items = [
                 {'kind':'lesson','label':'标签','chapterHint':'第一章','summary':'三个字段与缺失标记','expectedParts':[]},
@@ -261,6 +274,109 @@ class ConversionTests(unittest.TestCase):
         for row in (valid[1],dict(valid[0],id=3),dict(valid[0],id=True),dict(valid[0],evidence='通过')):
             self.assertTrue(_review_steps(expected,dict(stepReviews=[row,valid[1]]),explain))
         self.assertEqual(_training_scope(dict(deepReading={'s':{'whySteps':[{},{}]}}))['whySteps'],2)
+
+    def test_steps_from_body_and_recall_are_rebound_after_id_changes_and_kept_private(self):
+        notes = {'body':'正文核对字段总数，对应样本代号、日期和观察者三个字段。',
+                 'recall':'回忆核对实物与登记表的两个不同编号，不能据此认定同一件实物。'}
+
+        class MixedSteps(FixtureModel):
+            def ask(self, stage, instructions, data, images=()):
+                result = super().ask(stage, instructions, data, images)
+                if stage.startswith('unit:'):
+                    section = result['sections'][0]
+                    section['blocks'].append(dict(type='paragraph',text='最少字段数 n=3。'))
+                    result['recallItems'] = [dict(id='u01_pair',version='1',sectionId=section['id'],
+                        sourceRefs=section['sourceRefs'],prompt='实物与登记表共要核对多少处编号？',
+                        reason='编号记录个数 m=2。')]
+                if stage.startswith('review:'):
+                    result['activeReviews'] = {'@u01_pair':'实物和登记表各有一条样本标记，回查二者。'}
+                    result['stepReviews'] = [dict(id=req['id'],evidence=notes[req['scope']])
+                                             for req in reversed(data['stepRequests'])]
+                if stage.startswith('independent-'):
+                    assert 'calculationReviews' not in json.dumps(data)
+                return result
+
+        result = self.run_conversion(MixedSteps)
+        self.assertEqual(result['status'],'ready',result)
+        course = json.loads((self.root/'course.json').read_text())
+        pipeline = load_pipeline(ROOT/'skill')
+        report = pipeline.grade_report(course)
+        self.assertEqual((report['reviewedSteps'],report['pendingSteps'],report['failedSteps']),(2,0,0))
+        self.assertEqual({row['scope']:course['calculationReviews'][row['key']] for row in report['stepReview']},notes)
+        recall = next(row for row in report['stepReview'] if row['scope']=='recall')
+        self.assertEqual(recall['path'][0],course['recallItems'][0]['id'])
+        self.assertNotEqual(recall['path'][0],'u01_pair')
+        html = (self.root/result['artifact']).read_text()
+        for secret in ['calculationReviews',*notes.values(),*course['calculationReviews']]:
+            self.assertNotIn(secret,html)
+        course['recallItems'][0]['reason'] = '编号记录个数 m=3。'
+        self.assertEqual(pipeline.grade_report(course)['pendingSteps'],1)
+
+    def test_wrong_body_calculation_cannot_be_ignored_even_if_final_answer_is_right(self):
+        class WrongBody(FixtureModel):
+            def ask(self,stage,*args):
+                assert not stage.startswith('review:')
+                result = super().ask(stage,*args)
+                if stage.startswith('unit:'):
+                    result['sections'][0]['blocks'].append(dict(type='paragraph',text='1+1+1=4=3。'))
+                return result
+        result = self.run_conversion(WrongBody)
+        self.assertEqual(result['status'],'needs_attention',result)
+        self.assertIn('两侧数值不一致',result['message'])
+
+    def test_author_cannot_supply_preapproved_calculations(self):
+        class Author(FixtureModel):
+            def ask(self,stage,*args):
+                assert not stage.startswith('review:')
+                result = super().ask(stage,*args)
+                if stage.startswith('unit:'):
+                    result['calculationReviews'] = {'fake':'我已复核所有公式、单位与推导。'}
+                return result
+        result = self.run_conversion(Author)
+        self.assertEqual(result['status'],'needs_attention',result)
+        self.assertIn('私有核查字段',result['message'])
+
+    def test_condition_change_and_practice_link_survive_renaming_and_sampling(self):
+        seen = []
+        case = json.loads((ROOT/'skill/examples/demo-course.json').read_text())['deepReading']['k1']['changeCase']
+        class Guide(FixtureModel):
+            remove = False
+            def ask(self,stage,instructions,data,images=()):
+                result = super().ask(stage,instructions,data,images)
+                if stage.startswith('unit:'):
+                    assert 'changeCase' in instructions
+                    lesson = result['sections'][0]
+                    guide = dict(origin='ai',title='同一批样本如何对应？',sourceRefs=lesson['sourceRefs'],
+                                 layers=[dict(kind='reason',text='批次内核对样本标签，再检查原记录和缺失项。')])
+                    guide['changeCase'] = dict(case,practiceId='u01_q1')
+                    if self.remove:
+                        if stage.endswith(':0'):
+                            guide['changeCase']['fixed'] = '略'
+                        else:
+                            guide.pop('changeCase')
+                    result['deepReading'] = {lesson['id']:guide}
+                if stage.startswith('review:'):
+                    assert 'changeCase' in instructions
+                    result['deepReviews'] = {'u01_k1':'两件不同实物可能重码，不能直接删掉看似重复的编号。'}
+                if stage.startswith('independent-source:'):
+                    assert 'teachingGuides' not in data['packet']['samples'][0]
+                if stage.startswith('independent-compare:'):
+                    assert 'changeCase' in instructions
+                    seen.extend(data['packet']['samples'][0].get('teachingGuides',{}).values())
+                return result
+
+        result = self.run_conversion(Guide)
+        self.assertEqual(result['status'],'ready',result)
+        course = json.loads((self.root/'course.json').read_text())
+        revised = dict(case,practiceId=course['questions'][1]['id'])
+        self.assertTrue(seen)
+        for guide in seen:
+            self.assertEqual(guide['changeCase'],revised)
+            self.assertNotIn('review',guide)
+        Guide.remove = True
+        result = self.run_conversion(Guide)
+        self.assertEqual(result['status'],'needs_attention',result)
+        self.assertIn('不得删除',result['message'])
 
     def test_stable_question_ids_do_not_depend_on_processing_unit_name(self):
         a=json.loads((ROOT/'skill/tests/fixtures/general.json').read_text())

@@ -59,7 +59,7 @@ class PageVisualTests(unittest.TestCase):
 
     def test_preexisting_table_needs_independent_receipt_and_correct_id(self):
         self.attach()
-        self.assertEqual(self.observation['scanVersion'],6)
+        self.assertEqual(self.observation['scanVersion'],7)
         self.assertFalse(self.review_unit())
         self.assertTrue(audit.has_private_evidence(self.unit))
         self.unit['paragraphBindings'] = [dict(sourceItemId='i',line=1,column=1,
@@ -180,3 +180,33 @@ class PageVisualTests(unittest.TestCase):
         self.assertTrue(self.review_unit())
         self.review['visualReviews']['i.v1']['labelLines']=[0]
         self.assertFalse(self.review_unit())
+
+    def test_ordered_readings_must_match_the_page_even_if_copy_is_consistent(self):
+        self.page['text']='表1 读数依次为 3、5 和 7。'
+        self.attach()
+        self.assertFalse(self.review_unit())
+        self.table['rows'].reverse()
+        self.fragments[0]['visual']['source']['rows'].reverse()
+        self.assertIn('有序数据',str(self.review_unit()))
+
+    def test_ambiguous_shift_requires_separate_observation_and_never_masks_reversal(self):
+        self.page['text']='图1 需求曲线向右平移。'
+        points=[[[70,30],[270,230]],[[200,30],[400,230]]]
+        self.decision.update(kind='图',source=dict(type='diagram',labels=['D0','D1'],directions=['down','down'],
+            points=copy.deepcopy(points),labelPositions=[[270,230],[400,230]],labelLines=[0,1]))
+        self.table.clear()
+        self.table.update(type='diagram',caption='D0 往右平移为 D1',alt='两线向右下方倾斜',
+                          lines=[dict(points=p) for p in points],
+                          labels=[dict(text='D0',x=270,y=230),dict(text='D1',x=400,y=230)])
+        self.attach()
+        self.assertIn('位移',str(self.review_unit()))
+        row=self.review['visualReviews']['i.v1']
+        row.update(evidence='原图两线在共同纵坐标下的横轴读数不同。',
+                   relationReview='核对原图，在纵坐标三十处，D1 的横坐标比 D0 大一百三十。')
+        self.assertEqual(self.review_unit(),[])
+        self.table['alt']='D0 左移至 D1。'
+        self.assertIn('位移',str(self.review_unit()))
+        self.table['alt']='两线向右下方倾斜'
+        self.unit['paragraphBindings']=[dict(sourceItemId='i',line=1,column=1,targetId='s',blocks=[0],passages=[])]
+        self.finalize()
+        self.assertEqual(self.fragments[0]['visual']['relationReview'],row['relationReview'])

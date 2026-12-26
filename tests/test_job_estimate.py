@@ -105,6 +105,25 @@ class JobEstimateTests(unittest.TestCase):
                          estimation_prices_file=str(prices))
         return JobEstimate(config, self.job, dict(self.extraction, learningTask=task))
 
+    def test_pending_exclusion_review_has_no_fake_upper_bound(self):
+        for task in ('textbook', 'exam-prep'):
+            with self.subTest(task=task):
+                tracker = self.calibrated_preparation_tracker(task)
+                tracker.update(inventory=self.inventory, plan=self.plan, exclusions_pending=True,
+                               sample_plan={'samples': [{'sampleId': 's1'}]}, completed=['inventory','plan'])
+                self.write_usage(12)
+                report = tracker.refresh()
+                public = public_estimate(self.job / 'work-estimate.json')
+                self.assertIn('exclusion-review', public['stageCoverage']['unestimatedStages'])
+                self.assertIsNone(public['calls']['networkAttempts']['high'])
+                self.assertIsNone(report['successfulResponseEstimates']['cost']['high'])
+                self.assertEqual(public['calls']['spentModelCalls'], 12)
+                after = tracker.update(exclusions_pending=False)
+                self.assertNotIn('exclusion-review', after['stageCoverage']['unestimatedStages'])
+                self.assertEqual(after['stageCoverage']['status'], 'complete' if task == 'textbook' else 'incomplete')
+                with self.assertRaises(ValueError):
+                    tracker.update(exclusions_pending=1)
+
     def test_old_stage_calibration_cannot_bound_unfinished_preparation(self):
         for task in ('exam-prep', 'targeted-review'):
             with self.subTest(task=task):

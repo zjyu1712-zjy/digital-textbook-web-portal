@@ -53,18 +53,13 @@ window.DTHMastery=(()=>{
  }
  // Training snapshots are never counted as submitted questions or manual mastery.
  function training(course,events,store){
-  const help=new Map(),seen=new Set(),hinted=new Set(),rows=new Map(),causes=new Map();
+  const seen=new Set(),hinted=new Set(),rows=new Map(),causes=new Map(),firstCheck=new Map();
   const sorted=events.filter(e=>e.type==='active-v1'&&e.courseId===course.id&&e.key?.scope==='question'&&e.data)
     .sort((a,b)=>a.at.localeCompare(b.at)||a.id.localeCompare(b.id));
   for(const e of sorted){
    const k=store?.currentKey(e.key),d=e.data;
    if(!k)continue;
    const id=k.target,aid=k.attempt||d.attempt;
-   if(!d.afterSubmission&&aid&&(k.kind==='hint'&&e.action==='hint'||k.kind==='steps'&&['hint','submit','reveal'].includes(e.action))){
-    const token=JSON.stringify([id,aid]);
-    if(!help.has(token))help.set(token,new Set());
-    help.get(token).add(k.kind==='hint'?'提示':'分步辅助');
-   }
    if(course.activeVersions?.[id]!==k.version)continue;
    if(k.kind==='cause'&&e.action==='mark'&&aid&&DTHPractice.validCause(d.cause)){
     if(!causes.has(id))causes.set(id,new Map());
@@ -77,6 +72,15 @@ window.DTHMastery=(()=>{
    const pos=units?.findIndex(s=>s.id===item?.id&&!s.questionId);
    if(!(pos>=0)||(!steps&&k.id!==item.id))continue;
    const spec=units[pos],token=JSON.stringify([id,k.kind,item.id]);
+   if(!steps&&['hint','reveal','submit'].includes(e.action)){
+    if(!firstCheck.has(token))firstCheck.set(token,e.at);
+    else if(firstCheck.get(token)===e.at){
+     // A hint and a correct response on the same clock tick have no
+     // reliable order. Do not use random event IDs to award transfer.
+     const previous=rows.get(id)?.get(token);
+     if(previous){previous.firstBlind=false;previous.blind=false;previous.assistance='首次顺序待核对'}
+    }
+   }
    if(e.action==='hint'){hinted.add(token);continue}
    if(e.action==='reveal'){seen.add(token);continue}
    if(!['submit','rate'].includes(e.action))continue;
@@ -101,7 +105,7 @@ window.DTHMastery=(()=>{
     blind});
    seen.add(token);
   }
-  return {rows,help,causes};
+  return {rows,causes};
  }
  function partResults(q,a,status,cfg){
   if(a&&q.grading?.kind==='mixed'&&status==='self'){
@@ -188,7 +192,7 @@ window.DTHMastery=(()=>{
   };
  }
  function attemptsByQuestion(course,attempts,events,store,drafts){
-  const {rows,help,causes}=training(course,events,store);
+  const {rows,causes}=training(course,events,store);
   const selfMarks=new Map();
   const completed=DTHQuiz.results(course,events),hours=DTHQuiz.reviewHours(course,events),facts=DTHQuiz.tags(course,attempts,events,null,completed,drafts);
   for(const e of events){
@@ -217,13 +221,12 @@ window.DTHMastery=(()=>{
   }
   for(const [id,{q,attempts,history,latest:a,time,tied}] of map){
    const rating=a&&selfMarks.get(a.id)?.value,status=check(q,a);
-   const assistance=[...(help.get(JSON.stringify([id,a?.id]))||[])];
+   const fact=facts.get(id),interval=fact?.interval,entry=fact?.submissions.get(a?.id);
+   const mode=entry?.mode||'unknown',assistance=[...(entry?.assistance||[])];
    if(a?.viewedAnswerBeforeSubmission)assistance.push('提交前已看解析');
-   const fact=facts.get(id),interval=fact?.interval;
-   if(!assistance.length&&a&&[...fact?.parts.values()||[]].some(sub=>sub.lastMode==='assisted'))assistance.push('提示或分步辅助');
-   const support=!a?'':tied?'同一时刻有多条作答，先后待核对':assistance.length?assistance.join('、'):a.trainingTracking===1&&a.viewedAnswerBeforeSubmission===false?'本次未用提示或解析':'旧记录未跟踪提示';
-   const mode=!a||tied?'unknown':assistance.length?'assisted':
-    a.trainingTracking===1&&a.viewedAnswerBeforeSubmission===false?'independent':'unknown';
+   if(mode==='assisted'&&!assistance.length)assistance.push('作答期间在别处查看了解析或提示');
+   const support=!a?'':tied?'同一时刻有多条作答，先后待核对':mode==='assisted'?assistance.join('、'):
+    mode==='independent'?'本次未用提示或解析':a.trainingTracking===1?'作答证据待核对':'旧记录未跟踪提示';
    const mixed=q.grading?.kind==='mixed',cfg=course.active?.questions?.[id];
    const partEvidence=q.parts.map(p=>({id:p.id,point:cfg?.parts?.[p.id],...fact?.parts.get(p.id)}));
    const parts=partResults(q,a,status,cfg).map(p=>{
@@ -303,7 +306,7 @@ window.DTHMastery=(()=>{
   if(d.retained)return ['跨日保持','已有跨日独立答对的原题，仍需核对其他知识点。'];
   if(d.independent&&(d.transferKinds.conditions||d.transferKinds.method||d.transferKinds.combined))return ['独立完成并尝试迁移','原题和首次未用提示的变式均有答对记录。隔日再试。'];
   if(d.independent)return ['独立完成','换个条件试试，隔日再独立复测。'];
-  if(d.unknown)return ['独立性待核对','旧记录缺少辅助使用信息。'];
+  if(d.unknown)return ['独立性待核对','辅助记录或判分依据不完整，建议重新独立作答。'];
   if(d.lastRecall==='完整想起'&&!d.lastHinted)return ['回忆自评完整','用一道原题检验理解。'];
   if(row.self||row.rated)return ['自评题','保留你的自评，对照原文复核。'];
   if(row.state!=='unread'||row.attempts||d.tested||d.recallCount)return ['已接触','先回忆定义和条件，再试一道题。'];

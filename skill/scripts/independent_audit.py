@@ -287,6 +287,10 @@ def review_packet(course, inventory, plan, phase='source', source_read=None, sam
     for sample in current['samples']:
         row = copy.deepcopy(sample)
         row['targets'] = [_clean(targets[tid]) for tid in sample['targetIds'] if tid in targets]
+        if (course.get('sourceIntegrity') or {}).get('profile')=='3.2':
+            guides=course.get('deepReading',{})
+            row['teachingGuides']={tid:_clean({k:v for k,v in guides[tid].items() if k!='review'})
+                                   for tid in sample['targetIds'] if tid in guides}
         solutions = course.get('partSolutions', {})
         if isinstance(solutions, dict) and any(t in solutions for t in sample['targetIds']):
             row['partSolutions'] = {t: _clean(solutions[t]) for t in sample['targetIds'] if t in solutions}

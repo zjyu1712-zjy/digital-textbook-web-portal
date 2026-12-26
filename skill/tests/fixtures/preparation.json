@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "synthetic-competition-preparation",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "title": "数据计算 · 备考单元示例",
   "edition": "2.0 自编演示版，非官方资料",
   "scope": {
@@ -1610,7 +1610,7 @@
   },
   "sourceIntegrity": {
     "required": true,
-    "profile": "3.1"
+    "profile": "3.2"
   },
   "deepReading": {
     "ratio": {
@@ -1642,9 +1642,9 @@
         }
       ],
       "review": {
-        "reviewer": "3.1 示例对读（AI）",
-        "evidence": "按提纲 A 核对百分比与百分点，10÷20 和 10÷40 分别得 50% 和 25%，示例起点大于零。 对比推理已核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。 核对对比情境与实验取值，另设情境独立推理。 增补直觉、条件与核对方法。读题时圈出“增加多少个百分点”或“相对原来”。若题目问相对变化，把原值乘以一加增长率，应还原新值。 结合原情境复查步骤及自检。从 25% 回到 20% 时，变化的幅度仍为 5 个百分点。这一次作分母的是多少？",
-        "fingerprint": "9ff38b112ca395a6284a6161e903314e727d9ca525ecd2775defb97779e1eee2"
+        "reviewer": "3.2 教学样本核查（AI）",
+        "evidence": "核对原情境和新设情境。百分点看两期的差，仍能直接相减。相对增幅还要用这个差除以原合格率，分母为零，这一步没有定义。",
+        "fingerprint": "194e746fbfaff7347bdff8456d14c30183f7d2499283fc9b33fd0ba0636464ab"
       },
       "explore": {
         "kind": "linked"
@@ -1696,7 +1696,15 @@
           "reason": "相对增长要除以原值。起点为零时这个比值没有定义，但两个比率之间依然可以直接相减。",
           "check": "从 0% 变为 3% 时，用百分点写一句有意义的描述。"
         }
-      ]
+      ],
+      "changeCase": {
+        "prompt": "同样提高 5 个百分点，起点恰好是零，还能报告相对增长率吗？",
+        "fixed": "两期合格率采用同样的统计口径，两期都有受检对象。",
+        "change": "把原合格率调到零，新合格率为 5%。",
+        "reason": "百分点看两期的差，仍能直接相减。相对增幅还要用这个差除以原合格率，分母为零，这一步没有定义。",
+        "boundary": "可以报告从零升至 5%，以及提高了 5 个百分点。不能把相对增幅写成 5% 或无穷大。",
+        "practiceId": "q3"
+      }
     },
     "weighted": {
       "origin": "ai",
@@ -1727,9 +1735,9 @@
         }
       ],
       "review": {
-        "reviewer": "3.1 示例对读（AI）",
-        "evidence": "按提纲 B 核对人数权重，甲 1 人、乙 3 人时总分 70、均分 17.5。人数相同时两组权重相同。 对比推理已核对。核对人数权重 1/4、3/4 以及等组权重的区别。 核对对比情境与实验取值，另设情境独立推理。 增补直觉、条件与核对方法。把人数互换，合并均分应变成 12 分。若答案没有变化，检查计算时是否遗漏了人数。 结合原情境复查步骤及自检。假设乙组每人多得 1 分。总分会增加 8 分，十人的总平均会上升多少？",
-        "fingerprint": "bc226deba5e35d89a6f7629097f8f7cbaaf3276ecd6f448215c9fa1e1f96095d"
+        "reviewer": "3.2 教学样本核查（AI）",
+        "evidence": "核对原情境和新设情境。每组每人平均贡献 15 分，合并后总分是 150 分。除以十人仍得 15 分。两组均分相等时，权重怎样分配都得到同一个值。",
+        "fingerprint": "5e845c43377a63cdb11fc7073e673b9014910c0040aae515d84d57451641543b"
       },
       "links": [
         {
@@ -1788,7 +1796,15 @@
           "reason": "人数相等时，每组权重恰好都是一半。即使人数不同，只要两个均分相同，两种算法也会巧合地得到同一个值。",
           "check": "保留人数不变，只提高一组的均分，比较两种算法的变化。"
         }
-      ]
+      ],
+      "changeCase": {
+        "prompt": "两组人数不同，直接平均却碰巧算对了。为什么？",
+        "fixed": "甲组有两人，乙组有八人，每人只计一次。",
+        "change": "让两组的平均分都变成 15 分。",
+        "reason": "每组每人平均贡献 15 分，合并后总分是 150 分。除以十人仍得 15 分。两组均分相等时，权重怎样分配都得到同一个值。",
+        "boundary": "把甲组均分单独调低，就能看出错误权重的影响。人数不同且均分不同时，必须按人数加权。",
+        "practiceId": "q5"
+      }
     }
   },
   "pointLocations": {
@@ -1867,10 +1883,10 @@
       "reviewer": "自编示例复核（AI）",
       "method": "按来源逐段对照，按小问核对结论与判分，检查条件对比及图示。",
       "result": "pass",
-      "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。 比较比例本身，25% 减 20% 等于 5 个百分点。比较增幅，再把这 5 份除以原来合格的 20 份，得到 25%。 增补逐步讲解。从 20% 到 25%，相差 5 个百分点。相对增长问的是新增的这部分占起点的几分之几，所以把原有的 20 份当作一整份。",
+      "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。 比较比例本身，25% 减 20% 等于 5 个百分点。比较增幅，再把这 5 份除以原来合格的 20 份，得到 25%。 增补逐步讲解。从 20% 到 25%，相差 5 个百分点。相对增长问的是新增的这部分占起点的几分之几，所以把原有的 20 份当作一整份。 已核对变动范围。可以报告从零升至 5%，以及提高了 5 个百分点。不能把相对增幅写成 5% 或无穷大。",
       "binding": {
         "version": 1,
-        "fingerprint": "14c4ae5b66ab3a241732af641efb1e43a4a213729630cc9c02d9d35e83c43240"
+        "fingerprint": "aa409b521ec029d09bc9027640f838bd98018cf76fc7d08b677bd37fe31764ee"
       }
     },
     {
@@ -1880,10 +1896,10 @@
       "reviewer": "自编示例复核（AI）",
       "method": "按来源逐段对照，按小问核对结论与判分，检查条件对比及图示。",
       "result": "pass",
-      "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。 甲组 2 人均分 10，乙组 8 人均分 20。先还原总分 20 和 160，再除以总人数 10，得到 18 分。 增补逐步讲解。这样会给两组各一半的权重。甲组只有两人，乙组有八人。若每个人算一次，乙组的均分应当产生四倍于甲组的影响。",
+      "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。 甲组 2 人均分 10，乙组 8 人均分 20。先还原总分 20 和 160，再除以总人数 10，得到 18 分。 增补逐步讲解。这样会给两组各一半的权重。甲组只有两人，乙组有八人。若每个人算一次，乙组的均分应当产生四倍于甲组的影响。 已核对变动范围。把甲组均分单独调低，就能看出错误权重的影响。人数不同且均分不同时，必须按人数加权。",
       "binding": {
         "version": 1,
-        "fingerprint": "ef0a7b4556c278436ce018d9f911554f116b5b572022cb928b0a7e2074b7d4a8"
+        "fingerprint": "4ace65b7d944c10252a764c0a7e7d0996572d82e8b194f8a1e7e2f42c822db93"
       }
     },
     {
@@ -1896,7 +1912,7 @@
       "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "eddaba78618fbacdf7aac5d78583c92cbb0c6882dcf1badffb63ae9aa7c9e392"
+        "fingerprint": "b4c124bc6ff0217b956fbdd51bed0bbc7264a0f689dd7e89b74ac40fc2e5e946"
       }
     },
     {
@@ -1909,7 +1925,7 @@
       "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "97bea199128d0690b9878faaf41df148b54eeadd59122c7820ab71956d7c9011"
+        "fingerprint": "c4757899a890265c53ff62720667bcd084f4cdafb3f5bf36be148c706c07ac20"
       }
     },
     {
@@ -1922,7 +1938,7 @@
       "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "8b32e54ce7f963c65d0743dba1e9f34f18256ecb779de4c93fea153a3e3d8ca9"
+        "fingerprint": "f3823505475ef82b3e6f38960fe3bc27df9580fc63fe8e25cd2f7f145c2c5d3a"
       }
     },
     {
@@ -1935,7 +1951,7 @@
       "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "9892a43d3d2f950a4159d2977bd80ee6b5f265b847327378275c05549aef8455"
+        "fingerprint": "bbf7a7081b93fb36decf6b0092d44f913d6b16e8fc3720d00351d4ee5d4ed864"
       }
     },
     {
@@ -1948,7 +1964,7 @@
       "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "9a824e226b162a51bc2e3855427e3d4fe722d17feda9b65b06df7799836d33e5"
+        "fingerprint": "2a8f0b3b9e1d02381de5e3916d71ba86da5b5ae9d19b2d0c4dc73caac287cbdd"
       }
     },
     {
@@ -1961,7 +1977,7 @@
       "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "40472c0a2d14e07a04d5a3c8e50971d6154323c18c2c212e3146a79cb6e37dce"
+        "fingerprint": "36c3c7c46c75b1ced5fddc90205656a1237c4eb1aab4c3a88617e81e552729fc"
       }
     }
   ],
@@ -1970,12 +1986,22 @@
       "total": "method"
     }
   },
+  "calculationReviews": {
+    "109f02bc35d43d574465aa1c799832aba7eabfcd393f72929726a53345c67abd": "按提纲 A 的百分比定义，取总量的某一比例时总量乘以比值，百分数先除百。",
+    "65440fd8a680da31aa754f635fa8d634eadad564f846239a0fcc2b8b21d0aad2": "每组均分乘该组人数还原总分，两组总分之和除以总人数，人数和须大于零。",
+    "19c596907fadafddc174ba1b8d66251f5886a20b26c3bf81479daacde709777b": "把总人数这个共同分母分配到两项，均分的各自系数就是各组人数占比。",
+    "c500b85c5647ea6f9ba16cc5b21bf8a062877021ed7459b0340ed4e9edcb0e18": "相对增长率将新旧差值除以原值。原值需非零，20% 增至 25% 对应相对增长 25%。",
+    "f30269bb5afc8bd3461f33b48621fe4ad5a40def64c947b0df1d22a82c15ccef": "题设为个人等权，某组权重等于该组人数除以总人数。总人数为正。",
+    "3815e36b6549839b8020cfab74f2dff41c9c5749f6eeb56f86b6ce0e7652040e": "两组覆盖全部样本，两个权重分母相同，分子相加正好等于该分母。",
+    "2a779eed8765d34bf11e1583b94dec87e41bb096f1ac4123f81ad042e283f52f": "按两人和八人的样本拆分，总人数十。两组均分十和二十，以 0.2、0.8 加权得到十八。",
+    "6846713c1898a4fe4934a9e85ad7b9abcc8c077029602acededeafcf2be5a12f": "自编逆向题给出三成物品有二十四件，总量为二十四除以 0.3，得到八十。"
+  },
   "independentReview": {
     "required": true,
     "plan": {
       "version": 1,
       "algorithm": "chapter-source-kind-v1",
-      "producerId": "author31",
+      "producerId": "author32",
       "minimumPerGroup": 1,
       "extraItemIds": [
         "bank-1",
@@ -1988,7 +2014,7 @@
         "outline-b"
       ],
       "candidateCount": 8,
-      "universeFingerprint": "e7452a61cd33d752d5980bc2f784a6aab12674a494efd2d33076169e77324f4b",
+      "universeFingerprint": "77506b06229f679da1c877efd1aa2642b0d5a2073ff097c3187efb5c246eeb35",
       "samples": [
         {
           "sampleId": "bank-1",
@@ -2006,7 +2032,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "2505f2c1e4aeb1bb2698257d8a4523db4f315226e5ade049d9ad164d2444c3aa"
+          "sampleFingerprint": "3bcfcc3a5a54bcaa96a422dcd2578d2b0ee292678b50412d6c4785cbdeb8cae1"
         },
         {
           "sampleId": "bank-2",
@@ -2024,7 +2050,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "f351370ad796399d34c2674d3559459cf243dde22dc9c80765083d90aad9735f"
+          "sampleFingerprint": "1b9333bc33302458f310891eaa89909fcd48f69ef04ea14369489e00344262ab"
         },
         {
           "sampleId": "bank-3",
@@ -2042,7 +2068,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "9f08f7ea5934752288e17c814114babb93f1bb303013789b3b0209d4df400132"
+          "sampleFingerprint": "8edb24762082594c387e3bd3858e4882de59aa9c3de02ba1a4231791fe8ad44b"
         },
         {
           "sampleId": "bank-4",
@@ -2060,7 +2086,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "dbb5fcba45f60c80c4248493f9c1b5a229b6e3b3752e43136bd24f07ed300b83"
+          "sampleFingerprint": "e2a86135420c3e9420e142e0db56a82b6712e43e9d700b8dba7b8ba06b2ebc2e"
         },
         {
           "sampleId": "bank-5",
@@ -2078,7 +2104,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "e352949117d7ef30164a0cdb58ebac11808197a677eb1f29061742df65066bc0"
+          "sampleFingerprint": "3b5227e31dd49bac160344e6a69e054496c41f2c3c3a1e30896f9cc9b12f7270"
         },
         {
           "sampleId": "bank-6",
@@ -2096,7 +2122,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "a371b4728e2e351679f58c5e6b4c2817603b14f0e7bf1635b83899db75338d7f"
+          "sampleFingerprint": "c0ef9403b5618b6258d974dc1237435d483df02fbb76b7a6135b3f66196c6c5a"
         },
         {
           "sampleId": "outline-a",
@@ -2114,7 +2140,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "6bcbf8b838767733116b2eb6a5993a74336a5c2276b348416d0ac1c61d1e84fc"
+          "sampleFingerprint": "ce371d2aa82dcea86e2151937fa52fc212de4e44f3856b1bbc8672f9fdbe43a1"
         },
         {
           "sampleId": "outline-b",
@@ -2132,107 +2158,107 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "e9e3156bfec15bf4d28a9d0688de3160e9282f6f8a2d215dcf5fcd4c51426584"
+          "sampleFingerprint": "29eca7581917ca9bbd2f397df5db24d77f670596637331074a6de1d18b6420af"
         }
       ],
-      "planFingerprint": "2f2e40389c4b3a631c521feef484275b7b405b9c152914d9053b1c40120d82a9"
+      "planFingerprint": "359ec0463fc47e0811865bc930b77b2bbd37e5e8245c6ac161b19bc00d6eeb21"
     },
     "sourceRead": {
-      "reviewerId": "independent31",
+      "reviewerId": "independent32",
       "contextMode": "fresh-source-first",
-      "packetFingerprint": "198fa92d119e1318ab55e443ceecb0334aea002b59bdf7c030f465eec76eca17",
+      "packetFingerprint": "48b8eb050aa3b5961dbef0a7c99b453d853b410fb066a13d86b13baf21814192",
       "observations": [
         {
           "sampleId": "bank-1",
           "sourceId": "prep-source",
           "locator": "题库1",
-          "evidence": "prep-source 第4、12至13行给出红色物品占比、答案 A 和反求占比变式。",
           "expectedPoints": [
-            "120 件乘 25% 得 30 件",
-            "25 是比例刻度，480 超总量，变式 30/150 为 20%"
-          ]
+            "120 的 25% 等于 30 件，选 A",
+            "辨别件数与百分比，变式改总数为 150 得 20%"
+          ],
+          "evidence": "题库 1 选项为 30、25、480，另编讲解用 120×0.25，反向用 30÷150。"
         },
         {
           "sampleId": "bank-2",
           "sourceId": "prep-source",
           "locator": "题库2",
-          "evidence": "prep-source 第5、14至15行问 20% 到 25% 的百分点差。",
           "expectedPoints": [
-            "选 A，差值 0.05 对应 5 个百分点",
-            "反向降 5 个百分点，相对降幅为 20%"
-          ]
+            "20% 升至 25% 增加 5 个百分点，选 A",
+            "小数差 0.05 要换算单位，反向变动相对降幅为 20%"
+          ],
+          "evidence": "题库 2 选项为 5、25、0.05。补充变式反向计算的基数为 25%。"
         },
         {
           "sampleId": "bank-3",
           "sourceId": "prep-source",
           "locator": "题库3",
-          "evidence": "prep-source 第6、16至17行沿用相同变化，改问相对原值的增幅。",
           "expectedPoints": [
-            "选 B，0.05 除以 0.20 为 25%，125% 是新旧比",
-            "原值为 10% 时同增 5 个百分点，增长率为 50%"
-          ]
+            "相对原值的增幅为 0.05÷0.20=25%，选 B",
+            "125% 是新旧比值，变式起点 10% 时相对增长 50%"
+          ],
+          "evidence": "题库 3 的关键是用变化前的比例作分母。同增 5 个百分点，换基数会改结果。"
         },
         {
           "sampleId": "bank-4",
           "sourceId": "prep-source",
           "locator": "题库4",
-          "evidence": "prep-source 第7、18至19行给出两组各 10 人，均分 10 和 20。",
           "expectedPoints": [
-            "选 A，总分 100 加 200，除以 20 人得 15 分",
-            "等量可直接平均，两组人数同时翻倍结果不变"
-          ]
+            "两组各 10 人，组均分 10 与 20，合计 300 分除以 20 得 15 分，选 A",
+            "人数相同可平均组均分，同时改为各 20 人不改结果"
+          ],
+          "evidence": "题库 4 的两组总分为 100 和 200，变式保留 1 比 1 的人数比。"
         },
         {
           "sampleId": "bank-5",
           "sourceId": "prep-source",
           "locator": "题库5",
-          "evidence": "prep-source 第8、20至21行甲 2 人均 10 分，乙 8 人均 20 分。",
           "expectedPoints": [
-            "选 B，(20+160)/10 得 18 分，靠近乙组",
-            "人数互换后总平均为 12 分"
-          ]
+            "2 人均分 10，8 人均分 20，总平均 18 分，选 B",
+            "人数互换后总平均 12 分，结果靠近人数较多的组"
+          ],
+          "evidence": "题库 5 的配套讲解按总分 20+160 除以 10，乙组占总人数 80%。"
         },
         {
           "sampleId": "bank-6",
           "sourceId": "prep-source",
           "locator": "题库6",
-          "evidence": "prep-source 第9、22至23行询问两组不等大时能否直接平均组均分。",
           "expectedPoints": [
-            "选 B，等权得 15，实际权重 0.2 和 0.8 得 18",
-            "两组均分都为 15 时结果碰巧相等，不能据此推广"
-          ]
+            "人数为 2、8 且均分为 10、20，不能简单平均，选 B",
+            "等权得 15，按 0.2 与 0.8 加权得 18，两组均分相同时才可能巧合"
+          ],
+          "evidence": "题库 6 变式将两组均分都改成 15，人数仍不同，此时算法不能仅凭结果相等就推广。"
         },
         {
           "sampleId": "outline-a",
           "sourceId": "prep-source",
           "locator": "提纲A",
-          "evidence": "prep-source 第2行先定义百分数，再区分两种增量单位。",
           "expectedPoints": [
-            "25% 为 0.25，求部分用总量乘比例",
-            "20% 到 25% 增加 5 个百分点，相对增加 25%"
-          ]
+            "每百份中的份数，25% 为 0.25，求部分量以总量乘比例",
+            "区别百分点差与相对原值的增长率"
+          ],
+          "evidence": "提纲 A 用 20% 到 25% 同时给出 5 个百分点和 25% 的相对增幅。"
         },
         {
           "sampleId": "outline-b",
           "sourceId": "prep-source",
           "locator": "提纲B",
-          "evidence": "prep-source 第3行定义归一化权重，按两组数量决定是否可直接平均。",
           "expectedPoints": [
-            "数值乘权重再相加，权重之和为 1",
-            "数量相同可简单平均，不同按数量加权"
-          ]
+            "各组数值乘权重求和，权重合计为 1",
+            "组人数相同时可直接平均，人数不同按人数加权"
+          ],
+          "evidence": "提纲 B 以数量决定权重。题库 6 补充了均分相同时两种结果巧合的例外。"
         }
       ]
     },
     "records": [
       {
         "sampleId": "bank-1",
-        "reviewerId": "independent31",
+        "reviewerId": "independent32",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "2f2e40389c4b3a631c521feef484275b7b405b9c152914d9053b1c40120d82a9",
-        "sampleFingerprint": "2505f2c1e4aeb1bb2698257d8a4523db4f315226e5ade049d9ad164d2444c3aa",
-        "sourceReadFingerprint": "d0fd71e188fae76b0839be9fea481e05ef267ead6c37e19fcdf4bf90b08fa41b",
+        "planFingerprint": "359ec0463fc47e0811865bc930b77b2bbd37e5e8245c6ac161b19bc00d6eeb21",
+        "sampleFingerprint": "3bcfcc3a5a54bcaa96a422dcd2578d2b0ee292678b50412d6c4785cbdeb8cae1",
+        "sourceReadFingerprint": "1c48e35cbb68d7d08c29d187e027e3c33342064befbe073274fdac1021a13713",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2240,17 +2266,17 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "核对题库1及第12至13行，q1 单选 A 与判分一致，120×0.25=30 件。解析区分件数和比例并排除超总量的 480。变式 30÷150=20%，与 ratio 回顾中先确定所求量一致。题库答案和补编讲解已分列。",
+        "evidence": "q1 的三项数量与题库一致，原答案及判定取 A。另编讲解将 25% 化为四分之一，120×0.25=30 件，解释 25 和 480 两项错误。变式用 30÷150=20% 复习总量与部分量的关系。",
         "issues": []
       },
       {
         "sampleId": "bank-2",
-        "reviewerId": "independent31",
+        "reviewerId": "independent32",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "2f2e40389c4b3a631c521feef484275b7b405b9c152914d9053b1c40120d82a9",
-        "sampleFingerprint": "f351370ad796399d34c2674d3559459cf243dde22dc9c80765083d90aad9735f",
-        "sourceReadFingerprint": "d0fd71e188fae76b0839be9fea481e05ef267ead6c37e19fcdf4bf90b08fa41b",
+        "planFingerprint": "359ec0463fc47e0811865bc930b77b2bbd37e5e8245c6ac161b19bc00d6eeb21",
+        "sampleFingerprint": "1b9333bc33302458f310891eaa89909fcd48f69ef04ea14369489e00344262ab",
+        "sourceReadFingerprint": "1c48e35cbb68d7d08c29d187e027e3c33342064befbe073274fdac1021a13713",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2258,17 +2284,17 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "题库2和第14至15行对应 q2，选 A。解析将差值 0.05 换算为 5 个百分点。反向从 25% 降到 20% 时相对降幅为 20%，回顾强调相对变化才需要除以原值。",
+        "evidence": "q2 问百分点，原答案和判定均为 A。另编讲解由 25−20=5 区别 0.05 的小数表达。反向变式归纳变化前的 25% 是基数，降幅为 20%，仍下降 5 个百分点。",
         "issues": []
       },
       {
         "sampleId": "bank-3",
-        "reviewerId": "independent31",
+        "reviewerId": "independent32",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "2f2e40389c4b3a631c521feef484275b7b405b9c152914d9053b1c40120d82a9",
-        "sampleFingerprint": "9f08f7ea5934752288e17c814114babb93f1bb303013789b3b0209d4df400132",
-        "sourceReadFingerprint": "d0fd71e188fae76b0839be9fea481e05ef267ead6c37e19fcdf4bf90b08fa41b",
+        "planFingerprint": "359ec0463fc47e0811865bc930b77b2bbd37e5e8245c6ac161b19bc00d6eeb21",
+        "sampleFingerprint": "8edb24762082594c387e3bd3858e4882de59aa9c3de02ba1a4231791fe8ad44b",
+        "sourceReadFingerprint": "1c48e35cbb68d7d08c29d187e027e3c33342064befbe073274fdac1021a13713",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2276,17 +2302,17 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "题库3与第16至17行给出 B。q3 及配套解析用 0.05÷0.20 得 25%，说明 125% 是新旧比。改成 10% 起点时同增 5 个百分点变为增长 50%。回顾与 whySteps 都让读者先找原值，能解释错选 A。",
+        "evidence": "q3 与上一题数据相同，改问相对增幅，原答案 B 对应 0.05÷0.20=25%。另编讲解区分新旧比 125%，变式用 10% 作分母得 50%，再核实原值对结果的影响。",
         "issues": []
       },
       {
         "sampleId": "bank-4",
-        "reviewerId": "independent31",
+        "reviewerId": "independent32",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "2f2e40389c4b3a631c521feef484275b7b405b9c152914d9053b1c40120d82a9",
-        "sampleFingerprint": "dbb5fcba45f60c80c4248493f9c1b5a229b6e3b3752e43136bd24f07ed300b83",
-        "sourceReadFingerprint": "d0fd71e188fae76b0839be9fea481e05ef267ead6c37e19fcdf4bf90b08fa41b",
+        "planFingerprint": "359ec0463fc47e0811865bc930b77b2bbd37e5e8245c6ac161b19bc00d6eeb21",
+        "sampleFingerprint": "e2a86135420c3e9420e142e0db56a82b6712e43e9d700b8dba7b8ba06b2ebc2e",
+        "sourceReadFingerprint": "1c48e35cbb68d7d08c29d187e027e3c33342064befbe073274fdac1021a13713",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2294,17 +2320,17 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "题库4及第18至19行与 q4 均以两组各 10 人为条件，答案 A。复算 (100+200)÷20=15 分。两组同时翻倍均分不变，呼应 weighted 回顾中的等人数、等权重特例。",
+        "evidence": "q4 的两组各 10 人，先还原 100 分和 200 分，再除以 20 人得 15 分，原答案和判定为 A。另编变式中人数同时翻倍，人数占比未变，说明何时可直接平均两组均分。",
         "issues": []
       },
       {
         "sampleId": "bank-5",
-        "reviewerId": "independent31",
+        "reviewerId": "independent32",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "2f2e40389c4b3a631c521feef484275b7b405b9c152914d9053b1c40120d82a9",
-        "sampleFingerprint": "e352949117d7ef30164a0cdb58ebac11808197a677eb1f29061742df65066bc0",
-        "sourceReadFingerprint": "d0fd71e188fae76b0839be9fea481e05ef267ead6c37e19fcdf4bf90b08fa41b",
+        "planFingerprint": "359ec0463fc47e0811865bc930b77b2bbd37e5e8245c6ac161b19bc00d6eeb21",
+        "sampleFingerprint": "3b5227e31dd49bac160344e6a69e054496c41f2c3c3a1e30896f9cc9b12f7270",
+        "sourceReadFingerprint": "1c48e35cbb68d7d08c29d187e027e3c33342064befbe073274fdac1021a13713",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2312,17 +2338,17 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "题库5与第20至21行对应 q5，选 B。甲乙总分分别为 20 和 160，合并得 18 分，人数互换得 12 分。回顾和 whySteps 说明两组权重分别为 0.2 和 0.8，错选 15 源于等权。",
+        "evidence": "q5 原答案及判定取 B。另编讲解中总分为 20+160，除以 10 人得 18 分，乙组占八成。互换人数后为 (80+40)÷10=12 分，复核了结果随权重偏向较大组。",
         "issues": []
       },
       {
         "sampleId": "bank-6",
-        "reviewerId": "independent31",
+        "reviewerId": "independent32",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "2f2e40389c4b3a631c521feef484275b7b405b9c152914d9053b1c40120d82a9",
-        "sampleFingerprint": "a371b4728e2e351679f58c5e6b4c2817603b14f0e7bf1635b83899db75338d7f",
-        "sourceReadFingerprint": "d0fd71e188fae76b0839be9fea481e05ef267ead6c37e19fcdf4bf90b08fa41b",
+        "planFingerprint": "359ec0463fc47e0811865bc930b77b2bbd37e5e8245c6ac161b19bc00d6eeb21",
+        "sampleFingerprint": "c0ef9403b5618b6258d974dc1237435d483df02fbb76b7a6135b3f66196c6c5a",
+        "sourceReadFingerprint": "1c48e35cbb68d7d08c29d187e027e3c33342064befbe073274fdac1021a13713",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2330,17 +2356,17 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "题库6及第22至23行与 q6 一致，选 B。解析对照等权 15 和按人数 18，变式两组均分都为 15 时结果巧合。回顾强调先还原总分和总人数，与 whySteps 说明的方法适用条件相符。",
+        "evidence": "q6 保留是否能直接平均的判断，答案 B。另编讲解用等权的 15 分对照按 0.2、0.8 加权的 18 分。变式说明两组同为 15 分时结果巧合，不能据此推广直接平均。",
         "issues": []
       },
       {
         "sampleId": "outline-a",
-        "reviewerId": "independent31",
+        "reviewerId": "independent32",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "2f2e40389c4b3a631c521feef484275b7b405b9c152914d9053b1c40120d82a9",
-        "sampleFingerprint": "6bcbf8b838767733116b2eb6a5993a74336a5c2276b348416d0ac1c61d1e84fc",
-        "sourceReadFingerprint": "d0fd71e188fae76b0839be9fea481e05ef267ead6c37e19fcdf4bf90b08fa41b",
+        "planFingerprint": "359ec0463fc47e0811865bc930b77b2bbd37e5e8245c6ac161b19bc00d6eeb21",
+        "sampleFingerprint": "ce371d2aa82dcea86e2151937fa52fc212de4e44f3856b1bbc8672f9fdbe43a1",
+        "sourceReadFingerprint": "1c48e35cbb68d7d08c29d187e027e3c33342064befbe073274fdac1021a13713",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2348,17 +2374,17 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "提纲 A 与 ratio 正文及回顾均区分求件数、百分点差与相对增幅。80 件取四分之一得 20，20% 到 25% 增加 5 个百分点、相对增幅 25%。whySteps 反向取 25% 作基数，并说明原值为零只能报告百分点差。",
+        "evidence": "ratio 用 80 件的四分之一得 20 件，引回提纲中 20% 到 25% 的两种比较。表格与回顾区分部分量、百分点和相对增长。新增 0% 到 5% 情境说明两期有受检对象时可报增加 5 个百分点，原值为零无法计算相对增幅。",
         "issues": []
       },
       {
         "sampleId": "outline-b",
-        "reviewerId": "independent31",
+        "reviewerId": "independent32",
         "sameModel": true,
         "contextMode": "fresh-source-first",
-        "planFingerprint": "2f2e40389c4b3a631c521feef484275b7b405b9c152914d9053b1c40120d82a9",
-        "sampleFingerprint": "e9e3156bfec15bf4d28a9d0688de3160e9282f6f8a2d215dcf5fcd4c51426584",
-        "sourceReadFingerprint": "d0fd71e188fae76b0839be9fea481e05ef267ead6c37e19fcdf4bf90b08fa41b",
+        "planFingerprint": "359ec0463fc47e0811865bc930b77b2bbd37e5e8245c6ac161b19bc00d6eeb21",
+        "sampleFingerprint": "29eca7581917ca9bbd2f397df5db24d77f670596637331074a6de1d18b6420af",
+        "sourceReadFingerprint": "1c48e35cbb68d7d08c29d187e027e3c33342064befbe073274fdac1021a13713",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2366,7 +2392,7 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "提纲 B 与 weighted 的人数占比、权重和为 1 以及回顾中的总分除以总人数一致。自编 1 人和 3 人例合计 70 分、均分 17.5。whySteps 换为 2 人和 8 人，后组权重是前组四倍，并保留等人数或均分相等的特例。",
+        "evidence": "weighted 还原两组总分后按总人数求均分，1 人与 3 人示例为 70÷4=17.5，权重之和为 1。段内回顾和新增情境分别验证按人数计算及均分相同时的巧合。2 人与 8 人均为 15 分时总分 150，改单组均分就会暴露等权错误。",
         "issues": []
       }
     ]
@@ -2378,8 +2404,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "3.1.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-26T23:56:23+08:00",
+      "evidence": "3.2.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-27T00:44:28+08:00",
       "targetIds": [
         "ratio",
         "weighted",
@@ -2396,11 +2422,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "3cc391dd32b81ff99f36bb2b384284c5ece819bf99d0fe6433d3c974ea825126",
+      "artifactSHA256": "7079c6b45080a78a0c6d84f874d623008dcccc5d519ce060d9674a3b3c1f2da0",
       "binding": {
         "version": 1,
-        "fingerprint": "0809d5e3d10c2d051ef18e119f0f8dadfa6cef989324eabd5a182079e9f83097",
-        "rendererFingerprint": "5e964fef2039745dd546e6d044d3fa37886a82293001e30095721928d942e8f0"
+        "fingerprint": "63e7eaec496a3205fb0f68a2196c23b124257b0a46df959955a2ddf073230c60",
+        "rendererFingerprint": "b023ef6aa5c3fa04d53eba7ad98253c172de9bd08daf598715cb172bb9386f3c"
       }
     },
     {
@@ -2409,8 +2435,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "3.1.0 自编示例，验收记录写入前的渲染结果。复查了备考图解、知识标记和各题宽窄屏布局。",
-      "checkedAt": "2026-12-26T23:56:23+08:00",
+      "evidence": "3.2.0 自编示例，验收记录写入前的渲染结果。复查了备考图解、知识标记和各题宽窄屏布局。",
+      "checkedAt": "2026-12-27T00:44:28+08:00",
       "targetIds": [
         "ratio",
         "weighted",
@@ -2426,11 +2452,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "3cc391dd32b81ff99f36bb2b384284c5ece819bf99d0fe6433d3c974ea825126",
+      "artifactSHA256": "7079c6b45080a78a0c6d84f874d623008dcccc5d519ce060d9674a3b3c1f2da0",
       "binding": {
         "version": 1,
-        "fingerprint": "0809d5e3d10c2d051ef18e119f0f8dadfa6cef989324eabd5a182079e9f83097",
-        "rendererFingerprint": "5e964fef2039745dd546e6d044d3fa37886a82293001e30095721928d942e8f0"
+        "fingerprint": "63e7eaec496a3205fb0f68a2196c23b124257b0a46df959955a2ddf073230c60",
+        "rendererFingerprint": "b023ef6aa5c3fa04d53eba7ad98253c172de9bd08daf598715cb172bb9386f3c"
       }
     }
   ]

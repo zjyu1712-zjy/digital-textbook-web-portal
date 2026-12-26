@@ -17,7 +17,7 @@ from wsgiref.simple_server import make_server
 ROOT = Path.cwd().resolve()
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 from portal.config import Config
-from portal.runner import Converter
+from portal.runner import Converter, load_pipeline
 from portal.server import create_app
 from portal.__main__ import ThreadedServer
 from run_learning_browser import QuietHandler, verify_part_conclusions
@@ -46,7 +46,25 @@ def why_steps(index, qid):
     return steps
 
 
-def symbolic_reviews(requests, index, qid):
+def symbolic_reviews(requests, index, candidate):
+    # Resolve each temporary ID to the matching, independently annotated public fixture.
+    # Never pass author-supplied stamps to the converter.
+    section = BOOK['chapters'][index]['sections'][0]
+    qid, sid = candidate['questions'][0]['id'], candidate['sections'][0]['id']
+    ids = {BOOK['questions'][index]['id']:qid, section['id']:sid}
+    original = load_pipeline(ROOT/'skill').grade_report(BOOK)
+    assert (original['checkedSteps'],original['reviewedSteps']) == (30,39)
+    positions = {}
+    for row in original['stepReview']:
+        if row['targetId'] not in ids:
+            continue
+        path = list(row['path'])
+        if row['scope']=='recall':
+            path[0] = 'u'+str(index)+'_'+path[0]
+        key = row['scope'],ids[row['targetId']],tuple(path),row['ordinal']
+        assert key not in positions
+        positions[key] = row
+
     # These six relations need mathematical context. Count them separately from arithmetic.
     explanations = {
         0: {(1,1): '矩阵两列为 (2,1)、(3,t)，主对角积减副对角积得到 2t−3。',
@@ -56,19 +74,25 @@ def symbolic_reviews(requests, index, qid):
         3: {(1,1): '由 Y=C+I、C=45+0.8Y 得 0.2Y=45+I，所以乘数为 5。',
             (2,1): '投资从 35 降到 23 亿元，变动 −12 亿元，乘以 5 后产出变动 −60 亿元。代回得 45+272+23=340。'}
     }.get(index, {})
-    assert len(requests) == len(explanations)
+    assert len(requests) == len(positions) == (17,0,0,18,4)[index]
     rows = []
     for i, req in enumerate(requests, 1):
-        assert req['id'] == i and req['questionId'] == qid and req['reason'].strip()
-        block, = req['path']
-        rows.append(dict(id=i, evidence=explanations.pop((block, req['ordinal']))))
-    assert not explanations
+        assert req['id'] == i and req['reason'].strip() and req['status']=='pending'
+        ref = positions.pop((req['scope'],req['targetId'],tuple(req['path']),req['ordinal']))
+        assert req['expression'] == ref['expression'] and req['key'] != ref['key']
+        if req['scope']=='answer':
+            assert req['questionId']==qid
+            block, = req['path']
+            evidence = explanations.pop((block, req['ordinal']))
+        else:
+            evidence = BOOK['calculationReviews'][ref['key']]
+        rows.append(dict(id=i, evidence=evidence))
+    assert not explanations and not positions
     return rows
 
 
 def reviewed_passages(data):
     """Replay only quotes and explanations. Public IDs, offsets and stamps must be rechecked."""
-    from portal.runner import load_pipeline
     coverage=load_pipeline(ROOT/'skill').source_integrity.coverage29
     slots=coverage.slots(BOOK)
     blocks={s['id']:s['blocks'] for c in BOOK['chapters'] for s in c['sections']}
@@ -116,6 +140,16 @@ class SubjectsModel(FixtureModel):
                 rows.append(item)
             return {'readability':'clear','pageKind':'teaching','visualCount':0,'reason':'自编五学科节选，逐行核对为纯文本，无原图表',
                     'issues':[],'items':rows,'excludedParagraphs':excluded}
+        if stage.startswith('exclusion-review:'):
+            positions = {(p['line'],p['column']):p for p in PARAGRAPHS if 'excludedReason' in p and p['risks']}
+            assert len(data['exclusions']) == len(positions) == 5
+            reviews = []
+            for row in data['exclusions']:
+                assert row['group']=='paragraphs'
+                p = positions.pop((row['line'],row['column']))
+                assert row['classification']==p['classification'] and row['reason']==p['excludedReason']
+                reviews.append(dict(id=row['id'],review=p['exclusionReview']))
+            return dict(issues=[],reviews=reviews)
         if stage == 'plan':
             inv = data['inventory']
             assert len(inv)==10 and len(data['primarySourceIds'])==1
@@ -191,6 +225,8 @@ class SubjectsModel(FixtureModel):
             guide['sourceRefs'] = section['sourceRefs']
             assert guide['coach']['practiceId'] == BOOK['questions'][n]['id']
             guide['coach']['practiceId'] = question['id']
+            assert guide['changeCase']['practiceId'] == BOOK['questions'][n]['id']
+            guide['changeCase']['practiceId'] = question['id']
             guide['whySteps'] = why_steps(n, question['id'])
             parts = copy.deepcopy(BOOK['partSolutions'][BOOK['questions'][n]['id']])
             for row in parts.values():
@@ -240,9 +276,9 @@ class SubjectsModel(FixtureModel):
             qid = data['candidate']['questions'][0]['id']
             expected_parts = BOOK['partSolutions'][BOOK['questions'][n]['id']]
             guide, = data['candidate']['deepReading'].values()
-            assert guide['coach']['practiceId'] == qid
+            assert guide['changeCase']['practiceId'] == guide['coach']['practiceId'] == qid
             assert guide['whySteps'] == why_steps(n, qid)
-            return dict(stepReviews=symbolic_reviews(data.get('stepRequests', []), n, qid),
+            return dict(stepReviews=symbolic_reviews(data.get('stepRequests', []), n, data['candidate']),
                         passageReviews=reviewed_passages(data),partReviews={qid:{pid:row['reviewNote'] for pid,row in expected_parts.items()}},
                         pointReviews={pid:'合成样本的知识点映射核查，匹配知识点别名和对应的讲解层。'+loc['aliases'][0]+' '+loc['layer']
                                       for pid,loc in locations.items()},
@@ -258,7 +294,7 @@ class SubjectsModel(FixtureModel):
 def run(dst):
     dst.mkdir(exist_ok=False, parents=True)
     lock=read(ROOT/'skill-lock.json')
-    assert lock['version']==BOOK['version']=='3.1.0'
+    assert lock['version']==BOOK['version']=='3.2.0'
     data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
             'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
             'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}
@@ -361,6 +397,8 @@ def run(dst):
                     assert part == dict(expected[pid], reviewedDigest=part['reviewedDigest'])
                 guide = course['deepReading'][chapter['sections'][0]['id']]
                 assert guide['whySteps'] == why_steps(n, q['id'])
+                expected_case = BOOK['deepReading'][BOOK['chapters'][n]['sections'][0]['id']]['changeCase']
+                assert guide['changeCase'] == dict(expected_case,practiceId=q['id'])
                 coach = guide['coach']
                 assert coach == dict(BOOK['deepReading'][BOOK['chapters'][n]['sections'][0]['id']]['coach'],
                                      practiceId=q['id'])

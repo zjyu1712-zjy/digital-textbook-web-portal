@@ -91,7 +91,7 @@
   ],
   "pageEvidence": [
     {
-      "scanVersion": 6,
+      "scanVersion": 7,
       "fragments": [],
       "sourceId": "src",
       "sha256": "d90d6d54bce41c62609053c3638c9fc88f8f0a5cf2d482342d091c9a64f14b65",
@@ -115,6 +115,7 @@
             "item-q-statistics"
           ],
           "layoutWarnings": [],
+          "columnBreaks": [],
           "visualCount": 0
         }
       ],
@@ -132,6 +133,33 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [
+            {
+              "group": 1,
+              "parent": 1,
+              "page": 1,
+              "line": 6,
+              "column": 33,
+              "requirements": []
+            },
+            {
+              "group": 1,
+              "parent": 2,
+              "page": 1,
+              "line": 6,
+              "column": 47,
+              "requirements": []
+            },
+            {
+              "group": 1,
+              "parent": 3,
+              "page": 1,
+              "line": 6,
+              "column": 62,
+              "requirements": []
+            }
+          ],
+          "requirements": [],
           "sourceItemId": "item-q-math",
           "questionId": "q-math"
         },
@@ -147,6 +175,25 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [
+            {
+              "group": 1,
+              "parent": 1,
+              "page": 1,
+              "line": 13,
+              "column": 95,
+              "requirements": []
+            },
+            {
+              "group": 1,
+              "parent": 2,
+              "page": 1,
+              "line": 13,
+              "column": 104,
+              "requirements": []
+            }
+          ],
+          "requirements": [],
           "sourceItemId": "item-q-accounting",
           "questionId": "q-accounting"
         },
@@ -162,6 +209,25 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [
+            {
+              "group": 1,
+              "parent": 1,
+              "page": 1,
+              "line": 20,
+              "column": 75,
+              "requirements": []
+            },
+            {
+              "group": 1,
+              "parent": 2,
+              "page": 1,
+              "line": 20,
+              "column": 93,
+              "requirements": []
+            }
+          ],
+          "requirements": [],
           "sourceItemId": "item-q-theory",
           "questionId": "q-theory"
         },
@@ -178,6 +244,33 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [
+            {
+              "group": 1,
+              "parent": 1,
+              "page": 1,
+              "line": 27,
+              "column": 49,
+              "requirements": []
+            },
+            {
+              "group": 1,
+              "parent": 2,
+              "page": 1,
+              "line": 27,
+              "column": 56,
+              "requirements": []
+            },
+            {
+              "group": 1,
+              "parent": 3,
+              "page": 1,
+              "line": 27,
+              "column": 69,
+              "requirements": []
+            }
+          ],
+          "requirements": [],
           "sourceItemId": "item-q-models",
           "questionId": "q-models"
         },
@@ -193,6 +286,25 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [
+            {
+              "group": 1,
+              "parent": 1,
+              "page": 1,
+              "line": 34,
+              "column": 52,
+              "requirements": []
+            },
+            {
+              "group": 1,
+              "parent": 2,
+              "page": 1,
+              "line": 34,
+              "column": 65,
+              "requirements": []
+            }
+          ],
+          "requirements": [],
           "sourceItemId": "item-q-statistics",
           "questionId": "q-statistics"
         }
@@ -211,8 +323,11 @@
             }
           ],
           "occurrence": 1,
+          "risks": [],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "自编示例总标题保留在封面，各实验独立成章。",
+          "exclusionDigest": "781f4b97668faa97279912ed07f47469d3ca4cf383450f3942d3b3a85bb2d663"
         },
         {
           "page": 1,
@@ -231,8 +346,13 @@
             }
           ],
           "occurrence": 2,
+          "risks": [
+            "number"
+          ],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "线性代数章名与第一实验对应，矩阵数据从下一行开始。",
+          "exclusionDigest": "1190b5d33163b984ab137dc9d7297d12cb37abfe836177cb01cfca482700fa99"
         },
         {
           "page": 1,
@@ -341,6 +461,13 @@
             }
           ],
           "occurrence": 3,
+          "risks": [
+            "condition",
+            "math",
+            "negative",
+            "number",
+            "prose"
+          ],
           "sourceItemId": "item-s-math",
           "targetId": "s-math",
           "blocks": [
@@ -581,6 +708,14 @@
             }
           ],
           "occurrence": 4,
+          "risks": [
+            "instruction",
+            "math",
+            "number",
+            "prose",
+            "question",
+            "teaching"
+          ],
           "sourceItemId": "item-q-math",
           "targetId": "q-math",
           "blocks": [
@@ -727,6 +862,13 @@
             }
           ],
           "occurrence": 5,
+          "risks": [
+            "math",
+            "number",
+            "prose",
+            "teaching",
+            "unit"
+          ],
           "sourceItemId": "item-q-math",
           "targetId": "q-math",
           "blocks": [
@@ -828,8 +970,14 @@
             }
           ],
           "occurrence": 6,
+          "risks": [
+            "number",
+            "teaching"
+          ],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "会计章名已列入第二章入口，借贷示例另行核对。",
+          "exclusionDigest": "c2915264ccb253365d0c5a41ba3c46451ed263bd742834fb2a4f348b516cd0e1"
         },
         {
           "page": 1,
@@ -940,6 +1088,15 @@
             }
           ],
           "occurrence": 7,
+          "risks": [
+            "instruction",
+            "math",
+            "negative",
+            "number",
+            "prose",
+            "teaching",
+            "unit"
+          ],
           "sourceItemId": "item-s-accounting",
           "targetId": "s-accounting",
           "blocks": [
@@ -1171,6 +1328,16 @@
             }
           ],
           "occurrence": 8,
+          "risks": [
+            "instruction",
+            "math",
+            "negative",
+            "number",
+            "prose",
+            "question",
+            "teaching",
+            "unit"
+          ],
           "sourceItemId": "item-q-accounting",
           "targetId": "q-accounting",
           "blocks": [
@@ -1314,6 +1481,13 @@
             }
           ],
           "occurrence": 9,
+          "risks": [
+            "math",
+            "number",
+            "prose",
+            "teaching",
+            "unit"
+          ],
           "sourceItemId": "item-q-accounting",
           "targetId": "q-accounting",
           "blocks": [
@@ -1400,8 +1574,13 @@
             }
           ],
           "occurrence": 10,
+          "risks": [
+            "number"
+          ],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "原理章名对应第三章，座位核查材料从下行开始。",
+          "exclusionDigest": "b756deb76c81a901f28e71aaf03290bbabe42601529d79c8dac5863672f4ae4f"
         },
         {
           "page": 1,
@@ -1506,6 +1685,14 @@
             }
           ],
           "occurrence": 11,
+          "risks": [
+            "condition",
+            "instruction",
+            "negative",
+            "number",
+            "prose",
+            "unit"
+          ],
           "sourceItemId": "item-s-theory",
           "targetId": "s-theory",
           "blocks": [
@@ -1747,6 +1934,14 @@
             }
           ],
           "occurrence": 12,
+          "risks": [
+            "instruction",
+            "negative",
+            "number",
+            "prose",
+            "question",
+            "teaching"
+          ],
           "sourceItemId": "item-q-theory",
           "targetId": "q-theory",
           "blocks": [
@@ -1892,6 +2087,13 @@
             }
           ],
           "occurrence": 13,
+          "risks": [
+            "condition",
+            "instruction",
+            "negative",
+            "prose",
+            "teaching"
+          ],
           "sourceItemId": "item-q-theory",
           "targetId": "q-theory",
           "blocks": [
@@ -2021,8 +2223,13 @@
             }
           ],
           "occurrence": 14,
+          "risks": [
+            "number"
+          ],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "宏观模型标题位于第四章，假设及乘数公式另行定位。",
+          "exclusionDigest": "cd6908f22573b8eee4ed742e2ee6dc910a6f8e685f05ea6e547465eedc8eac99"
         },
         {
           "page": 1,
@@ -2151,6 +2358,15 @@
             }
           ],
           "occurrence": 15,
+          "risks": [
+            "condition",
+            "math",
+            "negative",
+            "number",
+            "prose",
+            "teaching",
+            "unit"
+          ],
           "sourceItemId": "item-s-models",
           "targetId": "s-models",
           "blocks": [
@@ -2409,6 +2625,15 @@
             }
           ],
           "occurrence": 16,
+          "risks": [
+            "condition",
+            "math",
+            "number",
+            "prose",
+            "question",
+            "teaching",
+            "unit"
+          ],
           "sourceItemId": "item-q-models",
           "targetId": "q-models",
           "blocks": [
@@ -2559,6 +2784,13 @@
             }
           ],
           "occurrence": 17,
+          "risks": [
+            "math",
+            "number",
+            "prose",
+            "teaching",
+            "unit"
+          ],
           "sourceItemId": "item-q-models",
           "targetId": "q-models",
           "blocks": [
@@ -2656,8 +2888,13 @@
             }
           ],
           "occurrence": 18,
+          "risks": [
+            "number"
+          ],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "统计学标题已在第五章列出，样本读数另行收录。",
+          "exclusionDigest": "1942d368b298a3fec000c347b1a42dfebd1e343c1cf6b1f28a57cdb4c0bb9389"
         },
         {
           "page": 1,
@@ -2760,6 +2997,15 @@
             }
           ],
           "occurrence": 19,
+          "risks": [
+            "condition",
+            "math",
+            "negative",
+            "number",
+            "prose",
+            "teaching",
+            "unit"
+          ],
           "sourceItemId": "item-s-statistics",
           "targetId": "s-statistics",
           "blocks": [
@@ -3009,6 +3255,14 @@
             }
           ],
           "occurrence": 20,
+          "risks": [
+            "math",
+            "number",
+            "prose",
+            "question",
+            "teaching",
+            "unit"
+          ],
           "sourceItemId": "item-q-statistics",
           "targetId": "q-statistics",
           "blocks": [
@@ -3156,6 +3410,13 @@
             }
           ],
           "occurrence": 21,
+          "risks": [
+            "math",
+            "number",
+            "prose",
+            "teaching",
+            "unit"
+          ],
           "sourceItemId": "item-q-statistics",
           "targetId": "q-statistics",
           "blocks": [
@@ -3229,7 +3490,7 @@
         }
       ],
       "boundaries": [],
-      "scanDigest": "e40c7c94f672697a60847d0fc2efc04241c75c6ce9ed22dad4883c1c34e07f8b"
+      "scanDigest": "8e60d4f0d8685477a65545c76533d0d00a114ea6d48f9f50b5fed0f68e7891cb"
     }
   ]
 }

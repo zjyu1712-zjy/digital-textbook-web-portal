@@ -1,20 +1,20 @@
 {
   "name": "digital-textbook-html",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "contentSchemaVersion": 2,
   "backupFormatVersion": 1,
   "personalPreferencesVersion": 5,
   "privateCourseMaterialsIncluded": false,
   "changes": [
-    "对照重复句归属、续页与图中标注，核实曲线移动。",
-    "解析逐问分配要求，独立复算相邻等式，另列未核步骤。",
-    "区分错前作答和错后订正，统一有效复测和草稿恢复。",
-    "可展开具体推理并从已提交的解析定位常见疑问。"
+    "复查高风险排除、跨页续题和分组小问，核对图文关系。",
+    "逐小问追踪题末要求，扩展取数、单位和讲解等式复核。",
+    "对照同题重叠作答和查看解析记录，统一独立复习判断。",
+    "利用原讲解入口比较条件变化，按错答回到推理和练习。"
   ],
   "supportedContentSchemaVersions": [
     1,
     2
   ],
-  "publishedVersion": "3.1.0",
-  "packageFile": "digital-textbook-html-3.1.0.zip"
+  "publishedVersion": "3.2.0",
+  "packageFile": "digital-textbook-html-3.2.0.zip"
 }

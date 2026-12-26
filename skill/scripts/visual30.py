@@ -24,7 +24,54 @@ def _moves(line):
     return [list(m.groups()) for m in _SHIFT.finditer(unicodedata.normalize('NFKC',line))]
 
 
-def hint(line, *, spatial=False):
+# v7 extraction is deliberately separate from the v6 digest format.
+_NAME=r'[A-Za-z][A-Za-z0-9_]{0,30}'
+_MOTION=r'(?:向|往|朝)?\s*([左右上下])(?:方|侧)?\s*(?:平)?移(?:动)?'
+_TRAVEL=re.compile(r'('+_NAME+r')\s*(?:曲线)?\s*'+_MOTION+r'\s*(?:后)?\s*(?:变为|成为|至|到|为|成|→)\s*('+_NAME+r')')
+_RELATIVE=re.compile(r'('+_NAME+r')\s*(?:位于|在)\s*('+_NAME+r')\s*的?\s*([左右上下])(?:侧|方|边)')
+_TILT=re.compile(r'('+_NAME+r')\s*(?:曲线)?\s*(向[左右][上下])(?:方)?(?:倾斜|延伸|斜|走势)')
+_INCOMPLETE=re.compile(_MOTION+r'|(?:曲线|直线).{0,12}(?:平移|移动|位移)|(?:位于|在)\s*'+_NAME+r'\s*的?\s*[左右上下](?:侧|方|边)')
+def _label(t):
+    return re.sub(r'_(?=[0-9])','',unicodedata.normalize('NFKC',t))
+
+def _relations(line):
+    line=_label(line)
+    claims={}
+    moves=[list(m.groups()) for m in _TRAVEL.finditer(line)]
+    moves.extend([[m[2],m[3],m[1]] for m in _RELATIVE.finditer(line)])
+    if moves:
+        claims['moves']=moves
+    slopes=[[m[1],_SLOPE[m[2]]] for m in _TILT.finditer(line)]
+    if slopes:
+        claims['slopes']=slopes
+    remainder=_RELATIVE.sub(' ',_TRAVEL.sub(' ',line))
+    if _INCOMPLETE.search(remainder):
+        claims['ambiguousMotion']=True
+    return claims
+
+
+def _order(block,hints):
+    # An explicitly ordered series has to occur along a row or column, not
+    # scattered through unrelated cells. Ignore the nonnumeric row headings.
+    rows=block['rows']
+    for src in [hints,hint(block.get('caption',''),semantic=True)]:
+        for seq in src.get('ordered',[]):
+            def series(row):
+                return [_digest(x) for cell in row for x in re.findall(_NUMBER,str(cell))]
+            if not any(seq==series(row) for row in [*rows,*zip(*rows)]):
+                raise ValueError('原表或图注的有序数据未在同一行或列逐项对应')
+
+
+def _relation_review(v,hints,block):
+    more=[_relations(block.get(k,'')) for k in ('caption','alt')]
+    if any(c.get('ambiguousMotion') for c in [hints,*more]):
+        obs=v.get('relationReview')
+        if not explanation(obs) or obs==v['evidence'] or len(re.sub(r'[\W_]','',obs))<12:
+            raise ValueError('图文位移没有明确起点、方向或终点，须另记原图对读依据')
+    return more
+
+
+def hint(line, *, spatial=False, semantic=False):
     """A small set of explicit caption claims, never a guess from a subject name."""
     hints={}
     series=_SEQUENCE.search(line)
@@ -35,6 +82,12 @@ def hint(line, *, spatial=False):
         hints['directions']=sorted(slopes)
     if spatial and _moves(line):
         hints['moves']=_moves(line)
+    if semantic:
+        hints.update(_relations(line))
+        ordered=[[_digest(x) for x in re.findall(_NUMBER,m[1])] for m in _SEQUENCE.finditer(line)
+                 if '依次' in m[0] or '分别' in m[0]]
+        if ordered:
+            hints['ordered']=ordered
     return hints
 
 
@@ -141,7 +194,7 @@ def _shift(a,b,direction):
         raise ValueError('曲线相交、重合、缺少可比区间或位移方向与图文不符')
 
 
-def _spatial(spec,block,hints):
+def _spatial(spec,block,hints,semantic=False,extra=()):
     lines=[row['points'] for row in block['lines']]
     positions=[[r['x'],r['y']] for r in block['labels']]
     if (not lines or spec.get('points')!=lines or any(len(line)<2 or
@@ -160,23 +213,32 @@ def _spatial(spec,block,hints):
         dist=[_distance(loc,line) for line in lines]
         if dist[i]>48 or any(d<=dist[i]+1 for j,d in enumerate(dist) if j!=i):
             raise ValueError('标签远离目标线、靠近其他线或归属不清，须回看原图')
-    names=[unicodedata.normalize('NFKC',v) for v in spec['labels']]
+    norm=_label if semantic else lambda v:unicodedata.normalize('NFKC',v)
+    names=[norm(v) for v in spec['labels']]
+    def index(name):
+        key=norm(name)
+        if names.count(key)!=1 or links[names.index(key)] is None:
+            raise ValueError('图文涉及的标签未绑定到唯一曲线')
+        return links[names.index(key)]
     moves=spec.get('moves',[])
     if not isinstance(moves,list):
         raise ValueError('位移记录应为数组')
-    for move in hints.get('moves',[])+moves+_moves(block.get('caption','')+' '+block.get('alt','')):
+    if semantic:
+        for claim in [hints,*extra]:
+            for name,d in claim.get('slopes',[]):
+                if _direction(lines[index(name)])!=d:
+                    raise ValueError('图中指定曲线的斜率方向与文字不一致')
+        more=[m for claim in extra for m in claim.get('moves',[])]
+    else:
+        more=_moves(block.get('caption','')+' '+block.get('alt',''))
+    for move in hints.get('moves',[])+moves+more:
         if not isinstance(move,list) or len(move)!=3 or move[1] not in ('左','右','上','下'):
             raise ValueError('位移说明不完整')
         old,direction,new=move
-        def line(name):
-            key=unicodedata.normalize('NFKC',name)
-            if names.count(key)!=1 or links[names.index(key)] is None:
-                raise ValueError('位移涉及的标签未绑定到唯一曲线')
-            return lines[links[names.index(key)]]
-        _shift(line(old),line(new),direction)
+        _shift(lines[index(old)],lines[index(new)],direction)
 
 
-def _verify(ev,frag,by_page,targets,content,seen,spatial=False):
+def _verify(ev,frag,by_page,targets,content,seen,spatial=False,semantic=False):
     iid=frag.get('sourceItemId')
     if iid not in by_page.get(frag['page'],set()):
         raise ValueError('图表缺少同页来源条目')
@@ -203,10 +265,16 @@ def _verify(ev,frag,by_page,targets,content,seen,spatial=False):
     hints=frag.get('hint',{})
     if kind in ('table','matrix'):
         _grid(spec,block,hints)
+        if semantic:
+            _order(block,hints)
     elif kind=='diagram':
         _diagram(spec,block,hints)
         if spatial:
-            _spatial(spec,block,hints)
+            extra=_relation_review(v,hints,block) if semantic else ()
+            if semantic and any(set(hint(block.get(k,'')).get('directions',[]))-set(spec['directions'])
+                                for k in ('caption','alt')):
+                raise ValueError('成品图注或替代文字与图形方向不符')
+            _spatial(spec,block,hints,semantic,extra)
     elif kind=='image':
         if (not re.fullmatch('[a-f0-9]{64}',spec['sha256']) or spec['sha256']!=block.get('sha256')
                 or not block.get('path') or not block.get('alt')):
@@ -239,7 +307,7 @@ def check(ev,by_page,targets,content,seen,result,issue):
         found[f['page']]+=1
         result['visuals']+=1
         try:
-            manual=_verify(ev,f,by_page,targets,content,seen,result.get("profile")=="3.1")
+            manual=_verify(ev,f,by_page,targets,content,seen,result.get("profile") in ("3.1","3.2"),result.get("profile")=="3.2")
         except ValueError as e:
             issue(label+str(e),source=sid)
         except (TypeError,KeyError,AttributeError,IndexError):

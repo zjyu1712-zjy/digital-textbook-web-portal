@@ -94,7 +94,7 @@
   ],
   "pageEvidence": [
     {
-      "scanVersion": 6,
+      "scanVersion": 7,
       "fragments": [],
       "sourceId": "s1",
       "sha256": "2dc18a77faebcf6d12a873a478c7e9d1ee42359f10370baab3f576403cb6075d",
@@ -111,6 +111,7 @@
             "i3"
           ],
           "layoutWarnings": [],
+          "columnBreaks": [],
           "visualCount": 0
         }
       ],
@@ -124,6 +125,8 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [],
+          "requirements": [],
           "sourceItemId": "i2",
           "questionId": "ex1"
         },
@@ -139,6 +142,27 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [
+            {
+              "group": 1,
+              "parent": 1,
+              "page": 1,
+              "line": 8,
+              "column": 5,
+              "requirements": []
+            },
+            {
+              "group": 1,
+              "parent": 2,
+              "page": 1,
+              "line": 8,
+              "column": 20,
+              "requirements": [
+                "reason"
+              ]
+            }
+          ],
+          "requirements": [],
           "sourceItemId": "i3",
           "questionId": "q1"
         }
@@ -162,8 +186,14 @@
             }
           ],
           "occurrence": 1,
+          "risks": [
+            "negative",
+            "prose"
+          ],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "原文件限定本例为自编测试节选，已在来源和学习范围交代。",
+          "exclusionDigest": "750ea3b14ce6ad1270b6faf6ca4e64c8077d467b1fe5fd9a24d0e1560c691455"
         },
         {
           "page": 1,
@@ -182,8 +212,13 @@
             }
           ],
           "occurrence": 2,
+          "risks": [
+            "number"
+          ],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "题名和页号属于来源定位，页面题名随专题合并显示。",
+          "exclusionDigest": "ed52d868e1d878e32248cf417c60f62c5fa9642f78b9fda35b3c7b60f5a42de7"
         },
         {
           "page": 1,
@@ -198,8 +233,11 @@
             }
           ],
           "occurrence": 3,
+          "risks": [],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "第一章名称已在章节导航保存，下一行开始小节。",
+          "exclusionDigest": "dc3d4ae4570bc6a75334bfc80f90a38e1a0382a68506a088f51c05e5f9a04854"
         },
         {
           "page": 1,
@@ -221,8 +259,14 @@
             }
           ],
           "occurrence": 4,
+          "risks": [
+            "math",
+            "number"
+          ],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "标签小节标题与第一章目录对应，下行逐句收录标签字段。",
+          "exclusionDigest": "7b1a80abe39e69b63ae865899a7a0c8a55649631f1fe0d924881fceb2188b25b"
         },
         {
           "page": 1,
@@ -282,6 +326,12 @@
             }
           ],
           "occurrence": 5,
+          "risks": [
+            "condition",
+            "math",
+            "negative",
+            "prose"
+          ],
           "sourceItemId": "i1",
           "targetId": "k1",
           "blocks": [
@@ -372,6 +422,14 @@
             }
           ],
           "occurrence": 6,
+          "risks": [
+            "condition",
+            "instruction",
+            "math",
+            "number",
+            "prose",
+            "question"
+          ],
           "sourceItemId": "i2",
           "targetId": "ex1",
           "blocks": [
@@ -436,6 +494,13 @@
             }
           ],
           "occurrence": 7,
+          "risks": [
+            "condition",
+            "math",
+            "negative",
+            "prose",
+            "teaching"
+          ],
           "sourceItemId": "i2",
           "targetId": "ex1",
           "blocks": [
@@ -508,6 +573,15 @@
             }
           ],
           "occurrence": 8,
+          "risks": [
+            "condition",
+            "instruction",
+            "negative",
+            "number",
+            "prose",
+            "question",
+            "teaching"
+          ],
           "sourceItemId": "i3",
           "targetId": "q1",
           "blocks": [
@@ -569,8 +643,14 @@
             }
           ],
           "occurrence": 9,
+          "risks": [
+            "negative",
+            "teaching"
+          ],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "这是未配答案的声明，练习按非官方 AI 参考答案单列。",
+          "exclusionDigest": "1c2db53c0fe68f2fd3d81e05dddd9cce289047ec69d75d2c642eabeee7e4a5f4"
         },
         {
           "page": 1,
@@ -598,15 +678,21 @@
             }
           ],
           "occurrence": 10,
+          "risks": [
+            "math",
+            "negative"
+          ],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "只说明节选结束的位置，没有另列题干或正文。",
+          "exclusionDigest": "4419a125f4afdc915287242f10d57636ad278c6ac5296e2b5de7402eb5d7279b"
         }
       ],
       "boundaries": [],
-      "scanDigest": "d507edb9712bc7718e8550a80b5124c069e3d8de905fe619173e1ca926c42cb5"
+      "scanDigest": "efc7e68f1ff05c543057e6c0f5716fd32b1982d9f0d11a3ea80c390c0523d979"
     },
     {
-      "scanVersion": 6,
+      "scanVersion": 7,
       "fragments": [],
       "sourceId": "s2",
       "sha256": "6509128a3e003e76a6c84f2abc5938a13ccb188ed528edff054eb980b3b02fc1",
@@ -621,6 +707,7 @@
             "i4"
           ],
           "layoutWarnings": [],
+          "columnBreaks": [],
           "visualCount": 0
         }
       ],
@@ -680,6 +767,13 @@
             }
           ],
           "occurrence": 1,
+          "risks": [
+            "condition",
+            "negative",
+            "number",
+            "prose",
+            "unit"
+          ],
           "sourceItemId": "i4",
           "targetId": "k1",
           "blocks": [
@@ -739,10 +833,10 @@
         }
       ],
       "boundaries": [],
-      "scanDigest": "748dc0ce8f0019bbf26acd553b7dc0b98fbf96bb377029ef1b27d0d2c28aee40"
+      "scanDigest": "ccab1d9a84f2b9b12ea1f1d6383cde677a08433452d39bccf2d821d393520019"
     },
     {
-      "scanVersion": 6,
+      "scanVersion": 7,
       "fragments": [],
       "sourceId": "s3",
       "sha256": "2cc4bea9689b44ff05eefafc52b482fd2063093ae745d49d3e4bf7ef5babc6fd",
@@ -757,6 +851,7 @@
             "i5"
           ],
           "layoutWarnings": [],
+          "columnBreaks": [],
           "visualCount": 0
         }
       ],
@@ -804,6 +899,13 @@
             }
           ],
           "occurrence": 1,
+          "risks": [
+            "condition",
+            "math",
+            "negative",
+            "prose",
+            "teaching"
+          ],
           "sourceItemId": "i5",
           "targetId": "k-ref",
           "blocks": [
@@ -845,10 +947,10 @@
         }
       ],
       "boundaries": [],
-      "scanDigest": "170ef886f9666959cf1eeb462b7344be44b48c96c839c1e5178797ce6008a13f"
+      "scanDigest": "9e7ac817802f85f3e86ecdf60a73669fc1ac0aad1367703498005071af47a139"
     },
     {
-      "scanVersion": 6,
+      "scanVersion": 7,
       "fragments": [],
       "sourceId": "s4",
       "sha256": "53cd0d8cf05a52fabd928bdf5f90f524175445159a5d95f512fb526cf764ed77",
@@ -868,6 +970,7 @@
             "i7"
           ],
           "layoutWarnings": [],
+          "columnBreaks": [],
           "visualCount": 0
         }
       ],
@@ -881,6 +984,8 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [],
+          "requirements": [],
           "sourceItemId": "i8",
           "questionId": "q-mean"
         },
@@ -893,6 +998,8 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [],
+          "requirements": [],
           "sourceItemId": "i9",
           "questionId": "q-count"
         },
@@ -905,6 +1012,8 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [],
+          "requirements": [],
           "sourceItemId": "i10",
           "questionId": "q-formula"
         },
@@ -917,6 +1026,8 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [],
+          "requirements": [],
           "sourceItemId": "i11",
           "questionId": "q-table"
         }
@@ -935,8 +1046,11 @@
             }
           ],
           "occurrence": 1,
+          "risks": [],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "页首为自编教材的标题，正文从核对观测口径开始。",
+          "exclusionDigest": "767d04b3520d22af8a552209801839750024ccbcf0f62eb7d33f1c4a852992ae"
         },
         {
           "page": 1,
@@ -964,8 +1078,15 @@
             }
           ],
           "occurrence": 2,
+          "risks": [
+            "math",
+            "negative",
+            "teaching"
+          ],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "范围行只统计原文练习四题，另外编写的补练单列。",
+          "exclusionDigest": "86fcb0d2e4c191312ae30ea0e7e7e6434b547b83674e184793925a1b974e26ae"
         },
         {
           "page": 1,
@@ -980,8 +1101,11 @@
             }
           ],
           "occurrence": 3,
+          "risks": [],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "第二章测量记录的标题已经对应章节入口。",
+          "exclusionDigest": "643ee8108c091ec9ed124063bb8e0390f32c96008c83d4a57f12bc8370faa1e6"
         },
         {
           "page": 1,
@@ -1003,8 +1127,15 @@
             }
           ],
           "occurrence": 4,
+          "risks": [
+            "instruction",
+            "math",
+            "number"
+          ],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "核对记录的小节名与第二章首节标题一致。",
+          "exclusionDigest": "1c002e31b4b4e2ca675d29ed6c2eb18ff201c2630991d6135e26904dc1459783"
         },
         {
           "page": 1,
@@ -1064,6 +1195,13 @@
             }
           ],
           "occurrence": 5,
+          "risks": [
+            "condition",
+            "math",
+            "negative",
+            "number",
+            "prose"
+          ],
           "sourceItemId": "i6",
           "targetId": "k-mean",
           "blocks": [
@@ -1190,6 +1328,12 @@
             }
           ],
           "occurrence": 6,
+          "risks": [
+            "math",
+            "number",
+            "prose",
+            "unit"
+          ],
           "sourceItemId": "i6",
           "targetId": "k-mean",
           "blocks": [
@@ -1266,8 +1410,14 @@
             }
           ],
           "occurrence": 7,
+          "risks": [
+            "math",
+            "number"
+          ],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "本节总结的导航标题已保留，下一行总结内容另有映射。",
+          "exclusionDigest": "4e7d45ae8f9239f464605ce35a4f122642d493e7196815f17f8ab35e2428dbcb"
         },
         {
           "page": 1,
@@ -1311,6 +1461,12 @@
             }
           ],
           "occurrence": 8,
+          "risks": [
+            "instruction",
+            "math",
+            "negative",
+            "prose"
+          ],
           "sourceItemId": "i7",
           "targetId": "k-mean-recap",
           "blocks": [
@@ -1470,6 +1626,15 @@
             }
           ],
           "occurrence": 9,
+          "risks": [
+            "condition",
+            "math",
+            "number",
+            "prose",
+            "question",
+            "teaching",
+            "unit"
+          ],
           "sourceItemId": "i8",
           "targetId": "q-mean",
           "blocks": [
@@ -1596,6 +1761,15 @@
             }
           ],
           "occurrence": 10,
+          "risks": [
+            "instruction",
+            "math",
+            "negative",
+            "number",
+            "prose",
+            "question",
+            "teaching"
+          ],
           "sourceItemId": "i9",
           "targetId": "q-count",
           "blocks": [
@@ -1747,6 +1921,15 @@
             }
           ],
           "occurrence": 11,
+          "risks": [
+            "instruction",
+            "math",
+            "negative",
+            "number",
+            "prose",
+            "question",
+            "teaching"
+          ],
           "sourceItemId": "i10",
           "targetId": "q-formula",
           "blocks": [
@@ -1872,6 +2055,14 @@
             }
           ],
           "occurrence": 12,
+          "risks": [
+            "math",
+            "number",
+            "prose",
+            "question",
+            "teaching",
+            "unit"
+          ],
           "sourceItemId": "i11",
           "targetId": "q-table",
           "blocks": [
@@ -1935,7 +2126,7 @@
         }
       ],
       "boundaries": [],
-      "scanDigest": "a18b6405880ebe95d7acdcce987cedd47abec51630ab40840720b1532891ee29"
+      "scanDigest": "7a81a4639c650a56818cf2e2e3ff911c19a8bc55f8e4aeed4bf27dda43e3eb32"
     }
   ]
 }

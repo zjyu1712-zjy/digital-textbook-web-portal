@@ -82,7 +82,7 @@ class SourceGuardTests(unittest.TestCase):
         book = json.loads((self.root/'course.json').read_text())
         pipeline = load_pipeline(ROOT/'skill')
         audit = pipeline.report_integrity(book, inv)
-        self.assertEqual((audit['profile'], audit['sentences'], audit['locatedSentences']), ('3.1', 12, 12))
+        self.assertEqual((audit['profile'], audit['sentences'], audit['locatedSentences']), ('3.2', 12, 12))
         self.assertGreater(audit['reviewedParaphrases'], 0)
         html = (self.root/job['artifact']).read_text()
         for private in ('passageRequests','passageReviews','paragraphBindings','gradeProofs','pageEvidence'):
@@ -122,6 +122,42 @@ class SourceGuardTests(unittest.TestCase):
         result=self.convert(Embedded)
         self.assertEqual(result['status'],'needs_attention',result)
         self.assertNotIn('artifact',result)
+
+    def test_exclusion_review_only_signs_real_approved_decisions(self):
+        job=self.convert()
+        self.assertEqual(job['status'],'ready',job)
+        inv=json.loads((self.root/'source-inventory.json').read_text())
+        course=json.loads((self.root/'course.json').read_text())
+        pipeline=load_pipeline(ROOT/'skill')
+        report=pipeline.report_integrity(course,inv)
+        self.assertGreater(report['highRiskExclusions'],0)
+        self.assertEqual(report['highRiskExclusions'],report['reviewedExclusions'])
+        html=(self.root/job['artifact']).read_text()
+        self.assertNotIn('"exclusionReview"',html)
+        self.assertNotIn('"exclusionDigest"',html)
+        row=next(r for r in inv['pageEvidence'][0]['paragraphs'] if 'exclusionDigest' in r)
+        row['classification']='layout'
+        self.assertIn('高风险排除',str(pipeline.report_integrity(course,inv)['errors']))
+
+    def test_exclusion_review_rejects_missing_duplicate_uncertain_or_borrowed_explanations(self):
+        for mode in ('missing','duplicate','copied','uncertain','forged','repeated'):
+            class Invalid(FixtureModel):
+                def ask(self,stage,instructions,data,images=()):
+                    result=super().ask(stage,instructions,data,images)
+                    if stage.startswith('exclusion-review:'):
+                        rows=result['reviews']
+                        if mode=='missing':rows.pop()
+                        if mode=='duplicate':rows[1]['id']=rows[0]['id']
+                        if mode=='copied':rows[0]['review']=data['exclusions'][0]['reason']
+                        if mode=='uncertain':result['issues']=['页码和课本正文混淆，无法判断。']
+                        if mode=='forged':rows[0]['exclusionDigest']='false'
+                        if mode=='repeated':rows[1]['review']=rows[0]['review']
+                    return result
+            with self.subTest(mode=mode):
+                job=self.convert(Invalid)
+                self.assertEqual(job['status'],'needs_attention',job)
+                self.assertIn('高风险排除',job['message'])
+                self.assertNotIn('artifact',job)
 
     def test_guidance_review_and_numeric_locations(self):
         def emit(mode):
@@ -165,6 +201,9 @@ class SourceGuardTests(unittest.TestCase):
             for old,new in zip(guide.get('whySteps',[]),current.get('whySteps',[])):
                 if 'match' in old:
                     self.assertEqual(new['match']['questionId'],keys[old['match']['questionId']])
+            case=guide.get('changeCase',{})
+            if 'practiceId' in case:
+                self.assertEqual(current['changeCase']['practiceId'],keys[case['practiceId']])
             for old,new in zip(guide.get('links',[]),current.get('links',[])):
                 self.assertEqual(new['sectionId'],keys[old['sectionId']])
 
@@ -191,7 +230,7 @@ class SourceGuardTests(unittest.TestCase):
                 for i,p in enumerate(pages)]
         plan=dict(taskContract=dict(sourceUses=[dict(sourceId='src',usage='primary')]),
                   chapters=[dict(units=[dict(id='u',itemIds=['0','1'])])])
-        scan=load_pipeline(ROOT/'skill').source_integrity.scan_pages('src','练习1 （1）说明。\f（2）复算。'.encode(),version=6)
+        scan=load_pipeline(ROOT/'skill').source_integrity.scan_pages('src','练习1 （1）说明。\f（2）复算。'.encode(),version=7)
         valid=copy.deepcopy(scan)
         attach_pages([valid],pages,audits,plan)
         self.assertIn('0',valid['pages'][1]['itemIds'])
@@ -239,10 +278,10 @@ class SourceGuardTests(unittest.TestCase):
         result=self.convert(Bind)
         self.assertEqual(result['status'],'ready',result)
         book=json.loads((self.root/'course.json').read_text())
-        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='3.1'))
+        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='3.2'))
         inv=json.loads((self.root/'source-inventory.json').read_text())
         ev=inv['pageEvidence'][0]
-        self.assertEqual(ev['scanVersion'],6)
+        self.assertEqual(ev['scanVersion'],7)
         self.assertEqual([r['sourceItemId'] for r in ev['fragments']],[inv['items'][0]['id']]*2)
         self.assertEqual(len([item['conclusion'] for rows in book['partSolutions'].values() for item in rows.values()]),3)
         pipeline=load_pipeline(ROOT/'skill')
@@ -295,7 +334,7 @@ class SourceGuardTests(unittest.TestCase):
     def test_same_line_question_heads_preserve_distinct_columns(self):
         from portal.source_checks import attach_pages
         text='例1：选取标本。练习1：说明理由。'
-        scan=load_pipeline(ROOT/'skill').source_integrity.scan_pages('src',text.encode(),version=6)
+        scan=load_pipeline(ROOT/'skill').source_integrity.scan_pages('src',text.encode(),version=7)
         self.assertEqual(len(scan['candidates']),2)
         pages=[dict(id='p',sourceId='src',locator='一页',image=None,text=text)]
         items=[dict(id=str(n),kind='exercise',label=c['label'],expectedParts=['a'],
@@ -406,7 +445,7 @@ class SourceGuardTests(unittest.TestCase):
                 for i,p in enumerate(pages)]
         plan=dict(taskContract=dict(sourceUses=[dict(sourceId='s',usage='primary')]),
                   chapters=[dict(units=[dict(id='u',itemIds=['0','1'])])])
-        scan=load_pipeline(ROOT/'skill').source_integrity.scan_pages('s','正文\f定义：缺项'.encode(),version=6)
+        scan=load_pipeline(ROOT/'skill').source_integrity.scan_pages('s','正文\f定义：缺项'.encode(),version=7)
         for misplaced in [True,False]:
             edited=copy.deepcopy(audits)
             edited[0 if misplaced else 1]['items'][0]['fragmentLines']=[1] if misplaced else [1,1]
@@ -421,7 +460,7 @@ class SourceGuardTests(unittest.TestCase):
                 for i,p in enumerate(pages)]
         plan=dict(taskContract=dict(sourceUses=[dict(sourceId='s',usage='primary')]),
                   chapters=[dict(units=[dict(id='u',itemIds=['0','1','2'])])])
-        scan=load_pipeline(ROOT/'skill').source_integrity.scan_pages('s','讨论：问题一。\f条件。\f问题二。'.encode(),version=6)
+        scan=load_pipeline(ROOT/'skill').source_integrity.scan_pages('s','讨论：问题一。\f条件。\f问题二。'.encode(),version=7)
         for changes in [dict(label='另一个问题'),dict(expectedParts=['a'])]:
             edited=copy.deepcopy(audits)
             edited[1]['items'][0].update(changes)
@@ -493,7 +532,7 @@ class PageAlignment31Tests(unittest.TestCase):
         self.audits[1]['boundaryReviews']=[dict(id=1,review='次页补充不合格件数并要求计算合格率。')]
 
     def scan(self):
-        return self.pipeline.source_integrity.scan_pages('src','\f'.join(self.texts).encode(),version=6)
+        return self.pipeline.source_integrity.scan_pages('src','\f'.join(self.texts).encode(),version=7)
 
     def test_inferred_seam_binds_to_one_question_after_stabilization(self):
         from portal import source_checks as checks
@@ -512,7 +551,7 @@ class PageAlignment31Tests(unittest.TestCase):
                       reviewNote='从总数一百扣除四件不合格品，合格率百分之九十六。')
         course=dict(chapters=[],sources=[dict(id='src',sha256=scan['sha256'])],questions=[q],
                     coverage=[dict(sourceItemId=i,status='covered',targets=['q']) for i in ['0','1']],
-                    partSolutions={'q':{'a':solution}},sourceIntegrity=dict(profile='3.1',required=True))
+                    partSolutions={'q':{'a':solution}},sourceIntegrity=dict(profile='3.2',required=True))
         rows=[dict(sourceItemId=str(i),line=1,column=1,targetId='unit-q',blocks=[i]) for i in (0,1)]
         unit=dict(sections=[],questions=[dict(q,id='unit-q')],paragraphBindings=rows)
         para=[dict(p,sourceId='src') for p in scan['paragraphs']]
@@ -593,3 +632,61 @@ class PageAlignment31Tests(unittest.TestCase):
         self.assertTrue(checks.review_passages(self.pipeline,chapter,unit,paragraphs,review))
         record['orderReview']='乙组提前，十八仍对应乙组，十二对应甲组。'
         self.assertFalse(checks.review_passages(self.pipeline,chapter,unit,paragraphs,review))
+
+    def test_data_after_full_stop_stays_with_same_question(self):
+        from portal import source_checks as checks
+        self.texts=['习题 1：某企业收入为 100 万元。','成本为 80 万元。利润是多少？']
+        scan=self.scan()
+        self.assertEqual(scan['boundaries'][0]['to'],[2,1,1])
+        self.audits[0]['items'][0]['checkedReason']='收入条件和次页的成本、利润要求属于同一企业。'
+        self.audits[1]['boundaryReviews'][0]['review']='收入一百万元减续页的成本八十万元后计算利润。'
+        checks.attach_pages([scan],self.pages,copy.deepcopy(self.audits),self.plan)
+        self.assertEqual(scan['candidates'][0]['continuationItemIds'],['1'])
+        del self.audits[1]['boundaryReviews']
+        with self.assertRaisesRegex(ValueError,'跨页'):
+            checks.attach_pages([self.scan()],self.pages,self.audits,self.plan)
+
+    def test_columns_are_isolated_by_source_page(self):
+        from portal import source_checks as checks
+        self.texts=['左列    右列','无疑点。']
+        localized=checks.layout_index([self.scan()],self.pages)
+        self.assertEqual(localized['p0']['columnBreaks'],[[1,3,7]])
+        self.assertEqual(localized['p1']['columnBreaks'],[])
+
+    def test_grouped_and_nested_parts_require_full_stable_ledger(self):
+        from portal import source_checks as checks
+        for text,ids in [('甲组（1）算均值。（2）算方差。乙组（1）算均值。（2）算方差。',['a1','a2','b1','b2']),
+                         ('（1）①算均值。②算方差。（2）说明理由。',['a1','a2','b'])]:
+            self.texts=['习题 1：'+text]
+            for mode in ('correct','missing','unreviewed','extra'):
+                with self.subTest(text=text,mode=mode):
+                    audit=copy.deepcopy(self.audits[0])
+                    audit['items'][0].update(continuesOnNext=False,checkedReason='原题中分组和嵌套的编号须按原次序分别回答。',
+                        expectedParts=ids[:-1] if mode=='missing' else ids+['c'] if mode=='extra' else ids)
+                    if mode=='unreviewed':audit['items'][0].pop('checkedReason')
+                    scan=self.scan()
+                    if mode=='correct':
+                        checks.attach_pages([scan],self.pages[:1],[audit],self.plan)
+                        self.assertEqual(scan['candidates'][0]['leafIds'],ids)
+                    else:
+                        with self.assertRaisesRegex(ValueError,'小问'):
+                            checks.attach_pages([scan],self.pages[:1],[audit],self.plan)
+
+    def test_omitted_original_instruction_is_repairable_even_if_prompt_lost_it(self):
+        from portal import source_checks as checks
+        self.texts=['习题 1：已知方程 x+1=2。（1）求解并代回原方程验证。（2）根据（1）的结果说明理由。']
+        candidate=self.scan()['candidates'][0]
+        claims=checks.requirements(candidate)
+        self.assertEqual([r['requirements'] for r in claims],[['check'],['reason']])
+        ref=dict(sourceItemId='0',line=1,column=1)
+        observed=[dict(ref,sourceRequirements=claims,questionStart=True)]
+        q=dict(id='q',parts=[dict(id=t) for t in ['a','b']],prompt=[dict(type='paragraph',text='求解并解释。')],
+               answer=dict(blocks=[]))
+        proofs=dict(a=dict(requirements=dict(reason={})),b=dict(requirements=dict(check={})))
+        unit=dict(sections=[],questions=[q],coverage=[dict(sourceItemId='0',status='covered',targets=['q'])],
+                  partSolutions=dict(q=proofs),paragraphBindings=[dict(ref,targetId='q',blocks=[0])])
+        errors=checks.check_paragraphs(self.pipeline,unit,observed)
+        self.assertIn('check',str(errors))
+        self.assertIn('reason',str(errors))
+        proofs['a'],proofs['b']=proofs['b'],proofs['a']
+        self.assertEqual(checks.check_paragraphs(self.pipeline,unit,observed),[])

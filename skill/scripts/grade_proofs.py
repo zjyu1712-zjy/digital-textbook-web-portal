@@ -6,6 +6,7 @@ from statistics import median
 import re
 from grading import validate_grading
 from steps31 import inspect_answer
+import steps32
 from source_integrity import _answer_text, _number
 
 NUMBER=re.compile(r'(?<![0-9.])[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?(?:/[-+−]?\d+)?%?')
@@ -84,29 +85,35 @@ _EFFECTIVE_COUNT = re.compile(r'([一二三四五六七八九十百两0-9０-９
 _MEAN_STEPS = re.compile(r'[（(]([+−\-\d.\s]+)[）)]\s*[÷/]\s*(\d+)\s*=\s*$')
 
 
-def _unit_after(text):
+def _unit_after(text,full=False):
+    if full:
+        return steps32.unit_after(text)
     hit=re.match(r'\s*('+_UNIT+r')',text)
     return hit[1] if hit else None
 
 
-def _check_unit(prompt,field,rule,unit,after):
+def _check_unit(prompt,field,rule,unit,after,full=False):
     if not isinstance(unit,str) or not re.fullmatch(r'1|[A-Za-z%μ°²³一-鿿/]{1,20}',unit):
         raise ValueError('须核对基准单位，无量纲明确写 1')
     # A quote is allowed to be shorter than the conclusion. Read the original
     # text following the selected number, not just the submitted quote.
-    local_unit=_unit_after(after)
-    in_field=re.search(r'[（(]\s*('+_UNIT+r')\s*[）)]',field.get('label',''))
-    fixed=re.search(r'(?:单位(?:已)?固定为|单位为|以)\s*('+_UNIT+r')(?=为单位|[，。；、\s]|$)',prompt)
+    pattern=steps32.UNIT_PATTERN if full else _UNIT
+    matches=steps32.same_unit if full else lambda a,b:a==b
+    local_unit=_unit_after(after,full)
+    in_field=re.search(r'[（(]\s*('+pattern+r')\s*[）)]',field.get('label',''))
+    fixed=re.search(r'(?:单位(?:已)?固定为|单位为|以)\s*('+pattern+r')(?=为单位|[，。；、\s]|$)',prompt)
     # Fixed units in a different subquestion should not change this field.
     target=in_field[1] if in_field else fixed[1] if fixed else None
-    if target and target!=unit:
+    if target and not matches(target,unit):
         raise ValueError('输入框或题设单位与声明不符')
-    if in_field and fixed and re.search(r'单位(?:已)?固定为',prompt) and fixed[1]!=unit:
+    if in_field and fixed and re.search(r'单位(?:已)?固定为',prompt) and not matches(fixed[1],unit):
         raise ValueError('题设固定单位与输入框冲突')
     if local_unit in ('%','％') and unit=='1' and rule.get('allowPercent'):
         local_unit=None
-    if local_unit and local_unit!=unit:
+    if local_unit and not matches(local_unit,unit):
         raise ValueError('结论单位与输入尺度不符')
+    if full:
+        return steps32.check_scales(unit,rule)
     units=rule.get('units')
     if units:
         if units.get(unit)!=1:
@@ -121,7 +128,7 @@ def _check_unit(prompt,field,rule,unit,after):
                     raise ValueError('同类单位换算比例不正确或量纲不符')
 
 
-def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False):
+def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False,full=False):
     if not isinstance(ledger,dict):
         raise ValueError('缺少原题取数清单 inputs')
     tokens=list(NUMBER.finditer(prompt))
@@ -138,8 +145,10 @@ def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False):
     if not isinstance(basis,str) or len(basis.strip())<8:
         raise ValueError('缺少方法、前提或取数依据')
     unit=ledger.get('unit')
-    _check_unit(prompt,field,rule,unit,body[end:])
+    _check_unit(prompt,field,rule,unit,body[end:],full)
     op=spec['op']
+    if full:
+        steps32.check_expansions(body[:start],op,list(map(exact,spec['tokens'])))
     if op in ('mean','median','sum'):
         # Equal observations remain separate records. A stated count supplies
         # an independent guard even if a defective index list was copied twice.
@@ -147,10 +156,10 @@ def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False):
         if len(counts)==1 and len(positions)!=next(iter(counts)):
             raise ValueError('复算用量与题设有效观测次数不符')
         for i in positions:
-            observed=_unit_after(prompt[tokens[i].end():])
-            if observed and observed!=unit and not (observed in ('%','％') and unit=='1' and rule.get('allowPercent')):
+            observed=_unit_after(prompt[tokens[i].end():],full)
+            if observed and not (steps32.same_unit(observed,unit) if full else observed==unit) and not (observed in ('%','％') and unit=='1' and rule.get('allowPercent')):
                 raise ValueError('统计量的原始数据与结果单位不一致，须先核实换算')
-    if op=='mean':
+    if op=='mean' and not full:
         span=body[:start]
         if enhanced:
             # A valid-looking final step must not hide a mean expanded
@@ -175,8 +184,8 @@ def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False):
         raise ValueError('乘数应为无量纲量')
     if op in ('income','outputChange'):
         for i in positions[1:]:
-            observed=_unit_after(prompt[tokens[i].end():])
-            if observed and observed!=unit:
+            observed=_unit_after(prompt[tokens[i].end():],full)
+            if observed and not (steps32.same_unit(observed,unit) if full else observed==unit):
                 raise ValueError('投资、收入的单位与题干不一致')
     if rule.get('tolerance',0)>0:
         places=ledger.get('decimals')
@@ -185,7 +194,7 @@ def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False):
             raise ValueError('需明确小数位数，容差不能超过末位的一半')
 
 
-def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False):
+def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False):
     # Restrict verification to this part's actual conclusion.
     con=row['conclusion']
     block=q['answer']['blocks'][con['block']]
@@ -236,7 +245,7 @@ def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False):
     if 'compute' in proof:
         calc=calculate(proof['compute'],prompt)
         if strict:
-            _inputs(proof['compute'],proof.get('inputs'),prompt,field,rule,body,start,end,enhanced)
+            _inputs(proof['compute'],proof.get('inputs'),prompt,field,rule,body,start,end,enhanced,full)
         if abs(calc-value)>exact(rule.get('tolerance',0)):
             raise ValueError('题设复算值 '+str(calc)+' 与解析不一致')
     elif not isinstance(proof.get('reference'),str) or len(proof['reference'].strip())<6:
@@ -244,18 +253,24 @@ def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False):
     elif strict:
         if 'inputs' in proof:
             raise ValueError('未复算的字段不能附加取数清单')
-        _check_unit(prompt,field,rule,proof.get('unit'),body[end:])
+        _check_unit(prompt,field,rule,proof.get('unit'),body[end:],full)
     return str(expected)
 
 def grade_report(course, *, probes=False):
     report={'status':'not-configured','fields':0,'recomputed':0,'errors':[]}
     integrity=course.get('sourceIntegrity')
-    if not isinstance(integrity,dict) or integrity.get('profile') not in ('2.9','3.0','3.1'):return report
-    enhanced=integrity['profile']=='3.1'
+    if not isinstance(integrity,dict) or integrity.get('profile') not in ('2.9','3.0','3.1','3.2'):return report
+    full=integrity['profile']=='3.2'
+    enhanced=full or integrity['profile']=='3.1'
     strict=enhanced or integrity['profile']=='3.0'
     if enhanced:
         report.update(checkedSteps=0,uncheckedSteps=0,stepReview=[])
     errors=report['errors']
+    if full:
+        try:
+            steps32.inspect_course(course,report)
+        except (KeyError,TypeError,AttributeError,ValueError,ArithmeticError,RecursionError) as exc:
+            errors.append(f'复核教材算式失败 · {exc}')
     proofs=course.get('gradeProofs',{})
     cases=[]
     if not isinstance(proofs,dict):return dict(report,status='fail',errors=['gradeProofs 格式无效'])
@@ -266,7 +281,7 @@ def grade_report(course, *, probes=False):
         if validate_grading(q,course.get('partSolutions') or {}):
             errors.append(str(qid)+' 判分规则无效')
             continue
-        if enhanced:
+        if enhanced and not full:
             try:
                 inspect_answer(q,report)
             except (KeyError,TypeError,AttributeError,ValueError,ArithmeticError) as exc:
@@ -285,10 +300,15 @@ def grade_report(course, *, probes=False):
                 try:
                     proof=proofs[qid][fid]
                     ref=course['partSolutions'][qid][p['id']]
-                    good[fid]=_one(q,p['id'],field,rr[fid],proof,ref,strict,enhanced)
+                    good[fid]=_one(q,p['id'],field,rr[fid],proof,ref,strict,enhanced,full)
                     report['fields']+=1
                     report['recomputed']+=int(field['kind'] in ('number','fill') and 'compute' in proof)
-                    checks.append({'id':fid,'part':p['id'],'wrong':proof['wrong']})
+                    trial={'id':fid,'part':p['id'],'wrong':proof['wrong']}
+                    if full and probes and rr[fid].get('units'):
+                        base=proof['inputs']['unit'] if 'compute' in proof else proof['unit']
+                        trial['unitProbes']=steps32.unit_probes(rr[fid],base,exact(rr[fid]['expected']))
+                        report['unitChecks']=report.get('unitChecks',0)+len(trial['unitProbes'])
+                    checks.append(trial)
                 except (KeyError,IndexError,TypeError,AttributeError,ArithmeticError,ValueError) as exc:
                     errors.append(f'{qid}/{fid} 判分交叉核查失败 · {exc}')
         if isinstance(proofs.get(qid),dict) and set(proofs[qid])-set(rules):
@@ -296,5 +316,12 @@ def grade_report(course, *, probes=False):
         if checks:cases.append({'q':q,'good':good,'checks':checks})
     if set(proofs)-used:errors.append('判分依据指向未知题目或自评题')
     if probes and not errors:report['probes']=cases
-    report['status']='fail' if errors else 'pass' if report['fields'] else 'not-applicable'
+    if errors:
+        report['status']='fail'
+    elif report.get('pendingSteps'):
+        report['status']='needs-review'
+    elif report['fields'] or full and (report['checkedSteps'] or report['reviewedSteps']):
+        report['status']='pass'
+    else:
+        report['status']='not-applicable'
     return report

@@ -89,3 +89,16 @@
 .why-step .katex-display .katex-html>.base{margin-block:.12em;white-space:nowrap}
 .why-guide,.why-step>summary{scroll-margin-top:calc(var(--top,64px) + 72px)}
 .why-step .katex-html{text-wrap:balance}
+/* One optional thought experiment inside the lesson's existing disclosure. */
+.case-compare{margin-block:1.2em;padding:.3em 1em .65em;border-inline-start:3px solid var(--accent);background:var(--rail);border-radius:0 .6em .6em 0;color:var(--ink);overflow-wrap:anywhere}
+#main .case-compare[hidden]{display:none}
+.case-compare>small,.case-compare dt{color:var(--accent);font-weight:600;font-size:.85em}
+#main .case-compare>p{font:inherit;margin:.25em 0}
+#main .case-compare details{border:0;padding:0;margin:0;background:transparent}
+.case-compare summary{font-size:.9em;line-height:1.65;color:var(--accent);cursor:pointer;padding-block:.45em}
+.case-compare dl{margin:.2em 0}
+.case-compare dl>div{display:grid;grid-template-columns:6em minmax(0,1fr);margin-block:.55em;line-height:1.7;align-items:baseline}
+.case-compare dd{margin:0}
+.case-try{display:inline-block;color:var(--accent);padding:.5em 0;font-size:.9em}
+@media(max-width:560px){.case-compare dl>div{display:block}.case-compare{padding-inline:.7em}}
+.case-compare{scroll-margin-top:calc(var(--top,64px) + 72px)}

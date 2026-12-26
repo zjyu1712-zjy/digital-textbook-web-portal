@@ -116,9 +116,9 @@ async function runOne(b,html,name,width){
   if(name==='subjects')await p.clock.setFixedTime(new Date('2026-04-01T03:00:00Z'));
   await p.goto(pathToFileURL(html).href);await ready(p);
   const c=await p.evaluate(()=>DTH.course);
-  assert.equal(c.generator.skillVersion,'3.1.0');
+  assert.equal(c.generator.skillVersion,'3.2.0');
   assert.equal(c.generator.name,'digital-textbook-web-portal');
-  assert.equal(c.validation.sourceIntegrity.profile,'3.1');
+  assert.equal(c.validation.sourceIntegrity.profile,'3.2');
   assert.equal(c.sourceIntegrity.required,true);
   const n=name==='subjects'?12:3;
   const integrity=c.validation.sourceIntegrity,review=name==='targeted-review',subjects=name==='subjects';
@@ -130,10 +130,28 @@ async function runOne(b,html,name,width){
   assert.equal(grade.status,subjects?'pass':'not-applicable');
   assert.equal(grade.fields,subjects?10:0);assert.equal(grade.recomputed,grade.fields);
   assert.equal(grade.simulatedInputs??0,2*grade.fields);
-  assert.equal(grade.checkedSteps,subjects?10:0);
-  assert.equal(grade.uncheckedSteps,subjects?6:0);
+  assert.equal(c.calculationReviews,undefined);
+  assert.equal(grade.checkedSteps,subjects?30:0);
+  assert.equal(grade.uncheckedSteps,subjects?39:0);
+  assert.equal(grade.reviewedSteps,grade.uncheckedSteps);
+  assert.equal(grade.pendingSteps,0);assert.equal(grade.failedSteps,0);
   assert.equal(grade.stepReview.length,grade.uncheckedSteps);
-  for(const step of grade.stepReview)assert.ok(c.questions.some(q=>q.id===step.questionId&&q.answer.blocks[step.path[0]]));
+  assert.equal(grade.stepReview.filter(r=>r.scope==='answer').length,subjects?6:0);
+  for(const step of grade.stepReview){
+   assert.equal(step.status,'reviewed');
+   for(const key of ['reason','expression','key','evidence'])assert.equal(step[key],undefined);
+   if(step.scope==='answer'){
+    assert.ok(c.questions.some(q=>q.id===step.questionId&&q.answer.blocks[step.path[0]]));
+   }else if(step.scope==='activeQuestion'){
+    assert.ok(c.active.questions[step.targetId]);
+   }else{
+    assert.ok(c.chapters.some(ch=>ch.sections.some(s=>s.id===step.targetId)));
+   }
+  }
+  assert.equal(integrity.highRiskExclusions,review?0:5);
+  assert.equal(integrity.reviewedExclusions,integrity.highRiskExclusions);
+  assert.equal(integrity.sourceLeaves,integrity.mappedLeaves);
+  if(!review)assert.equal(integrity.sourceLeaves,subjects?12:2);
   assert.equal(integrity.mappedParagraphs,mapped);assert.equal(integrity.excludedParagraphs,excluded);
   assert.equal(integrity.paragraphs,mapped+excluded);assert.equal(integrity.requirements,requirements);
   await go(p,'home');await p.locator('.plan-entry.has-agenda').waitFor();
@@ -143,16 +161,31 @@ async function runOne(b,html,name,width){
   assert.deepEqual(dates,['2026-04-04','2026-04-04']);
   await go(p,'sources');
   const sources=p.locator('.part-sources');
-  await sources.locator('summary').click();
+  await sources.locator(':scope > summary').click();
   assert.ok((await sources.innerText()).includes('已绑定解析的小问 '+n+' / '+n));
   assert.ok((await sources.innerText()).includes('各问结论已定位 '+n+' / '+n));
   assert.ok((await sources.innerText()).includes('已定位原句 '+integrity.locatedSentences+' / '+integrity.sentences));
   if(subjects)assert.ok((await sources.innerText()).includes('按题设复算 10 项'));
-  assert.ok((await sources.innerText()).includes('已核对 '+grade.checkedSteps+' 处等式，另有 '+grade.uncheckedSteps+' 处未自动判定'));
+  assert.ok((await sources.innerText()).includes('自动核对 '+grade.checkedSteps+' 处 · 逐式复核 '+grade.reviewedSteps+' 处 · 待核 0 处 · 冲突 0 处'));
+  assert.ok((await sources.innerText()).includes('高风险排除已复核 '+integrity.reviewedExclusions+' / '+integrity.highRiskExclusions));
+  if(subjects){
+   const locations=sources.locator('.check-list');
+   assert.equal(await locations.locator('ol').isVisible(),false);
+   await locations.locator('summary').click();
+   const rows=locations.locator('li');
+   assert.equal(await rows.count(),grade.reviewedSteps);
+   assert.ok((await rows.allInnerTexts()).every(text=>text.endsWith('已复核')));
+   const hrefs=await rows.locator('a').evaluateAll(links=>links.map(link=>link.hash));
+   assert.deepEqual(hrefs,grade.stepReview.map(step=>{
+    if(step.scope==='answer'||step.scope==='activeQuestion')return '#question/'+step.targetId;
+    const ch=c.chapters.find(ch=>ch.sections.some(s=>s.id===step.targetId));
+    return '#focus/'+ch.id+'/'+step.targetId;
+   }));
+  }
   assert.ok((await sources.innerText()).includes('原段共 '+(mapped+excluded)+' 处 · 已关联 '+mapped+
    ' 处 · 说明排除理由 '+excluded+' 处 · 已核对回答要素 '+requirements+' 项'));
   await checkSize(p);
-  let deep=0,parts=0,multis=0,jumps=0,coaches=0,whySteps=0,whyMatches=0;
+  let deep=0,parts=0,multis=0,jumps=0,coaches=0,whySteps=0,whyMatches=0,changeCases=0;
   for(const ch of c.chapters){
    await go(p,'chapter/'+ch.id);
    for(const s of ch.sections){
@@ -163,6 +196,21 @@ async function runOne(b,html,name,width){
     await panel.locator(':scope > summary').click();
     assert.equal(await panel.locator('.deep-layer:visible').count(),g.layers.length);
     assert.equal(await panel.locator('.deep-here [data-deep-state]').getAttribute('data-deep-state'),s.id);
+    const compared=panel.locator('.case-compare');
+    assert.equal(await compared.count(),1);
+    assert.ok((await compared.innerText()).includes('换个条件 · AI 辅助'));
+    assert.equal(await compared.locator('dl').isVisible(),false);
+    await compared.locator('summary').click();
+    assert.ok(await compared.locator('dl').isVisible());
+    assert.deepEqual(await compared.locator('[data-change]').allTextContents(),
+     ['prompt','fixed','change','reason','boundary'].map(k=>g.changeCase[k]));
+    assert.ok(await compared.locator('[data-change]').evaluateAll(nodes=>nodes.every(el=>{
+     const a=DTHAnchors.anchor(el);return a&&a.quote===el.textContent&&DTHAnchors.resolve(a).status==='exact';
+    })));
+    assert.equal(g.changeCase.practiceId,g.coach.practiceId);
+    assert.equal(await compared.locator('.case-try').getAttribute('href'),'#question/'+g.changeCase.practiceId);
+    await checkSize(p);
+    await compared.locator('summary').click();changeCases++;
     const steps=panel.locator('.why-step');
     assert.equal(await steps.count(),g.whySteps.length);
     assert.equal(await panel.locator('.why-step[open]').count(),0);
@@ -211,7 +259,7 @@ async function runOne(b,html,name,width){
     assert.equal(await p.innerText('#answer-slot'),'');coaches++;
    }
   }
-  assert.equal(deep,name==='subjects'?5:1);assert.equal(coaches,deep);
+  assert.equal(deep,name==='subjects'?5:1);assert.equal(coaches,deep);assert.equal(changeCases,deep);
   assert.equal(whySteps,subjects?11:2);assert.equal(whyMatches,subjects?3:0);
   if(name==='subjects')await subjectNavigation(p,c,width);
   for(const q of c.questions){
@@ -265,7 +313,7 @@ async function runOne(b,html,name,width){
   assert.equal(await p.evaluate(async()=>(await DTH.db.list('attempts')).length),0);
   assert.equal(jumps,name==='subjects'?12:2);
   if(name==='subjects')await learningEvidence(p,c);
-  report.checks.push({name,width,deep,parts,multis,jumps,dates,mapped,excluded,requirements,coaches,whySteps,whyMatches,
+  report.checks.push({name,width,deep,parts,multis,jumps,dates,mapped,excluded,requirements,coaches,whySteps,whyMatches,changeCases,
    ...(name==='subjects'?{pointNavigation:true,assistedThenIndependent:true,mathMinusPreserved:true,postSubmitSuggestion:true}:{}),status:'pass'});
  }finally{await ctx.close()}
 }

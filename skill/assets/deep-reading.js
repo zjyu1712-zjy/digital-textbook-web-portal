@@ -50,14 +50,25 @@ window.DTHDeepReading=(()=>{
     const idx=q.parts.findIndex(p=>p.fields.some(f=>f.id===m.fieldId));
     if(parts[idx]?.status!=='incorrect')continue;
     const input=answers[m.fieldId];
-    if(q.grading.kind==='numeric'){
-     const parsed=DTHGrading.parseNumeric(input);
-     if(!parsed.ok||parsed.value!==Number(m.value))continue;
-    }else if(input!==m.value)continue;
+    const spec=q.grading.kind==='mixed'?q.grading.parts.find(r=>r.partId===parts[idx].id):q.grading;
+    const rule=spec?.rules?.find(r=>r.fieldId===m.fieldId);
+    if(!rule)continue;
+    if(spec.kind==='numeric'){
+     if(!DTHGrading.matchesValue(input,rule,m.value))continue;
+    }else if(spec.kind!=='choice'||input!==m.value)continue;
     return '<div class="why-guide" role="note"><small>可先核对这一步 · AI 辅助</small>'+stepDetails(step,0,esc,math,false)+'</div>';
    }
   }
   return '';
+ }
+ function changeCase(c,esc){
+  if(!c)return '';
+  const text=k=>'<span data-change="'+k+'">'+esc(c[k])+'</span>';
+  return '<div class="case-compare"><small>换个条件 · AI 辅助</small><p>'+text('prompt')+'</p>'+
+   '<details><summary>先想一想，再核对推理</summary><dl>'+
+   [['fixed','保持不变'],['change','只改这一处'],['reason','从这里重想'],['boundary','结论的边界']].map(
+    ([k,title])=>'<div><dt>'+title+'</dt><dd>'+text(k)+'</dd></div>').join('')+
+   '</dl>'+(c.practiceId?'<a class="case-try" href="#question/'+esc(c.practiceId)+'">回到本节练习 →</a>':'')+'</details></div>';
  }
  function why(g,esc,math){
   return g.whySteps?.length?'<div class="why-guide"><small>这一步为什么成立？ · AI 辅助</small>'+
@@ -124,7 +135,7 @@ window.DTHDeepReading=(()=>{
     '<a href="#recall/'+esc(c.id)+'/'+esc(sid)+'/!new">不看讲解，自己回想 →</a>';
   const sources=g.sourceRefs.map(r=>esc(r.locator)).join('、');
   return '<details class="deep-guide" data-deep-id="'+esc(sid)+'"><summary><b>'+badgeText+
-   '</b>'+esc(g.title)+'</summary><div class="deep-content">'+bridge(g,section,esc)+why(g,esc,math)+detail+DTHCoach.panel(g.coach,esc,!!kind)+'<div class="deep-layers">'+steps+
+   '</b>'+esc(g.title)+'</summary><div class="deep-content">'+bridge(g,section,esc)+why(g,esc,math)+changeCase(g.changeCase,esc)+detail+DTHCoach.panel(g.coach,esc,!!kind)+'<div class="deep-layers">'+steps+
    '</div><div class="deep-route"><div class="deep-here">当前小节 · '+esc(section.title)+badge(sid)+'</div>'+
    routes+'<div class="deep-test">'+review+'</div></div><small class="deep-foot">'+
    (g.origin==='ai'?'AI 辅助讲解':'据本节资料改编')+' · '+sources+'</small></div></details>';
@@ -306,6 +317,8 @@ window.DTHDeepReading=(()=>{
      if(insight)insight.hidden=hide;
      const help=box.querySelector('.why-guide');
      if(help)help.hidden=hide;
+     const variation=box.querySelector('.case-compare');
+     if(variation)variation.hidden=hide;
      if(widget)widget.hidden=hide;
     };
     const verify=(jump)=>{
@@ -336,6 +349,8 @@ window.DTHDeepReading=(()=>{
    if(returning?.sid===sid){
     box.open=true;
     if(insight)insight.open=!!returning.insight;
+    const review=box.querySelector('.case-compare details');
+    if(review)review.open=!!returning.change;
     box.querySelectorAll('.why-step').forEach((el,i)=>el.open=!!returning.steps?.[i]);
     if(propensity&&returning.mpc!==undefined)propensity.value=returning.mpc;
     apply(returning.selected);
@@ -345,10 +360,10 @@ window.DTHDeepReading=(()=>{
    refresh();
    // The trail is local to this tab and never supplies a mastery event.
    box.addEventListener('click',ev=>{
-    const link=ev.target.closest('a[data-deep-sid],a.coach-try,.point-practice a');
+    const link=ev.target.closest('a[data-deep-sid],a.coach-try,a.case-try,.point-practice a');
     if(!link)return;
     trail.push({from:here,to:link.hash.slice(1),anchor:DTHStudy.capture(),sid,selected:selected(),
-      steps:Array.from(box.querySelectorAll('.why-step'),el=>el.open),open:!!path?.open,insight:!!insight?.open,mpc:propensity?.value,answer:trial.findIndex(b=>b.getAttribute('aria-pressed')==='true')});
+      change:!!box.querySelector('.case-compare details[open]'),steps:Array.from(box.querySelectorAll('.why-step'),el=>el.open),open:!!path?.open,insight:!!insight?.open,mpc:propensity?.value,answer:trial.findIndex(b=>b.getAttribute('aria-pressed')==='true')});
     if(trail.length>24)trail.shift();
    });
   }

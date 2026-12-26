@@ -46,6 +46,9 @@ def fingerprints(course):
         practice = _obj(guide.get('coach')).get('practiceId')
         if _text(practice):
             inputs['practice'] = questions.get(practice)
+        follow=_obj(guide.get('changeCase')).get('practiceId')
+        if _text(follow):
+            inputs['changePractice']=questions.get(follow)
         if 'whySteps' in guide:
             ids={_obj(_obj(t).get('match')).get('questionId') for t in _rows(guide['whySteps'])
                  if _text(_obj(_obj(t).get('match')).get('questionId'))}
@@ -93,6 +96,13 @@ def _why_match(sid,m,questions):
         return False
     field=m['fieldId']
     g=_obj(q.get('grading'))
+    if g.get('kind')=='mixed':
+        parts=[_obj(p).get('id') for p in _rows(q.get('parts')) if any(
+            _obj(f).get('id')==field for f in _rows(_obj(p).get('fields')))]
+        specs=[x for x in _rows(g.get('parts')) if _obj(x).get('partId') in parts]
+        if len(parts)!=1 or len(specs)!=1:
+            return False
+        g=_obj(specs[0])
     rules=[x for x in _rows(g.get('rules')) if _obj(x).get('fieldId')==field]
     if len(rules)!=1:
         return False
@@ -102,7 +112,7 @@ def _why_match(sid,m,questions):
             _obj(opt).get('value')==m['value'] for part in _rows(q.get('parts'))
             for f in _rows(_obj(part).get('fields')) if _obj(f).get('id')==field and f.get('kind')=='choice'
             for opt in _rows(f.get('options')))
-    if g.get('kind')!='numeric' or rule.get('units') or not re.fullmatch(r'[+-]?[0-9]{1,14}(?:[.][0-9]{1,12})?',m['value']):
+    if g.get('kind')!='numeric' or not re.fullmatch(r'[+-]?[0-9]{1,14}(?:[.][0-9]{1,12})?',m['value']):
         return False
     try:
         return abs(Decimal(m['value'])-Decimal(str(rule['expected'])))>Decimal(str(rule.get('tolerance',0)))
@@ -127,7 +137,7 @@ def validate(course):
         if not s:
             errors.append(path+': unknown section')
             continue
-        if set(g)-{'origin','title','sourceRefs','layers','links','explore','review','coach','bridge','whySteps'} or (
+        if set(g)-{'origin','title','sourceRefs','layers','links','explore','review','coach','bridge','whySteps','changeCase'} or (
                 g.get('origin') not in ('adapted','ai') or not _text(g.get('title'))):
             errors.append(path+': invalid fields or origin')
         refs = _rows(g.get('sourceRefs'))
@@ -153,6 +163,21 @@ def validate(course):
                     or any(t.strip() in {_obj(layer).get('text','') for layer in _rows(g.get('layers')) if _text(_obj(layer).get('text'))}
                            for t in bridge.values())):
                 errors.append(path+': bridge needs a distinct question, intuition, reasoning, contrast and check')
+        if 'changeCase' in g:
+            case=_obj(g['changeCase'])
+            required={'prompt','fixed','change','reason','boundary'}
+            prior={_obj(layer).get('text','').strip() for layer in _rows(g.get('layers'))
+                   if _text(_obj(layer).get('text'))}
+            prior.update(x.strip() for x in _obj(g.get('bridge')).values() if _text(x))
+            if (not required<=set(case) or set(case)-required-{'practiceId'}
+                    or any(not _text(case[k]) or len(re.sub(r'[\W_]','',case[k]))<6 or
+                           case[k].strip() in prior or re.fullmatch(r'(待补|略|见上文|参考答案|同上|暂无).*',case[k].strip())
+                           for k in required)
+                    or len({case[k].strip() for k in required})!=len(required)):
+                errors.append(path+': changeCase needs a distinct prediction, fixed conditions, change, reason and boundary')
+            if 'practiceId' in case and (not _text(case['practiceId']) or
+                    sid not in _rows(questions.get(case['practiceId'],{}).get('knowledgeIds'))):
+                errors.append(path+': changeCase unrelated practice')
         if 'whySteps' in g:
             rows=_rows(g['whySteps'])
             if not rows or len({_obj(row).get('question','').strip() for row in rows

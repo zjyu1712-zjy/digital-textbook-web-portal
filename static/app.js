@@ -517,7 +517,12 @@
     const total = usage.totals?.totalTokens;
     const measured = total && known(total.knownTotal) ? `${integer(total.knownTotal)}${total.complete ? '' : '（只含已知部分）'}` : '未知';
     byId('estimate-history').textContent = `已记录成功 ${integer(outcomes.success)} 次、失败 ${integer(outcomes.failed)} 次、缓存命中 ${integer(outcomes.cacheHits)} 次；已知 tokens ${measured}。${known(usage.unclassifiedAttempts) && usage.unclassifiedAttempts > 0 ? `另有 ${integer(usage.unclassifiedAttempts)} 次请求结果未完整记录。` : ''}`;
-    byId('estimate-note').textContent = (estimate.stageCoverage?.status === 'incomplete' ? '备考规划与逐单元学习流审查尚未纳入完整估算，因此总调用上限与用时、费用暂时未知。' : '') + '按真实页数、单元和样本更新；每单元最多涉及 8 个原页。调用估算不会发起模型请求。用时不含排队、本地构建、浏览器检查和失败重试，不是完成倒计时。重试会重新校验资料与页面，仍匹配的模型回复可复用。';
+    const pending = estimate.stageCoverage?.unestimatedStages || [];
+    const extra = [
+      pending.includes('exclusion-review') && '高风险排除复核',
+      pending.includes('preparation-plan') && '备考规划与逐单元学习流审查'
+    ].filter(Boolean).join('、') || '部分审阅步骤';
+    byId('estimate-note').textContent = (estimate.stageCoverage?.status === 'incomplete' ? extra + '尚未计入估算，调用上限、用时和费用暂时未知。' : '') + '按真实页数、单元和样本更新；每单元最多涉及 8 个原页。调用估算不会发起模型请求。用时不含排队、本地构建、浏览器检查和失败重试，不是完成倒计时。重试会重新校验资料与页面，仍匹配的模型回复可复用。';
     const warning = calls.limitAssessment === 'below-minimum' ? '当前剩余额度低于本阶段完成流程的最低调用量；达到限额时会保留检查点并暂停。'
       : calls.limitAssessment === 'may-stop-before-worst-case' ? '章节或样本尚未确定，或修复重试较多时，可能达到本任务调用限额。' : '';
     showMessage('estimate-warning', warning);

@@ -128,6 +128,11 @@ window.DTHAnchors=(()=>{
      add('deep.bridge.'+key,'paragraph',t,null,['deep.bridge',key,guide.bridge.question]);
     g.bridgeDigest=signature(stable(guide.bridge));
    }
+   if(guide.changeCase){
+    for(const k of ['prompt','fixed','change','reason','boundary'])
+     add('deep.change.'+k,'paragraph',guide.changeCase[k],null,['change',guide.changeCase.prompt,k]);
+    g.changeDigest=signature(stable(guide.changeCase));
+   }
    if(guide.whySteps){
     guide.whySteps.forEach((s,i)=>{
      for(const key of ['reason','check'])add('deep.why.'+i+'.'+key,'paragraph',s[key],null,['why',s.question,key]);
@@ -147,7 +152,7 @@ window.DTHAnchors=(()=>{
  const isGuide=path=>path?.startsWith('deep.');
  const isCoach=path=>path?.startsWith('deep.coach.');
  const isStep=path=>path?.startsWith('deep.coach.step');
- const groupHash=(g,path)=>path?.startsWith('deep.why.')?g.whyDigest:path?.startsWith('deep.bridge.')?g.bridgeDigest:isCoach(path)?g.coachDigest:isGuide(path)?g.guideDigest:g.digest;
+ const groupHash=(g,path)=>path?.startsWith('deep.change.')?g.changeDigest:path?.startsWith('deep.why.')?g.whyDigest:path?.startsWith('deep.bridge.')?g.bridgeDigest:isCoach(path)?g.coachDigest:isGuide(path)?g.guideDigest:g.digest;
  const title=g=>({scope:g.scope,id:g.id,quote:''});
  function make(d,start=0,end=d.text.length){
   const {g,path,type,digest,blockId}=d;
@@ -271,6 +276,7 @@ window.DTHAnchors=(()=>{
    bind(g,layer.querySelector('.deep-math'),path+'.math');
   }
   for(const el of box.querySelectorAll('.deep-guide [data-explain]'))bind(g,el,'deep.bridge.'+el.dataset.explain);
+  for(const el of box.querySelectorAll('.deep-guide [data-change]'))bind(g,el,'deep.change.'+el.dataset.change);
   for(const el of box.querySelectorAll('.deep-guide [data-why]'))bind(g,el,'deep.why.'+el.dataset.why);
   bind(g,get('.deep-guide .coach-prompt'),'deep.coach.prompt');
   bind(g,get('.deep-guide .coach-limit span'),'deep.coach.boundary');

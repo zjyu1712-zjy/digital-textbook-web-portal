@@ -186,8 +186,8 @@ class Verifier:
         self.extra=slots(course)
         self.claims={}
         profile=course.get('sourceIntegrity',{}).get('profile')
-        self.strict=profile in ('3.0','3.1')
-        self.contextual=profile=='3.1'
+        self.strict=profile in ('3.0','3.1','3.2')
+        self.contextual=profile in ('3.1','3.2')
         self.order={}  # Reset on a new source, never compare order across books.
 
     def verify(self,p,blocks,result):

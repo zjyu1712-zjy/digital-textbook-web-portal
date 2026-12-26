@@ -1,6 +1,6 @@
 # 逐次定位与跨页对读
 
-新教材选 `sourceIntegrity.profile` 为 `3.1`。沿用[原页核查](source-integrity.md)的数据与物理页规则、[符号和图表](sources30.md)的独立登记。命令行默认扫描第 6 版，直接调用 Python 的 `scan_pages` 要显式传 `version=6`。输入为从授权资料提取的 UTF-8 文本，物理页之间用换页符分隔。图像型资料先用本机可用工具识别，再逐页对照原件。提取结果和核查清单仅留工作区。
+新教材使用[3.2 核查](sources32.md)和扫描版本 7。复验 3.1 旧书选 `sourceIntegrity.profile` 为 `3.1`。沿用[原页核查](source-integrity.md)的数据与物理页规则、[符号和图表](sources30.md)的独立登记。复验旧版时显式指定 `--scan-version 6`，直接调用 Python 的 `scan_pages` 要显式传 `version=6`。输入为从授权资料提取的 UTF-8 文本，物理页之间用换页符分隔。图像型资料先用本机可用工具识别，再逐页对照原件。提取结果和核查清单仅留工作区。
 
 ## 保留每一次出现
 

@@ -166,5 +166,10 @@
   }
   return grade(q,answers);
  }
- const api={validate,parseNumeric,grade,parts,legacyGrade};if(typeof module==='object'&&module.exports)module.exports=api;else root.DTHGrading=api;
+ // Diagnostic values are exact in the reference unit, independent of scoring tolerance.
+ function matchesValue(input,rule,value){
+  const parsed=parseField(input,rule),known=parseNumeric(value);
+  return parsed.ok&&known.ok&&equivalent(parsed.value,known.value,0);
+ }
+ const api={validate,parseNumeric,grade,parts,legacyGrade,matchesValue};if(typeof module==='object'&&module.exports)module.exports=api;else root.DTHGrading=api;
 })(typeof window==='object'?window:globalThis);

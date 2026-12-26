@@ -3,7 +3,7 @@ import hashlib,json
 from collections import defaultdict
 
 def current(d):
-    return isinstance(d.get('sourceIntegrity'),dict) and d['sourceIntegrity'].get('profile') in ('2.9','3.0','3.1')
+    return isinstance(d.get('sourceIntegrity'),dict) and d['sourceIntegrity'].get('profile') in ('2.9','3.0','3.1','3.2')
 
 def digest(x):
     return hashlib.sha256(json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -44,6 +44,8 @@ def review_checkpoint(d,inv):
     for sid,guide in d.get('deepReading',{}).items():
         for link in guide.get('links',[]):dependencies[sid].add(link['sectionId'])
         practice=guide.get('coach',{}).get('practiceId')
+        case=guide.get('changeCase',{}).get('practiceId')
+        if case:dependencies[sid].add(case)
         if practice:dependencies[sid].add(practice)
         for step in guide.get('whySteps',[]):
             if step.get('match'):dependencies[sid].add(step['match']['questionId'])
@@ -103,7 +105,7 @@ def review_delta(a,b):
 
 def scope_inputs(d,inv):
     """Local scheduling only. The authoritative full review still binds the original bytes."""
-    if d.get('sourceIntegrity',{}).get('profile') not in ('3.0','3.1'):
+    if d.get('sourceIntegrity',{}).get('profile') not in ('3.0','3.1','3.2'):
         return d,inv
     # Do not use aggregate file/page digests to assign unrelated academic work.
     # Reconciliation and the full audit below separately retain those digests.
@@ -113,7 +115,7 @@ def scope_inputs(d,inv):
     local['deepReading']={sid:drop(g,'review') for sid,g in d.get('deepReading',{}).items()}
     scans=[]
     for ev in inv.get('pageEvidence',[]):
-        if ev.get('scanVersion') not in (5,6):
+        if ev.get('scanVersion') not in (5,6,7):
             scans.append(ev)
             continue
         # Only mapped textual content can be scoped to individual targets.
@@ -126,7 +128,7 @@ def scope_inputs(d,inv):
 
 def changes_by_source(d,inv):
     out={'pageDigests':{},'sourceDigests':{},'sourceParts':{}}
-    if d.get('sourceIntegrity',{}).get('profile') not in ('3.0','3.1'):return out
+    if d.get('sourceIntegrity',{}).get('profile') not in ('3.0','3.1','3.2'):return out
     for row in d.get('sources',[]):
         out['sourceDigests'][row['id']]=row.get('sha256')
     for ev in inv.get('pageEvidence',[]):

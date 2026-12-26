@@ -2,11 +2,15 @@
 
 使用者打开网站，选择数字教材、比赛／考试备考或学习记录复盘，上传对应资料，下载可离线学习的 HTML。无需安装 Codex、配置模型密钥或启动本机服务器。
 
-**网页端 0.18.0，随包技能 3.1.0。** 网页交互、真实 HTTP 上传与下载、实际构建、离线 Chromium 和故障门禁均有测试；模型调用使用明确的测试替身。真实模型、目标服务器与公网 HTTPS 尚未实测，容器测试范围见 [验收记录](ACCEPTANCE.md)。模型测试替身只在 `tests/`，生产服务没有假转换开关。
+**网页端 0.19.0，随包技能 3.2.0。** 通过本地 HTTP 上传和下载自编资料，检查生成的 HTML 及离线交互。验证使用模拟模型回复，详见[验收记录](ACCEPTANCE.md)。模拟回复只用于测试。
 
-本版接入 [数字教材 3.1.0](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v3.1.0)。同一个 HTML 可以按章完整学习、一次专注读一节，或按章节、薄弱点、收藏快速复习。右上角可设置五种主题、字号、段落间距和公式大小。首页能回到上次位置，查看阅读进度和未提交练习。掌握程度由学习者标记，题目对错单独记录。
+本版接入 [数字教材 3.2.0](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v3.2.0)。同一个 HTML 可以按章完整学习、一次专注读一节，或按章节、薄弱点、收藏快速复习。右上角可设置五种主题、字号、段落间距和公式大小。首页能回到上次位置，查看阅读进度和未提交练习。掌握程度由学习者标记，题目对错单独记录。
 
-新教材启用 [3.1 跨页与逐句核查](skill/references/sources31.md)、[图表与讲解核查](skill/references/understanding31.md)和[逐问解析与复算](skill/references/grade31.md)。重复原句按出现顺序核对，遇到跨页题、续表和分栏提示需要逐项确认。对可计算的连续等式逐步复算，无法自动核验的符号关系交给独立复核。生成讲解前逐页登记图表，在审阅阶段对照原件核实表头、数值、单位与曲线方向，缺少依据时保留待核查状态。按原段核对句子、数字、单位和例外条件，区分各问的单独要求和共同要求。自动判分还要核对本问的结论，并用正误样例检查。标题、页眉及范围外的内容另记排除依据。每个小问按题意核对结论、理由、计算或适用条件等证据。逐页核对无编号片段、图表、跨页材料和题号。每问保留独立的答案来源和结论位置，共用推导须分别核对各问。展开多问解析后可跳到对应结论。图片、双栏正文和特殊编号仍需回看原件，自动核验只能发现部分遗漏。
+新教材使用[第 7 版原页扫描](skill/references/sources32.md)。先核对原件中的图表、同句多次出现的位置、双栏和跨页续题，再按组别及父子问关联题干、作答区和解析。即使一页的题干以句号结束，下一页也可能接着给数据。标题、页眉或范围外的内容须记录排除理由。对高风险排除另按原页复查，无法确定时保留待核状态。
+
+制作过程中[对照原图和文字](skill/references/understanding32.md)，检查图例归属、曲线位移、表格读数顺序与单位。按题意核对每个小问的结论、出处及验证、精度和方法等要求。[逐步复算](skill/references/grade32.md)覆盖正文、解答和补充讲解等位置。其余符号关系交给审阅步骤逐一核实。未解决的疑点会阻止完整成品下载。自动检查无法保证识别全部复杂版面或判断学科结论。
+
+在原有讲解中按需展开「换个条件」，先预测变化，再核对推理和适用范围。作答期间在同一浏览器的另一标签页展开同版解析，会影响[独立作答判断](skill/references/learning32.md)。使用已保存且能对应到本次作答的记录，保留当时的成绩。
 
 在原有讲解中展开“这一步为什么成立？”，对照推理和自检。只有提交后主动查看解析且命中已核对的典型错误时，才提示相关步骤。答错前就已填写的检测即使稍后交卷，也不能证明已经独立订正。复测按小问首次实质作答的时间判断，提前写好再延迟交卷不会算作到期后首次作答。首次无提示答对的变式按换数、条件、解法和综合应用区分。学习时可以从知识点跳到相关题目，长表可放大，历史记录可翻页。同一题关联多个知识点时，按实际小问区分学习证据。提前答对保留原定的正式复测机会。曾经答错的题，使用提示或先看解析后答对仍会留在待复测范围。曾错题需要在不同日期独立答对两次，且达到设定的间隔才算通过复测。默认间隔 12 小时，可在今日学习中调整。自评和缺少辅助信息的旧记录单独保留。学习计划支持周末及指定日期的时长，长题可先做一部分，下次继续草稿。
 
@@ -30,7 +34,7 @@
 
 保留问题导读、术语、分步推导、关系图和五类离线演示。学习者可以拖动向量观察行列式与面积、切换现购与赊购核对余额、逐段对照论据、调整投资观察均衡，或改变一个样本值比较均值和中位数。仅在原资料和模型条件合适时选用。主资料的条件、证明、例题与原解仍需完整保留。已有下载文件不会自动更新，请先备份学习记录。
 
-可以先下载自编示例试读，无需配置服务器或模型。[数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.1.0/demo-preparation.html)可拖动占比并试用独立检测，[五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.1.0/demo-subjects.html)可切换专注学习、试用五种演示和十二个小问，[记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.1.0/demo-general.html)可体验一题三问、单位换算和理由自评。
+可以先下载自编示例试读，无需配置服务器或模型。[数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.2.0/demo-preparation.html)可拖动占比并试用独立检测，[五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.2.0/demo-subjects.html)可切换专注学习、试用五种演示和十二个小问，[记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.2.0/demo-general.html)可体验一题三问、单位换算和理由自评。
 
 备考与学习记录复盘的题页提供吸附状态栏：滚动长题和解析时可随手标记理解状态、切换题目；题目在前台实际显示后自动记录“已看过”。已懂、仍不懂与作答对错分别保存。
 
@@ -38,12 +42,12 @@
 
 中国大陆、月预算 200 元以内的试用部署，先看 [国内上线步骤](docs/mainland-deployment.md)：阿里云账号、百炼北京模型 API、轻量服务器与域名备案。对应配置为 `.env.bailian.example`；无需使用者安装 Codex。
 
-[下载网页端 0.18.0 部署包](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/download/v0.18.0/digital-textbook-web-portal-0.18.0.zip) · [发布说明与校验值](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.18.0)
+[下载网页端 0.19.0 部署包](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/download/v0.19.0/digital-textbook-web-portal-0.19.0.zip) · [发布说明与校验值](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.19.0)
 
 解压后进入工程根目录，按所选模型服务复制配置示例为 `.env`。也可以使用 Git 获取同一版本。
 
 ```sh
-git clone --branch v0.18.0 https://github.com/zjyu1712-zjy/digital-textbook-web-portal.git
+git clone --branch v0.19.0 https://github.com/zjyu1712-zjy/digital-textbook-web-portal.git
 cd digital-textbook-web-portal
 cp .env.example .env
 ```
@@ -92,7 +96,7 @@ cp .env.example .env
 python3 -m portal --port 8000
 ```
 
-打开 `http://127.0.0.1:8000`。此开发入口只监听本机，不能把它当作公网发布方式。手动运行转换时，Python 需 3.12 或更新版，安装 `requirements.txt`、Node/Playwright 和可用 Chromium 浏览器；可设置 `NODE_BINARY`、`PLAYWRIGHT_MODULE`、`BROWSER_EXECUTABLE`。容器使用 Python 3.12、Node 24 和 Linux Chromium；此前版本已在 GitHub Linux runner 实测，新版仍需重新运行容器检查。目标服务器上的网络、DNS、HTTPS 与真实模型权限也需上线时实测。手动运行需 Node 20 或更新版；Node 18 无法启动当前 Playwright。
+打开 `http://127.0.0.1:8000`。此开发入口只监听本机，不能把它当作公网发布方式。手动运行转换时，Python 需 3.12 或更新版，安装 `requirements.txt`、Node/Playwright 和可用 Chromium 浏览器；可设置 `NODE_BINARY`、`PLAYWRIGHT_MODULE`、`BROWSER_EXECUTABLE`。容器使用 Python 3.12、Node 24 和 Linux Chromium；各版本的容器检查结果见发布记录。手动运行需 Node 20 或更新版；Node 18 无法启动当前 Playwright。
 
 ## 转换与检查
 
@@ -163,7 +167,7 @@ OpenAI API 实现依据：[Responses JSON 模式](https://developers.openai.com/
 先取得经过核对的固定上游版本，在门户目录执行：
 
 ```sh
-python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref d5a7bea42ae10bed2f6a3c7c28889040a7c92dec
+python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref 7e9ecab7494e890a6e7b073fbb5661998ff1c953
 python3 scripts/sync_skill.py
 python3 scripts/sync_skill.py --check-source /absolute/path/digital-textbook-html
 ```
@@ -176,4 +180,4 @@ python3 scripts/sync_skill.py --check-source /absolute/path/digital-textbook-htm
 
 ## 估算与恢复
 
-页面按已读取资料、章节规划和抽样计划更新剩余调用区间；未知时间/费用不会用0代替。管理员可配置真实日志形成的阶段校准与明确价格，详见[成本与恢复](docs/cost-and-resume.md)。旧任务继续保留实际调用计数；缓存、失败重试和中断结果分别记录。
+页面按已读取资料、章节规划和抽样计划更新剩余调用区间。每张有高风险排除的页面另做一次审阅。在这一步完成前，估算保留已知部分的下界，调用上限、时间和费用显示未知。实际请求和重试计入任务限额。管理员可配置真实日志形成的阶段校准与明确价格，详见[成本与恢复](docs/cost-and-resume.md)。旧任务继续保留实际调用计数；缓存、失败重试和中断结果分别记录。

@@ -148,7 +148,7 @@ def _pieces(blocks,parents=()):
                     yield (*path,j,k),str(cell)
 
 
-def _segments(body):
+def _segments(body,*,preserve_units=False):
     # "2+3=5 分和 4+6=10 分" is two propositions, unlike "a=b=c".
     body=re.sub(r'\\[,!; ]',' ',body.translate(_NORMALIZE))
     # Keep line breaks within chains. New lines starting complete formulas
@@ -159,10 +159,10 @@ def _segments(body):
         questionable=bool(_QUESTIONABLE.search(sentence))
         for clause in _SEPARATORS.split(sentence):
             if _RELATION.search(clause):
-                yield from _chain(clause,questionable)
+                yield from _chain(clause,questionable,preserve_units)
 
 
-def _chain(clause,questionable):
+def _chain(clause,questionable,preserve_units=False):
     reason=None
     if len(clause)>_LIMIT:
         reason='长算式需逐步核对'
@@ -179,7 +179,7 @@ def _chain(clause,questionable):
             prefix=re.match(r'^[\u4e00-\u9fff\s]+',left)
             if prefix and _INTRO.fullmatch(prefix[0]):
                 left=left[prefix.end():]
-        if n==len(items)-2:
+        if n==len(items)-2 and not preserve_units:
             right=_END.sub('',right)
         yield left,items[n],right,reason
 

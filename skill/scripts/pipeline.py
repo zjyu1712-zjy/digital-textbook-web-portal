@@ -177,7 +177,10 @@ def validate(d,inv,*,strict_integrity=False,require_profile=None):
  e.extend(point_locations.validate_point_locations(d))
  integrity=report_integrity(d,inv)
  e.extend(integrity['errors'])
- e.extend(grade_report(d)['errors'])
+ grades=grade_report(d)
+ e.extend(grades['errors'])
+ if integrity.get('profile')=='3.2' and grades.get('pendingSteps'):
+  e.append('逐步复核尚有 '+str(grades['pendingSteps'])+' 处未完成，请查看 gradeChecks.stepReview 并回查原资料')
  if require_profile is not None and integrity.get('profile')!=require_profile:
   e.append('sourceIntegrity: 新教材须使用核查规则 '+str(require_profile))
  if (strict_integrity or require_profile is not None) and integrity['status']=='not-configured':e.append('sourceIntegrity: 缺少严格模式原页和逐问核查')
@@ -273,7 +276,12 @@ def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warn
   trial=subprocess.run([exe,str(SKILL/'scripts/check_grading.cjs')],input=json.dumps(probes),text=True,encoding='utf-8',capture_output=True,timeout=90)
   if trial.returncode:raise ValueError('判分器复核失败 '+trial.stderr[:600])
   gr['simulatedInputs']=json.loads(trial.stdout)['checks']
+  if gr.get('unitChecks',0)!=json.loads(trial.stdout).get('unitChecks',0):raise ValueError('单位判分探针数目不完整')
   if gr['simulatedInputs']!=2*gr['fields']:raise ValueError('判分探针数目不完整')
+ if require_profile=='3.2' and gr.get('pendingSteps'):
+  raise ValueError('严格交付仍有计算步骤待核')
+ if (d.get('sourceIntegrity') or {}).get('profile')=='3.2':
+  gr['stepReview']=[{k:v for k,v in row.items() if k in ('targetId','questionId','scope','path','ordinal','status')} for row in gr.get('stepReview',[])]
  d['validation']['gradeChecks']=gr
  # Incorrect sample inputs and proof notes belong only to the build workspace.
 
@@ -315,6 +323,7 @@ def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warn
    b.pop('data',None)
    b['imageRef']=index
  d.pop('gradeProofs',None)
+ d.pop('calculationReviews',None)
  payload=json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
  modules=bundles(d['validation']['reading'])
  values={'TITLE':html.escape(d['title']),'MATH_CSS':embedded_math_css(),'MATH_JS':(SKILL/'assets/vendor/katex.min.js').read_text(encoding='utf-8'),'CSS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['style.css','mistakes.css','quality.css','preparation.css','reading.css','deep-reading.css','story.css','labs.css',*(m+'.css' for m in modules),'preferences.css','study.css','recap.css','anchors.css','mastery.css','library.css','active.css','recall.css','practice.css','plan.css','quiz.css','reader26.css','reader27.css','reader28.css']),'DATA':payload,'JS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['storage.js','grading.js','mistakes.js','mistake_review.js','mistake_exports.js','quality.js','preparation.js','story.js','labs.js',*(m+'.js' for m in modules),'deep-reading.js','reading.js','preferences.js','study.js','recap.js','anchors.js','notebook-store.js','mastery.js','library-exports.js','library.js','active-store.js','active.js','recall.js','practice.js','quiz.js','plan.js','parts.js','backup-tools.js','coach.js','app.js'])}
@@ -357,7 +366,7 @@ def main():
   if cmd=='chapter-binding':a.add_argument('--chapter',required=True)
  for cmd in ('validate','build'):
   a=sp.add_parser(cmd);a.add_argument('course');a.add_argument('--inventory',required=True);a.add_argument('--out',required=True)
-  a.add_argument('--require-profile',choices=['2.7','2.8','2.9','3.0','3.1'],help='Enforce the current strict page scan and per-part conclusion contract')
+  a.add_argument('--require-profile',choices=['2.7','2.8','2.9','3.0','3.1','3.2'],help='Enforce the current strict page scan and per-part conclusion contract')
   a.add_argument('--strict-integrity',action='store_true',help='Require source-page reverse checks and answers for every part, including incomplete builds')
   if cmd=='build':
    a.add_argument('--assets',default='.');a.add_argument('--allow-incomplete',action='store_true');a.add_argument('--node')

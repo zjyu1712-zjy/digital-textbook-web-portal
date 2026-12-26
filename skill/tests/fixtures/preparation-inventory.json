@@ -72,7 +72,7 @@
   ],
   "pageEvidence": [
     {
-      "scanVersion": 6,
+      "scanVersion": 7,
       "fragments": [],
       "sourceId": "prep-source",
       "sha256": "2632105534554695b618c1a0e80f305a30f3192c912a8fca80315e4f5757d8ef",
@@ -94,6 +94,7 @@
             "bank-6"
           ],
           "layoutWarnings": [],
+          "columnBreaks": [],
           "visualCount": 0
         }
       ],
@@ -107,6 +108,8 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [],
+          "requirements": [],
           "sourceItemId": "bank-1",
           "questionId": "q1"
         },
@@ -119,6 +122,8 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [],
+          "requirements": [],
           "sourceItemId": "bank-2",
           "questionId": "q2"
         },
@@ -131,6 +136,8 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [],
+          "requirements": [],
           "sourceItemId": "bank-3",
           "questionId": "q3"
         },
@@ -143,6 +150,8 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [],
+          "requirements": [],
           "sourceItemId": "bank-4",
           "questionId": "q4"
         },
@@ -155,6 +164,8 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [],
+          "requirements": [],
           "sourceItemId": "bank-5",
           "questionId": "q5"
         },
@@ -167,6 +178,8 @@
           "warnings": [],
           "column": 1,
           "lastCertainPage": 1,
+          "leaves": [],
+          "requirements": [],
           "sourceItemId": "bank-6",
           "questionId": "q6"
         }
@@ -198,8 +211,15 @@
             }
           ],
           "occurrence": 1,
+          "risks": [
+            "math",
+            "negative",
+            "teaching"
+          ],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "本行仅声明题库为合成资料，首页标明非官方示例。",
+          "exclusionDigest": "26e8099f419c02044331185d3a11c411a61e982531c45ec1da2f9db766e307bc"
         },
         {
           "page": 1,
@@ -265,6 +285,12 @@
             }
           ],
           "occurrence": 2,
+          "risks": [
+            "math",
+            "number",
+            "prose",
+            "unit"
+          ],
           "sourceItemId": "outline-a",
           "targetId": "ratio",
           "blocks": [
@@ -387,6 +413,12 @@
             }
           ],
           "occurrence": 3,
+          "risks": [
+            "math",
+            "negative",
+            "number",
+            "prose"
+          ],
           "sourceItemId": "outline-b",
           "targetId": "weighted",
           "blocks": [
@@ -492,6 +524,14 @@
             }
           ],
           "occurrence": 4,
+          "risks": [
+            "instruction",
+            "math",
+            "number",
+            "prose",
+            "question",
+            "unit"
+          ],
           "sourceItemId": "bank-1",
           "targetId": "q1",
           "blocks": [
@@ -590,6 +630,14 @@
             }
           ],
           "occurrence": 5,
+          "risks": [
+            "instruction",
+            "math",
+            "number",
+            "prose",
+            "question",
+            "unit"
+          ],
           "sourceItemId": "bank-2",
           "targetId": "q2",
           "blocks": [
@@ -687,6 +735,13 @@
             }
           ],
           "occurrence": 6,
+          "risks": [
+            "instruction",
+            "math",
+            "number",
+            "prose",
+            "question"
+          ],
           "sourceItemId": "bank-3",
           "targetId": "q3",
           "blocks": [
@@ -780,6 +835,13 @@
             }
           ],
           "occurrence": 7,
+          "risks": [
+            "instruction",
+            "number",
+            "prose",
+            "question",
+            "unit"
+          ],
           "sourceItemId": "bank-4",
           "targetId": "q4",
           "blocks": [
@@ -876,6 +938,13 @@
             }
           ],
           "occurrence": 8,
+          "risks": [
+            "instruction",
+            "number",
+            "prose",
+            "question",
+            "unit"
+          ],
           "sourceItemId": "bank-5",
           "targetId": "q5",
           "blocks": [
@@ -979,6 +1048,15 @@
             }
           ],
           "occurrence": 9,
+          "risks": [
+            "instruction",
+            "math",
+            "negative",
+            "number",
+            "prose",
+            "question",
+            "unit"
+          ],
           "sourceItemId": "bank-6",
           "targetId": "q6",
           "blocks": [
@@ -1067,8 +1145,18 @@
             }
           ],
           "occurrence": 10,
+          "risks": [
+            "instruction",
+            "math",
+            "negative",
+            "number",
+            "prose",
+            "teaching"
+          ],
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
+          "exclusionReview": "版本说明区分自编解析和题库原答案，下面六组解答和变式均单独核对。",
+          "exclusionDigest": "c3d917b244ca68c6ade50d606dd5623166b0f01ec2fc75754081f04585138fab"
         },
         {
           "page": 1,
@@ -1117,6 +1205,12 @@
             }
           ],
           "occurrence": 11,
+          "risks": [
+            "condition",
+            "math",
+            "number",
+            "prose"
+          ],
           "sourceItemId": "bank-1",
           "targetId": "q1",
           "blocks": [
@@ -1199,6 +1293,13 @@
             }
           ],
           "occurrence": 12,
+          "risks": [
+            "condition",
+            "instruction",
+            "math",
+            "number",
+            "prose"
+          ],
           "sourceItemId": "bank-1",
           "targetId": "q1",
           "blocks": [
@@ -1278,6 +1379,11 @@
             }
           ],
           "occurrence": 13,
+          "risks": [
+            "math",
+            "number",
+            "prose"
+          ],
           "sourceItemId": "bank-2",
           "targetId": "q2",
           "blocks": [
@@ -1368,6 +1474,13 @@
             }
           ],
           "occurrence": 14,
+          "risks": [
+            "condition",
+            "math",
+            "number",
+            "prose",
+            "unit"
+          ],
           "sourceItemId": "bank-2",
           "targetId": "q2",
           "blocks": [
@@ -1457,6 +1570,11 @@
             }
           ],
           "occurrence": 15,
+          "risks": [
+            "math",
+            "number",
+            "prose"
+          ],
           "sourceItemId": "bank-3",
           "targetId": "q3",
           "blocks": [
@@ -1535,6 +1653,13 @@
             }
           ],
           "occurrence": 16,
+          "risks": [
+            "condition",
+            "math",
+            "number",
+            "prose",
+            "unit"
+          ],
           "sourceItemId": "bank-3",
           "targetId": "q3",
           "blocks": [
@@ -1614,6 +1739,11 @@
             }
           ],
           "occurrence": 17,
+          "risks": [
+            "math",
+            "number",
+            "prose"
+          ],
           "sourceItemId": "bank-4",
           "targetId": "q4",
           "blocks": [
@@ -1692,6 +1822,12 @@
             }
           ],
           "occurrence": 18,
+          "risks": [
+            "condition",
+            "negative",
+            "number",
+            "prose"
+          ],
           "sourceItemId": "bank-4",
           "targetId": "q4",
           "blocks": [
@@ -1788,6 +1924,11 @@
             }
           ],
           "occurrence": 19,
+          "risks": [
+            "math",
+            "number",
+            "prose"
+          ],
           "sourceItemId": "bank-5",
           "targetId": "q5",
           "blocks": [
@@ -1876,6 +2017,12 @@
             }
           ],
           "occurrence": 20,
+          "risks": [
+            "condition",
+            "math",
+            "number",
+            "prose"
+          ],
           "sourceItemId": "bank-5",
           "targetId": "q5",
           "blocks": [
@@ -1962,6 +2109,11 @@
             }
           ],
           "occurrence": 21,
+          "risks": [
+            "math",
+            "number",
+            "prose"
+          ],
           "sourceItemId": "bank-6",
           "targetId": "q6",
           "blocks": [
@@ -2031,6 +2183,12 @@
             }
           ],
           "occurrence": 22,
+          "risks": [
+            "condition",
+            "negative",
+            "number",
+            "prose"
+          ],
           "sourceItemId": "bank-6",
           "targetId": "q6",
           "blocks": [
@@ -2067,7 +2225,7 @@
         }
       ],
       "boundaries": [],
-      "scanDigest": "539cead8c69cd7798b2a0a90d9aa68e0757b80a99f8a590d1a94658f68a2917b"
+      "scanDigest": "d5b9bc394f9587661f26e1f021bf506abf6e38b186f134d1e5dc51f0d60e18ed"
     }
   ]
 }

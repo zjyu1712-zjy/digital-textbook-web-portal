@@ -151,15 +151,13 @@
   const primary=new Set(course.chapters.flatMap(c=>c.sections.filter(s=>s.teaching||course.active?.sections?.[s.id]).map(s=>s.id)));
   const attemptedToday=new Set();
   const catalog=DTHRecall.catalog(course),sections=new Map(catalog.filter(t=>t.key.id==='recall').map(r=>[r.sectionId,r]));
-  const intervals=new Map(),last=new Map(),assisted=new Set(),liveNotes=DTHLibrary.recallSources();
+  const intervals=new Map(),last=new Map(),liveNotes=DTHLibrary.recallSources();
   const readings=new Map(),help=new Map(),rounds=new Map();
   const sorted=events.filter(e=>e.type==='active-v1'&&e.courseId===course.id).sort(order);
   for(const e of sorted){
    const k=store.currentKey(e.key);if(!k)continue;
    if(local(e.at)>today){prefs.future=true;continue}
    const d=e.data,id=token(k);
-   if(!d.afterSubmission&&(k.kind==='hint'&&e.action==='hint'||k.kind==='steps'&&['submit','reveal','hint'].includes(e.action)))
-    assisted.add(k.attempt||d.attempt);
    if(!['recall','card'].includes(k.kind))continue;
    last.set(id,e);
    if(e.action==='rate'&&d.ready&&!d.skipped&&d.rating){
@@ -177,20 +175,23 @@
   const records=attempts.filter(a=>!a.courseId||a.courseId===course.id);
   const groups=await DTHMistakes.collect(course,records,events);
   const wrong=new Set(groups.filter(g=>g.currentStatus==='same'&&g.state==='review').map(g=>g.questionId));
+  const completed=DTHQuiz.results(course,events).filter(r=>{
+   if(!r.reversed&&r.at<before)return true;
+   prefs.future=true;return false;
+  });
+  const facts=DTHQuiz.tags(course,records,events,before,completed,drafts);
   const original=new Map();
-  const stable=DTHMistakes.stable,current=new Map(),seen=new Set(),independent=new Set();
+  const current=new Map();
   for(const a of records){
    const q=qmap.get(a.questionId);
-   if(!q||a.questionVersion!==q.version||a.referenceAnswerVersion!==q.answer?.version||
-    stable(q)!==stable(a.questionSnapshot)||stable(q.answer)!==stable(a.referenceAnswer))continue;
+   const evidence=facts.get(q?.id)?.submissions.get(a.id);
+   if(!evidence)continue;
    if(local(a.submittedAt)>today){prefs.future=true;continue}
    if(local(a.submittedAt)===today)attemptedToday.add(q.id);
    const prior=current.get(q.id);if(!prior||prior.submittedAt<a.submittedAt)current.set(q.id,a);
-   if(a.viewedAnswerBeforeSubmission||assisted.has(a.id))help.set(a.id,true);
-   else if(a.trainingTracking===1&&a.viewedAnswerBeforeSubmission===false)independent.add(q.id);
+   if(evidence.mode==='assisted')help.set(a.id,true);
    if(!original.has(q.id))original.set(q.id,[]);
    original.get(q.id).push({at:a.submittedAt,original:true,hints:help.has(a.id)||a.judgment?.status==='incorrect'});
-   seen.add(q.id);
   }
   const unfinished=new Map();
   for(const d of drafts){
@@ -199,11 +200,6 @@
       (!unfinished.has(q.id)||(d.updatedAt||'')>(unfinished.get(q.id).updatedAt||'')))unfinished.set(q.id,d);
   }
   const unfinishedTests=new Map();
-  const completed=DTHQuiz.results(course,events).filter(r=>{
-   if(!r.reversed&&r.at<before)return true;
-   prefs.future=true;return false;
-  });
-  const facts=DTHQuiz.tags(course,records,events,before,completed,drafts);
   const tests=new Map(),ongoing=window.DTHQuiz?.continuations?.(course,events,unfinishedTests,before)||new Set();
   for(const r of completed){
    if(r.mode!=='test')continue;
@@ -211,8 +207,9 @@
    if(!tests.has(r.id))tests.set(r.id,[]);
    tests.get(r.id).push(r);
   }
-  const all=[],complete=new Map(),stats={read:0,unverified:0,wrong:wrong.size,attempted:seen.size,independent:independent.size,
-    helped:[...current.values()].filter(a=>help.has(a.id)).length,retained:0,reviewed:0,quiz:DTHQuiz.summary(course,events)};
+  const recent=[...current.values()].map(a=>facts.get(a.questionId).submissions.get(a.id));
+  const all=[],complete=new Map(),stats={read:0,unverified:0,wrong:wrong.size,attempted:current.size,
+    independent:recent.filter(r=>r.mode==='independent'&&r.correct).length,helped:recent.filter(r=>r.mode==='assisted').length,retained:0,reviewed:0,quiz:DTHQuiz.summary(course,events)};
   const noteLookup=new Map();
   for(const n of liveNotes){
    const key={kind:'card',target:n.id,id:'card',version:n.revision},e=last.get(token(key));
@@ -244,7 +241,7 @@
    const submissions=original.get(q.id)||[];
    const history=(tests.get(q.id)||[]).filter(r=>['correct','incorrect'].includes(r.status)||r.status==='self'&&(r.rating||r.partialError!==undefined))
     .map(r=>({at:r.at,original:r.status==='self'&&!r.rating,
-      hints:r.partialError===true,rating:r.status==='correct'||r.status==='self'&&!r.partialError&&(!r.rating||r.rating==='掌握')?'完整想起':'没想起来'}));
+      hints:r.partialError===true||facts.get(q.id)?.tests.get(r.run)?.mode==='assisted',rating:r.status==='correct'||r.status==='self'&&!r.partialError&&(!r.rating||r.rating==='掌握')?'完整想起':'没想起来'}));
    const schedule=spacing([...submissions,...history]);
    const grades=history.filter(r=>!a||r.at>=a.submittedAt).sort(order);
    const s=grades.length?schedule:null;
@@ -563,11 +560,11 @@
     '<label class="time-opt"><input type="checkbox" name="timing" '+(cfg.timeStudy?'checked':'')+'> 按我的用时调整估时</label><small>仅记录从计划进入的任务。离开任务时在本书保存活跃秒数，不记具体操作。切到后台或 60 秒无操作即暂停。同类积累 3 次后按最近样本校准，关闭后恢复默认估时。</small>'+
     '<button class="day-start"'+muted+'>保存并重新安排</button></form></details>'+plan+
     '<details class="day-panel" id="day-report"><summary>本书学习报告</summary><div class="day-stats">'+
-    statsLine(stats.read+' / '+sections,'已标记阅读')+statsLine(stats.attempted,'当前题目已作答')+statsLine(stats.independent,'曾独立提交')+
+    statsLine(stats.read+' / '+sections,'已标记阅读')+statsLine(stats.attempted,'当前题目已作答')+statsLine(stats.independent,'最近一次独立答对')+
     statsLine(stats.helped,'最近一次用过辅助')+statsLine(stats.wrong,'错题本待复习')+statsLine(stats.reviewed,'已自评回忆')+
     statsLine(stats.retained,'跨日按期完整想起')+statsLine(stats.unverified,'尚待跨日确认')+
     statsLine(stats.quiz.completed,'完成的组练与检测')+statsLine(stats.quiz.unfinished,'未交检测与练习')+
-    '</div><p class="day-note">题目按当前版本去重，旧记录未追踪辅助情况时不计入独立提交。回忆和独立检测单独统计。间隔按自评估算，未想起或用提示后次日复习，遗漏部分隔两天，提前练习不会推迟到期日。完整想起从三天起逐次延长至 7、14、30 天。自评与系统建议分开保存。</p></details>';
+    '</div><p class="day-note">题目按当前版本最后一次原题提交统计。主观题、自评与辅助情况未知的作答不计入独立答对。回忆和独立检测单独统计。间隔按自评估算，未想起或用提示后次日复习，遗漏部分隔两天，提前练习不会推迟到期日。完整想起从三天起逐次延长至 7、14、30 天。自评与系统建议分开保存。</p></details>';
    wrap.onclick=e=>{
     const open=e.target.closest('[data-task]');
     if(open){visit={route:tasks[+open.dataset.task].route,i:+open.dataset.task+1,kind:tasks[+open.dataset.task].kind,opt:!!cfg.timeStudy};return}

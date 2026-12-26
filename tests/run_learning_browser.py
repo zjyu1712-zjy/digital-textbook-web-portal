@@ -4,6 +4,7 @@ Only the model is an explicit test double. Never imported by the product.
 Usage: python tests/run_learning_browser.py /absolute/evidence/directory
 """
 import base64
+from collections import Counter
 from dataclasses import replace
 import hashlib
 import json
@@ -29,28 +30,45 @@ from test_teaching import TeachingModel
 def verify_part_conclusions(course, count, mapped, excluded, requirements):
     # Inspect the downloaded payload independently of the generator's reported count.
     integrity = course['validation']['sourceIntegrity']
-    assert course['sourceIntegrity'] == {'required': True, 'profile': '3.1'}
-    assert integrity['profile'] == '3.1' and integrity['parts'] == integrity['verifiedParts'] == count
+    assert course['sourceIntegrity'] == {'required': True, 'profile': '3.2'}
+    assert integrity['profile'] == '3.2' and integrity['parts'] == integrity['verifiedParts'] == count
     assert integrity['paragraphs'] == mapped + excluded
     assert integrity['mappedParagraphs'] == mapped and integrity['excludedParagraphs'] == excluded
     assert integrity['requirements'] == requirements
     assert 'pageEvidence' not in course['sourceInventory']
-    assert 'gradeProofs' not in course
+    assert 'gradeProofs' not in course and 'calculationReviews' not in course
+    assert integrity['highRiskExclusions'] == integrity['reviewedExclusions'] == (5 if excluded else 0)
+    assert integrity['sourceLeaves'] == integrity['mappedLeaves']
+    if mapped != 2:
+        assert integrity['sourceLeaves'] == (12 if mapped == 15 else 2)
     assert integrity['sentences']==integrity['locatedSentences']=={2:5,4:12,15:90}[mapped]
     grade=course['validation']['gradeChecks']
     if mapped==15:
         q_math, _, _, q_models, _ = course['questions']
-        pending = grade['stepReview']
-        assert [(x['questionId'], x['path'], x['ordinal']) for x in pending] == [
+        reviewed = grade['stepReview']
+        assert Counter(r['scope'] for r in reviewed) == {
+            'answer': 6, 'body': 13, 'deepReading': 14, 'activeQuestion': 4, 'activeSection': 1, 'recall': 1}
+        assert [(x['questionId'], x['path'], x['ordinal']) for x in reviewed if x['scope']=='answer'] == [
             (q_math['id'], [1], 1), (q_math['id'], [2], 1),
             (q_math['id'], [2], 2), (q_math['id'], [3], 1),
             (q_models['id'], [1], 1), (q_models['id'], [2], 1)]
-        assert all(x['reason'].strip() for x in pending)
+        # Full evidence stays in the private workspace. The public index keeps only locations.
+        sections = {s['id'] for ch in course['chapters'] for s in ch['sections']}
+        questions = {q['id'] for q in course['questions']}
+        for x in reviewed:
+            assert x['status']=='reviewed' and set(x) <= {'targetId','scope','questionId','path','ordinal','status'}
+            if x['scope'] in ('answer','activeQuestion'):
+                assert x['targetId']==x['questionId'] and x['targetId'] in questions
+            else:
+                assert x['targetId'] in sections
+            if x['scope']=='recall':
+                assert x['path'][0] in {r['id'] for r in course['recallItems'] if r['sectionId']==x['targetId']}
         assert grade==dict(status='pass',fields=10,recomputed=10,errors=[],simulatedInputs=20,
-                           checkedSteps=10,uncheckedSteps=6,stepReview=pending)
+                           checkedSteps=30,uncheckedSteps=39,reviewedSteps=39,pendingSteps=0,
+                           failedSteps=0,stepReview=reviewed)
     else:
         assert grade==dict(status='not-applicable',fields=0,recomputed=0,errors=[],
-                           checkedSteps=0,uncheckedSteps=0,stepReview=[])
+                           checkedSteps=0,uncheckedSteps=0,reviewedSteps=0,pendingSteps=0,failedSteps=0,stepReview=[])
     checker = load_pipeline(ROOT / 'skill').source_integrity
     found = checked = 0
     assert set(course['partSolutions']) == {q['id'] for q in course['questions']}
@@ -98,6 +116,7 @@ class GuidedModel(TeachingModel):
             coach = guide['coach']
             coach['practiceId'] = next(q['id'] for q in result['questions'] if q['number'] == '练习1')
             result['deepReading'][sid]['coach'] = coach
+            result['deepReading'][sid]['changeCase'] = dict(guide['changeCase'], practiceId=coach['practiceId'])
             result['active'] = {'sections': {sid: {'version':'1','recall':{
                 'prompt':'遇到标签或记录上的冲突，应保留什么？',
                 'hints':['先找出信息来自哪两处。'],
@@ -114,6 +133,7 @@ class GuidedModel(TeachingModel):
             assert not data.get('stepRequests')
             assert data['candidate']['active']['sections'][sid]['recall']['hints']
             coach = data['candidate']['deepReading'][sid]['coach']
+            assert data['candidate']['deepReading'][sid]['changeCase']['practiceId'] == coach['practiceId']
             assert coach['practiceId'] in {q['id'] for q in data['candidate']['questions']}
             result['deepReviews'] = {sid:'合成核查响应，核对同日可能有多个标本的限制及回查路径。'}
             result['activeReviews'] = {sid:'自编样本核查替身，核对标本代号冲突与回查。'}
@@ -170,7 +190,7 @@ def main():
                     return response.read()
             try:
                 lock = json.loads((ROOT / "skill-lock.json").read_text(encoding="utf-8"))
-                assert lock['version'] == '3.1.0'
+                assert lock['version'] == '3.2.0'
                 assert json.loads(request("/api/config"))["skillVersion"] == lock["version"]
                 for payload in (textbook, exam, review):
                     payload.update(title="合成流程检查", mode="auto", scope="", learner="零基础",
@@ -209,6 +229,8 @@ def main():
                     assert guide['whySteps'] == json.loads(
                         (ROOT/'skill/examples/demo-course.json').read_text(encoding='utf-8'))['deepReading']['k1']['whySteps']
                     assert guide['coach']['practiceId'] == next(q['id'] for q in course['questions'] if q['number']=='练习1')
+                    source_guide = json.loads((ROOT/'skill/examples/demo-course.json').read_text(encoding='utf-8'))['deepReading']['k1']
+                    assert guide['changeCase'] == dict(source_guide['changeCase'],practiceId=guide['coach']['practiceId'])
                     assert course['validation']['active']['recall'] > 0
                     assert course['validation']['active']['recallItems'] == 2
                     first, second = course['recallItems']

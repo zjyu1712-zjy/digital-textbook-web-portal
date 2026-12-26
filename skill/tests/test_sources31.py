@@ -161,10 +161,10 @@ class Boundaries31(unittest.TestCase):
         self.assertEqual(si.report_integrity(b,i)['status'],'pass')
         self.assertEqual(scan('无法辨识\ufffd')['pages'][0]['state'],'pending')
 
-    def test_cli_default(self):
+    def test_cli_v6(self):
         with tempfile.TemporaryDirectory() as t:
             path=Path(t)/'scan.json'
             subprocess.run([sys.executable,'-B',str(ROOT/'scripts/source_integrity.py'),'--source-id','s',
-                            '--text',str(ROOT/'tests/fixtures/general-source.txt'),'--count','1','--out',str(path)],
+                            '--text',str(ROOT/'tests/fixtures/general-source.txt'),'--count','1','--scan-version','6','--out',str(path)],
                            capture_output=True,check=True)
             self.assertEqual(json.loads(path.read_text(encoding='utf-8'))['scanVersion'],6)

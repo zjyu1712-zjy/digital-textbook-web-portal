@@ -76,6 +76,10 @@ IndexedDB `digital-textbook:<book.id>`，结构版本独立于书的内容versio
 
 可选顶层 `active` 的配置、来源核查与有效版本见[主动学习](active-learning.md)。它不改变原题快照和内容结构版本。个人训练数据保存在独立的学习记录中。
 
+## 3.2 核查
+
+保持 schemaVersion 2 与学习备份格式 1。新制书采用 profile 3.2、第 7 版扫描。详见[原页与分问](sources32.md)、[图文与变化推理](understanding32.md)、[全过程复核](grade32.md)、[学习记录](learning32.md)。旧规则用于读取和回归，升级要从原件重新确认。
+
 ## 3.1 核查
 
-沿用 schemaVersion 2 和学习备份格式 1。新书使用 3.1 profile 和第 6 版扫描。见[逐次定位](sources31.md)、[逐问与数值步骤](grade31.md)、[图表和讲解](understanding31.md)以及[学习记录](learning31.md)。凡是已有的完整性、来源、学习映射和原题要求均继续执行。
+沿用 schemaVersion 2 和学习备份格式 1。3.1 版使用 3.1 profile 和第 6 版扫描。见[逐次定位](sources31.md)、[逐问与数值步骤](grade31.md)、[图表和讲解](understanding31.md)以及[学习记录](learning31.md)。凡是已有的完整性、来源、学习映射和原题要求均继续执行。
