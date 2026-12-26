@@ -12,10 +12,12 @@ const go=async(p,route)=>{await p.evaluate(r=>DTH.go(r),route);await ready(p)};
 let b;
 async function main(){
  b=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE,headless:true});
- report.browser=b.version();
+ report.browserVersion=b.version();
  const c=await b.newContext({offline:true,viewport:{width:1240,height:840}});
  const p=await c.newPage();p.setDefaultTimeout(9000);
  p.on('pageerror',e=>report.errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))report.remoteRequests.push(r.url())});
+ report.browser=await p.evaluate(()=>navigator.userAgent);
+ assert.ok(report.browserVersion&&report.browser.includes('Mozilla/'), 'Missing browser and platform evidence');
  const snap=async name=>{const f=path.join(out,name+'.png');await p.screenshot({path:f});report.screenshots.push(f)};
  for(const [file,id] of [[subjects,'dth-subjects-guide'],[book,'digital-textbook-public-demo']]){
   await p.goto(pathToFileURL(file).href);await ready(p);

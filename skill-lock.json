@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
   "repository": "https://github.com/zjyu1712-zjy/digital-textbook-html",
-  "upstreamRef": "f4f640b10ead877d254153d6958959a03f3910cd",
+  "upstreamRef": "7b55e2841061fcca9dae5b082855004a875991c1",
   "version": "2.7.0",
   "contentSchemaVersion": 2,
-  "fingerprint": "acc5908bf1ca6a6636b9a876e5f96ce3eb2b4c528e2434cb9b9139db2131f058",
+  "fingerprint": "18c2cb4ca3be8f5c8d221cebbbddedf0a74c543af1796086e37b07d1e3988c1e",
   "files": {
     ".github/workflows/offline-windows.yml": "c6252d16b758935e42f4873d0b01f8739dd3e252508ab91457c7afd23eac1d6d",
     ".gitignore": "8ca96c1f13d3e63c7c9b735f17c264641a27240a97081b73551623641e7c4c8e",
@@ -239,7 +239,7 @@
     "tests/quiz-paths.cjs": "fac550a7953afe68338b104b179a7e33c1ee1b194b7c731b42aa2d86eb58ce78",
     "tests/quiz-ui.cjs": "d05b726964b81a2658b20319ce505234a3e5f65c653b7819ba666c689080fe89",
     "tests/rapid-ui.cjs": "c10a23f93d2bdfc10046dc3287b7b106fa1f8d0640023db34005f2a09fa4fbd2",
-    "tests/reader27-ui.cjs": "3b35ef40ab5606d67c015ec252a086dbfcc9d7ee91337b48eb93828325ba68c1",
+    "tests/reader27-ui.cjs": "31b9e23ee09f7682e9f69db9f6a52e68ce14d45dc87258855b15caa258827c11",
     "tests/reading-ui.cjs": "e304c13adefb6cd711eaf9fc698fde1f23f44445a486300cdaa991cfad0b54bf",
     "tests/recall-items-ui.cjs": "4f9045f18ab25912409bd4708175f6281bd77d35fc3d6b63b997bb5329e22476",
     "tests/recall-ui.cjs": "43e1f02ad8adf5a3d46c580dd103d21d3e9ff9dc557a65aa2f8bf8a3d4fabf75",
