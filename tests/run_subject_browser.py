@@ -21,14 +21,16 @@ from portal.runner import Converter
 from portal.server import create_app
 from portal.__main__ import ThreadedServer
 from run_learning_browser import QuietHandler, verify_part_conclusions
-from test_conversion import FixtureModel, synthetic_evidence
+from test_conversion import FixtureModel
 
 DIR = ROOT / 'skill/examples'
 def read(file):
     return json.loads(file.read_text(encoding='utf-8'))
 
 RAW = (DIR/'subjects-source.txt').read_bytes()
-SOURCE = read(DIR/'subjects-inventory.json')['items']
+INVENTORY = read(DIR/'subjects-inventory.json')
+SOURCE = INVENTORY['items']
+PARAGRAPHS = INVENTORY['pageEvidence'][0]['paragraphs']
 BOOK = read(DIR/'subjects-course.json')
 KINDS = ['basis','ledger','evidence','multiplier','sample']
 assert len(SOURCE) == 10 and len(BOOK['chapters']) == len(BOOK['questions']) == len(KINDS)
@@ -39,6 +41,10 @@ class SubjectsModel(FixtureModel):
         if stage.startswith('inventory:'):
             text = data['page']['text']
             assert text.strip() == RAW.decode('utf-8').strip(), 'Actual uploaded text did not reach inventory'
+            assert [(p['line'],p['column']) for p in data['paragraphCandidates']] == [
+                (p['line'],p['column']) for p in PARAGRAPHS]
+            excluded = [dict(line=p['line'], column=p['column'], classification=p['classification'],
+                             reason=p['excludedReason']) for p in PARAGRAPHS if 'excludedReason' in p]
             rows = []
             for n,r in enumerate(SOURCE):
                 chapter = BOOK['chapters'][n//2]['title']
@@ -46,13 +52,16 @@ class SubjectsModel(FixtureModel):
                 item = {'kind':r['kind'], 'label':r['locator'], 'chapterHint':chapter,
                         'summary':'测试替身，依据公开样本 '+chapter+' '+r['locator'],
                         'expectedParts':r['expectedParts']}
+                item['paragraphRefs'] = [dict(line=p['line'], column=p['column']) for p in PARAGRAPHS
+                                         if p.get('sourceItemId') == r['id']]
                 if r['kind']=='exercise':
                     candidate = data['questionCandidates'][n//2]
                     assert candidate['label']=='练习'+str(1+n//2)
                     item['candidateLine'] = candidate['line']
+                    item['candidateColumn'] = candidate['column']
                 rows.append(item)
             return {'readability':'clear','pageKind':'teaching','reason':'自编五学科节选',
-                    'issues':[],'items':rows}
+                    'issues':[],'items':rows,'excludedParagraphs':excluded}
         if stage == 'plan':
             inv = data['inventory']
             assert len(inv)==10 and len(data['primarySourceIds'])==1
@@ -76,7 +85,7 @@ class SubjectsModel(FixtureModel):
             assert data['chapter']['id']==ch['id']
             section = copy.deepcopy(ch['sections'][0])
             question = copy.deepcopy(BOOK['questions'][n])
-            learning,coverage = [],[]
+            learning,coverage,bindings = [],[],[]
             for i,target in enumerate([section, question]):
                 pos = n*2+i
                 inv = data['inventory'][i]
@@ -86,9 +95,14 @@ class SubjectsModel(FixtureModel):
                 tid = data['unitId']+('_question' if i else '_lesson')
                 target['id'] = tid
                 coverage.append(dict(sourceItemId=inv['id'],targets=[tid],status='covered'))
+                for p in PARAGRAPHS:
+                    if p.get('sourceItemId') == SOURCE[pos]['id']:
+                        bindings.append(dict(sourceItemId=inv['id'], line=p['line'], column=p['column'],
+                                             targetId=tid, blocks=p['blocks'][:]))
                 mapped = copy.deepcopy(BOOK['learningMap'][pos])
                 mapped.update(sourceItemId=inv['id'],explanationTargets=[tid],emphasisTargets=[tid])
                 learning.append(mapped)
+            assert {p['sourceItemId'] for p in data['pageParagraphs']} == {b['sourceItemId'] for b in bindings}
             question['knowledgeIds'] = [section['id']]
             points = copy.deepcopy(BOOK['studyPoints'].get(ch['sections'][0]['id'], []))
             for point in points:
@@ -121,7 +135,11 @@ class SubjectsModel(FixtureModel):
             del guide['review']
             guide.pop('links',None)  # This fixture sends only one section in each unit.
             guide['sourceRefs'] = section['sourceRefs']
+            assert guide['coach']['practiceId'] == BOOK['questions'][n]['id']
+            guide['coach']['practiceId'] = question['id']
             parts = copy.deepcopy(BOOK['partSolutions'][BOOK['questions'][n]['id']])
+            for row in parts.values():
+                del row['reviewNote'], row['reviewedDigest']
             locations = {prefix+pid:dict(copy.deepcopy(loc), sectionId=section['id'])
                          for pid,loc in BOOK['pointLocations'].items() if loc['sectionId']==ch['sections'][0]['id']}
             rules = []
@@ -132,7 +150,7 @@ class SubjectsModel(FixtureModel):
                     rule['target']['targetId'] = question['id']
                     rules.append(rule)
             return dict(sections=[section],questions=[question],learningMap=learning,coverage=coverage,active=unit,recallItems=recalls,
-                        pointLocations=locations, disciplineChecks=rules,
+                        paragraphBindings=bindings, pointLocations=locations, disciplineChecks=rules,
                         deepReading={section['id']:guide},partSolutions={question['id']:parts},
                         studyPoints={section['id']:points} if points else {},
                         issues=[],exams=[])
@@ -161,7 +179,10 @@ class SubjectsModel(FixtureModel):
                 assert rule['kind'] == 'journal_entries'
                 assert rule['target']['targetId'] == data['candidate']['questions'][0]['id']
                 assert rule['entries'] == BOOK['disciplineChecks'][0]['entries']
-            return dict(partReviews=synthetic_evidence(data['candidate']),
+            qid = data['candidate']['questions'][0]['id']
+            expected_parts = BOOK['partSolutions'][BOOK['questions'][n]['id']]
+            assert data['candidate']['deepReading'][next(iter(data['candidate']['deepReading']))]['coach']['practiceId'] == qid
+            return dict(partReviews={qid:{pid:row['reviewNote'] for pid,row in expected_parts.items()}},
                         pointReviews={pid:'合成样本的知识点映射核查，匹配知识点别名和对应的讲解层。'+loc['aliases'][0]+' '+loc['layer']
                                       for pid,loc in locations.items()},
                         deepReviews={data['candidate']['sections'][0]['id']:'合成核查响应，核对参数关联。'+KINDS[n]},
@@ -176,7 +197,7 @@ class SubjectsModel(FixtureModel):
 def run(dst):
     dst.mkdir(exist_ok=False, parents=True)
     lock=read(ROOT/'skill-lock.json')
-    assert lock['version']==BOOK['version']=='2.7.0'
+    assert lock['version']==BOOK['version']=='2.8.0'
     data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
             'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
             'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}
@@ -221,7 +242,7 @@ def run(dst):
             assert course['sources'][0]['sha256']==hashlib.sha256(RAW).hexdigest()
             assert course['validation']['sourceIntegrity']['status']=='pass'
             assert course['validation']['sourceIntegrity']['verifiedParts']==12
-            verify_part_conclusions(course, 12)
+            verify_part_conclusions(course, 12, 15, 6, 31)
             assert len(course['deepReading'])==5
             assert course['validation']['disciplineChecks']['status'] == 'pass'
             assert course['validation']['disciplineChecks']['passedCount'] == 1
@@ -265,7 +286,16 @@ def run(dst):
                     assert cfg['steps'][2]['pointId']==points[1]['id']
                     assert cfg['variants'][1]['pointId']==points[0]['id']
                 sample=BOOK['questions'][n]
-                assert course['partSolutions'][q['id']] == BOOK['partSolutions'][sample['id']]
+                # New stable question IDs need a fresh digest, verified in verify_part_conclusions.
+                actual = course['partSolutions'][q['id']]
+                expected = BOOK['partSolutions'][sample['id']]
+                assert set(actual) == set(expected)
+                for pid, part in actual.items():
+                    assert part['reviewedDigest'] != expected[pid]['reviewedDigest']
+                    assert part == dict(expected[pid], reviewedDigest=part['reviewedDigest'])
+                coach = course['deepReading'][chapter['sections'][0]['id']]['coach']
+                assert coach == dict(BOOK['deepReading'][BOOK['chapters'][n]['sections'][0]['id']]['coach'],
+                                     practiceId=q['id'])
                 assert q['prompt']==sample['prompt'] and q['parts']==sample['parts']
                 assert q['answer']['blocks']==sample['answer']['blocks'] and q['answer']['provenance']=='ai'
                 assert q['grading']==sample['grading'] and q['origin']=='ai_supplement'
@@ -276,6 +306,7 @@ def run(dst):
             report=dict(status='pass',sha256=digest,realModelCalled=False,model='synthetic fixture only',
                         inputSha256=hashlib.sha256(RAW).hexdigest(),opening='real localhost HTTP',kinds=KINDS,
                         checks=job['checks'],questions=len(course['questions']),
+                        sourceIntegrity=course['validation']['sourceIntegrity'], skillVersion=lock['version'],
                         parts=sum(len(q['parts']) for q in course['questions']))
             assert report['parts']==12
         finally:

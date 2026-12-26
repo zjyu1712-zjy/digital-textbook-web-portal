@@ -43,7 +43,7 @@ const table=(p,t)=>p.evaluate(t=>DTH.db.list(t),t);
 const setting=(p,key)=>p.evaluate(async key=>(await DTH.db.get('settings',key))||null,key);
 async function fixture(){
  const p=await open(old);
- report.previous=await p.evaluate(()=>DTH.course.version);assert.ok(['2.2.1','2.3.0','2.4.0','2.5.0','2.6.0'].includes(report.previous));
+ report.previous=await p.evaluate(()=>DTH.course.version);assert.ok(['2.2.1','2.3.0','2.4.0','2.5.0','2.6.0','2.7.0'].includes(report.previous));
  await theme(p,'paper');
  await go(p,'question/q-mean');await p.fill('[data-field="mean"]','103');
  await p.click('#answer-form button[type="submit"]');

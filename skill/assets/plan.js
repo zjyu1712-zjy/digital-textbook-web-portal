@@ -36,8 +36,9 @@
    if(!c||!validBudget(c.minutes)||
     c.weekendMinutes!==undefined&&!validBudget(c.weekendMinutes)||
     c.dateMinutes!==undefined&&(!c.dateMinutes||typeof c.dateMinutes!=='object'||Array.isArray(c.dateMinutes)||
-     Object.entries(c.dateMinutes).some(([d,m])=>!validDay(d)||!validBudget(m)))||
+     Object.entries(c.dateMinutes).some(([d,m])=>!validDay(d)||m!==0&&!validBudget(m)))||
     !(c.exam===''||validDay(c.exam))||
+    (c.reviewHours!==undefined&&(!Number.isInteger(c.reviewHours)||c.reviewHours<1||c.reviewHours>168))||
     (c.timeStudy!==undefined&&typeof c.timeStudy!=='boolean')||!settings.includes(c.focus)||!Array.isArray(c.chapters)||!c.chapters.every(validId)||new Set(c.chapters).size!==c.chapters.length)fail();
   }else if(typeof v.key!=='string'||v.key.length>4096||!v.key||!Number.isInteger(v.minutes)||v.minutes<1||v.minutes>240||
    (v.action==='defer'&&(!validDay(v.until)||v.until<=v.day)))fail();
@@ -66,9 +67,23 @@
   return x;
  }
  // Times are estimates. Never treat reading time as evidence of mastery.
- function estimateQuestion(q){
+ // Count partially filled tables conservatively. Preprinted cells never count
+ // towards progress. One minute remains for review even with a filled draft.
+ function estimateQuestion(q,answers){
   const costs={choice:1,multiple:2,blank:2,number:3,text:5,formula:5,journal:7,table:6,matrix:6};
-  return Math.max(1,Math.min(90,(q.parts||[]).reduce((n,p)=>n+(p.fields||[]).reduce((x,f)=>x+(costs[f.kind]||3),0),0)));
+  const nonempty=v=>v!=null&&String(v).trim()!=='';
+  let remaining=0;
+  for(const part of q.parts||[])for(const field of part.fields||[]){
+   const v=answers?.[field.id],base=costs[field.kind]||3;
+   if(['matrix','journal','table'].includes(field.kind)&&Array.isArray(v)){
+    let cells=0,filled=0;
+    for(let r=0;r<field.rows.length;r++)field.columns.forEach((col,i)=>{
+     if(col.editable!==false){cells++;if(nonempty(v[r]?.[i]))filled++}
+    });
+    remaining+=cells?base*(cells-filled)/cells:base;
+   }else if(!nonempty(v))remaining+=base;
+  }
+  return Math.max(1,Math.min(90,Math.ceil(remaining)));
  }
  function adjust(base,kind,times){
   const a=times.filter(x=>Number.isInteger(x)&&x>=15&&x<=7200).slice(-15).sort((a,b)=>a-b);
@@ -173,8 +188,15 @@
    original.get(q.id).push({at:a.submittedAt,original:true,hints:help.has(a.id)||a.judgment?.status==='incorrect'});
    seen.add(q.id);
   }
-  const unfinished=new Set(drafts.filter(d=>!d.submittedAt&&qmap.get(d.questionId)?.version===d.questionVersion).map(d=>d.questionId));
-  const tests=new Map(),ongoing=window.DTHQuiz?.continuations?.(course,events)||new Set();
+  const unfinished=new Map();
+  for(const d of drafts){
+   const q=qmap.get(d.questionId);
+   if(!d.submittedAt&&q&&q.version===d.questionVersion&&(!d.answerVersion||q.answer.version===d.answerVersion)&&
+      (!unfinished.has(q.id)||(d.updatedAt||'')>(unfinished.get(q.id).updatedAt||'')))unfinished.set(q.id,d);
+  }
+  const unfinishedTests=new Map();
+  const facts=DTHQuiz.tags(course,records,events,new Date(dateAdd(today,1)+'T00:00:00').toISOString());
+  const tests=new Map(),ongoing=window.DTHQuiz?.continuations?.(course,events,unfinishedTests)||new Set();
   for(const r of DTHQuiz.results(course,events)){
    if(r.mode!=='test')continue;
    if(local(r.at)>today){prefs.future=true;continue}
@@ -210,7 +232,7 @@
    }
   }
   for(const q of course.questions){
-   const a=current.get(q.id),bad=wrong.has(q.id),used=a&&help.has(a.id),unclear=readings.get(q.id)==='unclear';
+   const a=current.get(q.id),bad=wrong.has(q.id)&&!facts.get(q.id)?.retained,used=a&&help.has(a.id),unclear=readings.get(q.id)==='unclear';
    const submissions=original.get(q.id)||[];
    const history=(tests.get(q.id)||[]).filter(r=>['correct','incorrect'].includes(r.status)||r.status==='self'&&r.rating)
     .map(r=>({at:r.at,rating:r.status==='correct'||r.status==='self'&&r.rating==='掌握'?'完整想起':'没想起来'}));
@@ -218,20 +240,27 @@
    const grades=history.filter(r=>!a||r.at>=a.submittedAt).sort(order);
    const s=grades.length?schedule:null;
    const key=JSON.stringify(['question',q.id,q.version,q.answer?.version,course.activeVersions?.[q.id]]);
-   const t={key,kind:'practice',hasEvidence:!!(a||s),title:q.number+' · '+q.title,minutes:estimateQuestion(q),chapter:q.chapterIds?.[0],chapters:q.chapterIds,
+   const t={key,kind:'practice',hasEvidence:!!(a||s),title:q.number+' · '+q.title,minutes:estimateQuestion(q,unfinished.get(q.id)?.answers||unfinishedTests.get(q.id)),chapter:q.chapterIds?.[0],chapters:q.chapterIds,
     route:'quiz/quick/'+q.id};
    if(unfinished.has(q.id)){
-    all.push({...t,resume:true,score:106,due:today,why:'原题有未提交草稿',route:'question/'+q.id});continue;
+    all.push({...t,resume:true,score:106,due:today,why:'原题有未提交草稿，按剩余输入估时',route:'question/'+q.id});continue;
    }
    if(ongoing.has(q.id)){
-    all.push({...t,resume:true,hasEvidence:false,score:105,due:today,why:'继续未交的单题检测'});continue;
+    all.push({...t,resume:true,hasEvidence:false,score:105,due:today,why:'继续未交的单题检测，按剩余输入估时'});continue;
    }
    if(s&&s.day===today||attemptedToday.has(q.id))complete.set(key,t);
-   const cause=s?'上次独立检测'+(grades.at(-1).rating==='完整想起'?'已核对':'仍需巩固'):
+   const fact=facts.get(q.id),needsCheck=fact?.unconfirmed||fact?.awaiting||fact?.partialPending;
+   const cause=fact?.partialPending?'客观小问待独立验证':fact?.awaiting?'辅助后待独立验证':fact?.unconfirmed?'曾错题，待间隔复测':s?'上次独立检测'+(grades.at(-1).rating==='完整想起'?'已核对':'仍需巩固'):
      unclear?'你标记了仍不懂':bad?'错题本待复习':used?'上次使用过辅助':a?'隔日再独立试一次':'尚未作答';
    // Old submissions without tracking can motivate review but never prove independence.
-   const due=s?s.due:bad||unclear?today:schedule?.due||today;
-   all.push({...t,reviews:history.length+submissions.length,why:cause,score:bad||unclear?100:used?86:s||a?77:42,due});
+   let due=s?s.due:bad||unclear?today:schedule?.due||today;
+   if(needsCheck){
+    const anchor=fact.interval?.anchor;
+    const retry=anchor!=null?local(anchor+(prefs.config.reviewHours||12)*3600000):dateAdd(local(fact.last),1);
+    const target=anchor!=null&&retry===local(anchor)?dateAdd(retry,1):retry;
+    if(target<due)due=target;
+   }
+   all.push({...t,prerequisiteFor:needsCheck||bad||unclear?q.id:null,reviews:history.length+submissions.length,why:cause,score:bad||unclear||needsCheck?100:used?86:s||a?77:42,due});
   }
   for(const [sid,r] of sections){
    const state=marks.get(sid)?.state;
@@ -275,7 +304,12 @@
     done.push(task);
     if(due<=today)continue;
    }
-   if(mark?.action==='skip'||mark?.action==='done')continue;
+   if(mark?.action==='skip'){
+    // Skip suppresses only today's offer. Keep the original due date in
+    // the workload. Do not set a synthetic deferral or a completion.
+    future.push({...task,skipped:true});continue;
+   }
+   if(mark?.action==='done')continue;
    if(due>today&&mark?.action!=='undo'){
     future.push(task);continue;
    }
@@ -425,8 +459,13 @@
    const statsLine=(n,text)=>'<div><strong>'+n+'</strong><span>'+text+'</span></div>';
    function row(t,i){
     const open='<a class="day-open" data-task="'+i+'" href="#'+esc(t.route)+'">'+esc(t.title)+'</a>';
+    const prior= t.prerequisiteFor&&course.questions.find(q=>q.id===t.prerequisiteFor);
+    const candidates=prior?(prior.knowledgeIds||[]).flatMap(id=>(course.deepReading?.[id]?.links||[]).filter(x=>x.kind==='requires')):[];
+    const prerequisite=candidates.length?course.chapters.filter(c=>!cfg.chapters.length||cfg.chapters.includes(c.id))
+     .flatMap(c=>c.sections.map(s=>({c,s,source:candidates.find(x=>x.sectionId===s.id)}))).find(x=>x.source):null;
+    const cue=prerequisite?'<small>'+link('chapter/'+prerequisite.c.id+'/'+prerequisite.s.id,'先修可选 · '+prerequisite.s.title)+' · '+esc(prerequisite.source.why)+'</small>':'';
     return '<li><span class="day-index">'+String(i+1).padStart(2,'0')+'</span><div class="day-copy"><small>'+label[t.kind]+' · 约 '+t.minutes+' 分钟</small>'+open+
-     '<span>'+esc(t.why)+'</span></div><details><summary aria-label="调整第 '+(i+1)+' 项">调整</summary><div class="day-actions">'+
+     '<span>'+esc(t.why)+'</span>'+cue+'</div><details><summary aria-label="调整第 '+(i+1)+' 项">调整</summary><div class="day-actions">'+
      (t.partial?'':choice('done','今日完成',t))+choice('defer',t.partial?'明天继续':'明天再学',t)+choice('pause','暂停',t)+choice('skip','今天跳过',t)+
      (i?choice('pin','先学这项',t):'')+'</div></details></li>';
    }
@@ -452,7 +491,7 @@
     (!canWrite()?'<p class="warning">存储不可写，无法保存调整。已有记录可在备份区导出。</p>':'')+
     (prefs.future?'<p class="warning">发现晚于今天的记录。请核对设备日期，未来记录保留，暂不用于排期。</p>':'')+
     (expired?'<p class="warning">有 '+expired+' 个范围内的旧章节已变动，请重新选择考试范围。</p>':'')+
-    '<div class="day-banner"><div><b>'+(top?'本轮 '+tasks.length+' 项 · 约 '+estimated+' 分钟':used>=view.daily?'今天的安排已完成':'暂时没有合适的任务')+
+    '<div class="day-banner"><div><b>'+(view.daily===0?'今天休息 · 未完成任务保留':top?'本轮 '+tasks.length+' 项 · 约 '+estimated+' 分钟':used>=view.daily?'今天的安排已完成':'暂时没有合适的任务')+
     '</b><span>今日预算 '+view.daily+' 分钟'+(done.length?' · 已完成 '+done.length+' 项，约 '+used+' 分钟':'')+(top?' · 随时可以调整顺序':' · 也可自由阅读或检测')+'</span></div>'+
     (top?link(top.route,'开始学习 →','class="day-start" data-task="0"'):link('home','自由学习 →','class="day-start"'))+'</div>'+
     '<div role="status" class="day-status">'+esc(message)+'</div>'+
@@ -461,7 +500,7 @@
     '完成阅读可在“调整”中标记，不改变知识点自评。</p>'+
     week+mini(done,'今天已完成',t=>t.title,'undo','再练一次')+
     mini(held,'暂停和延期',t=>(t.until?t.until:'暂停')+' · '+t.title,'resume','恢复')+
-    mini(future,'后续复习',t=>t.due+' · '+t.title,'undo','今天练')+
+    mini(future,'后续复习',t=>(t.skipped?'今天已跳过，后续继续':t.due)+' · '+t.title,'undo','今天练')+
     '<details class="day-panel" id="day-config"><summary>学习计划与考试范围</summary><form><div class="day-inputs">'+
     '<label>每日分钟<input name="minutes" type="number" min="5" max="240" required value="'+cfg.minutes+'"></label>'+
     '<label>考试日期（选填）<input type="date" name="exam" value="'+cfg.exam+'"></label>'+
@@ -469,8 +508,9 @@
     '<details id="day-overrides"><summary>周末与指定日期（选填）</summary><div class="day-inputs">'+
     '<label>周末分钟<input type="number" min="5" max="240" name="weekend" placeholder="跟随每日" value="'+(cfg.weekendMinutes??'')+'"></label>'+
     '<label>指定日期<input type="date" name="special" value="'+today+'"></label>'+
-    '<label>当日分钟<input type="number" min="5" max="240" name="specialMinutes" placeholder="空白恢复常规" value="'+(cfg.dateMinutes?.[today]??'')+'"></label></div>'+
-    '<small>指定日期优先。每次保存可调整一天，清空分钟并保存可取消该项。'+
+    '<label>当日分钟<input type="number" min="0" max="240" name="specialMinutes"  placeholder="空白恢复常规" value="'+(cfg.dateMinutes?.[today]??'')+'"></label></div>'+
+    '<label>独立复测间隔（小时）<input type="number" min="1" max="168" name="reviewHours" value="'+(cfg.reviewHours??12)+'" required></label>'+
+    '<small>指定日期优先，填 0 设休息日，或填 5 至 240 分钟。留空取消。原题和独立检测须跨日且达到设定间隔，才确认间隔复测。'+
      Object.entries(cfg.dateMinutes||{}).filter(([d])=>d>=today).sort().slice(0,7).map(([d,m])=>' '+d+' · '+m+' 分').join('')+'</small></details>'+
     '<fieldset><legend>章节范围 · 不选即全书</legend>'+allChapters+'</fieldset>'+
     '<label class="time-opt"><input type="checkbox" name="timing" '+(cfg.timeStudy?'checked':'')+'> 按我的用时调整估时</label><small>仅记录从计划进入的任务。离开任务时在本书保存活跃秒数，不记具体操作。切到后台或 60 秒无操作即暂停。同类积累 3 次后按最近样本校准，关闭后恢复默认估时。</small>'+
@@ -500,10 +540,11 @@
    date.onchange=()=>{override.value=cfg.dateMinutes?.[date.value]??''};
    wrap.querySelector('form').onsubmit=e=>{
     e.preventDefault();const fd=new FormData(e.target);
-    const next={timeStudy:fd.has('timing'),minutes:Number(fd.get('minutes')),exam:fd.get('exam'),focus:fd.get('focus'),chapters:fd.getAll('chapter')};
+    const next={reviewHours:Number(fd.get('reviewHours')),timeStudy:fd.has('timing'),minutes:Number(fd.get('minutes')),exam:fd.get('exam'),focus:fd.get('focus'),chapters:fd.getAll('chapter')};
     if(fd.get('weekend'))next.weekendMinutes=Number(fd.get('weekend'));
     const dates={...cfg.dateMinutes};
     if(override.value&&!date.value){notice('请先选择需要调整的日期。');return}
+    if(override.value&&Number(override.value)!==0&&!validBudget(Number(override.value))){notice('休息日填 0，其他日期可填 5 至 240 分钟。');return}
     if(override.value)dates[date.value]=Number(override.value);
     else delete dates[date.value];
     if(Object.keys(dates).length)next.dateMinutes=dates;

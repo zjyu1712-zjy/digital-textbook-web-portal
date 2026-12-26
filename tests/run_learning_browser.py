@@ -19,28 +19,44 @@ from wsgiref.simple_server import make_server, WSGIRequestHandler
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from portal.config import Config
-from portal.runner import Converter
+from portal.runner import Converter, load_pipeline
 from portal.server import create_app
 from portal.__main__ import ThreadedServer
 from test_learning_conversion import review_inputs
 from test_teaching import TeachingModel
 
 
-def verify_part_conclusions(course, count):
+def verify_part_conclusions(course, count, mapped, excluded, requirements):
     # Inspect the downloaded payload independently of the generator's reported count.
     integrity = course['validation']['sourceIntegrity']
-    assert course['sourceIntegrity'] == {'required': True, 'profile': '2.7'}
-    assert integrity['profile'] == '2.7' and integrity['parts'] == integrity['verifiedParts'] == count
-    found = 0
+    assert course['sourceIntegrity'] == {'required': True, 'profile': '2.8'}
+    assert integrity['profile'] == '2.8' and integrity['parts'] == integrity['verifiedParts'] == count
+    assert integrity['paragraphs'] == mapped + excluded
+    assert integrity['mappedParagraphs'] == mapped and integrity['excludedParagraphs'] == excluded
+    assert integrity['requirements'] == requirements
+    assert 'pageEvidence' not in course['sourceInventory']
+    checker = load_pipeline(ROOT / 'skill').source_integrity
+    found = checked = 0
     assert set(course['partSolutions']) == {q['id'] for q in course['questions']}
     for q in course['questions']:
         rows = course['partSolutions'][q['id']]
         assert set(rows) == {p['id'] for p in q['parts']}
         spans = set()
-        for p in q['parts']:
+        for i, p in enumerate(q['parts'], 1):
             row = rows[p['id']]
             target = row['conclusion']
             assert row['status'] == 'ready' and target['block'] in row['blocks']
+            assert row['requirements']['result'] == target
+            assert checker.part_obligations(q, p, i) <= set(row['requirements'])
+            assert row['reviewNote'].strip() and row['reviewedDigest'] == checker.part_fingerprint(q, p, row)
+            for name, binding in row['requirements'].items():
+                assert binding['block'] in row['blocks']
+                evidence = q['answer']['blocks'][binding['block']]
+                if evidence['type'] == 'paragraph':
+                    assert binding['quote'].strip() and evidence['text'].count(binding['quote']) == 1
+                if name in ('proof', 'reason'):
+                    assert binding != target
+                checked += 1
             block = q['answer']['blocks'][target['block']]
             if block['type'] == 'paragraph':
                 assert target['quote'].strip() and block['text'].count(target['quote']) == 1
@@ -49,7 +65,7 @@ def verify_part_conclusions(course, count):
             assert key not in spans
             spans.add(key)
             found += 1
-    assert found == count
+    assert found == count and checked == requirements
 
 
 class GuidedModel(TeachingModel):
@@ -61,6 +77,9 @@ class GuidedModel(TeachingModel):
                 sourceRefs=result['sections'][0]['sourceRefs'],layers=[
                     dict(kind='condition',text='先核对采集日期和批次，再核对标签代号。'),
                     dict(kind='check',text='缺失日期不能从相邻标本推断，应保留未知状态并查证。')])}
+            coach = json.loads((ROOT / 'skill/examples/demo-course.json').read_text())['deepReading']['k1']['coach']
+            coach['practiceId'] = next(q['id'] for q in result['questions'] if q['number'] == '练习1')
+            result['deepReading'][sid]['coach'] = coach
             result['active'] = {'sections': {sid: {'version':'1','recall':{
                 'prompt':'遇到标签或记录上的冲突，应保留什么？',
                 'hints':['先找出信息来自哪两处。'],
@@ -74,7 +93,9 @@ class GuidedModel(TeachingModel):
         if stage.startswith('review:'):
             sid = data['candidate']['sections'][0]['id']
             assert data['candidate']['active']['sections'][sid]['recall']['hints']
-            result['deepReviews'] = {sid:'合成核查响应，核对日期和批次的限制。'}
+            coach = data['candidate']['deepReading'][sid]['coach']
+            assert coach['practiceId'] in {q['id'] for q in data['candidate']['questions']}
+            result['deepReviews'] = {sid:'合成核查响应，核对同日可能有多个标本的限制及回查路径。'}
             result['activeReviews'] = {sid:'自编样本核查替身，核对标本代号冲突与回查。'}
             for row in data['candidate']['recallItems']:
                 assert 'review' not in row
@@ -129,7 +150,7 @@ def main():
                     return response.read()
             try:
                 lock = json.loads((ROOT / "skill-lock.json").read_text(encoding="utf-8"))
-                assert lock['version'] == '2.7.0'
+                assert lock['version'] == '2.8.0'
                 assert json.loads(request("/api/config"))["skillVersion"] == lock["version"]
                 for payload in (textbook, exam, review):
                     payload.update(title="合成流程检查", mode="auto", scope="", learner="零基础",
@@ -161,8 +182,11 @@ def main():
                                and g["terms"] and g["check"] for g in guides), "Missing interactive guide"
                     assert course['validation']['sourceIntegrity']['status']=='pass'
                     assert course['validation']['sourceIntegrity']['verifiedParts']==3
-                    verify_part_conclusions(course, 3)
+                    review_task = payload['learningTask'] == 'targeted-review'
+                    verify_part_conclusions(course, 3, 2 if review_task else 4, 0 if review_task else 6, 6)
                     assert len(course['deepReading'])==1
+                    guide, = course['deepReading'].values()
+                    assert guide['coach']['practiceId'] == next(q['id'] for q in course['questions'] if q['number']=='练习1')
                     assert course['validation']['active']['recall'] > 0
                     assert course['validation']['active']['recallItems'] == 2
                     first, second = course['recallItems']
@@ -189,6 +213,7 @@ def main():
                         "status": job["status"], "readyChapters": len(chapters),
                         "teachingSections": len(guides), "skillVersion": lock["version"],
                         "checks": job["checks"], "artifact": artifact.name,
+                        "sourceIntegrity": course["validation"]["sourceIntegrity"],
                         "sha256": hashlib.sha256(html).hexdigest()})
                     (destination / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2))
             finally:

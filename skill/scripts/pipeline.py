@@ -100,7 +100,7 @@ def validate(d,inv,*,strict_integrity=False,require_profile=None):
   if a.get('status')not in ('ready','pending','missing'):e.append('answer status required')
   if a.get('status')=='ready'and not substantive(a.get('blocks',[])):e.append('ready answer lacks solution')
   refs(a.get('sourceRefs',[]),'answer '+str(q.get('id')),a.get('provenance')in ('original','teacher'))
-  e.extend(validate_grading(q))
+  e.extend(validate_grading(q, d.get('partSolutions') or {}))
  # Personal-study metadata never counts toward source coverage.
  valid_id=lambda k:isinstance(k,str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,180}',k)
  remap=d.get('migrations',{})
@@ -300,7 +300,7 @@ def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warn
    b['imageRef']=index
  payload=json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
  modules=bundles(d['validation']['reading'])
- values={'TITLE':html.escape(d['title']),'MATH_CSS':embedded_math_css(),'MATH_JS':(SKILL/'assets/vendor/katex.min.js').read_text(encoding='utf-8'),'CSS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['style.css','mistakes.css','quality.css','preparation.css','reading.css','deep-reading.css','story.css','labs.css',*(m+'.css' for m in modules),'preferences.css','study.css','recap.css','anchors.css','mastery.css','library.css','active.css','recall.css','practice.css','plan.css','quiz.css','reader26.css','reader27.css']),'DATA':payload,'JS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['storage.js','grading.js','mistakes.js','mistake_review.js','mistake_exports.js','quality.js','preparation.js','story.js','labs.js',*(m+'.js' for m in modules),'deep-reading.js','reading.js','preferences.js','study.js','recap.js','anchors.js','notebook-store.js','mastery.js','library-exports.js','library.js','active-store.js','active.js','recall.js','practice.js','quiz.js','plan.js','parts.js','backup-tools.js','app.js'])}
+ values={'TITLE':html.escape(d['title']),'MATH_CSS':embedded_math_css(),'MATH_JS':(SKILL/'assets/vendor/katex.min.js').read_text(encoding='utf-8'),'CSS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['style.css','mistakes.css','quality.css','preparation.css','reading.css','deep-reading.css','story.css','labs.css',*(m+'.css' for m in modules),'preferences.css','study.css','recap.css','anchors.css','mastery.css','library.css','active.css','recall.css','practice.css','plan.css','quiz.css','reader26.css','reader27.css','reader28.css']),'DATA':payload,'JS':'\n'.join((SKILL/'assets'/f).read_text(encoding="utf-8")for f in ['storage.js','grading.js','mistakes.js','mistake_review.js','mistake_exports.js','quality.js','preparation.js','story.js','labs.js',*(m+'.js' for m in modules),'deep-reading.js','reading.js','preferences.js','study.js','recap.js','anchors.js','notebook-store.js','mastery.js','library-exports.js','library.js','active-store.js','active.js','recall.js','practice.js','quiz.js','plan.js','parts.js','backup-tools.js','coach.js','app.js'])}
  shell=(SKILL/'assets/shell.html').read_text(encoding="utf-8")
  shell=re.sub(r'@@([A-Z_]+)@@',lambda m:values[m[1]],shell)
  resources=analyze_html(shell,warning_bytes=warning_bytes,limit_bytes=limit_bytes)
@@ -340,7 +340,7 @@ def main():
   if cmd=='chapter-binding':a.add_argument('--chapter',required=True)
  for cmd in ('validate','build'):
   a=sp.add_parser(cmd);a.add_argument('course');a.add_argument('--inventory',required=True);a.add_argument('--out',required=True)
-  a.add_argument('--require-profile',choices=['2.7'],help='Enforce the current strict page scan and per-part conclusion contract')
+  a.add_argument('--require-profile',choices=['2.7','2.8'],help='Enforce the current strict page scan and per-part conclusion contract')
   a.add_argument('--strict-integrity',action='store_true',help='Require source-page reverse checks and answers for every part, including incomplete builds')
   if cmd=='build':
    a.add_argument('--assets',default='.');a.add_argument('--allow-incomplete',action='store_true');a.add_argument('--node')

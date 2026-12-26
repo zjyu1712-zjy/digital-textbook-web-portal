@@ -6,7 +6,7 @@ window.DTHQuiz=(()=>{
  const type='quiz-v1',stable=v=>DTHMistakes.stable(v),uuid=()=>crypto.randomUUID();
  const origins={textbook_example:'教材例题',textbook_exercise:'教材习题',exam:'试卷题',teacher_exercise:'教师练习',auxiliary_exercise:'辅助资料题',ai_supplement:'AI 自编辅助题'};
  const provenance={original:'原资料答案',teacher:'教师提供答案',unconfirmed:'来源未确认参考答案',ai:'AI生成参考答案，非官方答案，请结合教材与课程要求核对。'};
- const filters={all:'全部题目',wrong:'曾经答错或标错',help:'用过提示、分步或解析',recovered:'曾错后答对',unconfirmed:'曾错待独立复测',retained:'曾错后跨日独立答对',weak:'标为薄弱的知识点',unseen:'还没作答'};
+ const filters={all:'全部题目',wrong:'曾经答错或标错',help:'用过提示、分步或解析',recovered:'曾错后答对',unconfirmed:'曾错待独立复测',retained:'曾错后跨日间隔复测通过',awaiting:'辅助后待独立验证',weak:'标为薄弱的知识点',unseen:'还没作答'};
  const ratings=['掌握','部分掌握','需重学'];
  const valid=(ok,detail)=>{if(!ok)throw Error('练习记录异常，'+detail+'。')};
  const obj=x=>!!x&&typeof x==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(x));
@@ -48,7 +48,7 @@ window.DTHQuiz=(()=>{
   }
   return true;
  }
- function grade(q,draft){
+ function grade(q,draft,legacy=false){
   const a=draft?.answers||{};
   const hasInput=q.parts.some(p=>p.fields.some(f=>{
    const value=a[f.id];
@@ -57,7 +57,7 @@ window.DTHQuiz=(()=>{
    return Array.isArray(value)?value.length:typeof value==='string'&&value.trim();
   }));
   if(!hasInput&&!draft?.attachments?.length)return {status:'uncertain',result:'未填写，未判分'};
-  const result=DTHGrading.grade(q,a);
+  const result=legacy?DTHGrading.legacyGrade(q,a):DTHGrading.grade(q,a);
   if(result.status==='invalid-input'||result.status==='unavailable')return {status:'uncertain',result:'输入或规则待核对，未判分'};
   return result;
  }
@@ -70,7 +70,13 @@ window.DTHQuiz=(()=>{
   }else{
    valid(s.start&&(!s.finish||action==='rate'||action==='cause'),'交卷后不能改写原答');
    if(action==='finish'){
-    if(recheck)valid(stable(r.results)===stable(marks(s)),'核对结果与输入不符');
+    if(recheck){
+     // Accept only an exact replay of a complete result under one grader.
+     // Keep old U+2212 submissions ungraded in their original snapshots.
+     const observed=stable(r.results);
+     valid(observed===stable(marks(s))||
+      observed===stable(s.start.questions.map((q,i)=>grade(q,s.drafts[i],true))),'核对结果与输入不符');
+    }
     s.finish=r;
    }else{
     valid(index<s.start.questions.length,'题号不在本轮中');
@@ -130,12 +136,15 @@ window.DTHQuiz=(()=>{
   return {completed:finished.size,unfinished:starts.filter(s=>!finished.has(s.run)).length};
  }
  const papers=(course,ids)=>(course.exams||[]).filter(e=>e.questionIds.some(id=>ids.has(id))).map(e=>({...e,instructions:e.instructions||[]}));
- function continuations(course,events){
+ function continuations(course,events,answers=null){
   const ids=new Set(),current=new Map(course.questions.map(q=>[q.id,q]));
   for(const s of runs(events,course.id)){
    if(s.finish||s.start.mode!=='test'||s.start.questions.length!==1)continue;
    const q=s.start.questions[0];
-   if(same(current.get(q.id),q)&&stable(s.start.papers)===stable(papers(course,new Set([q.id]))))ids.add(q.id);
+   if(same(current.get(q.id),q)&&stable(s.start.papers)===stable(papers(course,new Set([q.id])))){
+    if(!ids.has(q.id))answers?.set(q.id,s.drafts[0]?.answers||{});
+    ids.add(q.id);
+   }
   }
   return ids;
  }
@@ -143,7 +152,7 @@ window.DTHQuiz=(()=>{
   const current=new Map(course.questions.map(q=>[q.id,q])),out=[];
   for(const s of runs(events,course.id))if(s.finish)s.start.questions.forEach((q,i)=>{
    if(same(current.get(q.id),q)&&stable(papers(course,new Set([q.id])))===stable(s.start.papers.filter(e=>e.questionIds.includes(q.id))))
-    out.push({id:q.id,status:s.finish.results[i].status,at:s.finish.at,mode:s.start.mode,rating:s.ratings[i]||'',run:s.start.run});
+    out.push({id:q.id,status:s.finish.results[i].status,at:s.finish.at,mode:s.start.mode,rating:s.ratings[i]||'',run:s.start.run,partialError:s.finish.results[i].parts?.some(p=>p.status==='incorrect'),answers:s.drafts[i]?.answers});
   });
   return out;
  }
@@ -177,7 +186,30 @@ window.DTHQuiz=(()=>{
   writing=job.catch(()=>{});return job;
  }
  const flush=async()=>{await writing;if(failed.size)throw Error('混合练习有尚未保存的作答。')};
- function tags(course,attempts,events,before=null){
+ // A date boundary alone is not a delay. Reset on each setback, including
+ // an earlier lapse on the same day. Never collapse or rewrite raw results.
+ function reviewHours(course,events,before=null){
+  let cfg=null;
+  for(const e of events)if(e.type==='plan-v1'&&e.action==='config'&&e.courseId===course.id&&
+   (!before||e.at<before)&&(!cfg||e.at>cfg.at||e.at===cfg.at&&e.id>cfg.id))cfg=e;
+  const n=cfg?.config?.reviewHours;
+  return Number.isInteger(n)&&n>=1&&n<=168?n:12;
+ }
+ function advance(state,time,independent,hours){
+  const tied=state.lastTime===time;
+  state.lastTime=time;
+  if(!independent||tied||!Number.isFinite(time)){
+   state.days=0;state.dates=0;state.anchor=null;state.lastDay=null;state.tied=tied;return;
+  }
+  const day=new Date(time).toDateString();
+  if(day!==state.lastDay)state.dates=(state.dates||0)+1;
+  state.lastDay=day;state.tied=false;
+  if(state.anchor==null||day!==new Date(state.anchor).toDateString()&&time-state.anchor>=hours*3600000){
+   state.days=(state.days||0)+1;state.anchor=time;
+  }
+ }
+ function tags(course,attempts,events,before=null,completed=results(course,events)){
+  const hours=reviewHours(course,events,before);
   const current=new Map(course.questions.map(q=>[q.id,q])),facts=new Map(),manual=new Map(),help=new Set(),observations=[];
   for(const e of [...events].sort((a,b)=>String(a.at).localeCompare(String(b.at)))){
    if(e.courseId&&e.courseId!==course.id||before&&e.at>=before)continue;
@@ -189,12 +221,14 @@ window.DTHQuiz=(()=>{
    if((before&&a.submittedAt>=before)||a.courseId&&a.courseId!==course.id||!Number.isFinite(Date.parse(a.submittedAt))||
       !q||a.questionVersion!==q.version||a.referenceAnswerVersion!==q.answer.version||!a.questionSnapshot||!same(q,a.questionSnapshot)||stable(q.answer)!==stable(a.referenceAnswer))continue;
    const verified=DTHGrading.grade(q,a.userAnswer);
-   observations.push({id:q.id,at:a.submittedAt,wrong:manual.get(a.id)||DTHMistakes.assessment(a).automatic,
+   const mixedWrong=verified.kind==='mixed'&&verified.status==='self'&&stable(verified.parts)===stable(a.judgment?.parts)?
+    verified.parts.some(p=>p.status==='incorrect'):undefined;
+   observations.push({id:q.id,at:a.submittedAt,wrong:manual.get(a.id)||DTHMistakes.assessment(a).automatic,partialError:mixedWrong,
     mistake:verified.status==='incorrect'&&a.judgment?.status==='incorrect',correct:verified.status==='correct'&&a.judgment?.status==='correct',help:a.viewedAnswerBeforeSubmission||help.has(a.id),
     independent:a.trainingTracking===1&&a.viewedAnswerBeforeSubmission===false&&!help.has(a.id)&&a.judgment?.kind===verified.kind});
   }
-  for(const e of results(course,events))if(e.status!=='uncertain'&&(!before||e.at<before))
-   observations.push({id:e.id,at:e.at,wrong:e.status==='incorrect',mistake:e.status==='incorrect',correct:e.status==='correct',independent:e.mode==='test',
+  for(const e of completed)if(e.status!=='uncertain'&&(!before||e.at<before))
+   observations.push({id:e.id,at:e.at,wrong:e.status==='incorrect',mistake:e.status==='incorrect',partialError:e.partialError,correct:e.status==='correct',independent:e.mode==='test',
     selfResolved:e.status==='self'&&e.rating==='掌握',selfWeak:e.status==='self'&&!!e.rating&&e.rating!=='掌握'});
   // Keep historical '曾错后答对' separate from independently demonstrating correction.
   // Count each local date once. An ambiguous tie never establishes independence.
@@ -202,15 +236,16 @@ window.DTHQuiz=(()=>{
    const f=facts.get(o.id)||{answered:true};
    if(o.correct&&f.wrong&&o.at>f.wrong)f.recovered=true;
    if(o.wrong){f.wrong=o.at;f.recovered=false}
+   const independent=!!(o.correct&&o.independent&&!o.wrong);
+   f.interval??={};
+   advance(f.interval,Date.parse(o.at),independent,hours);
+   if(o.help&&(o.correct||o.partialError===false))f.awaiting=true;
+   if(o.partialError)f.partialPending=true;
+   if(o.partialError===false&&o.independent&&!f.interval.tied)f.partialPending=f.awaiting=false;
+   if(independent&&!f.interval.tied)f.awaiting=false;
    if(f.wrong){
-    if(o.wrong||o.at===f.last||!o.correct||!o.independent){
-     f.independentCorrection=false;f.retained=false;delete f.firstIndependentDay;
-    }else if(o.at>f.wrong){
-     const day=new Date(o.at).toDateString();
-     f.independentCorrection=true;
-     f.firstIndependentDay??=day;
-     f.retained=day!==f.firstIndependentDay;
-    }
+    f.independentCorrection=f.interval.days>0;
+    f.retained=f.interval.days>=2;
     f.unconfirmed=!f.retained;
    }
    f.last=o.at;
@@ -246,7 +281,7 @@ window.DTHQuiz=(()=>{
  const strategies={random:'随机练习',weak:'薄弱点专项',balanced:'均衡覆盖',new:'新题优先',contrast:'易混辨析',exam:'考前检测'};
  const explanations={
   random:'在符合筛选条件的题库中随机抽取。',
-  weak:'包含自评薄弱、待巩固和曾错后仍待跨日独立答对的题。使用辅助后答对会保留待复测标记。',
+  weak:'包含自评薄弱、待巩固、辅助后待独立验证和曾错后仍待间隔复测的题。复测需要跨日，间隔在今日学习中设置。',
   balanced:'尽量覆盖不同章节、小节和知识点。可在范围中自定各类题数。',
   new:'优先尚未作答的题。新题不足时，补入符合条件的旧题。',
   contrast:'只选资料中明确关联的条件或逆向对照题。每对保留两道完整题。',
@@ -277,7 +312,7 @@ window.DTHQuiz=(()=>{
   const fresh=q=>!facts.get(q.id)?.answered;
   const needs=q=>{
    const f=facts.get(q.id);
-   return weak.has(q.id)||!!(f?.wrong&&(f.unconfirmed??!f.recovered))||!!f?.selfWeak;
+   return weak.has(q.id)||!!f?.partialPending||!!f?.awaiting||!!(f?.wrong&&(f.unconfirmed??!f.recovered))||!!f?.selfWeak;
   };
   const result=()=>{
    const repeated=qs.filter(q=>recent.has(q.id)).length;
@@ -369,12 +404,16 @@ window.DTHQuiz=(()=>{
  // original rule per complete part. No keyword or order-based diagnosis.
  function diagnose(course,q,answers){
   const validRules=!DTHGrading.validate(q).length;
+  const mixed=q.grading?.kind==='mixed'&&validRules?DTHGrading.parts(q,answers||{}):null;
   const map=course.active?.questions?.[q.id]?.parts;
   return q.parts.map(p=>{
    const point=map&&Object.hasOwn(map,p.id)?map[p.id]:null;
    let status='uncertain';
    if(validRules){
-    if(!q.grading||q.grading.kind==='self')status='self';
+    if(mixed){
+     const result=mixed.find(r=>r.id===p.id);
+     if(['correct','incorrect','self'].includes(result?.status))status=result.status;
+    }else if(!q.grading||q.grading.kind==='self')status='self';
     else{
      const rules=q.grading.rules.filter(r=>p.fields.some(f=>f.id===r.fieldId));
      const mark=DTHGrading.grade({...q,parts:[p],grading:{...q.grading,rules}},answers||{});
@@ -459,7 +498,7 @@ window.DTHQuiz=(()=>{
        (cfg.steps?.length?path('steps/'+cfg.steps[0].id,'从整题第 1 步开始'):'')+'</small>':
        !stepLinks&&!newLink&&!variant?'<small>暂无对应步骤或新题，可对照原解后再测。</small>':''):'')+'</div>';
   };
-  const detail=(mark==='self'?drill(null,-1):parts.map(drill).join(''))+
+  const detail=(mark==='self'&&q.grading?.kind!=='mixed'?drill(null,-1):parts.map(drill).join('')+(mark==='self'?drill(null,-1):''))+
     (wrong.length||mark==='self'?'<small>先核对依据，补练后可隔日无提示复测。新一轮与本轮分别保存。</small>':'')+
     '<div class="qz-remedies">'+link('quiz/quick/'+q.id,'无提示复测本题')+link('today','查看复习安排')+'</div>';
   return {summary,detail:'<details id="qz-path"><summary>'+(wrong.length?'核对 '+wrong.length+' 个小问并补练':mark==='self'?'对照自评与补练':'查看逐问核对与复测')+'</summary>'+detail+'</details>'};
@@ -640,10 +679,11 @@ window.DTHQuiz=(()=>{
     '<span class="badge">'+esc(origins[q.origin])+'</span></div>'+
     '<section class="qz-card" data-qid="'+esc(q.id)+'">'+instructions+'<h2>'+esc(q.number)+' · '+esc(q.title)+'</h2>'+source(q.sourceRefs)+blocks(q.prompt)+
     '<fieldset id="qz-fields" '+(readOnly?'disabled':'')+'><legend>本轮作答</legend>'+
-    q.parts.map(p=>'<div class="qz-part"><strong>'+esc(p.label)+'</strong>'+p.fields.map(f=>field(f,draft?.answers[f.id])).join('')+'</div>').join('')+
+    q.parts.map(p=>'<div class="qz-part"><strong>'+esc(p.label)+'</strong>'+p.fields.map(f=>field(f,draft?.answers[f.id],q)).join('')+'</div>').join('')+
     (readOnly?'':'<label class="upload">手写或作图附件<input id="qz-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label>')+
     '</fieldset><div id="qz-photos" class="history-images"></div><p role="status" id="qz-status"></p>'+
     (reviewed?'<div id="qz-review"><h3>'+esc(mark.result)+'</h3>'+
+     (mark.parts||[]).map(p=>'<p class="qz-part-feedback">'+esc(p.label)+' · '+esc(p.result)+' · '+esc(p.basis)+'</p>').join('')+
      (mark.basis?'<p>'+esc(mark.basis)+'</p>':'')+'<p class="badge">'+esc((snap&&window.DTHParts?.label(q,snap))||provenance[show.provenance])+'</p>'+
      (show.status==='ready'?'':'<p class="warning">参考答案待核对。</p>')+(snap?window.DTHParts?.render(q,snap)||'':'')+blocks(show.blocks)+source(show.sourceRefs)+(report?.detail||'')+
      (mark.status==='self'?'<label>对照后自评<select id="qz-rating" '+(canWrite()?'':'disabled')+'><option disabled '+(!s.ratings[index]?'selected':'')+'>请选择</option>'+
@@ -776,5 +816,5 @@ window.DTHQuiz=(()=>{
   if(isCurrent(seq))selectPage(ctx,root,sessions,tags(course,attempts,events),weak,
     causeGroups(rows.filter(r=>r.id===r.sectionId).flatMap(r=>r.details),sessions,course));
  }
- return {render,summary,results,continuations,tags,causeGroups,choose,diagnose,validate,checkMerge,flush,dirty:()=>pending>0||!!failed.size,unsaved:()=>[...failed.values()]};
+ return {render,summary,results,continuations,advance,reviewHours,tags,causeGroups,choose,diagnose,validate,checkMerge,flush,dirty:()=>pending>0||!!failed.size,unsaved:()=>[...failed.values()]};
 })();

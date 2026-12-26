@@ -91,7 +91,7 @@
   ],
   "pageEvidence": [
     {
-      "scanVersion": 2,
+      "scanVersion": 3,
       "fragments": [],
       "sourceId": "src",
       "sha256": "d90d6d54bce41c62609053c3638c9fc88f8f0a5cf2d482342d091c9a64f14b65",
@@ -128,6 +128,7 @@
             3
           ],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "item-q-math",
           "questionId": "q-math"
         },
@@ -141,6 +142,7 @@
             2
           ],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "item-q-accounting",
           "questionId": "q-accounting"
         },
@@ -154,6 +156,7 @@
             2
           ],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "item-q-theory",
           "questionId": "q-theory"
         },
@@ -168,6 +171,7 @@
             3
           ],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "item-q-models",
           "questionId": "q-models"
         },
@@ -181,11 +185,294 @@
             2
           ],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "item-q-statistics",
           "questionId": "q-statistics"
         }
       ],
-      "scanDigest": "103f5e0a68db0239d0a664b75fecab4127548faa31904da01b22929600eb3eb2"
+      "paragraphs": [
+        {
+          "page": 1,
+          "line": 1,
+          "column": 1,
+          "sha256": "db09f6b91ab379a533075789647e2cced201a6024964f38fa06eebf9b3cec144",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 3,
+          "column": 1,
+          "sha256": "8469ea65a44341dbf02cf084111e5bad646076815ed85bb0f029c1276db860bc",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 4,
+          "column": 1,
+          "sha256": "4137a4e195741a7c2745e5b82e32f4537d45123146b993a18a3417f68555afd9",
+          "sourceItemId": "item-s-math",
+          "targetId": "s-math",
+          "blocks": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10
+          ],
+          "binding": "2485685ddda7baaf2c6d2c83337cd49e243caf5556ff750c0e5c1e98a7292a76"
+        },
+        {
+          "page": 1,
+          "line": 6,
+          "column": 1,
+          "sha256": "19234439f4c88fb269390c49cb6621b46fbaf3b3cbefde634e7e37a47c6a5005",
+          "sourceItemId": "item-q-math",
+          "targetId": "q-math",
+          "blocks": [
+            0,
+            1
+          ],
+          "binding": "c96b5f072c0f6bef21465d8e02fbe67d412175cea790bd23b02985d5a54fb4e8"
+        },
+        {
+          "page": 1,
+          "line": 8,
+          "column": 1,
+          "sha256": "dbff2392afeb8741cd3aa509874f3787ced8edd35a22ab8556f6a01b163c1f21",
+          "sourceItemId": "item-q-math",
+          "targetId": "q-math",
+          "blocks": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "binding": "25a724e343d509849ae090155f3460b9d958b233ad1ac2d8e3746304ccd49b74"
+        },
+        {
+          "page": 1,
+          "line": 10,
+          "column": 1,
+          "sha256": "a3a6096f6576aba025d765136af7e4a692e1042b5eeee02d31774b1b604793bb",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 11,
+          "column": 1,
+          "sha256": "75818c28937d6b97cb2680a4440728168fc25303e56754923abd8061c1e55fd3",
+          "sourceItemId": "item-s-accounting",
+          "targetId": "s-accounting",
+          "blocks": [
+            0,
+            2,
+            3,
+            5,
+            6,
+            7
+          ],
+          "binding": "acad85dd5ada3ff2e3f3fbdebcd6a67218bf9a5f1ae9140c4fba1838918462b1"
+        },
+        {
+          "page": 1,
+          "line": 13,
+          "column": 1,
+          "sha256": "cca296a47f0f01bec2449c9cfae28d51704893673d1915f5b8d6cc8b52e3eb22",
+          "sourceItemId": "item-q-accounting",
+          "targetId": "q-accounting",
+          "blocks": [
+            0,
+            1
+          ],
+          "binding": "fa15990f67f7caae92b4ad20d720bc5c9f82ad422847ad9fd64ddc67516b48df"
+        },
+        {
+          "page": 1,
+          "line": 15,
+          "column": 1,
+          "sha256": "40b3eb5baa53bb3282fbece5bd67d6ac67fdccf08ab08d9d5a878cc695e1876c",
+          "sourceItemId": "item-q-accounting",
+          "targetId": "q-accounting",
+          "blocks": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "binding": "bb3b5ebcf8b524a9f7052cdf5eb103ac26238315eeea9a0cd159781292c257b9"
+        },
+        {
+          "page": 1,
+          "line": 17,
+          "column": 1,
+          "sha256": "dc997da23e0f95fefd1d2230699dcdda45c4be87ec4708c0562dc9875dba913f",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 18,
+          "column": 1,
+          "sha256": "4e28e55166aff345f8170302d45a21c60c2eb7413cd6169575cb4d3eadb8ad91",
+          "sourceItemId": "item-s-theory",
+          "targetId": "s-theory",
+          "blocks": [
+            1,
+            2,
+            4,
+            5,
+            6
+          ],
+          "binding": "25c405c6e255dc5fc8c5b4c846d84b14fc372719c6a16a1339c20111c115e8cb"
+        },
+        {
+          "page": 1,
+          "line": 20,
+          "column": 1,
+          "sha256": "df24b8c87a7c48f4c29ad485c17cc9691062bcbde7c6f492369cd93dc9af77c8",
+          "sourceItemId": "item-q-theory",
+          "targetId": "q-theory",
+          "blocks": [
+            0,
+            1
+          ],
+          "binding": "a679ceb863763645723351941cc74cc5caa78591529481023edcf290c322d9d3"
+        },
+        {
+          "page": 1,
+          "line": 22,
+          "column": 1,
+          "sha256": "a117b6ee81570d930c7043036c297ad17c691a4f4d7576be2a88099d365eb3d8",
+          "sourceItemId": "item-q-theory",
+          "targetId": "q-theory",
+          "blocks": [
+            2,
+            3,
+            4
+          ],
+          "binding": "d109d5617f055be6b1d029301d9136a20a11f4cb80f0a1c43336258f621db149"
+        },
+        {
+          "page": 1,
+          "line": 24,
+          "column": 1,
+          "sha256": "8329f5e86ebb0687b6077d14c382c1ebc7672d7207f5c78f58062b10f2c1b763",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 25,
+          "column": 1,
+          "sha256": "70b8b6b6cfd7e8a72a664c9603f6d62545c819538c067ade68d5fef3bc80aba6",
+          "sourceItemId": "item-s-models",
+          "targetId": "s-models",
+          "blocks": [
+            0,
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "binding": "1982ea50b1cc2f2327ef9b9dc2a9630a838a14fc6da881219032abaaaaee9ed9"
+        },
+        {
+          "page": 1,
+          "line": 27,
+          "column": 1,
+          "sha256": "83d0d8489c14b900c3e223442fcc3f4841b05f037ec336357b42639931280872",
+          "sourceItemId": "item-q-models",
+          "targetId": "q-models",
+          "blocks": [
+            0,
+            1
+          ],
+          "binding": "475c447b5fc03dbd32a0637d7aa927e6dad1b4d1f6c53807f9e27aceba6dfc4c"
+        },
+        {
+          "page": 1,
+          "line": 29,
+          "column": 1,
+          "sha256": "d6638990d828a195383358189ec240681627ef25400987ee0aae668fda597cb5",
+          "sourceItemId": "item-q-models",
+          "targetId": "q-models",
+          "blocks": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "binding": "35adbcef6b70d57e2f7e76575a3da5c2532b2064b573cde266034fbbf5ebd8b5"
+        },
+        {
+          "page": 1,
+          "line": 31,
+          "column": 1,
+          "sha256": "3cc38798ee1829af00b8f6cb504932ab68b2a8b3a9c68659ca369515a982be1c",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 32,
+          "column": 1,
+          "sha256": "2eb9973549154cccd95cabf77b5be7d779e2560cd4b052fa9d074e9f57764252",
+          "sourceItemId": "item-s-statistics",
+          "targetId": "s-statistics",
+          "blocks": [
+            0,
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            9
+          ],
+          "binding": "4f3404dc4a2edaae797100410f2c1cf2a1d58f97a99e288384155321ba81770c"
+        },
+        {
+          "page": 1,
+          "line": 34,
+          "column": 1,
+          "sha256": "314aa592da10bdeb32d6aada105c39b3ffb197bad51fcd8230e7c01d4c54291f",
+          "sourceItemId": "item-q-statistics",
+          "targetId": "q-statistics",
+          "blocks": [
+            0
+          ],
+          "binding": "6dde1cfd1cce013c01a59c5b25a161556be538f5ce67a8a717559343b3cd1b60"
+        },
+        {
+          "page": 1,
+          "line": 36,
+          "column": 1,
+          "sha256": "3162269104a6a3f11e5a640df28f1ba4197ae96fb186e4fdb8dba9ee179d622b",
+          "sourceItemId": "item-q-statistics",
+          "targetId": "q-statistics",
+          "blocks": [
+            1,
+            2,
+            3
+          ],
+          "binding": "f1350dfea3a5b541f3243232fdc15c08de689ba73dfd4f54d6514b08aa3cd6b6"
+        }
+      ],
+      "scanDigest": "ed6261793b5a5e61f593bffe303785afa3e286bc0d956f9bdc1733ba57464829"
     }
   ]
 }

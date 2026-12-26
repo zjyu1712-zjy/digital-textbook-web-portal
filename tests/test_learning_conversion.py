@@ -9,7 +9,7 @@ import unittest
 
 from portal.config import Config
 from portal.runner import Converter
-from test_conversion import FixtureModel, browser_double, synthetic_parts
+from test_conversion import FixtureModel, browser_double, synthetic_bindings, synthetic_parts
 from portal.learning_inputs import BACKUP_TABLES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,14 +43,15 @@ class LearningModel(FixtureModel):
                 # The trusted snapshot must restore even an incorrect model paraphrase.
                 q['prompt'] = [{'type': 'paragraph', 'text': '这是应被原快照替换的测试文字'}]
                 q['answer'] = {'version': 'new', 'provenance': 'ai', 'status': 'ready', 'sourceRefs': [],
-                    'blocks': [{'type': 'paragraph', 'text': ('本次补充解析（测试替身）：由原始字段核查缺失信息，保留未知项并回查。'
+                    'blocks': [{'type': 'paragraph', 'text': ('本次补充解析（测试替身）：S01 与 S10 不符，保留两种代号，标记冲突，回查采集笔记。'
                                 if len(q['parts']) == 1 else '（1）样本代号、采集日期、观察者。（2）不能。相邻记录不证明采集日期相同，应明确标注缺失并核查原始笔记。')}]}
                 questions.append(q)
                 coverage.append({'sourceItemId': item['id'], 'targets': [sid, q['id']], 'status': 'covered'})
                 maps.append({'sourceItemId': item['id'], 'disposition': 'integrated',
                     'explanationTargets': [sid, q['id']], 'summaryTargets': [], 'emphasisTargets': [],
                     'summaryNote': '对应题目已有完整解释', 'emphasisNote': '合成资料不推测比赛考点', 'evidence': '原题与补充解析已进入学习内容'})
-            return {'partSolutions':synthetic_parts(questions),'sections': [section], 'questions': questions, 'coverage': coverage,
+            return {'paragraphBindings':synthetic_bindings(data, coverage),
+                    'partSolutions':synthetic_parts(questions),'sections': [section], 'questions': questions, 'coverage': coverage,
                 'learningMap': maps, 'exams': [], 'issues': []}
         result = super().ask(stage, instructions, data, images)
         if stage.startswith('unit:'):
@@ -133,6 +134,12 @@ class LearningConversionTests(unittest.TestCase):
         self.assertEqual(course['preparation']['mode'], 'targeted-review')
         self.assertEqual(len(course['questions']), 2)
         self.assertEqual(course['reviewSelection']['selectionSummary']['unsubmittedCount'], 1)
+        scan, = json.loads((self.root / 'source-inventory.json').read_text())['pageEvidence']
+        self.assertEqual(scan['scanVersion'], 3)
+        # Each complete selection snapshot occupies one source line, including its old answer.
+        self.assertEqual([(p['page'], p['line'], p['column']) for p in scan['paragraphs']], [(1, 1, 1), (2, 1, 1)])
+        self.assertEqual({p['targetId'] for p in scan['paragraphs']}, {q['id'] for q in course['questions']})
+        self.assertTrue(all(p['binding'] for p in scan['paragraphs']))
         self.assertEqual({q['reviewOrigin']['questionId'] for q in course['questions']}, {q['id'] for q in original['questions']})
         for q in course['questions']:
             old = next(x for x in original['questions'] if x['id'] == q['reviewOrigin']['questionId'])

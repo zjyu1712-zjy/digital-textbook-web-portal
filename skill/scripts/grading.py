@@ -1,5 +1,6 @@
 """Validate declared automatic rules; never infer grading for subjective answers."""
 import math
+import re
 
 
 def _finite(value):
@@ -10,7 +11,15 @@ def _finite(value):
         return False
 
 
-def validate_grading(question):
+def _fraction(value):
+    if not isinstance(value, str) or len(value) > 450:
+        return False
+    value=value.translate(str.maketrans("０１２３４５６７８９＋－／−","0123456789+-/-"))
+    match=re.fullmatch(r"([+-]?[0-9]{1,200}) */ *([+-]?[0-9]{1,200})",value.strip())
+    return bool(match and int(match[2]))
+
+
+def validate_grading(question, part_solutions=None):
     """Require complete, typed rules so malformed data cannot produce a pass."""
     if not isinstance(question, dict):
         return ['grading: question must be an object']
@@ -21,7 +30,7 @@ def validate_grading(question):
     kind = grading.get('kind')
     if kind == 'self':
         return []
-    if kind not in ('numeric', 'choice'):
+    if kind not in ('numeric', 'choice', 'mixed'):
         return [label + 'unsupported kind; use self assessment']
     errors = []
     if not isinstance(question.get('answer'), dict) or question['answer'].get('status') != 'ready':
@@ -43,6 +52,36 @@ def validate_grading(question):
             if field['id'] in fields:
                 errors.append(label + 'duplicate field ID ' + field['id'])
             fields[field['id']] = field
+    if kind == 'mixed':
+        specs = grading.get('parts')
+        if ('rules' in grading or not isinstance(specs, list) or not specs
+                or len(specs) != len(parts)):
+            return errors + [label + 'one declaration required per part']
+        by_id = {}
+        for spec in specs:
+            if (not isinstance(spec, dict) or not isinstance(spec.get('partId'), str)
+                    or not spec['partId'] or spec['partId'] in by_id
+                    or spec.get('kind') not in ('numeric','choice','self')
+                    or spec.get('provenance') not in ('original','teacher','ai','unconfirmed')
+                    or spec['kind']=='self' and 'rules' in spec):
+                return errors + [label + 'invalid mixed declaration']
+            by_id[spec['partId']] = spec
+        qid = question.get('id')
+        solutions = part_solutions.get(qid) if isinstance(part_solutions,dict) and isinstance(qid,str) else None
+        for part in parts:
+            key = part.get('id') if isinstance(part, dict) else None
+            spec = by_id.pop(key,None) if isinstance(key,str) else None
+            if not spec:
+                errors.append(label + 'unknown or duplicate part')
+                continue
+            if part_solutions is not None:
+                src = solutions.get(key) if isinstance(solutions,dict) else None
+                if (not isinstance(src,dict) or src.get('status')!='ready'
+                        or src.get('provenance') != spec['provenance']):
+                    errors.append(label + 'missing or inconsistent part provenance ' + key)
+            local = {**spec,'rationale':grading['rationale'] if 'rationale' in grading else None}
+            errors.extend(validate_grading({**question,'parts':[part],'grading':local}))
+        return list(dict.fromkeys(errors))
     rules = grading.get('rules')
     if not isinstance(rules, list) or not rules:
         return errors + [label + 'requires nonempty rules']
@@ -62,11 +101,15 @@ def validate_grading(question):
         if kind == 'numeric':
             if field.get('kind') not in ('number', 'fill'):
                 errors.append(label + 'numeric requires number/fill field ' + field_id)
-            if not _finite(rule.get('expected')):
+            if type(rule.get('allowFraction',False)) is not bool:
+                errors.append(label + 'allowFraction must be boolean')
+            if not _finite(rule.get('expected')) and not (rule.get('allowFraction') is True and _fraction(rule.get('expected'))):
                 errors.append(label + 'expected must be finite with integers inside the safe range for ' + field_id)
             if 'tolerance' in rule and (not _finite(rule['tolerance']) or rule['tolerance'] < 0):
                 errors.append(label + 'tolerance must be finite, nonnegative and within the safe integer range for ' + field_id)
         else:
+            if 'allowFraction' in rule:
+                errors.append(label + 'allowFraction only applies to numbers')
             if field.get('kind') not in ('choice', 'multiple'):
                 errors.append(label + 'choice requires choice/multiple field ' + field_id)
                 continue

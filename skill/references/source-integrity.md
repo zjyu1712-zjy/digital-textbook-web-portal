@@ -1,4 +1,4 @@
-# 2.7 原页反查与小问答案
+# 2.8 原页反查与小问答案
 
 ## 在整理清单之前
 
@@ -10,9 +10,17 @@ python3 scripts/source_integrity.py --source-id src1 --original textbook.pdf --t
 
 每份来源分别执行。直接使用原 TXT 时省略 `--original`。参数 `--numbered` 也检查以“1.”或“1、”起首的题。工具不运行资料中的代码，不保存原页正文，不自动执行 OCR。记录物理页、原件与提取页摘要、例题与练习等题号候选、疑似跳号及跨页小问。题号识别是启发式补查，公式序号、脚注可能误报，图片、异形编号和无编号段落可能漏识。仍须逐页核实所有教学段落、证明、图表、注释及续页。更新来源后重新扫描，不能编辑扫描结果来消除错误。
 
-## 2.7 分页与结论核对
+## 2.8 原段与解答要素
 
-- 新制原页观察由当前工具生成，标记 `scanVersion:2`。按行补查中文、字母和常见罗马编号，保留括号、圈号和“第几问”形式的小问，识别行首“例：”“练习：”等无编号题。跨页续题、续表和后续小问之间的每一页都要关联父题条目。未识别的普通续段仍须看原页核对。检查题号跳跃、编号重置、括号变量误识和双栏提取次序。保留实际页码与核查原因，不能直接删除误识别项。
+默认扫描版本 3。每个非空提取行作为一个原段，补扫同行多题、方括号、思考题、部分无空格题号和制表符分栏。带 `--numbered` 时补查分栏裸编号。保留物理页和行列。提取前先按实际阅读顺序拆开双栏、页边注及正文中不同教学段，OCR 缺字、图像及版面顺序仍需看原件。版本 2 观察仅适用于旧核查。
+
+逐条对读 `pageEvidence[].paragraphs`。填同页 `sourceItemId`、清单覆盖的 `targetId` 和实质内容块索引数组 `blocks`。小节以正文为准，题目按 `prompt + answer.blocks` 合并后自零编号。题首段须指向对应原题。标题、页眉、页脚、来源说明、版式、约定外内容分别用 `classification` 取 heading、header、footer、metadata、layout、out-of-scope，另写实际 `excludedReason`，不与映射混用。核对无漏项后由 scripts/source_integrity.py 中的 `p['binding']=paragraph_fingerprint(p,完整目标块数组)` 绑定，改动后逐段复核。原段观察只放在私有清单。
+
+先从题意列出每问的作答要求。下方示例展示原有基础字段，2.8 的 ready 行还需另填 `requirements` 对象。result 与 conclusion 相同。按题意增补 reason 理由、proof 证明、cases 分支、calculation 计算、comparison 对比、diagram 图、condition 条件、interpretation 解释、material 材料、entry 分录、unit 单位、method 方法、check 代回。各项均用解答块的 block 和段落内唯一 quote 定位，理由和证明须单独指向推理片段。脚本 `part_obligations(q,part,从1开始的序号)` 只做最低要求提示，须根据原文补全。逐项对读后填写具体的 `reviewNote`，再用 `row['reviewedDigest']=part_fingerprint(q,part,row)` 绑定本次核查。详见 examples/demo-course.json 的 q1/b。题干、答案或证据改变时须重新审校，禁止只重算摘要。自动检查无法判断语义正确性。
+
+## 分页与结论核对
+
+- 新制原页观察由当前工具生成，标记 `scanVersion:3`。按行补查中文、字母和常见罗马编号，保留括号、圈号和“第几问”形式的小问，识别行首“例：”“练习：”等无编号题。跨页续题、续表和后续小问之间的每一页都要关联父题条目。未识别的普通续段仍须看原页核对。检查题号跳跃、编号重置、括号变量误识和双栏提取次序。保留实际页码与核查原因，不能直接删除误识别项。
 - 对 `fragments` 中的定义、定理、证明、图表和注释候选，逐项在原件核查并填写同页的 `sourceItemId`。图形、表格必须在对应目标保留可读的结构化内容或清晰本地图像。同一来源中的多个图表候选逐个核对。合图、原图复用时在后续观察填 `sharedReason`，逐项核对标题、图例、数据、坐标与说明。数量相符仍要验证一一对应。图形线坐标遵循 640 × 360 画布，各线至少两个不同的数值点。核实属于标题引用等误识别时单独填 `excludedReason`。无标记图片、脚注和无编号段落需自行补入清单并对读。
 - 每个 ready 小问都给出 `conclusion.block`，即该问已绑定的解答块之一。段落结论另给 `quote`，摘取能唯一定位结论的连续原句，含行内公式时按各段文字或 tex 原样拼接。公式、图形、表格等可直接以块为结论。多问共用推导时，分别定位互不重叠的结论。确有共同答案时使用相同位置并在各自的 `conclusion.sharedReason` 中记录一致的原文依据。不能以同一提示语或第一问的答案填充余下小问。
 - 逐问核对题意、条件、推理、结论及来源，并把真实审阅记录写入语义审校。脚本仅核对位置、编号和结构，形式上的分段不能证明答对所问。旧版未配置 profile 的材料保留 2.6 兼容核查，不可当作完成了新版审查。升级教材前先重扫原页、补结论、再重审受影响的证据。
@@ -21,7 +29,7 @@ python3 scripts/source_integrity.py --source-id src1 --original textbook.pdf --t
 
 - 将各次 scan.json 对象放入独立清单顶层数组 `pageEvidence`。原件 SHA-256 必须对应课程来源，逐页补上 `pages[].itemIds`，列出该页出现的全部清单条目。封面、空白或纯目录等无实质内容页写明 `checkedReason`，不能用理由掩盖不清晰的教学内容。
 - 对每个 `candidates[]` 观察，核对实际题干和编号，填 `sourceItemId` 与 `questionId`。共同材料和各小问保留同一父题。跨页小问起止页均应列出该条目。扫描出现跳号时先检查是否漏页或漏题，确认无误再记录 `checkedReason`。确属非题目的误识别可填 `excludedReason` 并保留观察。扫描摘要仅检出变更，不能证明独立性或学科正确。
-- 新制教材在顶层设置 `"sourceIntegrity":{"required":true,"profile":"2.7"}`。新增 `partSolutions`，按题目 ID、小问 ID 对应到答案中的顶层内容块，以 0 起算。一个小问可以引用多块，多个小问可以共享同一推导。每个实质性块都应归属。映射与答案均需实际对读，不能只因存在某块就判定解析正确。
+- 新制教材在顶层设置 `"sourceIntegrity":{"required":true,"profile":"2.8"}`。新增 `partSolutions`，按题目 ID、小问 ID 对应到答案中的顶层内容块，以 0 起算。一个小问可以引用多块，多个小问可以共享同一推导。每个实质性块都应归属。映射与答案均需实际对读，不能只因存在某块就判定解析正确。
 
 ```json
 {
@@ -39,6 +47,6 @@ python3 scripts/source_integrity.py --source-id src1 --original textbook.pdf --t
 
 ## 验收
 
-新制成品运行 `pipeline.py validate` 和 `build` 时都加 `--strict-integrity --require-profile 2.7`。单独使用 `--strict-integrity` 可重新验证按 2.6 合同制作的教材，不能用它跳过新制核查。明确标为未完成的副本可以省略这两项参数并用 `--allow-incomplete`，缺口会留在报告。未提供新字段的历史输入继续兼容，状态为 `not-configured`。修改来源、逐问定位或内容后重新对读受影响目标，更新审校和复测证据。不要复制旧验收结论。原页观察留在私有工作区，HTML 内含汇总及逐问答案对应关系。
+新制成品运行 `pipeline.py validate` 和 `build` 时都加 `--strict-integrity --require-profile 2.8`。单独使用 `--strict-integrity` 可重新验证按 2.6 合同制作的教材，不能用它跳过新制核查。明确标为未完成的副本可以省略这两项参数并用 `--allow-incomplete`，缺口会留在报告。未提供新字段的历史输入继续兼容，状态为 `not-configured`。修改来源、逐问定位或内容后重新对读受影响目标，更新审校和复测证据。不要复制旧验收结论。原页观察留在私有工作区，HTML 内含汇总及逐问答案对应关系。
 
 在技能根目录执行 `python3 -B -m unittest discover -s tests -p "test*integrity*.py"` 可复现原页与成品同时漏题、删除小问解答、跨页、混合归属、扫描异常、旧数据与强制验收边界。

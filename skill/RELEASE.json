@@ -1,20 +1,20 @@
 {
   "name": "digital-textbook-html",
-  "version": "2.7.0",
+  "version": "2.8.0",
   "contentSchemaVersion": 2,
   "backupFormatVersion": 1,
   "personalPreferencesVersion": 5,
   "privateCourseMaterialsIncluded": false,
   "changes": [
-    "补查跨页材料、特殊编号、纯图与各问结论。",
-    "按实际资料复算业务方向、数值和推导，保留逐项语义审校。",
-    "知识点精确定位，区分辅助完成与独立纠正，长题可续做。",
-    "错因补练、时间安排及长教材阅读优化，沿用旧记录。"
+    "逐段登记来源去向，逐小问检查结论和理由。",
+    "复测结合实际间隔和辅助情况，保留原始记录。",
+    "支持混合小问反馈和数学负号，按明确规则核对分数。",
+    "用反例讲清条件，按学习进度提供下一步，允许休息日。"
   ],
   "supportedContentSchemaVersions": [
     1,
     2
   ],
-  "publishedVersion": "2.7.0",
-  "packageFile": "digital-textbook-html-2.7.0.zip"
+  "publishedVersion": "2.8.0",
+  "packageFile": "digital-textbook-html-2.8.0.zip"
 }

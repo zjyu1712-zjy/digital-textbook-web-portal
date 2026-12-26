@@ -110,6 +110,7 @@ class UpgradeTests(unittest.TestCase):
         edits = [lambda c:c['chapters'][0]['sections'][0]['blocks'][0].update(text='Changed'),
                  lambda c:c['questions'][0]['prompt'][0].update(text='Changed'),
                  lambda c:c['questions'][0]['answer']['blocks'][0].update(text='Changed'),
+                 lambda c:c['partSolutions'][c['questions'][1]['id']]['b']['requirements']['reason'].update(quote='Changed'),
                  lambda c:c['taskContract'].update(goal='Changed')]
         for edit in edits:
             course = copy.deepcopy(original); edit(course)
@@ -160,6 +161,7 @@ class UpgradeTests(unittest.TestCase):
             def ask(self, stage, instructions, data, images=()):
                 result = super().ask(stage, instructions, data, images)
                 if stage.startswith('inventory:') and data['source']['id'] == 's2':
+                    result['excludedParagraphs'] = []  # Reference-only pages are exempted by the portal.
                     result['items'] = [{'kind':'note','label':'旧模板','chapterHint':'第一章','summary':'旧模板仅存档，现行规则按教材','expectedParts':[]}]
                 if stage.startswith('unit:'):
                     item = data['inventory'][-1]

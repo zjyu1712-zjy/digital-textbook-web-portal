@@ -47,7 +47,7 @@ window.DTHPractice=(()=>{
   // Use the same precision and input checks as the question bank.
   const result=DTHGrading.grade({answer:{status:'ready',provenance:'ai'},
    grading:{kind:'numeric',rules:[{fieldId:'value',expected:spec.expected}],rationale:'按本次训练核对的数值'},
-   parts:[{fields:[{id:'value',kind:'number'}]}]}, {value:value.replace(/−/g,'-')});
+   parts:[{fields:[{id:'value',kind:'number'}]}]}, {value});
   return ['correct','incorrect'].includes(result.status)?{status:result.status}:
    {error:result.errors?.[0]?.message||'此输入无法可靠判定，请先核对数值格式。'};
  }

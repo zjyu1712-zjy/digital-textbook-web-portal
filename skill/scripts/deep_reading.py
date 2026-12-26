@@ -33,6 +33,7 @@ def fingerprints(course):
         return {}
     sections = _sections(course)
     sources = {s['id']:s for s in course.get('sources',[])}
+    questions = {q['id']: q for q in _rows(course.get('questions')) if _text(_obj(q).get('id'))}
     result = {}
     for sid, entry in guides.items():
         guide = {k:v for k,v in _obj(entry).items() if k!='review'}
@@ -41,6 +42,9 @@ def fingerprints(course):
         used = {_obj(r).get('sourceId') for s in selected for r in _rows(s.get('sourceRefs'))
                 if _text(_obj(r).get('sourceId'))}
         inputs = {'guide':guide, 'sections':selected, 'sources':[sources.get(k) for k in sorted(used)]}
+        practice = _obj(guide.get('coach')).get('practiceId')
+        if _text(practice):
+            inputs['practice'] = questions.get(practice)
         result[sid] = hashlib.sha256(json.dumps(inputs, ensure_ascii=False, sort_keys=True,
                 separators=(',',':')).encode('utf-8')).hexdigest()
     return result
@@ -55,6 +59,7 @@ def validate(course):
     sections = _sections(course)
     digests = fingerprints(course)
     errors = []
+    questions = {q['id']: q for q in _rows(course.get('questions')) if _text(_obj(q).get('id'))}
     dependencies = TopologicalSorter()
     for sid, raw in guides.items():
         path = 'deepReading.'+str(sid)
@@ -62,7 +67,7 @@ def validate(course):
         if not s:
             errors.append(path+': unknown section')
             continue
-        if set(g)-{'origin','title','sourceRefs','layers','links','explore','review'} or (
+        if set(g)-{'origin','title','sourceRefs','layers','links','explore','review','coach'} or (
                 g.get('origin') not in ('adapted','ai') or not _text(g.get('title'))):
             errors.append(path+': invalid fields or origin')
         refs = _rows(g.get('sourceRefs'))
@@ -109,6 +114,25 @@ def validate(course):
                     errors.append(path+': invalid missingMean inputs or competing widget')
             else:
                 errors.append(path+': unknown exploration')
+        if 'coach' in g:
+            c = _obj(g.get('coach'))
+            if (set(c)-{'prompt','choices','steps','boundary','practiceId'}
+                or not _text(c.get('prompt')) or not _text(c.get('boundary'))):
+                errors.append(path+': coach needs a concrete question and boundary')
+            choices = _rows(c.get('choices'))
+            if (not 2 <= len(choices) <= 4 or sum(_obj(x).get('fits') is True for x in choices)!=1
+                or any(set(_obj(x))!={'label','why','fits'} or type(x.get('fits'))!=bool or
+                       not _text(x.get('label')) or not _text(x.get('why')) for x in choices)
+                or any(len({x[field].strip() for x in choices})!=len(choices) for field in ('label','why'))):
+                errors.append(path+': coach needs distinct options, reasons and exactly one valid case')
+            steps = _rows(c.get('steps'))
+            if (not 2<=len(steps)<=6 or not all(map(_text,steps))
+                or len({x.strip() for x in steps})!=len(steps)):
+                errors.append(path+': coach needs distinct reasoning steps')
+            if 'practiceId' in c:
+                qid = c['practiceId']
+                if not _text(qid) or sid not in _rows(questions.get(qid,{}).get('knowledgeIds')):
+                    errors.append(path+': coach cannot link to an unrelated question')
         review = _obj(g.get('review'))
         if (set(review)!={'reviewer','evidence','fingerprint'} or not _text(review.get('reviewer'))
             or not _text(review.get('evidence')) or review.get('fingerprint')!=digests[sid]):

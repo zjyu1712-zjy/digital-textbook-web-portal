@@ -42,6 +42,8 @@ window.DTHMastery=(()=>{
   // Never turn a legacy label, an invalid field, or a disputed result into a grade.
   try{
    const j=a.judgment,r=DTHGrading.grade(q,a.userAnswer);
+   if(r.kind==='mixed'&&r.status==='self'&&j?.kind===r.kind&&j.status==='self'&&
+      DTHMistakes.stable(j.parts)===DTHMistakes.stable(r.parts))return 'self';
    if(j?.kind===r.kind&&['correct','incorrect'].includes(r.status)){
     if(j.status===r.status||(!j.status&&j.result===r.result))return r.status;
    }
@@ -95,38 +97,32 @@ window.DTHMastery=(()=>{
   return {rows,help,causes};
  }
  function partResults(q,a,status,cfg){
+  if(a&&q.grading?.kind==='mixed'&&status==='self'){
+   const parts=DTHGrading.parts(q,a.userAnswer||{});
+   if(DTHMistakes.stable(parts)!==DTHMistakes.stable(a.judgment?.parts))return [];
+   return parts.map(p=>({name:p.label||p.id,point:cfg?.parts?.[p.id],status:
+     ['correct','incorrect','self'].includes(p.status)?p.status:'uncertain'}));
+  }
   if(!a||!cfg?.parts||!['correct','incorrect'].includes(status))return [];
   return q.parts.filter(p=>Object.hasOwn(cfg.parts,p.id)).map(p=>{
    const rules=q.grading.rules.filter(r=>p.fields.some(f=>f.id===r.fieldId));
    return {name:p.label||p.id,point:cfg.parts[p.id],status:DTHGrading.grade({...q,parts:[p],grading:{...q.grading,rules}},a.userAnswer).status};
   });
  }
- function localDay(time){
-  const date=new Date(time);
-  return [date.getFullYear(),date.getMonth()+1,date.getDate()].join('-');
- }
- // Use the last valid submission on a local calendar day. Same-day repetitions
- // do not lengthen the run. Unknown help history cannot count as independent.
- function trajectory(samples,id){
-  let day='',streak=0,latest='unknown';
-  for(let i=0;i<samples.length;i++){
-   const sample=samples[i],parts=id?sample.parts.filter(p=>p.point===id):[];
+ function trajectory(samples,id,hours){
+  const state={};let latest='unknown';
+  for(const sample of samples){
+   const parts=id?sample.parts.filter(p=>p.point===id):[];
    const correct=parts.length?parts.every(p=>p.status==='correct'):sample.status==='correct';
-   latest=sample.support;
-   const date=localDay(sample.time),next=samples[i+1];
-   const tied=next?.time===sample.time||samples[i-1]?.time===sample.time;
-   if(tied)latest='unknown';
-   if(next&&localDay(next.time)===date)continue;
-   if(tied||!correct||latest!=='independent')streak=0;
-   else if(day!==date)streak++;
-   day=date;
+   DTHQuiz.advance(state,sample.time,correct&&sample.support==='independent',hours);
+   latest=state.tied?'unknown':sample.support;
   }
-  return {mode:latest,retainedDays:streak};
+  return {mode:latest,retainedDays:state.days||0,dateCount:state.dates||0};
  }
  function forPoint(detail,id){
   const parts=detail.parts.filter(p=>p.point===id),practice=detail.practice.filter(p=>p.point===id);
   const status=parts.length?parts.some(p=>p.status==='incorrect')?'incorrect':parts.every(p=>p.status==='correct')?'correct':'uncertain':detail.status;
-  return {...detail,parts,practice,status,causes:detail.causes.filter(c=>c.point===id),...trajectory(detail.samples,id)};
+  return {...detail,parts,practice,status,causes:detail.causes.filter(c=>c.point===id),...(detail.samples.some(s=>s.parts.some(p=>p.point===id))?{...trajectory(detail.samples,id,detail.hours),mode:detail.mode}:{})};
  }
  function recallEvidence(course,events,store){
   const byTarget=new Map(),units=new Map(),last=new Map();
@@ -163,11 +159,14 @@ window.DTHMastery=(()=>{
    lastHinted:!!recall?.latest?.hinted,recallCount:recall?.count||0,lastRecall:recall?.latest.rating||'',hintedRecall:recall?.hinted||0,
    independent:graded.filter(d=>d.mode==='independent'&&d.status==='correct').length,
    assisted:graded.filter(d=>d.mode==='assisted').length,unknown:graded.filter(d=>d.mode==='unknown').length,
-   retained:graded.filter(d=>d.retainedDays>=2).length,
+   retained:items.filter(d=>d.retainedDays>=2).length,
+   crossDates:items.filter(d=>d.dateCount>=2).length,reviewHours:items[0]?.hours||12,
+   unconfirmed:items.filter(d=>d.unconfirmed).length,partialPending:items.filter(d=>d.partialPending).length,
+   awaiting:items.filter(d=>d.awaiting).length,
    tested:variants.length,transfer:variants.filter(v=>v.status==='correct').length,
    blindTransfer:variants.filter(v=>v.status==='correct'&&v.blind).length,
    incorrectVariants:variants.filter(v=>v.status==='incorrect').length,
-   incorrect:graded.filter(d=>d.status==='incorrect').length,
+   incorrect:graded.filter(d=>d.status==='incorrect').length,incorrectPending:graded.filter(d=>d.status==='incorrect'&&d.retainedDays<2).length,
    helpedCorrect:graded.filter(d=>d.mode==='assisted'&&d.status==='correct').length,
    variantSelf:variants.filter(v=>v.status==='self').length,
    causes:causeCounts(items.flatMap(d=>d.causes.filter(c=>!c.section||c.section===id||c.point===id)))
@@ -176,6 +175,7 @@ window.DTHMastery=(()=>{
  function attemptsByQuestion(course,attempts,events,store){
   const {rows,help,causes}=training(course,events,store);
   const selfMarks=new Map();
+  const completed=DTHQuiz.results(course,events),hours=DTHQuiz.reviewHours(course,events),facts=DTHQuiz.tags(course,attempts,events,null,completed);
   for(const e of events){
    if(e.type!=='self-assessment'||(e.courseId&&e.courseId!==course.id))continue;
    const prev=selfMarks.get(e.attemptId);
@@ -201,13 +201,24 @@ window.DTHMastery=(()=>{
     item.latest=a;item.time=time;
    }
   }
-  for(const [id,{q,attempts,history,latest:a,time,samples}] of map){
+  // A split question can have a different trajectory for each explicitly mapped point.
+  // A quiz can contribute to retention without increasing original submission counts.
+  for(const e of completed){
+   const item=map.get(e.id);
+   if(!item||!course.active?.questions?.[e.id]?.parts||e.status==='uncertain')continue;
+   const parts=DTHQuiz.diagnose(course,item.q,e.answers);
+   (item.quizzes??=[]).push({time:Date.parse(e.at),support:e.mode==='test'?'independent':'practice',status:e.status,parts});
+  }
+  for(const [id,{q,attempts,history,latest:a,time,samples,quizzes}] of map){
    samples.sort((a,b)=>a.time-b.time);
    const rating=a&&selfMarks.get(a.id)?.value,status=check(q,a);
    const assistance=[...(help.get(JSON.stringify([id,a?.id]))||[])];
    if(a?.viewedAnswerBeforeSubmission)assistance.push('提交前已看解析');
    const support=!a?'':assistance.length?assistance.join('、'):a.trainingTracking===1&&a.viewedAnswerBeforeSubmission===false?'本次未用提示或解析':'旧记录未跟踪提示';
-   map.set(id,{id,samples,...trajectory(samples),causes:[...(causes.get(id)?.values()||[])],number:q.number,title:q.title,attempts,history,status,support,parts:partResults(q,a,status,course.active?.questions?.[id]),practice:[...(rows.get(id)?.values()||[])],time:time??null,
+   const fact=facts.get(id),interval=fact?.interval;
+   const original=trajectory(samples,null,hours);
+   map.set(id,{id,samples:quizzes?[...samples,...quizzes].sort((a,b)=>a.time-b.time):samples,hours,...original,retainedDays:interval?.days??original.retainedDays,
+    dateCount:interval?.dates??original.dateCount,unconfirmed:!!fact?.unconfirmed,partialPending:!!fact?.partialPending,awaiting:!!fact?.awaiting,causes:[...(causes.get(id)?.values()||[])],number:q.number,title:q.title,attempts,history,status,support,parts:partResults(q,a,status,course.active?.questions?.[id]),practice:[...(rows.get(id)?.values()||[])],time:time??null,
     rating:['掌握','部分掌握','需重学'].includes(rating)?rating:'',
     viewed:a?.viewedAnswerBeforeSubmission===true,ai:q.answer?.provenance==='ai'});
   }
@@ -268,9 +279,11 @@ window.DTHMastery=(()=>{
  // A recommendation explains its evidence. It never edits the learner's marks.
  function suggestion(row){
   const d=row.dimensions;
-  if(d.incorrect||d.incorrectVariants||d.lastRecall==='没想起来'||row.weak)
+  if(d.partialPending)return ['客观小问待复测','先复测错问，主观部分仍需对照自评。'];
+  if(d.awaiting)return ['辅助完成','下次遮住解析独立作答，再确认是否掌握。'];
+  if(d.unconfirmed)return ['待独立复测','曾错题需在不同日期独立答对两次，至少间隔 '+d.reviewHours+' 小时。'];
+  if(d.incorrectPending||d.incorrectVariants||d.lastRecall==='没想起来'||row.weak)
     return ['需要巩固',d.incorrect?'回看错问，尝试无提示复测。':d.incorrectVariants?'比较变式改变的条件，再独立尝试。':'回看条件，再做一次回忆。'];
-  if(d.helpedCorrect)return ['辅助完成','遮住解析后再独立做一次。'];
   if(d.retained)return ['跨日保持','已有跨日独立答对的原题，仍需核对其他知识点。'];
   if(d.independent&&d.blindTransfer)return ['独立完成并尝试迁移','原题和首次未用提示的变式均有答对记录。隔日再试。'];
   if(d.independent)return ['独立完成','换个条件试试，隔日再独立复测。'];
@@ -288,17 +301,17 @@ window.DTHMastery=(()=>{
    ['回忆',d.recallCount?'已自评 '+d.recallCount+' 轮，最近一次「'+d.lastRecall+'」'+(d.hintedRecall?'，其中 '+d.hintedRecall+' 轮用过提示':''):'尚未自评回忆'],
    ['独立作答',d.independent+' 道独立答对，'+d.assisted+' 道使用辅助'+(d.unknown?'，'+d.unknown+' 道记录不全':'')],
    ['变式应用',d.tested?'练过 '+d.tested+' 道，符合参考值 '+d.transfer+' 道，首次无提示答对 '+d.blindTransfer+' 道'+(d.variantSelf?'，另有 '+d.variantSelf+' 道自评题':'')+'（辅助训练）':'暂无变式作答记录'],
-   ['跨日保持',d.retained?d.retained+' 道在不同日期独立答对':'还没有跨日连续独立答对的记录']
+   ['跨日保持',d.crossDates+' 道跨日独立答对，'+d.retained+' 道达到 '+d.reviewHours+' 小时间隔']
   ];
   if(d.causes.length)lines.push(['近期错因',causeLine(d.causes)]);
   return '<dl class="mastery-evidence">'+lines.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>'+
-   '<p class="mastery-caption">独立作答只看每道可判题本版最后一次提交，有完整记录且未用提示、分步辅助或解析。跨日按本机日期、每题每天最后一次提交核对。AI 答案仅供非官方参考。</p>';
+   '<p class="mastery-caption">独立作答只看每道可判题本版最后一次提交，有完整记录且未用提示、分步辅助或解析。间隔复测合并同版原题与独立检测，遇到错误、辅助或不确定记录重新计算。AI 答案仅供非官方参考。</p>';
  }
  function card(row,{D,esc,link,canWrite}){
   const sid=row.sectionId,isPoint=sid!==row.id;
   const hint=row.errors&&row.state==='mastered'?'你已标为掌握。建议对照错题，检查是否遗漏了条件。':'';
   const review=row.details.find(d=>d.recent&&d.status==='incorrect');
-  const retry=row.details.find(d=>d.status==='incorrect'||d.status==='correct'&&d.mode==='assisted');
+  const retry=row.details.find(d=>d.partialPending||d.unconfirmed||d.awaiting||d.retainedDays<2&&(d.status==='incorrect'||d.status==='correct'&&d.mode==='assisted'));
   const next=row.details.find(d=>d.status==='unanswered')||review||row.details.at(-1);
   const descriptions={unanswered:'未提交',self:'需自评',uncertain:'待核对',incorrect:'答错',correct:'答对'};
   const links=row.details.map(d=>{
@@ -309,7 +322,7 @@ window.DTHMastery=(()=>{
     if(d.ai)meta.push('非官方参考判定');
    }
    if(d.support)meta.push(d.support);
-   if(d.status==='correct'&&d.mode==='assisted')meta.push('待独立复测');
+   if(d.partialPending||d.unconfirmed||d.awaiting)meta.push('待独立复测');
    if(d.retainedDays>1)meta.push('跨日独立答对 '+d.retainedDays+' 天');
    const lines=d.parts.map(p=>[p.status,p.name+' '+descriptions[p.status]]);
    if(d.practice.length)lines.push(['note','辅助练习 · 非官方参考判定'],...d.practice.map(p=>[p.status,p.name+' '+(p.rating?'自评 '+p.rating:descriptions[p.status])+' · '+p.assistance]));

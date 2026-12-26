@@ -143,6 +143,11 @@ def _training_scope(unit):
     for key in ('deepReading','disciplineChecks','pointLocations'):
         if isinstance(unit.get(key),(list,dict)) and unit[key]:
             counts[key] = len(unit[key])
+    if isinstance(unit.get('deepReading'),dict):
+        coaches = [g['coach'] for g in unit['deepReading'].values() if isinstance(g,dict) and 'coach' in g]
+        if coaches:
+            counts['coach'] = len(coaches)
+            counts['practiceId'] = sum(isinstance(c,dict) and 'practiceId' in c for c in coaches)
     if isinstance(unit.get('recallItems'), list):
         counts['recallItems'] = len(unit['recallItems'])
     active = unit.get('active')
@@ -235,6 +240,14 @@ def _restore_review_questions(result, pages):
         for key, value in original.items():
             if key not in {'id', 'version', 'chapterIds', 'knowledgeIds', 'sourceRefs', 'answer'}:
                 question[key] = copy.deepcopy(value)
+        # The new explanations are AI-sourced. Keep original mixed grading in the
+        # source snapshot, and label each rule with the new answer's provenance.
+        grading = original.get('grading',{})
+        if isinstance(grading,dict) and grading.get('kind')=='mixed':
+            if not isinstance(grading.get('parts'),list) or not all(isinstance(r,dict) for r in grading['parts']):
+                return ['原题混合评分配置缺失或无效。']
+            for spec in question['grading']['parts']:
+                spec['provenance'] = 'ai'
         question['sourceRefs'] = [{'sourceId': page['sourceId'], 'locator': page['locator']}]
         question['reviewOrigin'] = {'questionId': entry['questionId'],
             'questionVersion': entry['provenance']['questionVersion'],
@@ -267,6 +280,10 @@ def _restore_review_questions(result, pages):
             if (not isinstance(conclusion,dict) or type(conclusion.get('block')) is not int
                     or conclusion['block'] not in row['blocks']):
                 return ['复盘各问结论必须取自本次补充解析，不得引用旧版答案。']
+            requirements = row.get('requirements')
+            if (not isinstance(requirements,dict) or any(not isinstance(binding,dict) or
+                    binding.get('block') not in row['blocks'] for binding in requirements.values())):
+                return ['复盘作答要素必须逐项指向本次补充解析。']
             row['blocks'].append(len(answer['blocks']))
         answer['provenance'] = 'ai'
         answer['sourceRefs'] = []
@@ -448,8 +465,13 @@ class Converter:
         except (ValueError, OSError) as exc:
             raise QualityProblem('原页反查无法完成。' + str(exc)) from exc
         save_json(root/'checks/page-observations.json',scans)
+        if review_mode:
+            # Show the reviewer the same single-record lines used for paragraph positions.
+            pages = [dict(p,text=source_checks.review_text(p['text'])) for p in pages]
+            by_page = {p['id']:p for p in pages}
         candidates = source_checks.scan_index(scans,pages)
         fragments = source_checks.scan_index(scans,pages,'fragments')
+        paragraphs = source_checks.scan_index(scans,pages,'paragraphs')
         model = self.model_factory(self.config, root, cancelled)
         try:
             self.work_estimate = JobEstimate(self.config, root, extracted,
@@ -479,9 +501,12 @@ summary:string,expectedParts:[string],fragmentLines:[整数],continuesFromPrevio
 summary 必须足以辨认条件和题设，不是替代原文；小问用 a,b,c 等稳定ID，跨页题标明连续关系。
 教材目录只能用于规划，不能从目录编正文。不能遗漏题目然后宣称教学页无内容。缺页/模糊/冲突写 issues。
 只为当前页建立条目，邻页用于辨认跨页。每道原例题或习题单独一条，kind 为 example 或 exercise，单问也须有一个 expectedParts ID。
-questionCandidates 是原文扫描到的候选题号，可能误报，也可能漏题。对应条目写 candidateLine 为该候选的整数 line。
-若有 warnings，必须核对原页后在条目写 checkedReason。确认非题号时另写顶层 nonQuestionLines:[{line,reason}]，
-教学页还须在相应非题目条目填写 candidateLine。不能把未识别的题当作非题号，缺页或无法确认填 issues。
+questionCandidates 是扫描到的候选题号，可能误报或漏题。对应条目写 candidateLine、candidateColumn 为该候选的整数 line、column。同一行可以有多题。
+若有 warnings，必须核对原页后在条目写 checkedReason。确认非题号时另写顶层 nonQuestionLines:[{line,column,reason}]，
+教学页还须在相应非题目条目填写 candidateLine、candidateColumn。不能把未识别的题当作非题号，缺页或无法确认填 issues。
+paragraphCandidates 是本页所有非空原段。按物理行列逐一对读，每段必须且只能列入一个条目的 paragraphRefs:[{line,column}]，题首段归入该题。
+标题、页眉、页脚、来源说明、版式、范围外的段落可改列顶层 excludedParagraphs:[{line,column,classification,reason}]，
+classification 分别为 heading、header、footer、metadata、layout、out-of-scope。逐段写具体理由，不得排除实质教学段落。
 fragmentCandidates 是本页定义、证明、图表、注释等原文片段。每个 line 必须且只能在本页对应条目的 fragmentLines 中出现一次。
 确属误报或非教学内容可改写顶层 nonTeachingFragments:[{line,reason}] 逐行解释。不能把实质内容当误报。
 原文真实共用同一图表时仍标归属，并在顶层 sharedFigures:[{line,reason}] 说明共用依据。无法确认时填 issues。
@@ -493,18 +518,19 @@ fragmentCandidates 是本页定义、证明、图表、注释等原文片段。�
                 result = {'readability': 'clear', 'pageKind': 'teaching', 'reason': '已通过原记录与题目版本匹配',
                           'issues': [], 'items': [{'kind': 'exercise', 'label': original.get('number') or original['id'],
                           'chapterHint': '按相同知识和方法归组', 'summary': page['text'],
+                          'paragraphRefs': [{'line':p['line'],'column':p['column']} for p in paragraphs[page['id']]],
                           'expectedParts': [part['id'] for part in original['parts']],
                           'continuesFromPrevious': False, 'continuesOnNext': False}]}
             else:
                 result = model.ask('inventory:' + page['id'], instructions,
                                    {'source': source, 'page': page, 'neighbors': neighbors, 'questionCandidates':candidates[page['id']],
-                                    'fragmentCandidates':fragments[page['id']]},
+                                    'fragmentCandidates':fragments[page['id']], 'paragraphCandidates':paragraphs[page['id']]},
                                    [root / page['image']] if page['image'] else [])
             _require(result.get('readability') == 'clear', f"{source['title']} {page['locator']} 无法可靠辨认：" + str(result.get('issues', [])))
             _require(result.get('pageKind') in ('teaching', 'frontmatter', 'blank', 'contents'), '来源页分类无效，需核查。')
             _require(isinstance(result.get('items'), list) and all(isinstance(item,dict) for item in result['items'])
                      and all(isinstance(result.get(key,[]),list) and all(isinstance(row,dict) for row in result.get(key,[]))
-                             for key in ('nonQuestionLines','nonTeachingFragments','sharedFigures')), '来源清单返回格式无效。')
+                             for key in ('nonQuestionLines','nonTeachingFragments','sharedFigures','excludedParagraphs')), '来源清单返回格式无效。')
             _require(not result.get('issues'), f"{source['title']} {page['locator']} 存在待核对事项：" + str(result.get('issues')))
             _require(result.get('items') or (result['pageKind'] != 'teaching' and _nonempty(result.get('reason'))), f"{page['locator']} 只有标题或空清单，不能算完成覆盖。")
             for n, item in enumerate(result['items'], 1):
@@ -513,7 +539,7 @@ fragmentCandidates 是本页定义、证明、图表、注释等原文片段。�
                          and len(set(item['expectedParts']))==len(item['expectedParts']), '原题小问清单不完整。')
                 item.pop('continuedBy',None)  # Only validated adjacent pages can establish this link.
                 _require(all(isinstance(item.get(k,False),bool) for k in ('continuesOnNext','continuesFromPrevious'))
-                         and ('candidateLine' not in item or type(item['candidateLine']) is int),'题号或跨页标记无效。')
+                         and all(k not in item or type(item[k]) is int for k in ('candidateLine','candidateColumn')),'题号或跨页标记无效。')
                 item.update({'id': f"{page['id']}.i{n:03}", 'sourceId': page['sourceId'], 'locator': page['locator'], 'pageId': page['id']})
                 inventory.append(item)
             page_audits.append({**result, 'pageId': page['id']})
@@ -559,6 +585,12 @@ studyDays和minutesPerDay是学习时间预算，不是转换运行时间，不�
             source_checks.attach_pages(scans,pages,page_audits,plan)
         except (ValueError, TypeError, KeyError) as exc:
             raise QualityProblem('原页题号与清单不一致。' + str(exc)) from exc
+        # The reader embeds inventory items and page audits. Keep raw paragraph
+        # decisions only in the private full inventory and the pageEvidence map.
+        for audit in page_audits:
+            audit.pop('excludedParagraphs',None)
+            for item in audit['items']:
+                item.pop('paragraphRefs',None)
         selected_inv['pageEvidence'] = scans
         save_json(root / 'source-inventory.json', selected_inv)
         identity = {'primary': sorted(s['sha256'] for s in sources if s['id'] in primary),
@@ -600,6 +632,16 @@ studyDays和minutesPerDay是学习时间预算，不是转换运行时间，不�
             item_ids = set(unit['itemIds'])
             page_fragments = [{'sourceId':s['sourceId'], **frag} for s in scans for frag in s['fragments']
                               if frag.get('sourceItemId') in item_ids]
+            question_starts = {(c['sourceItemId'],c['line'],c['column']) for scan in scans
+                               for c in scan['candidates'] if c.get('sourceItemId') in item_ids}
+            page_paragraphs = []
+            for scan in scans:
+                for p in scan['paragraphs']:
+                    if p.get('sourceItemId') in item_ids:
+                        ref = {k:p[k] for k in ('sourceItemId','page','line','column')}
+                        if (p['sourceItemId'],p['line'],p['column']) in question_starts:
+                            ref['questionStart'] = True
+                        page_paragraphs.append(dict(ref,sourceId=scan['sourceId']))
             page_ids = set(i['pageId'] for i in items)
             selected_pages = [by_page[i] for i in by_page if i in page_ids]
             image_paths = list(dict.fromkeys([p['image'] for p in selected_pages if p['image']] +
@@ -608,7 +650,8 @@ studyDays和minutesPerDay是学习时间预算，不是转换运行时间，不�
             context = {'userRequest': {**learning, 'scope': manifest.get('scope', ''), 'mode': manifest.get('mode', 'auto'), 'primarySourceIds': primary, 'materials': [{'id': f['id'], 'usage': f.get('usage'), 'purpose': f.get('purpose', '')} for f in sources]},
                        'book': {k:v for k,v in course.items() if k not in ('chapters','questions','coverage','semanticReviews','active','recallItems','partSolutions','deepReading','disciplineChecks','pointLocations')},
                        'chapter': {'id': chapter['id'], 'title': chapter['title']}, 'unitId': unit['id'],
-                       'inventory': items, 'pageFragments':copy.deepcopy(page_fragments), 'pages': [{k: v for k, v in page.items()
+                       'inventory': items, 'pageFragments':copy.deepcopy(page_fragments), 'pageParagraphs':copy.deepcopy(page_paragraphs),
+                       'pages': [{k: v for k, v in page.items()
                            if k in ('id', 'sourceId', 'locator', 'text', 'image', 'images')} for page in selected_pages],
                        'allChapterIds': [c['id'] for c in plan['chapters']]}
             instructions = common + '\n' + schema + '\n' + discipline + '\n' + teaching + '''
@@ -628,7 +671,12 @@ studyDays和minutesPerDay是学习时间预算，不是转换运行时间，不�
 每个 inventory 项恰好有一条 coverage 和 learningMap，记录实际讲解、总结与重点处理。目标必须来自本单元、可追溯到该来源且在coverage中。
 每节讲解与每道题的 ID 都要关联实际来源条目，写入对应 coverage.targets 和 learningMap 的相关目标列表；题目的 knowledgeIds 不能代替讲解的来源映射。
 只有任务明确reference的资料可reference-only；只有原页图片不算融入讲解。原题expectedParts必须全部出现。
-在单元顶层返回 partSolutions，按题目 ID 再按小问 ID 提供 {status:"ready",blocks:[整数],provenance,sourceRefs:[],conclusion:{block:整数,quote:string}}。
+逐段核对 pageParagraphs，单元顶层返回 paragraphBindings:[{sourceItemId,line,column,targetId,blocks:[整数]}]。每段恰好一条，原样使用条目及行列。
+targetId 必须属于该条目覆盖目标，题首段指向原题。小节按正文 blocks、题目按 prompt 拼接 answer.blocks 后从零编号，指向实际内容。禁止输出扫描原文清单、摘要或 binding。
+在单元顶层返回 partSolutions，按题目 ID 再按小问 ID 提供 {status:"ready",blocks:[整数],provenance,sourceRefs:[],conclusion:{block:整数,quote:string},requirements:{result:{block,quote}}}。
+先读题意确定每问全部作答要素。requirements.result 与 conclusion 完全相同。按实际要求补 reason 理由、proof 证明、cases 分类、calculation 计算、
+comparison 比较、diagram 作图、condition 条件、interpretation 解释、material 材料、entry 分录、unit 单位、method 方法、check 代回，各项均按结论格式定位。
+理由和证明要单独引用具体推理片段，图须指向真实图形。不能只重复结论。生成和修复均不得填写 reviewNote、reviewedDigest，独立核查后由程序绑定。
 conclusion.block 必须是该问 blocks 已绑定的解答块下标（从零开始）。段落必须逐字引用本问实质结论 quote，在块内唯一、连续，不能只写序号。
 多问顺序必须与原清单一致。结论不跨其他小问，不能重复绑定；原资料有共同结论时，须对完全相同的引用逐项给出相同 conclusion.sharedReason 依据。
 整块公式或图表作为结论时可省略 quote。找不到可靠结论时写 issues，不得猜测或填占位文字。
@@ -639,9 +687,13 @@ blocks 是本题 answer.blocks 的零基索引，逐问核查解答内容，允�
 原资料、教师、AI、待确认来源分别写 original、teacher、ai、unconfirmed。非 AI 必须有实际定位，原资料与教师定位同时列入 answer.sourceRefs。
 同题不同问答案来源混合时，整题标 unconfirmed，各问照实标注。缺解、歧义不得编造，在 issues 中具体说明。
 按需在单元顶层写 deepReading，键为当前单元的小节 ID，关系只指向同单元有真实依据的另一小节。已有实验可配置 linked。
+讲清适用条件时可用 coach，给出 prompt、2 至 4 个不同 choices（各含 label、why、布尔 fits，恰好一项成立）、2 至 6 个不同 steps 和 boundary。
+可选 practiceId 只关联知识点包含本节的本单元题目。修复时保留已有讲解、练习关联及作答要素，重查原段和答案定位。
 仅在实际表格、矩阵有可复算关系时按规则增加单元顶层 disciplineChecks，id 使用单元前缀。不得自行写入 review 或核查结论。
 答案出处必须由真实原页支持；缺答案时可靠推导并标provenance=ai，无法确定写issues，不能冒充原书。
 无真题不能生成exams；有真题保留整卷入口和共同材料，跨单元同卷用稳定exam id。共同题设的exam.sourceRefs必须定位到实际原页的sourceId和locator，不能仅引用生成的说明；找不到原条件写issues。所有题默认self评分，除非有可靠确定性规则。
+独立小问评分方式不同时可写 grading:{kind:"mixed",rationale,parts:[{partId,kind,provenance,rules}]}，各问恰好一次。来源与逐问解析相同。
+numeric 或 choice 的 rules 只覆盖本问全部字段；主观题用 self 并省略 rules。仅明确接受分数的 numeric 规则可加 allowFraction:true，分母非零。
 完成正文和原题后，按实际内容在返回对象顶层增加可选 active，含 sections 和 questions 两个映射。无适用训练可省略 active。
 active.sections 以本单元已有小节 ID 为键，值为 {version:"1",recall:{prompt,reason,hints},predict:{prompt,reason,choices,correct}}。
 回忆与先预测任选一项或两项。先问再显示参考理由，不泄露答案。预测只有唯一答案才提供 2 至 8 个不同选项 choices 及从 0 起的整数 correct，否则两项都省略。
@@ -675,7 +727,7 @@ page.text中的userAnswer为历史作答或草稿，空值表示未作答，不�
                     errors = ['单元返回格式错误，必须为对象。']
                     continue
                 errors = _restore_review_questions(unit_result, selected_pages) if review_mode else []
-                errors.extend(self.check_unit(unit_result, course, chapter, unit, items, root, page_fragments))
+                errors.extend(self.check_unit(unit_result, course, chapter, unit, items, root, page_fragments, page_paragraphs))
                 current_scope = _training_scope(unit_result)
                 lost = [k for k, n in training_scope.items() if current_scope.get(k, 0) < n]
                 if lost:
@@ -685,7 +737,7 @@ page.text中的userAnswer为历史作答或草稿，空值表示未作答，不�
                 elif not training_scope and current_scope:
                     # A broken reference may be repaired; removing the entire training is not a repair.
                     training_scope = {k: 1 for k in ('sections', 'questions') if current_scope.get(k)}
-                    for key in ('recallItems','deepReading','disciplineChecks','pointLocations'):
+                    for key in ('recallItems','deepReading','disciplineChecks','pointLocations','coach','practiceId'):
                         if current_scope.get(key):
                             training_scope[key] = current_scope[key]
                 if not errors:
@@ -711,6 +763,7 @@ page.text中的userAnswer为历史作答或草稿，空值表示未作答，不�
 你是独立核查者。对照原文、原页及先前独立清单审查已生成内容，不根据其自称完整判通过。
 逐条检查所有实质正文、条件/例外、推导、原例题、原练习所有小问、数据/符号、图表、答案来源及完整解答。
 逐条对照 pageFragments 与原页，检查正文、证明、注释、图表有无遗漏，尤其是否用同图冒充多图或无依据声称共享。
+按 pageParagraphs 行列逐段复核 paragraphBindings 的去向、原意和完整性。小节从正文、题目从 prompt 拼接 answer.blocks 后按零基索引核查，不能用其他段落占位。
 检查快速复习引用的定义、结论、公式与适用条件是否对应，回忆问题不得泄露题目答案，仅对照资料不能充当重点。
 核查 knowledgePoints 及其关联题目的实际依据、anchorId 是否对应原文，不能以细分点替代讲解或来源覆盖。
 另核对 teaching 中导入、术语、反思、节点关系和逐步推理的依据。逐项复算图解的参数、单位与变化边界。
@@ -724,6 +777,8 @@ readingHints 只提示排版复查，结合实际内容检查长段落与连续�
 另外逐题对照 recallItems 的 sourceRefs、条件、推理、提示、知识点映射和前置关系。逐题用 @ 加回忆题 id 作 activeReviews 的键。
 所有键仅限本单元已配置的训练，值为该项具体核查证据。不得以回忆题代替实质教学内容。无训练时省略此字段。
 逐问复算，核对 partSolutions 指向的段落、条件、来源和 conclusion 原文确实回答相应小问。检查是否有错位、重复占用或虚假的共享依据。逐问证据用 partReviews[题目ID][小问ID] = 具体文字。
+逐问对照题意与 requirements，独立确认必要理由、证明、分类、作图等均已实际给出，复核混合评分、来源与分数规则。partReviews 将作为公开的 reviewNote，写明所核依据，不披露私人信息或学习记录。
+对 coach 核实选项、理由、反例、推理、边界及关联练习，将核查依据写入该节 deepReviews。
 逐个 pointLocations 核查原文锚点或分层、检索别名、是否泄漏答案，逐项写 pointReviews[知识点ID] = 具体文字。
 分层讲解用 deepReviews[小节ID] = 核查证据，核查条件、来源、先修关系、步骤与联动结果。不得替代正文。
 返回 JSON {pass:boolean,reviewedItemIds:[string],evidence:string,activeReviews:{},partReviews:{},pointReviews:{},deepReviews:{},issues:[{message:string,sourceProblem:boolean}]}。
@@ -741,9 +796,12 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
                     errors.append('独立语义核查未通过或缺证据')
                 if not errors:
                     reviewer = self.config.provider_label + '/' + self.config.model
-                    errors.extend(source_checks.review_extras(unit_result,review,reviewer))
+                    reviewed = copy.deepcopy(unit_result)
+                    errors.extend(source_checks.review_extras(reviewed,review,reviewer))
                     if not errors:
-                        errors.extend(_review_active(unit_result, review, reviewer))
+                        errors.extend(_review_active(reviewed, review, reviewer))
+                    if not errors:
+                        unit_result = reviewed
                 save_json(root / 'checks' / f"{unit['id']}-attempt-{attempt+1}.json", {'errors': errors, 'review': review})
                 if not errors:
                     break
@@ -783,10 +841,11 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
         global_index['chapters'] = [{'id':c['id'],'title':c['title'],'sections':[{'id':s['id'],'title':s['title'],'sourceRefs':s['sourceRefs']} for s in c['sections']]} for c in course['chapters']]
         global_index['questions'] = [{k:v for k,v in q.items() if k in ('id','number','title','origin','chapterIds','knowledgeIds','sourceRefs')} | {'parts':[p['id'] for p in q['parts']], 'answerProvenance':q['answer']['provenance'],'answerRefs':q['answer'].get('sourceRefs',[])} for q in course['questions']]
         global_index['scanDecisions'] = [
-            {'sourceId':s['sourceId'], **c} for s in scans for c in (*s['candidates'],*s['fragments'])
+            {'sourceId':s['sourceId'], **{k:v for k,v in c.items() if k!='sha256'}}
+            for s in scans for c in (*s['candidates'],*s['fragments'],*s['paragraphs'])
             if c.get('warnings') or c.get('excludedReason') or c.get('sharedReason')]
         global_review = model.ask('global-review', common + '''
-核查 scanDecisions 中的跳号、非题号判断、片段排除、图表共用或范围排除与实际条目及用户要求是否一致。不能确认则写 issues。
+核查 scanDecisions 中的跳号、非题号判断、原段分类与排除、片段排除、图表共用或范围排除与实际条目及用户要求是否一致。不能确认则写 issues。
 核对全局映射，尤其跨页/跨章题、共同材料、题号重复、原章节结构、主次资料、答案版本冲突及范围。
 返回 {pass:boolean,evidence:string,issues:[string]}。不能通过减少题数或缩写后续章解决问题。
 单元审查结果仅作证据，不自动代表全局通过；全部题必须属于真实对应章节。
@@ -802,22 +861,25 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
             _require(self.pipeline.sha(root / source['path']) == source['sha256'], '上传原件在转换期间发生变化，请重新审校。')
         _require(skill_metadata(self.skill)['fingerprint'] == self.skill_info['fingerprint'], '转换组件在任务期间发生变化，请使用固定版本重新执行。')
         _verify_reviewed_units(course, reviewed_units)
-        save_json(root / 'stable-id-map.json', stabilize_ids(course))
-        course['sourceIntegrity'] = {'required':True,'profile':'2.7'}
+        aliases = stabilize_ids(course)
+        save_json(root / 'stable-id-map.json', aliases)
+        course['sourceIntegrity'] = {'required':True,'profile':'2.8'}
         try:
             source_checks.bind_candidates(scans,course)
+            source_checks.bind_reviewed(self.pipeline,scans,course,reviewed_units,aliases)
         except ValueError as exc:
             raise QualityProblem('原页题号核对失败。' + str(exc)) from exc
         save_json(root/'source-inventory.json',selected_inv)
         integrity = self.pipeline.report_integrity(course,selected_inv)
         save_json(root/'checks/source-integrity.json',integrity)
-        _require(integrity['status']=='pass' and integrity.get('profile')=='2.7','原页与小问解析核查失败。' + '；'.join(integrity['errors'][:8]))
-        passed('原页与逐问解析核查', f"核对 {integrity['pages']} 页或文字段、{integrity['fragments']} 个原页片段和 {integrity['candidates']} 个候选题号，已绑定 {integrity['verifiedParts']}/{integrity['parts']} 个小问。")
-        for sid,fp in self.pipeline.deep_reading.fingerprints(course).items():
-            course['deepReading'][sid]['review']['fingerprint'] = fp
+        _require(integrity['status']=='pass' and integrity.get('profile')=='2.8','原页与小问解析核查失败。' + '；'.join(integrity['errors'][:8]))
+        passed('原页与逐问解析核查', f"核对 {integrity['pages']} 页或文字段、{integrity['fragments']} 个原页片段和 {integrity['candidates']} 个候选题号，已映射 {integrity['mappedParagraphs']} 个原段，排除 {integrity['excludedParagraphs']} 段，已绑定 {integrity['verifiedParts']}/{integrity['parts']} 个小问及 {integrity['requirements']} 个回答要素。")
         for q in course['questions']:
             q['version'] = hashlib.sha256(self.pipeline.stable({k:v for k,v in q.items() if k not in ('version','answer')}).encode()).hexdigest()[:16]
             q['answer']['version'] = hashlib.sha256(self.pipeline.stable({k:v for k,v in q['answer'].items() if k != 'version'}).encode()).hexdigest()[:16]
+        # A linked coach includes the final practice question and answer version.
+        for sid,fp in self.pipeline.deep_reading.fingerprints(course).items():
+            course['deepReading'][sid]['review']['fingerprint'] = fp
         if 'active' in course or course.get('recallItems'):
             # Bind only after receipt verification and deterministic public-ID/version rewrites.
             fingerprints = self.pipeline.active_learning.bindings(course)
@@ -878,14 +940,14 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
         self._estimate(completed=['independent-source', 'independent-compare'], phase='独立抽检后')
         passed('独立抽样对读', f'{independent["reviewedCount"]}/{independent["selectedCount"]} 个样本完成原页先读及独立对照；同一模型的独立请求，不代表全文或人工认证。')
         emit('validating', '正在执行原 Skill 的结构、公式、覆盖映射与资源内嵌检查。')
-        errors = self.pipeline.validate(course, selected_inv, strict_integrity=True, require_profile='2.7')
+        errors = self.pipeline.validate(course, selected_inv, strict_integrity=True, require_profile='2.8')
         _require(not errors, '最终结构检查未通过：' + '; '.join(errors[:12]))
         passed('结构与数量核对', f"{len(course['chapters'])} 章、{len(course['questions'])} 道题；数量只验证结构，不证明学术正确。")
         course['acceptance'] = [{'type': 'paragraph', 'text': '本成品使用转换组件 ' + self.skill_info['version'] + '。来源与范围见首页；AI 答案逐题标记。当前正在进行浏览器与视觉检查。'}]
         save_json(root / 'course.json', course)
         output = root / 'output' / '学习教材.html'
         resource_report = root / 'checks/resources-preliminary.json'
-        built = self.pipeline.build(course, selected_inv, output, root, strict_integrity=True, require_profile='2.7', size_report=resource_report)
+        built = self.pipeline.build(course, selected_inv, output, root, strict_integrity=True, require_profile='2.8', size_report=resource_report)
         _require_ready_chapters(built, course)
         save_json(root / 'checks/reading.json', built['reading'])
         size = built['resources']
@@ -934,7 +996,7 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
                 {'type': 'list', 'items': [str(c.get('name', c)) + '：' + str(c.get('status', '')) for c in browser.get('checks', [])]}]},
             {'type': 'paragraph', 'text': '学习记录保存在当前浏览器，不会自动写回 HTML。换设备、清理浏览器或更换文件入口前，请导出完整备份。网站上的资料会按保留期删除，请及时下载成品。'}]
         save_json(root / 'course.json', course)
-        final_validation = self.pipeline.build(course, selected_inv, output, root, strict_integrity=True, require_profile='2.7', size_report=root / 'checks/resources-final.json')
+        final_validation = self.pipeline.build(course, selected_inv, output, root, strict_integrity=True, require_profile='2.8', size_report=root / 'checks/resources-final.json')
         _require_ready_chapters(final_validation, course)
         # Check the exact final bytes after embedding the acceptance record.
         final = self.browser_check(output, root / 'checks/browser-final', self.config.browser_timeout)
@@ -994,7 +1056,7 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
                 _require(False, '仅对照用途须在上传资料用途中明确选择，不能由模型自行排除学习内容。')
 
 
-    def check_unit(self, result, base, chapter, unit, items, root, page_fragments):
+    def check_unit(self, result, base, chapter, unit, items, root, page_fragments, page_paragraphs):
         try:
             errors = list(result.get('issues', []))
             for name in ('sections','questions','coverage','learningMap'):
@@ -1002,7 +1064,8 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
                     return ['生成单元缺少数组 ' + name]
             errors.extend(_attach_study_points(result))
             targets = result['sections'] + result['questions']
-            if any(set(target) & {'active','recallItems','deepReading','partSolutions','pointLocations','disciplineChecks'} for target in targets):
+            if any(set(target) & {'active','recallItems','deepReading','partSolutions','pointLocations','disciplineChecks',
+                                  'paragraphBindings','pageEvidence','pageParagraphs','paragraphRefs'} for target in targets):
                 errors.append('主动学习、知识点定位、分层讲解、逐问解析及复算配置须写入单元顶层，不得夹入题目或小节快照。')
             if any(not str(t.get('id','')).startswith(unit['id'] + '_') for t in targets):
                 errors.append('知识点/题目 ID 未使用稳定单元前缀')
@@ -1016,8 +1079,17 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
                 if not isinstance(result['disciplineChecks'],list) or any(
                         not rule.get('id','').startswith(unit['id']+'_') for rule in result['disciplineChecks']):
                     errors.append('学科复算 ID 须有当前单元前缀。')
-            errors.extend(self.pipeline.validate(temp, {'items': items}))
+            # Mixed grading needs part-level provenance. Check it separately, since a
+            # partial book cannot yet contain the full private page evidence.
+            structural = dict(temp,questions=[])
+            for q in result['questions']:
+                if isinstance(q.get('grading'),dict) and q['grading'].get('kind')=='mixed':
+                    errors.extend(self.pipeline.validate_grading(q,result.get('partSolutions',{})))
+                    q = dict(q,grading={'kind':'self'})
+                structural['questions'].append(q)
+            errors.extend(self.pipeline.validate(structural, {'items': items}))
             errors.extend(source_checks.check_answers(self.pipeline,result,base['sources'],items))
+            errors.extend(source_checks.check_paragraphs(self.pipeline,result,page_paragraphs))
             errors.extend(source_checks.check_figures(self.pipeline,result,page_fragments))
             if 'deepReading' in result:
                 temp['deepReading'] = result['deepReading']

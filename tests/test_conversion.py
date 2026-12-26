@@ -30,15 +30,35 @@ def synthetic_parts(questions):
             boundary = text.index('（2）')
             quotes = [text[:boundary], text[boundary:]]
         assert len(quotes) == len(q['parts'])
-        rows[q['id']] = {p['id']:dict(status='ready',blocks=[0],provenance=q['answer']['provenance'],
-                        sourceRefs=copy.deepcopy(q['answer']['sourceRefs']),conclusion=dict(block=0,quote=quote))
-                        for p,quote in zip(q['parts'],quotes)}
+        rows[q['id']] = {}
+        for p, quote in zip(q['parts'], quotes):
+            conclusion = dict(block=0, quote=quote)
+            requirements = dict(result=copy.deepcopy(conclusion))
+            if len(q['parts']) == 1:
+                requirements['method'] = dict(block=0, quote='回查采集笔记')
+            elif p['id'] == 'b':
+                requirements['reason'] = dict(block=0, quote='相邻记录不证明采集日期相同')
+                requirements['method'] = dict(block=0, quote='核查原始笔记')
+            rows[q['id']][p['id']] = dict(status='ready', blocks=[0], provenance=q['answer']['provenance'],
+                sourceRefs=copy.deepcopy(q['answer']['sourceRefs']), conclusion=conclusion, requirements=requirements)
     return rows
 
 
 def synthetic_evidence(unit):
-    return {q['id']:{p['id']:'合成替身对读小问 '+p['id']+'，只校验编排。' for p in q['parts']}
+    notes = {('例1-1', 'a'): '代号不符时保留两份记录并回查笔记。',
+             ('练习1', 'a'): '逐项核对代号、日期和观察者。',
+             ('练习1', 'b'): '相邻记录不能证明日期一致，核查原始笔记。'}
+    return {q['id']: {p['id']: '合成测试替身核对。' + notes[q['number'], p['id']] for p in q['parts']}
             for q in unit['questions']}
+
+
+def synthetic_bindings(data, coverage):
+    """Use prompt + answer indices for the example, and the saved prompt for each review snapshot."""
+    targets = {row['sourceItemId']: row['targets'][-1] for row in coverage}
+    review = data['userRequest'].get('learningTask') == 'targeted-review'
+    return [dict(sourceItemId=p['sourceItemId'], line=p['line'], column=p['column'],
+                 targetId=targets[p['sourceItemId']], blocks=[1 if not review and p['line'] == 7 else 0])
+            for p in data['pageParagraphs']]
 
 
 class FixtureModel:
@@ -49,10 +69,24 @@ class FixtureModel:
     def ask(self, stage, instructions, data, images=()):
         self.calls.append(stage)
         if stage.startswith('inventory:'):
-            return {'readability':'clear','pageKind':'teaching','reason':'自编测试节选', 'issues':[], 'items':[
+            items = [
                 {'kind':'lesson','label':'标签','chapterHint':'第一章','summary':'三个字段与缺失标记','expectedParts':[]},
                 {'kind':'example','label':'例1-1','chapterHint':'第一章','summary':'S01 与 S10 冲突','expectedParts':['a']},
-                {'kind':'exercise','label':'练习1','chapterHint':'第一章','summary':'字段与日期缺失','expectedParts':['a','b']} ]}
+                {'kind':'exercise','label':'练习1','chapterHint':'第一章','summary':'字段与日期缺失','expectedParts':['a','b']}]
+            teaching = {5: 0, 6: 1, 7: 1, 8: 2}
+            metadata = {1: '来源说明', 2: '题名和页码', 3: '章标题', 4: '节标题',
+                        9: '练习无原解的说明，补解按 AI 来源标注', 10: '节选范围说明'}
+            excluded = []
+            for p in data['paragraphCandidates']:
+                line = p['line']
+                ref = dict(line=line, column=p['column'])
+                if line in teaching:
+                    items[teaching[line]].setdefault('paragraphRefs', []).append(ref)
+                elif line in metadata:
+                    excluded.append(dict(ref, classification='heading' if line in (3, 4) else 'metadata',
+                                         reason=metadata[line]))
+            return dict(readability='clear', pageKind='teaching', reason='自编测试节选', issues=[],
+                        items=items, excludedParagraphs=excluded)
         if stage == 'plan':
             return {'title':'测试用标本记录','edition':'自编测试版','mode':'textbook','reason':'仅一本节选','disciplines':['general'],
                     'scopeDescription':'仅所上传的自编测试节选','completeness':'excerpt','issues':[], 'excluded':[],
@@ -70,7 +104,8 @@ class FixtureModel:
             for row, item in zip(fixture['coverage'], data['inventory']):
                 row['sourceItemId'] = item['id']
                 row['targets'] = [mapping[x] for x in row['targets']]
-            return {'partSolutions':synthetic_parts(fixture['questions']),'sections':fixture['chapters'][0]['sections'],'questions':fixture['questions'],'coverage':fixture['coverage'],
+            return {'paragraphBindings':synthetic_bindings(data, fixture['coverage']),
+                    'partSolutions':synthetic_parts(fixture['questions']),'sections':fixture['chapters'][0]['sections'],'questions':fixture['questions'],'coverage':fixture['coverage'],
                     'learningMap':[{'sourceItemId':row['sourceItemId'],'disposition':'integrated','explanationTargets':row['targets'],
                                     'summaryTargets':[],'emphasisTargets':[], 'summaryNote':'本节讲解或原题已完整呈现，不重复抄写独立总结',
                                     'emphasisNote':'按用户学习目标解释字段和冲突，不推测考纲','evidence':'合成来源条目进入对应讲解或完整原题'} for row in fixture['coverage']],

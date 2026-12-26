@@ -1,0 +1,74 @@
+'use strict';
+// Isolated synthetic exercise. Read only the public general demo used by this test.
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const {pathToFileURL}=require('node:url');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const [file,reportFile]=process.argv.slice(2).map(f=>path.resolve(f));
+const source=fs.readFileSync(file,'utf8');
+const pattern=/(<script id="course-data" type="application\/json">)([\s\S]*?)(<\/script>)/;
+const course=JSON.parse(source.match(pattern)[2]);
+assert.equal(course.id,'digital-textbook-public-demo');
+const report={status:'unverified',sha256:crypto.createHash('sha256').update(source).digest('hex'),opening:'file://',offline:true,checks:[],errors:[],remoteRequests:[]};
+const pass=name=>report.checks.push({name,status:'pass'});
+const {q}=require('./grading28.cjs');
+const original=course.questions[0];
+const ledger={id:'book',label:'记录分录',fields:[{id:'journal',label:'分录',kind:'journal',columns:['科目','借方','贷方'],rows:[['','',''],['','','']]}]};
+course.id='grading28-'+crypto.randomUUID();
+Object.assign(q,{id:original.id,chapterIds:original.chapterIds,knowledgeIds:original.knowledgeIds,sourceRefs:original.sourceRefs});
+q.prompt=[{type:'paragraph',text:'转账偿还应付账款 100 元，请写出分录。另有样品数量从 3 降到 2，求变化率、方向并说明理由。'}];
+q.parts.unshift(ledger);q.grading.parts.unshift({partId:ledger.id,kind:'self',provenance:'ai'});
+q.answer.blocks.unshift({type:'paragraph',text:'借记应付账款 100，贷记银行存款 100。'});
+course.questions[0]=q;
+course.partSolutions[q.id]=Object.fromEntries(q.grading.parts.map((s,i)=>[s.partId,{provenance:s.provenance,status:'ready',sourceRefs:[],blocks:[i?1:0]}]));
+const root=path.dirname(reportFile);fs.mkdirSync(root,{recursive:true});
+const local=path.join(root,'synthetic-mixed.html');
+fs.writeFileSync(local,source.replace(pattern,(_,prefix,data,suffix)=>prefix+JSON.stringify(course).replace(/</g,'\\u003c')+suffix));
+const url=pathToFileURL(local).href;
+const ready=p=>p.waitForFunction(()=>window.DTH?.ready&&DTH.pending===0);
+let browser;
+async function open(){
+ const context=await browser.newContext({offline:true,viewport:{width:360,height:760}});
+ const p=await context.newPage();p.setDefaultTimeout(6000);
+ p.on('pageerror',e=>report.errors.push(e.message));p.on('request',r=>{if(/^https?:/i.test(r.url()))report.remoteRequests.push(r.url())});
+ await p.goto(url+'#question/'+q.id);await ready(p);await p.waitForSelector('#answer-form');
+ return p;
+}
+async function run(){
+ browser=await chromium.launch({headless:true,executablePath:process.env.BROWSER_EXECUTABLE});
+ const p=await open();report.browser=await p.evaluate(()=>navigator.userAgent);
+ assert.equal(await p.locator('.part-feedback,#answer-slot>*').count(),0);
+ assert.match(await p.locator('#field-n-hint').innerText(),/分数/);
+ const inputs=['应付账款','100','0','银行存款','0','100'];
+ for(const [i,v] of inputs.entries())await p.locator('[data-field=journal]').nth(i).fill(v);
+ await p.fill('#field-n','−2/0');await p.check('[data-field=c][value="1"]');await p.fill('#field-why','减少了一份。');
+ await ready(p);await p.click('#answer-form button[type=submit]');
+ await p.waitForFunction(()=>document.querySelector('#question-status').textContent.includes('未提交'));
+ assert.equal(await p.evaluate(async()=>(await DTH.db.list('attempts')).length),0);
+ pass('invalid-denominator-keeps-draft');
+ await p.fill('#field-n','−2/6');await ready(p);await p.click('#answer-form button[type=submit]');
+ await p.waitForSelector('.part-feedback[open]');assert.match(await p.innerText('.part-feedback'),/AI 非官方/);
+ await p.click('[data-recheck-part="2"]');assert.equal(await p.locator('#answer-form fieldset').nth(2).evaluate(el=>el===document.activeElement),true);
+ assert.equal(await p.locator('#answer-slot>*').count(),0);
+ const backup=await p.evaluate(()=>DTH.db.exportBackup({id:DTH.course.id,version:DTH.course.version}));
+ const a=backup.tables.attempts[0];
+ assert.equal(a.judgment.status,'self');assert.equal(a.userAnswer.n,'−2/6');assert.deepEqual(a.userAnswer.journal.flat(),inputs);
+ assert.deepEqual(a.judgment.parts.map(x=>x.status),['self','correct','incorrect','self']);
+ assert.deepEqual(a.partRecord.rows.map(x=>x.provenance),['ai','ai','teacher','original']);
+ pass('journal-fraction-choice-self-and-wrong-part');
+ await p.context().close();
+ const t=await open();
+ const imports=await t.evaluate(async b=>[await DTH.db.importBackup(b),await DTH.db.importBackup(b)],backup);
+ assert.ok(imports[0].added>0);assert.equal(imports[1].added,0);
+ await t.goto(url+'#history/'+q.id);await t.reload();await ready(t);
+ await t.click('.history-card .part-feedback summary');
+ assert.match(await t.innerText('.part-feedback'),/教师提供答案/);
+ assert.equal(await t.locator('.history-card').count(),1);
+ assert.deepEqual(await t.evaluate(()=>DTH.db.list('attempts')),backup.tables.attempts);
+ assert.ok(await t.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ pass('mixed-history-reload-and-repeat-import');
+ assert.deepEqual(report.errors,[]);assert.deepEqual(report.remoteRequests,[]);report.status='pass';
+}
+run().catch(e=>{report.status='fail';report.error=e.stack;process.exitCode=1}).finally(async()=>{
+ if(browser)await browser.close();
+ fs.writeFileSync(reportFile,JSON.stringify(report,null,2));console.log(report.status,report.checks.length,report.error||'');
+});

@@ -94,7 +94,7 @@
   ],
   "pageEvidence": [
     {
-      "scanVersion": 2,
+      "scanVersion": 3,
       "fragments": [],
       "sourceId": "s1",
       "sha256": "2dc18a77faebcf6d12a873a478c7e9d1ee42359f10370baab3f576403cb6075d",
@@ -120,6 +120,7 @@
           "lastPage": 1,
           "parts": [],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "i2",
           "questionId": "ex1"
         },
@@ -133,14 +134,113 @@
             2
           ],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "i3",
           "questionId": "q1"
         }
       ],
-      "scanDigest": "b00c159dd27f593ad045cfee4ba58472aedc92b810971954ee1077a7d8d07f56"
+      "paragraphs": [
+        {
+          "page": 1,
+          "line": 1,
+          "column": 1,
+          "sha256": "498ccba27a637ec536372566604f275fed81ed1837564bd8b07905cc9e3bc393",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 2,
+          "column": 1,
+          "sha256": "f3318347d17c6807b4a3267fa1a67a8f000210bdd6756df8e0d50101002babd2",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 3,
+          "column": 1,
+          "sha256": "5f2aefca1fa675ffcf0f954f97567475dc653282d584806a1237ee0c4479e67a",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 4,
+          "column": 1,
+          "sha256": "0ad21026392091c480d4e029359ebe614cc7f7d606061025524daef320e0c8d8",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 5,
+          "column": 1,
+          "sha256": "01ebe4ab98e1554644c6c3c39de944f519193a45e8fc10e9694092b2722263af",
+          "sourceItemId": "i1",
+          "targetId": "k1",
+          "blocks": [
+            0
+          ],
+          "binding": "967ade5bc6cd3f3d4a1e592fb478b0608bfd48a9057180af9146fe2e6d373fed"
+        },
+        {
+          "page": 1,
+          "line": 6,
+          "column": 1,
+          "sha256": "a2bd4300d6d5030a0ab84a5d4d0e9b6c5b327280a9722f19fa0e75a9d8f1a8dc",
+          "sourceItemId": "i2",
+          "targetId": "ex1",
+          "blocks": [
+            0
+          ],
+          "binding": "c4a9bb083debf2b67744cb2a62eda2a4a58ded6e868df5a6601340e1435e92dc"
+        },
+        {
+          "page": 1,
+          "line": 7,
+          "column": 1,
+          "sha256": "d2da080c3ca2cdba57f926e9aa5070ad489c7ebce4e74f99600c8514ef58f098",
+          "sourceItemId": "i2",
+          "targetId": "ex1",
+          "blocks": [
+            1
+          ],
+          "binding": "576a967044fcb720e0918db9bdf5939baa7510d24ae1b25724f6e7d571d71889"
+        },
+        {
+          "page": 1,
+          "line": 8,
+          "column": 1,
+          "sha256": "b74810d23130edf12e1a2bc83fbb58ef1da37cd6b8a671312f8f7875368bb43b",
+          "sourceItemId": "i3",
+          "targetId": "q1",
+          "blocks": [
+            0
+          ],
+          "binding": "20606b46b0e6fb740b23a125e577f6b1dcdfd522f80c23152af51952b93976b3"
+        },
+        {
+          "page": 1,
+          "line": 9,
+          "column": 1,
+          "sha256": "ddd02d56a244bb9f5b6b5871e5594810643eebb00a95bdbdec0c5423a90c7f80",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 10,
+          "column": 1,
+          "sha256": "5af384bd9100fa8a09e8d9b282b9d04beae9466dd2c24a2f19e06fef0384e51a",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        }
+      ],
+      "scanDigest": "3f3bf7bcea2b2e84a9e6b5071e8948ea36e1fb147bf8741b591e0bbbbc7867fc"
     },
     {
-      "scanVersion": 2,
+      "scanVersion": 3,
       "fragments": [],
       "sourceId": "s2",
       "sha256": "6509128a3e003e76a6c84f2abc5938a13ccb188ed528edff054eb980b3b02fc1",
@@ -157,10 +257,24 @@
         }
       ],
       "candidates": [],
-      "scanDigest": "71fb6d419a1eb80c7ab55485533e19e95cfb2930e499f894348a78261382364f"
+      "paragraphs": [
+        {
+          "page": 1,
+          "line": 1,
+          "column": 1,
+          "sha256": "7a52145e4ca7718d4668fadbd100247449e31654fbc3df6b75743a6f256182e1",
+          "sourceItemId": "i4",
+          "targetId": "k1",
+          "blocks": [
+            1
+          ],
+          "binding": "f11b1c9b8d0408e64b881a57e2bdd0f351f15c36fd180c39b8cf67b79a72860d"
+        }
+      ],
+      "scanDigest": "404602883123b465d671d5da9b29434ddc93b1101435589b24737e9353b6ccea"
     },
     {
-      "scanVersion": 2,
+      "scanVersion": 3,
       "fragments": [],
       "sourceId": "s3",
       "sha256": "2cc4bea9689b44ff05eefafc52b482fd2063093ae745d49d3e4bf7ef5babc6fd",
@@ -177,10 +291,24 @@
         }
       ],
       "candidates": [],
-      "scanDigest": "d2d2bee4012cafb9c0fa5ee8ea43c771f031e9f543263c21d2cbfe1ca11edcfc"
+      "paragraphs": [
+        {
+          "page": 1,
+          "line": 1,
+          "column": 1,
+          "sha256": "add982d2d397ab90ae68344295358551831a6c6cf6995dc2f193ffd6a45a18ec",
+          "sourceItemId": "i5",
+          "targetId": "k-ref",
+          "blocks": [
+            0
+          ],
+          "binding": "ccf9f60b4cf7033808f175402f121e29fa46dc9ace63a204f2a5c0eb912197d0"
+        }
+      ],
+      "scanDigest": "2a2d479bb8d533223e04e80cc0088e04c7778f326f4fe44fc8b2097071aad22c"
     },
     {
-      "scanVersion": 2,
+      "scanVersion": 3,
       "fragments": [],
       "sourceId": "s4",
       "sha256": "53cd0d8cf05a52fabd928bdf5f90f524175445159a5d95f512fb526cf764ed77",
@@ -209,6 +337,7 @@
           "lastPage": 1,
           "parts": [],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "i8",
           "questionId": "q-mean"
         },
@@ -219,6 +348,7 @@
           "lastPage": 1,
           "parts": [],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "i9",
           "questionId": "q-count"
         },
@@ -229,6 +359,7 @@
           "lastPage": 1,
           "parts": [],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "i10",
           "questionId": "q-formula"
         },
@@ -239,11 +370,145 @@
           "lastPage": 1,
           "parts": [],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "i11",
           "questionId": "q-table"
         }
       ],
-      "scanDigest": "b0511527fe7d97e1904bdbb75b9733789d47840d30d149f45a9593e3a9146ded"
+      "paragraphs": [
+        {
+          "page": 1,
+          "line": 1,
+          "column": 1,
+          "sha256": "3a5387bb2a3fd6e9d59cbc3051ec2e2ecb3223d85f5d1efe45afcbf9c2df2c8e",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 2,
+          "column": 1,
+          "sha256": "2ae4e9f262dc0ae538b00f43e2db907677ab0cf0f0514d2a07fe13c2266e6a64",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 4,
+          "column": 1,
+          "sha256": "e0c9da802a768710984b25a543797eeceed43f5d5b85d54b094f96f6f70e313e",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 5,
+          "column": 1,
+          "sha256": "a0bb4c999d2c102b3fee2144ed8cac8c104976e649e8a7fe7656f63185e6ba93",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 6,
+          "column": 1,
+          "sha256": "b97c9b7d1d48a54928ae76b4b4d378ccec3955feaf34403c24e57f6ee940b82c",
+          "sourceItemId": "i6",
+          "targetId": "k-mean",
+          "blocks": [
+            0,
+            1,
+            2
+          ],
+          "binding": "533aef89d2e3178026bb310e1719cc0e12550f52069b843e4c02dc4a6f973b35"
+        },
+        {
+          "page": 1,
+          "line": 7,
+          "column": 1,
+          "sha256": "593c58e9b526f18e4d6aa1d75bcef13f8048f89109a84bb9eaccd905f1b3ae20",
+          "sourceItemId": "i6",
+          "targetId": "k-mean",
+          "blocks": [
+            3,
+            4
+          ],
+          "binding": "6645786d55ef3522cca10c9c2971ee10910d2130b059a512678f76acefe07d55"
+        },
+        {
+          "page": 1,
+          "line": 8,
+          "column": 1,
+          "sha256": "8b42190aec39df61e237e1a6c560a30ba5458c65c82e5ff99e21d6b2df5a786c",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 9,
+          "column": 1,
+          "sha256": "f8d628285ef5cee124d13832f8f567e8fafe886bbd7aa2b3aa48565f94f391d8",
+          "sourceItemId": "i7",
+          "targetId": "k-mean-recap",
+          "blocks": [
+            0
+          ],
+          "binding": "370a104be04e9f4a781b48c142289bd545bf93cfd6ce80f5c46579fa0c3e4e01"
+        },
+        {
+          "page": 1,
+          "line": 11,
+          "column": 1,
+          "sha256": "494a47be7ae84f0d6e0822d7b66d2d50465f0849a53a147f4a4d83ca4e6e8bec",
+          "sourceItemId": "i8",
+          "targetId": "q-mean",
+          "blocks": [
+            0,
+            1
+          ],
+          "binding": "cd5eddf3a2f79cdf80c97c127522686b85b335b6a492f0e23825b65a90dd3f96"
+        },
+        {
+          "page": 1,
+          "line": 12,
+          "column": 1,
+          "sha256": "7ab25d3477e12fac90ce01622a88b9fa5465696cee947a7848e2172baf154be5",
+          "sourceItemId": "i9",
+          "targetId": "q-count",
+          "blocks": [
+            0,
+            1
+          ],
+          "binding": "7212b8c852eee5bb859ac14495695652dcf869d057a61d8c9b32b47046f145c4"
+        },
+        {
+          "page": 1,
+          "line": 13,
+          "column": 1,
+          "sha256": "4742eba71ee9d2038eb924d1f12e74b2284809000384e32b8861296b50d0993f",
+          "sourceItemId": "i10",
+          "targetId": "q-formula",
+          "blocks": [
+            0,
+            1
+          ],
+          "binding": "57412d17b9221abd4f9fe07d28ed6109f1757ef0f9d9b470428aa04edb90c08d"
+        },
+        {
+          "page": 1,
+          "line": 14,
+          "column": 1,
+          "sha256": "709f91ad6c6e3e6c5971d78ea12bfdc758196c0261da41ec7ca929c6fe0bae7e",
+          "sourceItemId": "i11",
+          "targetId": "q-table",
+          "blocks": [
+            0,
+            1
+          ],
+          "binding": "751a3c0c080a91d7685c36c41242bddeb738a33e0def1e2c94f1bff2baddfcd2"
+        }
+      ],
+      "scanDigest": "3f0a7a13ead39dea7a9ad0b662b55be539ed4fbc2fa79279a107c7c4626437a1"
     }
   ]
 }

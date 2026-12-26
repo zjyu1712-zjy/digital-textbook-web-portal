@@ -135,6 +135,7 @@ class SourceGuardTests(unittest.TestCase):
         from portal.source_checks import attach_pages, bind_candidates
         pages=[dict(id='p'+str(i),sourceId='src',locator='页'+str(i),image=None,text='test') for i in range(2)]
         audits=[dict(pageId=p['id'],items=[dict(kind='exercise',label='练习1',id=str(i),
+                paragraphRefs=[dict(line=1,column=1)],
                 expectedParts=['a','b'],continuesFromPrevious=bool(i),continuesOnNext=not i)])
                 for i,p in enumerate(pages)]
         plan=dict(taskContract=dict(sourceUses=[dict(sourceId='src',usage='primary')]),
@@ -166,7 +167,7 @@ class SourceGuardTests(unittest.TestCase):
         self.assertEqual(result['status'],'needs_attention')
         self.assertIn('练习3',result['message'])
 
-    def test_27_binds_observations_and_every_conclusion(self):
+    def test_28_binds_observations_and_every_conclusion(self):
         self.data += '\n定义：采集日期用来区分批次。\n注：同日不等于同批。'.encode()
         class Bind(FixtureModel):
             def ask(self,stage,instructions,data,images=()):
@@ -175,18 +176,112 @@ class SourceGuardTests(unittest.TestCase):
                     fragments=data['fragmentCandidates']
                     assert [f['kind'] for f in fragments]==['定义','注']
                     result['items'][0]['fragmentLines']=[f['line'] for f in fragments]
+                    result['items'][0]['paragraphRefs'].extend(dict(line=f['line'],column=1) for f in fragments)
                 if stage.startswith('unit:'):
                     assert 'conclusion' in instructions and 'pointLocations' in instructions
                 return result
         result=self.convert(Bind)
         self.assertEqual(result['status'],'ready',result)
         book=json.loads((self.root/'course.json').read_text())
-        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='2.7'))
+        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='2.8'))
         inv=json.loads((self.root/'source-inventory.json').read_text())
         ev=inv['pageEvidence'][0]
-        self.assertEqual(ev['scanVersion'],2)
+        self.assertEqual(ev['scanVersion'],3)
         self.assertEqual([r['sourceItemId'] for r in ev['fragments']],[inv['items'][0]['id']]*2)
         self.assertEqual(len([item['conclusion'] for rows in book['partSolutions'].values() for item in rows.values()]),3)
+        pipeline=load_pipeline(ROOT/'skill')
+        report=pipeline.report_integrity(book,inv)
+        self.assertEqual(report['mappedParagraphs'],6)
+        self.assertEqual(report['excludedParagraphs'],6)
+        self.assertGreater(report['requirements'],3)
+        self.assertNotIn('paragraphBindings',book)
+        self.assertNotIn('paragraphRefs',(self.root/result['artifact']).read_text())
+        for p in ev['paragraphs']:
+            if 'sourceItemId' in p:
+                self.assertEqual(len(p['binding']),64)
+                self.assertNotIn('u01_',p['targetId'])
+        for q in book['questions']:
+            for part in q['parts']:
+                row=book['partSolutions'][q['id']][part['id']]
+                self.assertTrue(row['reviewNote'])
+                self.assertEqual(row['reviewedDigest'],pipeline.source_integrity.part_fingerprint(q,part,row))
+        row['reviewNote']+='改动'
+        self.assertEqual(pipeline.report_integrity(book,inv)['status'],'fail')
+        row['reviewNote']=row['reviewNote'][:-2]
+        book['chapters'][0]['sections'][0]['blocks'][0]['text']+='改动'
+        self.assertEqual(pipeline.report_integrity(book,inv)['status'],'fail')
+
+    def test_invalid_paragraph_and_answer_evidence_stops_before_review(self):
+        for mode in ('missing','duplicate','moved','index','exclude','reason','forged','digest'):
+            class Broken(FixtureModel):
+                def ask(self,stage,instructions,data,images=()):
+                    assert not stage.startswith('review:')
+                    r=super().ask(stage,instructions,data,images)
+                    if stage.startswith('inventory:'):
+                        assert all('sha256' not in p for p in data['paragraphCandidates'])
+                        if mode=='exclude':r['excludedParagraphs'][0]['classification']='lesson'
+                    if stage.startswith('unit:'):
+                        rows=r['paragraphBindings']
+                        if mode=='missing':rows.pop()
+                        if mode=='duplicate':rows.append(rows[0])
+                        if mode=='moved':rows[0]['column']=99
+                        if mode=='index':rows[0]['blocks']=[False]
+                        answer=r['partSolutions']['u01_q1']['b']
+                        if mode=='reason':del answer['requirements']['reason']
+                        if mode=='forged':answer['reviewNote']='作者自审'
+                        if mode=='digest':answer['reviewedDigest']='伪造'
+                    return r
+            with self.subTest(mode=mode):
+                result=self.convert(Broken)
+                self.assertEqual(result['status'],'needs_attention',result)
+                self.assertFalse((self.root/'output/学习教材.html').exists())
+
+    def test_same_line_question_heads_preserve_distinct_columns(self):
+        from portal.source_checks import attach_pages
+        text='例1：选取标本。练习1：说明理由。'
+        scan=load_pipeline(ROOT/'skill').source_integrity.scan_pages('src',text.encode())
+        self.assertEqual(len(scan['candidates']),2)
+        pages=[dict(id='p',sourceId='src',locator='一页',image=None,text=text)]
+        items=[dict(id=str(n),kind='exercise',label=c['label'],expectedParts=['a'],
+                    candidateLine=1,candidateColumn=c['column'],paragraphRefs=[dict(line=1,column=c['column'])])
+               for n,c in enumerate(scan['candidates'])]
+        plan=dict(taskContract=dict(sourceUses=[dict(sourceId='src',usage='primary')]),
+                  chapters=[dict(units=[dict(id='u',itemIds=['0','1'])])])
+        attach_pages([scan],pages,[dict(pageId='p',items=items)],plan)
+        self.assertEqual([p['sourceItemId'] for p in scan['paragraphs']],['0','1'])
+
+    def test_coach_and_mixed_grading_bound_to_reviewed_question(self):
+        class Guided(FixtureModel):
+            def ask(self,stage,instructions,data,images=()):
+                r=super().ask(stage,instructions,data,images)
+                if stage.startswith('unit:'):
+                    section=r['sections'][0]
+                    q=r['questions'][1]
+                    q['parts'][0]['fields']=[dict(id='fields',kind='choice',label='三个字段',
+                        options=[dict(value='a',label='代号、日期、观察者'),dict(value='b',label='只有代号')])]
+                    q['grading']=dict(kind='mixed',rationale='第一问使用固定选项，第二问须说明理由。',parts=[
+                        dict(partId='a',kind='choice',provenance='ai',rules=[dict(fieldId='fields',expected='a')]),
+                        dict(partId='b',kind='self',provenance='ai')])
+                    r['deepReading']={section['id']:dict(title='采集日期',origin='ai',sourceRefs=section['sourceRefs'],
+                        layers=[dict(kind='reason',text='区分采集批次。')],
+                        coach=dict(prompt='日期缺失时怎么办？',boundary='相邻样本可能采自不同日期。',practiceId=q['id'],
+                                   steps=['标明缺失。','查原始笔记。'],choices=[
+                                       dict(label='核对原件',why='有记录可查。',fits=True),
+                                       dict(label='套用相邻日期',why='无依据。',fits=False)]))}
+                if stage.startswith('review:'):
+                    r['deepReviews']={'u01_k1':'核查日期缺失时的处理和关联题。'}
+                return r
+        result=self.convert(Guided)
+        self.assertEqual(result['status'],'ready',result)
+        book=json.loads((self.root/'course.json').read_text())
+        guide=next(iter(book['deepReading'].values()))
+        q=book['questions'][1]
+        self.assertEqual(q['grading']['kind'],'mixed')
+        self.assertEqual(guide['coach']['practiceId'],q['id'])
+        pipeline=load_pipeline(ROOT/'skill')
+        self.assertEqual(pipeline.deep_reading.validate(book),[])
+        q['answer']['version']='changed'
+        self.assertTrue(pipeline.deep_reading.validate(book))
 
     def test_missing_fragment_rejected_before_authoring(self):
         self.data += '\n证明：样本推理。\n图1：两个标记的关系。'.encode()
@@ -205,6 +300,7 @@ class SourceGuardTests(unittest.TestCase):
                 result=super().ask(stage,instructions,data,images)
                 if stage.startswith('inventory:'):
                     result['items'][0]['fragmentLines']=[f['line'] for f in data['fragmentCandidates']]
+                    result['items'][0]['paragraphRefs'].extend(dict(line=f['line'],column=1) for f in data['fragmentCandidates'])
                 if stage.startswith('unit:'):
                     result['sections'][0]['blocks'].append(dict(type='diagram',caption='方向',alt='方向',
                         lines=[dict(points=[[20,30],[180,150]])],labels=[dict(x=20,y=30,text='A')]))

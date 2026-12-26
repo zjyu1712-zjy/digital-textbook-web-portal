@@ -58,7 +58,7 @@ window.DTHDeepReading=(()=>{
     '<a href="#recall/'+esc(c.id)+'/'+esc(sid)+'/!new">不看讲解，自己回想 →</a>';
   const sources=g.sourceRefs.map(r=>esc(r.locator)).join('、');
   return '<details class="deep-guide" data-deep-id="'+esc(sid)+'"><summary><b>'+badgeText+
-   '</b>'+esc(g.title)+'</summary><div class="deep-content">'+detail+'<div class="deep-layers">'+steps+
+   '</b>'+esc(g.title)+'</summary><div class="deep-content">'+detail+DTHCoach.panel(g.coach,esc)+'<div class="deep-layers">'+steps+
    '</div><div class="deep-route"><div class="deep-here">当前小节 · '+esc(section.title)+badge(sid)+'</div>'+
    routes+'<div class="deep-test">'+review+'</div></div><small class="deep-foot">'+
    (g.origin==='ai'?'AI 辅助讲解':'据本节资料改编')+' · '+sources+'</small></div></details>';
@@ -169,6 +169,7 @@ window.DTHDeepReading=(()=>{
   for(const box of root.querySelectorAll('.deep-guide')){
    if(seen.has(box))continue;
    seen.add(box);
+   DTHCoach.mount(box,book.deepReading[box.dataset.deepId].coach);
    const sid=box.dataset.deepId,g=book.deepReading[sid],source=sections.get(sid).s;
    const scope=box.closest('.lesson'),widget=scope?.querySelector('.experiment,.lab-root');
    const slider=widget?.querySelector('input[type=range]');

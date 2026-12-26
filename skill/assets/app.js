@@ -89,17 +89,50 @@ async function question(q,seq){let d=memoryDrafts.get(q.id),attempts=[];
  document.getElementById('answer-form').addEventListener('input',ev=>{if(ev.target.id!=='attachment'){save();if(ev.target.dataset.formula)previewFormula(ev.target)}});
  document.getElementById('answer-form').onsubmit=ev=>{ev.preventDefault();submit()};document.getElementById('retry').onclick=retry;document.getElementById('show-answer').onclick=()=>showAnswer().catch(e=>notice(e.message));document.getElementById('attachment').onchange=attach;if(preparation)await preparation.mountQuestion(q,seq);if(seq===sequence)storageMode();
 }
-function field(f,value){const id='field-'+f.id,label='<label for="'+esc(id)+'">'+esc(f.label)+'</label>',at=' data-field="'+esc(f.id)+'"';
+function field(f,value,question=active?.q){const id='field-'+f.id,label='<label for="'+esc(id)+'">'+esc(f.label)+'</label>',at=' data-field="'+esc(f.id)+'"';
  if(f.kind==='choice'||f.kind==='multiple')return '<div class="field"><p>'+esc(f.label)+'</p>'+f.options.map((o,i)=>{const v=typeof o==='object'?o.value:String(i),t=typeof o==='object'?o.label:o;return '<label class="choice"><input type="'+(f.kind==='choice'?'radio':'checkbox')+'" name="'+esc(id)+'"'+at+' value="'+esc(v)+'" '+((Array.isArray(value)?value.includes(v):value===v)?'checked':'')+'>'+esc(t)+'</label>'}).join('')+'</div>';
  if(['matrix','table','journal'].includes(f.kind))return '<div class="field">'+label+'<div class="table-scroll'+(f.kind==='journal'&&f.columns.length===3?' journal-three':'')+'"><table><thead><tr>'+f.columns.map(c=>'<th>'+esc(typeof c==='object'?c.label:c)+'</th>').join('')+'</tr></thead><tbody>'+f.rows.map((r,ri)=>'<tr>'+f.columns.map((c,ci)=>{const fixed=typeof c==='object'&&c.editable===false;return '<td>'+(fixed?esc(r[ci]):'<input'+at+' data-row="'+ri+'" data-col="'+ci+'" aria-label="'+esc(f.label)+' 第'+(ri+1)+'行 '+esc(typeof c==='object'?c.label:c)+'" value="'+esc(value?.[ri]?.[ci]??r[ci]??'')+'">')+'</td>'}).join('')+'</tr>').join('')+'</tbody></table></div></div>';
- if(['fill','number'].includes(f.kind)){const numeric=active?.q.grading?.kind==='numeric',hint=numeric?'<small id="'+esc(id)+'-hint">请填数字，不要附带单位或算式；支持规范千分位、科学计数法和全角数字。</small>':'';return '<div class="field">'+label+'<input id="'+esc(id)+'"'+at+' value="'+esc(value)+'" '+(f.kind==='number'?'inputmode="decimal"':'')+(numeric?' aria-describedby="'+esc(id)+'-hint"':'')+'>'+hint+'</div>'}
+ if(['fill','number'].includes(f.kind)){const g=question?.grading;
+  const numeric=(g?.kind==='mixed'&&Array.isArray(g.parts)?g.parts:[g]).find(z=>z?.kind==='numeric'&&Array.isArray(z.rules)&&z.rules.some(x=>x?.fieldId===f.id));
+  const fraction=numeric?.rules.some(r=>r?.fieldId===f.id&&r.allowFraction===true);
+  const hint=fraction?'<small id="'+esc(id)+'-hint">可填十进制数或整数分数，例如 −2/3。分母不能为零。</small>':numeric?'<small id="'+esc(id)+'-hint">请填数字，不要附带单位或算式；支持规范千分位、科学计数法和全角数字。</small>':'';return '<div class="field">'+label+'<input id="'+esc(id)+'"'+at+' value="'+esc(value)+'" '+(f.kind==='number'&&!fraction?'inputmode="decimal"':'')+(numeric?' aria-describedby="'+esc(id)+'-hint"':'')+'>'+hint+'</div>'}
  return '<div class="field">'+label+'<textarea id="'+esc(id)+'"'+at+(f.kind==='formula'?' data-formula="true"':'')+' rows="5">'+esc(value)+'</textarea>'+(f.kind==='formula'?'<div class="formula-preview">'+(value?math(value):'可输入 LaTeX；下方实时预览。')+'</div>':'')+'</div>';
 }
 function previewFormula(el){el.nextElementSibling.innerHTML=el.value?math(el.value):'可输入 LaTeX；下方实时预览。'}
 async function renderAttachments(ids){const el=document.getElementById('attachment-list');if(!el)return;let result='';for(const id of ids||[]){const a=await D.db?.get('attachments',id);if(a){const data=await new Promise((resolve,reject)=>{const r=new FileReader;r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(a.blob)});result+='<figure><img class="attachment-image" src="'+esc(data)+'" alt="'+esc(a.name)+'"><figcaption>'+esc(a.name)+'</figcaption></figure>'}}el.innerHTML=result}
 async function attach(ev){const e=active;try{await save();if(e.error)throw e.error;for(const f of ev.target.files){if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type))throw Error('仅支持PNG、JPEG、WebP、GIF');const a=await D.db.addAttachment(f,f.name);e.draft.attachments.push(a.id)}await save();await renderAttachments(e.draft.attachments)}catch(err){status('图片保存失败 · 请保留原图片',true);notice(err.message)}}
-function grade(q,answers){return DTHGrading.grade(q,answers)}
-async function submit(){const e=active;if(!e||e.submitting||e.submitted||e.retrying)return;e.submitting=true;try{if(!canWrite())throw Error('当前不能保存，请先备份已有记录和未保存草稿');await save();await flush();if(active!==e)return;const judgment=grade(e.q,e.draft.answers);if(judgment.status==='invalid-input'){status('输入格式需调整 · 草稿已保存，未提交、未判错。'+judgment.errors.map(x=>x.message).join('；'),true);return}if(judgment.status==='unavailable'){status('判分规则待修复 · 草稿已保存，未作正确性判定。'+judgment.errors.join('；'),true);return}const a=await D.db.submit({draft:e.draft,question:e.q,judgment});e.submitted=true;e.draft.submittedAt=a.submittedAt;memoryDrafts.delete(e.q.id);unsavedDraftIds.delete(e.q.id);if(active!==e)return;const historyLink=document.getElementById('attempt-history');if(historyLink)historyLink.textContent='历次记录（'+(e.attemptCount+1)+'）';main.querySelectorAll('[data-field],#attachment').forEach(x=>x.disabled=true);status('已提交 · '+a.judgment.result+' · '+a.judgment.basis+'。本次已单独记录，旧记录保留。')}catch(err){if(active!==e)return;status('提交失败 · 未记录为成功',true);notice(err.message)}finally{e.submitting=false}}
+function grade(q,answers){
+ const judgment=DTHGrading.grade(q,answers);
+ if(q.parts.length>1&&['numeric','choice'].includes(judgment.kind)&&['correct','incorrect'].includes(judgment.status)){
+  const sources=DTHParts.snapshot(q)?.rows;
+  judgment.parts=DTHGrading.parts(q,answers).map((m,i)=>{
+   const p=sources?.[i]?.provenance;
+   return p?{...m,basis:{ai:'AI 非官方参考判定',teacher:'教师提供答案',original:'原资料答案',unconfirmed:'来源未确认，仅供对照'}[p]}:m;
+  });
+  if(sources?.some(p=>p.provenance==='ai')&&q.answer.provenance!=='ai')judgment.basis='含 AI 非官方参考判定，请逐问核对';
+ }
+ return judgment;
+}
+function partFeedback(a,live=false){
+ const rows=a?.judgment?.parts,parts=a?.questionSnapshot?.parts;
+ if(!Array.isArray(rows)||!Array.isArray(parts)||!rows.length||rows.length!==parts.length||
+    rows.some((r,i)=>!r||r.id!==parts[i]?.id||!['correct','incorrect','self'].includes(r.status)))return '';
+ const wrong=rows.filter(r=>r.status==='incorrect').length;
+ return '<details class="part-feedback"'+(live&&wrong?' open':'')+'><summary>分问反馈 · '+(wrong?wrong+' 问需核对':'逐问查看')+'</summary>'+
+  rows.map((r,i)=>'<p><b>'+esc(parts[i].label||'第 '+(i+1)+' 问')+'</b> · '+
+   {correct:'符合规则',incorrect:'请核对这一步',self:'对照自评'}[r.status]+' · '+esc(r.basis)+
+   (live&&r.status==='incorrect'?'<button type="button" class="secondary" data-recheck-part="'+i+'">回看作答</button>':'')+'</p>').join('')+'</details>';
+}
+function showPartFeedback(a){
+ const el=document.getElementById('question-status'),html=partFeedback(a,true);
+ if(!el||!html)return;
+ el.insertAdjacentHTML('afterend',html);
+ el.nextElementSibling.querySelectorAll('[data-recheck-part]').forEach(btn=>btn.onclick=()=>{
+  const target=document.querySelectorAll('#answer-form .parts>fieldset')[Number(btn.dataset.recheckPart)];
+  if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'center'})}
+ });
+}
+async function submit(){const e=active;if(!e||e.submitting||e.submitted||e.retrying)return;e.submitting=true;try{if(!canWrite())throw Error('当前不能保存，请先备份已有记录和未保存草稿');await save();await flush();if(active!==e)return;const judgment=grade(e.q,e.draft.answers);if(judgment.status==='invalid-input'){status('输入格式需调整 · 草稿已保存，未提交、未判错。'+judgment.errors.map(x=>x.message).join('；'),true);return}if(judgment.status==='unavailable'){status('判分规则待修复 · 草稿已保存，未作正确性判定。'+judgment.errors.join('；'),true);return}const a=await D.db.submit({draft:e.draft,question:e.q,judgment});e.submitted=true;e.draft.submittedAt=a.submittedAt;memoryDrafts.delete(e.q.id);unsavedDraftIds.delete(e.q.id);if(active!==e)return;const historyLink=document.getElementById('attempt-history');if(historyLink)historyLink.textContent='历次记录（'+(e.attemptCount+1)+'）';main.querySelectorAll('[data-field],#attachment').forEach(x=>x.disabled=true);status('已提交 · '+a.judgment.result+' · '+a.judgment.basis+'。本次已单独记录，旧记录保留。');showPartFeedback(a)}catch(err){if(active!==e)return;status('提交失败 · 未记录为成功',true);notice(err.message)}finally{e.submitting=false}}
 async function retry(){
  const entry=active,form=document.getElementById('answer-form');
  if(!entry||entry.submitting||entry.retrying||!form||!canWrite())return;
@@ -136,7 +169,7 @@ function questionList(qs){return '<div class="question-list">'+qs.map(q=>'<a hre
 function answerDisplay(q,a){return q.parts.map(p=>'<h4>'+esc(p.label)+'</h4>'+p.fields.map(f=>{const v=a?.[f.id];if(Array.isArray(v)&&Array.isArray(v[0]))return blocks([{type:'table',columns:f.columns.map(c=>typeof c==='object'?c.label:c),rows:v}]);if(f.kind==='formula')return '<p>'+esc(f.label)+'</p>'+math(v||'');return '<p><b>'+esc(f.label)+'：</b>'+esc(Array.isArray(v)?v.join('、'):v??'未填写')+'</p>'}).join('')).join('')}
 function currentLink(id,label){const x=DTHMistakes.resolveCurrent(course,id);return x.question?link('question/'+x.question.id,label+(x.migrated?'（题目 ID 已更新）':'')):'<span class="mistake-help">当前版本无对应题目，保留历史快照。</span>'}
 function latestMark(events,attemptId){return events.filter(e=>e.type==='mistake-mark'&&e.attemptId===attemptId).sort((a,b)=>b.at.localeCompare(a.at)||b.id.localeCompare(a.id))[0]?.marked===true}
-function historyCard(a,events){const marked=latestMark(events,a.id),checked=DTHMistakes.assessment(a);return '<article class="history-card" data-attempt="'+esc(a.id)+'"><h2>'+esc(a.questionSnapshot.number+' · '+a.questionSnapshot.title)+'</h2><p class="mistake-meta">'+esc(a.submittedAt)+' · 题目 '+esc(a.questionVersion)+' / 答案 '+esc(a.referenceAnswerVersion)+'</p>'+answerDisplay(a.questionSnapshot,a.userAnswer)+'<p>'+esc(a.judgment.result)+' · '+esc(a.judgment.basis)+' · 提交前'+(a.viewedAnswerBeforeSubmission?'已看':'未看')+'答案 · '+esc(DTHActive.support(a,events))+'</p>'+(checked.reviewNeeded?'<p class="mistake-help">旧判分无法按当前规则确认，未自动收进错题本；请对照当时题设与答案后自行标记。</p>':'')+'<details><summary>当时题设与参考答案</summary>'+blocks(a.questionSnapshot.prompt)+source(a.questionSnapshot.sourceRefs)+'<p class="badge">'+esc(DTHParts.label(a.questionSnapshot,a.partRecord||null)||labels[a.referenceAnswerProvenance])+'</p>'+DTHParts.render(a.questionSnapshot,a.partRecord||null)+blocks(a.referenceAnswer.blocks)+source(a.referenceAnswer.sourceRefs)+'</details><div class="history-images" data-attachments="'+esc(JSON.stringify(a.attachments||[]))+'"></div><label>本次自评<select data-self="'+esc(a.id)+'"><option value="">选择</option><option>掌握</option><option>部分掌握</option><option>需重学</option></select></label><div class="actions"><button class="secondary mistake-mark" data-mistake-mark="'+esc(a.id)+'" data-marked="'+marked+'" aria-pressed="'+marked+'">'+(marked?'取消手动错题标记':'手动标为错题')+'</button>'+currentLink(a.questionId,'打开当前题目')+'</div>'+(checked.automatic?'<p class="mistake-help">本次客观题错答已自动归集；取消手动标记不会移除自动归集。</p>':'')+'</article>'}
+function historyCard(a,events){const marked=latestMark(events,a.id),checked=DTHMistakes.assessment(a);return '<article class="history-card" data-attempt="'+esc(a.id)+'"><h2>'+esc(a.questionSnapshot.number+' · '+a.questionSnapshot.title)+'</h2><p class="mistake-meta">'+esc(a.submittedAt)+' · 题目 '+esc(a.questionVersion)+' / 答案 '+esc(a.referenceAnswerVersion)+'</p>'+answerDisplay(a.questionSnapshot,a.userAnswer)+'<p>'+esc(a.judgment.result)+' · '+esc(a.judgment.basis)+' · 提交前'+(a.viewedAnswerBeforeSubmission?'已看':'未看')+'答案 · '+esc(DTHActive.support(a,events))+'</p>'+partFeedback(a)+(checked.reviewNeeded?'<p class="mistake-help">旧判分无法按当前规则确认，未自动收进错题本；请对照当时题设与答案后自行标记。</p>':'')+'<details><summary>当时题设与参考答案</summary>'+blocks(a.questionSnapshot.prompt)+source(a.questionSnapshot.sourceRefs)+'<p class="badge">'+esc(DTHParts.label(a.questionSnapshot,a.partRecord||null)||labels[a.referenceAnswerProvenance])+'</p>'+DTHParts.render(a.questionSnapshot,a.partRecord||null)+blocks(a.referenceAnswer.blocks)+source(a.referenceAnswer.sourceRefs)+'</details><div class="history-images" data-attachments="'+esc(JSON.stringify(a.attachments||[]))+'"></div><label>本次自评<select data-self="'+esc(a.id)+'"><option value="">选择</option><option>掌握</option><option>部分掌握</option><option>需重学</option></select></label><div class="actions"><button class="secondary mistake-mark" data-mistake-mark="'+esc(a.id)+'" data-marked="'+marked+'" aria-pressed="'+marked+'">'+(marked?'取消手动错题标记':'手动标为错题')+'</button>'+currentLink(a.questionId,'打开当前题目')+'</div>'+(checked.automatic?'<p class="mistake-help">本次客观题错答已自动归集；取消手动标记不会移除自动归集。</p>':'')+'</article>'}
 async function bindHistory(events,seq){
  main.querySelectorAll('[data-self]').forEach(el=>{let previous=events.filter(e=>e.type==='self-assessment'&&e.attemptId===el.dataset.self).sort((a,b)=>b.at.localeCompare(a.at)||b.id.localeCompare(a.id))[0]?.value||'';el.value=previous;el.onchange=async()=>{try{await D.db.event('self-assessment',{attemptId:el.dataset.self,value:el.value});previous=el.value}catch(e){el.value=previous;storageMode();notice(e.message)}}});
  main.querySelectorAll('[data-mistake-mark]').forEach(el=>{el.onclick=async()=>{el.disabled=true;try{await D.db.event('mistake-mark',{attemptId:el.dataset.mistakeMark,marked:el.dataset.marked!=='true'});if(seq===sequence)await go(route,true)}catch(e){el.disabled=!canWrite();notice('标记未保存：'+e.message)}}});
@@ -273,7 +306,7 @@ async function go(next,force=false,options={}){
    info.innerHTML='<summary>教材信息与质量 · 查看收录范围</summary>';
    main.querySelector('.chapter-grid').after(info);info.append(progress);
   }
-  await DTHStudy.home(seq);if(seq===sequence){DTHActive.launch(context(seq,type,id,target));window.DTHPlan?.home(context(seq,type,id,target))}
+  await DTHStudy.home(seq);if(seq===sequence){DTHActive.launch(context(seq,type,id,target));window.DTHPlan?.home(context(seq,type,id,target));await DTHCoach.home(context(seq,type,id,target))}
  }
  if(seq!==sequence)return;
  if(type==='sources')main.insertAdjacentHTML('afterbegin',DTHActive.counts(course)+DTHParts.coverage(course));

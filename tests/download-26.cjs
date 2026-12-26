@@ -70,9 +70,10 @@ async function learningEvidence(p,c){
  await at('02');await submit('5');
  assert.ok((await evidence()).wrong);
  await at('03');await p.click('#retry');await ready(p);
- await p.click('#show-answer');await p.waitForSelector('.answer-content');await submit('-5');
+ await p.click('#show-answer');await p.waitForSelector('.answer-content');await submit('−5');
  const helped=await evidence();
  assert.ok(helped.help&&helped.recovered&&helped.unconfirmed&&!helped.independentCorrection);
+ assert.ok(helped.awaiting);assert.equal(helped.interval.days,0);
  for(const day of ['04','05']){
   await at(day);
   await p.evaluate(id=>DTH.go('quiz/quick/'+id),q.id);
@@ -80,13 +81,15 @@ async function learningEvidence(p,c){
   for(const [key,value] of Object.entries({t:'1.5',det:'-5',area:'5'}))await p.fill('#qz-fields [data-field="'+key+'"]',value);
   await p.click('#qz-finish');await p.click('#qz-submit');await p.waitForSelector('#qz-review');await ready(p);
   const f=await evidence();
-  assert.ok(f.independentCorrection);
+  assert.ok(f.independentCorrection);assert.equal(f.awaiting,false);
+  assert.equal(f.interval.days,day==='04'?1:2);
   assert.equal(f.retained,day==='05');assert.equal(f.unconfirmed,day==='04');
  }
  await p.reload();await ready(p);
  assert.equal((await evidence()).retained,true);
  const saved=await p.evaluate(async()=>DTH.db.list('attempts'));
  assert.equal(saved.length,2);
+ assert.equal(saved.find(a=>a.judgment.status==='correct').userAnswer.det,'−5');
  assert.deepEqual(saved.map(a=>a.judgment.status).sort(),['correct','incorrect']);
  assert.equal(saved.filter(a=>a.viewedAnswerBeforeSubmission).length,1);
  for(const a of saved){
@@ -103,11 +106,17 @@ async function runOne(b,html,name,width){
   if(name==='subjects')await p.clock.setFixedTime(new Date('2026-04-01T03:00:00Z'));
   await p.goto(pathToFileURL(html).href);await ready(p);
   const c=await p.evaluate(()=>DTH.course);
-  assert.equal(c.generator.skillVersion,'2.7.0');
+  assert.equal(c.generator.skillVersion,'2.8.0');
   assert.equal(c.generator.name,'digital-textbook-web-portal');
-  assert.equal(c.validation.sourceIntegrity.profile,'2.7');
+  assert.equal(c.validation.sourceIntegrity.profile,'2.8');
   assert.equal(c.sourceIntegrity.required,true);
   const n=name==='subjects'?12:3;
+  const integrity=c.validation.sourceIntegrity,review=name==='targeted-review',subjects=name==='subjects';
+  const mapped=subjects?15:review?2:4,excluded=review?0:6,requirements=subjects?31:6;
+  assert.equal(integrity.mappedParagraphs,mapped);assert.equal(integrity.excludedParagraphs,excluded);
+  assert.equal(integrity.paragraphs,mapped+excluded);assert.equal(integrity.requirements,requirements);
+  await go(p,'home');await p.locator('.plan-entry.has-agenda').waitFor();
+  assert.match(await p.innerText('.plan-entry.has-agenda'),/建议|自由|完成|休息/);
   const dates=await p.evaluate(()=>['完整想起','遗漏部分'].map(rating=>DTHPlan.spacing([
    {day:'2026-04-01',rating:'完整想起'},{day:'2026-04-03',rating}]).due));
   assert.deepEqual(dates,['2026-04-04','2026-04-04']);
@@ -116,8 +125,10 @@ async function runOne(b,html,name,width){
   await sources.locator('summary').click();
   assert.ok((await sources.innerText()).includes('已绑定解析的小问 '+n+' / '+n));
   assert.ok((await sources.innerText()).includes('各问结论已定位 '+n+' / '+n));
+  assert.ok((await sources.innerText()).includes('原段共 '+(mapped+excluded)+' 处 · 已关联 '+mapped+
+   ' 处 · 说明排除理由 '+excluded+' 处 · 已核对回答要素 '+requirements+' 项'));
   await checkSize(p);
-  let deep=0,parts=0,multis=0,jumps=0;
+  let deep=0,parts=0,multis=0,jumps=0,coaches=0;
   for(const ch of c.chapters){
    await go(p,'chapter/'+ch.id);
    for(const s of ch.sections){
@@ -130,12 +141,28 @@ async function runOne(b,html,name,width){
     assert.equal(await panel.locator('.deep-here [data-deep-state]').getAttribute('data-deep-state'),s.id);
     for(const x of g.layers)assert.ok((await panel.textContent()).includes(x.text),'Teaching text missing');
     if(g.explore)assert.ok((await panel.locator('.deep-result').innerText()).trim());
+    const coach=g.coach,feedback=panel.locator('.coach-reason'),options=panel.locator('.coach-pick button');
+    assert.ok(coach&&c.questions.some(q=>q.id===coach.practiceId&&q.knowledgeIds.includes(s.id)));
+    assert.equal(await options.count(),coach.choices.length);assert.equal(await feedback.isVisible(),false);
+    for(const [i,choice] of coach.choices.entries()){
+     await options.nth(i).click();
+     assert.equal(await feedback.getAttribute('data-fits'),String(choice.fits));
+     assert.ok((await feedback.innerText()).endsWith(choice.why));
+     assert.equal(await panel.locator('.coach-pick [aria-pressed=true]').count(),1);
+    }
+    await panel.locator('.coach-path summary').click();
+    assert.deepEqual(await panel.locator('.coach-path li').allTextContents(),coach.steps);
+    assert.ok((await panel.locator('.coach-limit').innerText()).includes(coach.boundary));
     await checkSize(p);
     if(!deep)await screenshot(p,panel,name+'-'+width+'-guide');
     deep++;
+    await panel.locator('.coach-try').click();
+    await p.waitForSelector('#answer-form');await ready(p);
+    assert.equal(new URL(p.url()).hash,'#question/'+coach.practiceId);
+    assert.equal(await p.innerText('#answer-slot'),'');coaches++;
    }
   }
-  assert.equal(deep,name==='subjects'?5:1);
+  assert.equal(deep,name==='subjects'?5:1);assert.equal(coaches,deep);
   if(name==='subjects')await subjectNavigation(p,c,width);
   for(const q of c.questions){
    await go(p,'question/'+q.id);
@@ -149,6 +176,8 @@ async function runOne(b,html,name,width){
     assert.equal(r.status,'ready');assert.deepEqual(r.blocks,source.blocks);
     assert.ok(r.conclusion&&r.blocks.includes(r.conclusion.block));
     assert.deepEqual(r.conclusion,source.conclusion);
+    assert.deepEqual(source.requirements.result,r.conclusion);
+    assert.match(source.reviewedDigest,/^[a-f0-9]{64}$/);assert.ok(source.reviewNote.trim());
     assert.deepEqual(r.sourceRefs,source.sourceRefs||[]);assert.equal(r.provenance,source.provenance);
    }
    if(q.parts.length>1){
@@ -185,8 +214,8 @@ async function runOne(b,html,name,width){
   assert.equal(await p.evaluate(async()=>(await DTH.db.list('attempts')).length),0);
   assert.equal(jumps,name==='subjects'?12:2);
   if(name==='subjects')await learningEvidence(p,c);
-  report.checks.push({name,width,deep,parts,multis,jumps,dates,
-   ...(name==='subjects'?{pointNavigation:true,assistedThenIndependent:true}:{}),status:'pass'});
+  report.checks.push({name,width,deep,parts,multis,jumps,dates,mapped,excluded,requirements,coaches,
+   ...(name==='subjects'?{pointNavigation:true,assistedThenIndependent:true,mathMinusPreserved:true}:{}),status:'pass'});
  }finally{await ctx.close()}
 }
 async function run(){

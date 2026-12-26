@@ -77,7 +77,8 @@ window.DTHParts=(()=>{
   if(!r||r.status==='not-configured')return '<p class="note">本版未启用逐页反查，参见原有资料清单与核查范围。</p>';
   return '<details class="part-sources"'+(r.status==='pass'?'':' open')+'><summary>原页反查与小问核对 · '+(r.status==='pass'?'结构匹配':'仍有待核项')+'</summary>'+
    '<p>原始页或文本单元 '+esc(r.pages)+' · 识别题目候选 '+esc(r.candidates)+' · 已绑定解析的小问 '+esc(r.verifiedParts)+' / '+esc(r.parts)+'</p>'+
-   (d.sourceIntegrity?.profile==='2.7'?'<p>各问结论已定位 '+Object.values(d.partSolutions||{}).flatMap(g=>Object.values(g)).filter(x=>x.status==='ready'&&x.conclusion).length+' / '+esc(r.parts)+' · 另查图表、定义等候选 '+esc(r.fragments||0)+' 项</p>':'')+
+   (['2.7','2.8'].includes(d.sourceIntegrity?.profile)?'<p>各问结论已定位 '+Object.values(d.partSolutions||{}).flatMap(g=>Object.values(g)).filter(x=>x.status==='ready'&&x.conclusion).length+' / '+esc(r.parts)+' · 另查图表、定义等候选 '+esc(r.fragments||0)+' 项</p>':'')+
+   (r.profile==='2.8'?'<p>原段共 '+esc(r.paragraphs)+' 处 · 已关联 '+esc(r.mappedParagraphs)+' 处 · 说明排除理由 '+esc(r.excludedParagraphs)+' 处 · 已核对回答要素 '+esc(r.requirements)+' 项</p>':'')+
    '<small>仅反映已核查的材料范围。候选识别可能漏掉图像和非常规编号，解答与原资料仍须逐项对读。</small>'+
    (r.errors||[]).map(e=>'<p>'+esc(e)+'</p>').join('')+'</details>';
  }

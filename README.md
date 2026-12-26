@@ -2,17 +2,17 @@
 
 使用者打开网站，选择数字教材、比赛／考试备考或学习记录复盘，上传对应资料，下载可离线学习的 HTML。无需安装 Codex、配置模型密钥或启动本机服务器。
 
-**网页端 0.14.0，随包技能 2.7.0。** 网页交互、真实 HTTP 上传与下载、实际构建、离线 Chromium 和故障门禁均有测试；模型调用使用明确的测试替身。真实模型、目标服务器与公网 HTTPS 尚未实测，容器测试范围见 [验收记录](ACCEPTANCE.md)。模型测试替身只在 `tests/`，生产服务没有假转换开关。
+**网页端 0.15.0，随包技能 2.8.0。** 网页交互、真实 HTTP 上传与下载、实际构建、离线 Chromium 和故障门禁均有测试；模型调用使用明确的测试替身。真实模型、目标服务器与公网 HTTPS 尚未实测，容器测试范围见 [验收记录](ACCEPTANCE.md)。模型测试替身只在 `tests/`，生产服务没有假转换开关。
 
-本版接入 [数字教材 2.7.0](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v2.7.0)。同一个 HTML 可以按章完整学习、一次专注读一节，或按章节、薄弱点、收藏快速复习。右上角可设置五种主题、字号、段落间距和公式大小。首页能回到上次位置，查看阅读进度和未提交练习。掌握程度由学习者标记，题目对错单独记录。
+本版接入 [数字教材 2.8.0](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v2.8.0)。同一个 HTML 可以按章完整学习、一次专注读一节，或按章节、薄弱点、收藏快速复习。右上角可设置五种主题、字号、段落间距和公式大小。首页能回到上次位置，查看阅读进度和未提交练习。掌握程度由学习者标记，题目对错单独记录。
 
-新教材启用 [2.7 原页和小问核查](skill/references/source-integrity.md)。逐页核对无编号片段、图表、跨页材料和题号。每问保留独立的答案来源和结论位置，共用推导须分别核对各问。展开多问解析后可跳到对应结论。图片、双栏正文和特殊编号仍需回看原件，自动核验只能发现部分遗漏。
+新教材启用 [2.8 逐段和逐问核查](skill/references/source-integrity.md)。把原段对应到正文或题目。标题、页眉及范围外的内容另记排除依据。每个小问按题意核对结论、理由、计算或适用条件等证据。逐页核对无编号片段、图表、跨页材料和题号。每问保留独立的答案来源和结论位置，共用推导须分别核对各问。展开多问解析后可跳到对应结论。图片、双栏正文和特殊编号仍需回看原件，自动核验只能发现部分遗漏。
 
-学习时可以从知识点跳到相关题目，长表可放大，历史记录可翻页。曾经答错的题，使用提示或先看解析后答对仍会留在待复测范围。相同题目与答案版本在两个不同日期独立答对，才记为跨日独立纠正。自评和缺少辅助信息的旧记录单独保留。学习计划支持周末及指定日期的时长，长题可先做一部分，下次继续草稿。
+学习时可以从知识点跳到相关题目，长表可放大，历史记录可翻页。曾经答错的题，使用提示或先看解析后答对仍会留在待复测范围。曾错题需要在不同日期独立答对两次，且达到设定的间隔才算通过复测。默认间隔 12 小时，可在今日学习中调整。自评和缺少辅助信息的旧记录单独保留。学习计划支持周末及指定日期的时长，长题可先做一部分，下次继续草稿。
 
-正文中的[分层讲解](skill/references/deep-reading.md)按需展开。选择易混辨析、薄弱点或考前检测时只使用已收录的题目，交卷后可针对具体小问补练。提前复习不会推迟原到期日。导入记录前可预览备份，适合单独保留的冲突笔记可以选择另存一份。
+正文中的[分层讲解](skill/references/deep-reading.md)按需展开。难点可以换一个条件再判断，比较不同选择的理由，再回到相关练习。混合题可以分问核对客观部分，主观部分保留自评。选择易混辨析、薄弱点或考前检测时只使用已收录的题目，交卷后可针对具体小问补练。提前复习不会推迟原到期日。导入记录前可预览备份，适合单独保留的冲突笔记可以选择另存一份。
 
-打开[今日学习](skill/references/planning.md)可按 10、30 或 60 分钟安排复习和新课，也能自定时长、考试日和章节范围。阅读器按本机日期与学习记录给出复习建议。学习报告分开显示自评、独立作答、提示使用和跨日表现。计划与报告默认收起。
+打开[今日学习](skill/references/planning.md)可按 10、30 或 60 分钟安排复习和新课，也能自定时长、考试日和章节范围。阅读器按本机日期与学习记录给出复习建议。学习报告分开显示自评、独立作答、提示使用和跨日表现。首页给出建议先做的一项，详细计划和报告按需展开。休息日可以指定为零分钟，今天跳过的任务留在后续安排中。
 
 同一小节可有多道[知识点回忆题](skill/references/recall-training.md)。遇到困难时可先补基础，再带着草稿回来。按实际错因和小问定位补练，缺少对应题时回看原文。[混合练习与独立检测](skill/references/quiz.md)从现有题库选取整题，可选限时。检测交卷后统一核对。完整备份包括计划、训练和检测的修订记录。每本教材单独保存。
 
@@ -30,7 +30,7 @@
 
 保留问题导读、术语、分步推导、关系图和五类离线演示。学习者可以拖动向量观察行列式与面积、切换现购与赊购核对余额、逐段对照论据、调整投资观察均衡，或改变一个样本值比较均值和中位数。仅在原资料和模型条件合适时选用。主资料的条件、证明、例题与原解仍需完整保留。已有下载文件不会自动更新，请先备份学习记录。
 
-可以先下载自编示例试读，无需配置服务器或模型。[数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.7.0/demo-preparation.html)可拖动占比并试用独立检测，[五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.7.0/demo-subjects.html)可切换专注学习、试用五种演示和十二个小问，[记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.7.0/demo-general.html)可逐步查看推导、收藏知识点并按标记复习。
+可以先下载自编示例试读，无需配置服务器或模型。[数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.8.0/demo-preparation.html)可拖动占比并试用独立检测，[五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.8.0/demo-subjects.html)可切换专注学习、试用五种演示和十二个小问，[记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v2.8.0/demo-general.html)可逐步查看推导、收藏知识点并按标记复习。
 
 备考与学习记录复盘的题页提供吸附状态栏：滚动长题和解析时可随手标记理解状态、切换题目；题目在前台实际显示后自动记录“已看过”。已懂、仍不懂与作答对错分别保存。
 
@@ -38,12 +38,12 @@
 
 中国大陆、月预算 200 元以内的试用部署，先看 [国内上线步骤](docs/mainland-deployment.md)：阿里云账号、百炼北京模型 API、轻量服务器与域名备案。对应配置为 `.env.bailian.example`；无需使用者安装 Codex。
 
-[下载网页端 0.14.0 部署包](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/download/v0.14.0/digital-textbook-web-portal-0.14.0.zip) · [发布说明与校验值](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.14.0)
+[下载网页端 0.15.0 部署包](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/download/v0.15.0/digital-textbook-web-portal-0.15.0.zip) · [发布说明与校验值](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.15.0)
 
 解压后进入工程根目录，按所选模型服务复制配置示例为 `.env`。也可以使用 Git 获取同一版本。
 
 ```sh
-git clone --branch v0.14.0 https://github.com/zjyu1712-zjy/digital-textbook-web-portal.git
+git clone --branch v0.15.0 https://github.com/zjyu1712-zjy/digital-textbook-web-portal.git
 cd digital-textbook-web-portal
 cp .env.example .env
 ```
@@ -163,7 +163,7 @@ OpenAI API 实现依据：[Responses JSON 模式](https://developers.openai.com/
 先取得经过核对的固定上游版本，在门户目录执行：
 
 ```sh
-python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref 7b55e2841061fcca9dae5b082855004a875991c1
+python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref 9ecb3f77f54b812e5435b301085bb4a21fac2cff
 python3 scripts/sync_skill.py
 python3 scripts/sync_skill.py --check-source /absolute/path/digital-textbook-html
 ```

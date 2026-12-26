@@ -72,7 +72,7 @@
   ],
   "pageEvidence": [
     {
-      "scanVersion": 2,
+      "scanVersion": 3,
       "fragments": [],
       "sourceId": "prep-source",
       "sha256": "2632105534554695b618c1a0e80f305a30f3192c912a8fca80315e4f5757d8ef",
@@ -103,6 +103,7 @@
           "lastPage": 1,
           "parts": [],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "bank-1",
           "questionId": "q1"
         },
@@ -113,6 +114,7 @@
           "lastPage": 1,
           "parts": [],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "bank-2",
           "questionId": "q2"
         },
@@ -123,6 +125,7 @@
           "lastPage": 1,
           "parts": [],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "bank-3",
           "questionId": "q3"
         },
@@ -133,6 +136,7 @@
           "lastPage": 1,
           "parts": [],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "bank-4",
           "questionId": "q4"
         },
@@ -143,6 +147,7 @@
           "lastPage": 1,
           "parts": [],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "bank-5",
           "questionId": "q5"
         },
@@ -153,11 +158,286 @@
           "lastPage": 1,
           "parts": [],
           "warnings": [],
+          "column": 1,
           "sourceItemId": "bank-6",
           "questionId": "q6"
         }
       ],
-      "scanDigest": "bc13a21a89046027e5346747a445925770ebdd781ac2be07199935764f18fb5e"
+      "paragraphs": [
+        {
+          "page": 1,
+          "line": 1,
+          "column": 1,
+          "sha256": "a2ca1e31da7272089b90607278b48e3b762776a861a85ba6af781330860aadae",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 2,
+          "column": 1,
+          "sha256": "6d4e0946e8c32079f7eafd3684c479e798ccd779038a8c78d52b03ada391a156",
+          "sourceItemId": "outline-a",
+          "targetId": "ratio",
+          "blocks": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "binding": "bfc881c8b440a169b6b12809c95a740e85f292935a01039c380be47b5753e877"
+        },
+        {
+          "page": 1,
+          "line": 3,
+          "column": 1,
+          "sha256": "4543c1a783782e82d4bf821586667b47a4dd7a251186af52d3eedbb3bc212f49",
+          "sourceItemId": "outline-b",
+          "targetId": "weighted",
+          "blocks": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "binding": "1c6e60a8e36ad0fb9b59fa4b49e0439a3f2a3012f1bdbe950dfec192a1327258"
+        },
+        {
+          "page": 1,
+          "line": 4,
+          "column": 1,
+          "sha256": "8f4dd6996f43bafd70ba45ddfc2ff9fe7afecadfb258d03fb9be1458018918f3",
+          "sourceItemId": "bank-1",
+          "targetId": "q1",
+          "blocks": [
+            0,
+            1
+          ],
+          "binding": "878834ccae6a3f6fa59b209ca060f3008cf5d85a8e28f22ae78be13aaf2bdf51"
+        },
+        {
+          "page": 1,
+          "line": 5,
+          "column": 1,
+          "sha256": "74493524a853e71e3cf1140e012904ac6762a2f3e1ac58c6cb41cdfec24a02db",
+          "sourceItemId": "bank-2",
+          "targetId": "q2",
+          "blocks": [
+            0,
+            1
+          ],
+          "binding": "e1fcc9c3aa0fbe64fdd0dc6110873816182b9bacb8422cbd840498ce519a2880"
+        },
+        {
+          "page": 1,
+          "line": 6,
+          "column": 1,
+          "sha256": "7a5adf1d5adce231940d2c902f65d3c585d3dadb9ca7694a01d682cedcbc6958",
+          "sourceItemId": "bank-3",
+          "targetId": "q3",
+          "blocks": [
+            0,
+            1
+          ],
+          "binding": "77a407ba062cf94a5e3a972e7c78edb6f57097a1fbe377ff9598bea20d89359b"
+        },
+        {
+          "page": 1,
+          "line": 7,
+          "column": 1,
+          "sha256": "e440ccf33e3098ab0adbd879dbe34bafd6a900cb1e4874fbd0a70f2f8ab52b9f",
+          "sourceItemId": "bank-4",
+          "targetId": "q4",
+          "blocks": [
+            0,
+            1
+          ],
+          "binding": "c88992a770a55ea8679ad1b1fa736bba138f392d5e0a6c009001cad95bf33c1c"
+        },
+        {
+          "page": 1,
+          "line": 8,
+          "column": 1,
+          "sha256": "b2c945fb3be0dd56f1f3c3cd5efc42d21427372916c99b77e7bbaa9a2deff93b",
+          "sourceItemId": "bank-5",
+          "targetId": "q5",
+          "blocks": [
+            0,
+            1
+          ],
+          "binding": "91873bc4e32e84dc884356f2ee903ef6e8888ced8679640556c796c0bcad3853"
+        },
+        {
+          "page": 1,
+          "line": 9,
+          "column": 1,
+          "sha256": "b0ed9dfee984a8a89982c19ff24162348fa238542dc0492fc267561cf762572f",
+          "sourceItemId": "bank-6",
+          "targetId": "q6",
+          "blocks": [
+            0,
+            1
+          ],
+          "binding": "e45888d955effa7523b15656329175de7ce2fde7f7d89a3fb143f7ffca99c912"
+        },
+        {
+          "page": 1,
+          "line": 11,
+          "column": 1,
+          "sha256": "b1ab96d7b1c7b3521f6d16c56e89f8ca9c40489145128bde2e041a85cb2334b4",
+          "classification": "metadata",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
+        },
+        {
+          "page": 1,
+          "line": 12,
+          "column": 1,
+          "sha256": "33f0ab403148b6da454001a4ba95097c426f4ebabfa09ed3605512f5e60702e0",
+          "sourceItemId": "bank-1",
+          "targetId": "q1",
+          "blocks": [
+            3
+          ],
+          "binding": "691822faf42431e5ed3fbfd685b15c8ae12600ff6eb0f1524133d8e92892b050"
+        },
+        {
+          "page": 1,
+          "line": 13,
+          "column": 1,
+          "sha256": "80ac9d72f11e1f7eda65c6901e36f87a3a1e39a7e101b587b34cbfe708daa034",
+          "sourceItemId": "bank-1",
+          "targetId": "q1",
+          "blocks": [
+            4
+          ],
+          "binding": "91ec500efd792f88cd75e32ffe8a34085cb352b41fd9880d1777c7dbc4bebb5e"
+        },
+        {
+          "page": 1,
+          "line": 14,
+          "column": 1,
+          "sha256": "b009afdf45a3cdd78d6e5d3fbdb25fe0737d1eb959a1cf9c6cd0614f1fbc767f",
+          "sourceItemId": "bank-2",
+          "targetId": "q2",
+          "blocks": [
+            3
+          ],
+          "binding": "f29c3843ae2d85a663d0e3a2c30f012c34ac59c736dd4875afdc4ebdac236d7c"
+        },
+        {
+          "page": 1,
+          "line": 15,
+          "column": 1,
+          "sha256": "2472cd45c34bde53e5e54c3cfb9a02eef3e3e2e6cecd855e7eff12a03f5faa49",
+          "sourceItemId": "bank-2",
+          "targetId": "q2",
+          "blocks": [
+            4
+          ],
+          "binding": "c14a4c4b6d2fbe5a009943f0db80f4f9ba4879ffe7d3d26c2d6294c9d291ea61"
+        },
+        {
+          "page": 1,
+          "line": 16,
+          "column": 1,
+          "sha256": "e8aaf18f549b7894d0d9e4d92d0992d058ca6eea6f9891d20763c694d0e4a291",
+          "sourceItemId": "bank-3",
+          "targetId": "q3",
+          "blocks": [
+            3
+          ],
+          "binding": "7c84639fa47365d707db7849707922bf2a0823ab0ea475eb966f20f41e9ed114"
+        },
+        {
+          "page": 1,
+          "line": 17,
+          "column": 1,
+          "sha256": "79b0de929d7788df48adcec8ff1d7d6c7ebf90c7b7f4d52281fe3d778ada7d1a",
+          "sourceItemId": "bank-3",
+          "targetId": "q3",
+          "blocks": [
+            4
+          ],
+          "binding": "210fb6aaa8426ed1f71c83bedfb8cbe0af290d6396f9a2cd76af8101f49bf27d"
+        },
+        {
+          "page": 1,
+          "line": 18,
+          "column": 1,
+          "sha256": "29c65ff8f78de7b6dad5714ea071dfbc69533a04a5aa00daaae1ec637f80a017",
+          "sourceItemId": "bank-4",
+          "targetId": "q4",
+          "blocks": [
+            3
+          ],
+          "binding": "8fa06153640da73dd13c8ae59cfd72143c535d456e2f05f4d221a0a735e27bd6"
+        },
+        {
+          "page": 1,
+          "line": 19,
+          "column": 1,
+          "sha256": "0c868e3b7451156e7e1804ea6794eb6e2f47c8dd6847b0555ad624f955860e1e",
+          "sourceItemId": "bank-4",
+          "targetId": "q4",
+          "blocks": [
+            4
+          ],
+          "binding": "288523c064ee6e343096dea4f3a6f6db3ea99b1abea8dca4dfce7eba7024873b"
+        },
+        {
+          "page": 1,
+          "line": 20,
+          "column": 1,
+          "sha256": "a97731ca1ea811c75b22d806ec5f67029452d3236b67928ff689b4bf1761ea82",
+          "sourceItemId": "bank-5",
+          "targetId": "q5",
+          "blocks": [
+            3
+          ],
+          "binding": "beba510080206e70b0ae1bd5b06045c89b9bdbfacc4625e09841fce35db2bd45"
+        },
+        {
+          "page": 1,
+          "line": 21,
+          "column": 1,
+          "sha256": "5e09f1c05ac9d5208ee451e042a196f52c4b9054591954f3207fadeee4da33a2",
+          "sourceItemId": "bank-5",
+          "targetId": "q5",
+          "blocks": [
+            4
+          ],
+          "binding": "ed1f52799ec495d7bf07d193911c25896fd9d7a820107edc94531e2261ae2e22"
+        },
+        {
+          "page": 1,
+          "line": 22,
+          "column": 1,
+          "sha256": "7c17013ca483346478d7e87781aff80da9e73908d714fe960dd5927f2af70606",
+          "sourceItemId": "bank-6",
+          "targetId": "q6",
+          "blocks": [
+            3
+          ],
+          "binding": "fb9868326366a0bca520430f5d3056c391d6b4b5558cfd10f387f177f818c575"
+        },
+        {
+          "page": 1,
+          "line": 23,
+          "column": 1,
+          "sha256": "c69cb4b968ee00d6064b01b04d88b9cef00bd321340e626b942af057dbc15f9a",
+          "sourceItemId": "bank-6",
+          "targetId": "q6",
+          "blocks": [
+            4
+          ],
+          "binding": "6ac10da8ac6fd3c66e4a371ee82232902bd426a31f261be4ceeb03b4de5fb7bb"
+        }
+      ],
+      "scanDigest": "599eaf22d6f54907222abab64586308bd8624f1e052ca849feffb93c3d7c1fdd"
     }
   ]
 }
