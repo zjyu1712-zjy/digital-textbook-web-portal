@@ -100,6 +100,9 @@ def run_acceptance(skill, previous, workspace, expected_system=None):
         if not doctor:
             if result.get('opening') != 'file://' or result.get('remoteRequests') or result.get('errors'):
                 raise RuntimeError('Offline/browser-error contract failed: ' + str(path))
+            # A browser build number alone does not identify its platform.
+            if 'Mozilla/' not in result.get('browser', ''):
+                raise RuntimeError('Missing browser user agent in ' + str(path))
             if expected_system == 'Windows' and 'Windows' not in result.get('browser', ''):
                 raise RuntimeError('The browser report does not identify a Windows browser.')
             for screenshot in result.get('screenshots', []):

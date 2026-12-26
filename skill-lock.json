@@ -1,10 +1,10 @@
 {
   "formatVersion": 1,
   "repository": "https://github.com/zjyu1712-zjy/digital-textbook-html",
-  "upstreamRef": "7e9ecab7494e890a6e7b073fbb5661998ff1c953",
+  "upstreamRef": "28928e0672366736fe676fb357115d69aad93f13",
   "version": "3.2.0",
   "contentSchemaVersion": 2,
-  "fingerprint": "b4cfe9393ff8a1273cd88bd7d2a17e842febba8ef4d6a70a7a2b3f414404792f",
+  "fingerprint": "2f30770e324fc3a80bc2d2525c402baeb1596846b8b61d18ccfb4b1230ddc1f9",
   "files": {
     ".github/workflows/offline-windows.yml": "8620a7ea9339eb3baeb721fe1207953da12db356ecea5f55095c3962f79b1c85",
     ".gitignore": "8ca96c1f13d3e63c7c9b735f17c264641a27240a97081b73551623641e7c4c8e",
@@ -282,7 +282,7 @@
     "tests/reader29-ui.cjs": "53278bb06768f50bb6c017288b49129fd4834f807dc9819d1c01b22e03259cff",
     "tests/reader30-ui.cjs": "20d56abefb6dba2fe92f7500ba1a8beadfaf5a041fafc0ddcf88f2eaaf50ecb4",
     "tests/reader31-ui.cjs": "93041b282fe6ee4210697787540ace67c7294bed406c3c9e032f8020a9497895",
-    "tests/reader32-ui.cjs": "f41e44ee70cb29448c263406addf0fd1fd8241d2790cac9752af32e9a318efad",
+    "tests/reader32-ui.cjs": "03d12ed82c421da292d0230c8d2668b8a20aea24894a50ff0bd5fc7db75d958a",
     "tests/reading-ui.cjs": "259b83eae598062d0a956780fd69c2f2f4eb61bd31c4d4a190f9ca1a5eaa11f4",
     "tests/recall-items-ui.cjs": "4f9045f18ab25912409bd4708175f6281bd77d35fc3d6b63b997bb5329e22476",
     "tests/recall-ui.cjs": "43e1f02ad8adf5a3d46c580dd103d21d3e9ff9dc557a65aa2f8bf8a3d4fabf75",
@@ -347,6 +347,6 @@
     "tests/test_visual32.py": "73c1d625b3940d8edc08401c2360e8affa0e4406b54496d2ccfad9245c2daffa",
     "tests/training-runtime.cjs": "741ab482c433d791ae50e595a37136cc84cb7efecb7e62347c08072bb0581484",
     "tests/upgrade26-ui.cjs": "6d4db2219d719bbff6aae1c41495e59d7608c710be5bf78824710f08db887fb4",
-    "tests/windows_acceptance.py": "177eb39cdd457f2aa71219e63b33d4d1c2e8f9fab5285a3bdbcfad538931ad75"
+    "tests/windows_acceptance.py": "e8bbc74e46dd704dd45a535177ee443c785ca9443c34c2c608dc0998b4dffb0b"
   }
 }

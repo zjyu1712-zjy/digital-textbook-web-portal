@@ -12,12 +12,15 @@ const go=async(p,r)=>{await p.evaluate(x=>DTH.go(x),r);await wait(p,r)};
 let b;
 (async()=>{
  b=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE,headless:true});
- report.browser=b.version();
+ report.browserVersion=b.version();
  for(const [key,file] of Object.entries({book,subjects,prep})){
   report.inputHashes[key]=createHash('sha256').update(fs.readFileSync(file)).digest('hex');
   for(const width of [360,1280]){
    const ctx=await b.newContext({offline:true,viewport:{width,height:900}});
    const p=await ctx.newPage();p.setDefaultTimeout(7500);
+   const userAgent=await p.evaluate(()=>navigator.userAgent);
+   if(report.browser)assert.equal(userAgent,report.browser);
+   report.browser=userAgent;
    p.on('pageerror',e=>report.errors.push(e.message));
    p.on('request',r=>{if(/^https?:/.test(r.url()))report.remoteRequests.push(r.url())});
    await p.goto(pathToFileURL(file).href);await p.waitForFunction(()=>window.DTH?.ready);
