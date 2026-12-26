@@ -59,7 +59,7 @@ class PageVisualTests(unittest.TestCase):
 
     def test_preexisting_table_needs_independent_receipt_and_correct_id(self):
         self.attach()
-        self.assertEqual(self.observation['scanVersion'],5)
+        self.assertEqual(self.observation['scanVersion'],6)
         self.assertFalse(self.review_unit())
         self.assertTrue(audit.has_private_evidence(self.unit))
         self.unit['paragraphBindings'] = [dict(sourceItemId='i',line=1,column=1,
@@ -142,3 +142,41 @@ class PageVisualTests(unittest.TestCase):
         (self.root/'assets/another.jpg').write_bytes(b'other')
         with self.assertRaisesRegex(ValueError,'本页'):
             self.attach()
+
+    def test_turning_points_label_positions_and_shifts_require_same_lines(self):
+        self.page['text']='图1 从 D0 右移至 D1。'
+        points=[[[70,30],[270,230]],[[200,30],[400,230]]]
+        self.decision.update(kind='图',source=dict(type='diagram',labels=['D0','D1'],directions=['down','down'],
+                 points=copy.deepcopy(points),labelPositions=[[270,230],[400,230]],labelLines=[0,1]))
+        self.table.clear()
+        self.table.update(type='diagram',caption='需求曲线',alt='向右下方倾斜',
+                          lines=[dict(points=p) for p in points],
+                          labels=[dict(text='D0',x=270,y=230),dict(text='D1',x=400,y=230)])
+        self.attach()
+        self.assertFalse(self.review_unit())
+        self.table['labels'][0]['x']=400
+        self.assertIn('标签',str(self.review_unit()))
+        self.table['labels'][0]['x']=270
+        spec=self.fragments[0]['visual']['source']
+        spec['labelLines']=[1,0]
+        self.assertIn('标签',str(self.review_unit()))
+        spec['labelLines']=[0,1]
+        spec['moves']=[['D0','左','D1']]
+        self.assertIn('位移',str(self.review_unit()))
+        spec.pop('moves')
+        spec.pop('points')
+        self.assertIn('坐标',str(self.review_unit()))
+
+    def test_snapshot_labels_require_independent_curve_decision(self):
+        diagram=dict(type='diagram',labels=[dict(text='D0',x=270,y=230)],
+                     lines=[dict(points=[[70,30],[270,230]])])
+        snapshot=audit.review_visuals(dict(prompt=[diagram]),[],self.pipeline)
+        spec=snapshot['snapshotVisuals'][0]['source']
+        self.assertEqual(spec['labelPositions'],[[270,230]])
+        self.unit['sections'][0]['blocks'][0]['blocks']=[diagram]
+        self.fragments=[dict(visualId='i.v1',sourceItemId='i',visual=dict(source=spec),snapshotDiagram=True)]
+        self.assertTrue(self.review_unit())
+        self.review['visualReviews']['i.v1']['labelLines']=[1]
+        self.assertTrue(self.review_unit())
+        self.review['visualReviews']['i.v1']['labelLines']=[0]
+        self.assertFalse(self.review_unit())

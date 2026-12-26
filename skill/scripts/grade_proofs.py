@@ -1,10 +1,11 @@
 """Cross-check declared grading against actual conclusion spans, not title text.
-No formula evaluation. Arithmetic uses only individually cited prompt numbers.
+Recompute targets from cited data. Separately check explicit numeric equalities.
 """
 from fractions import Fraction
 from statistics import median
 import re
 from grading import validate_grading
+from steps31 import inspect_answer
 from source_integrity import _answer_text, _number
 
 NUMBER=re.compile(r'(?<![0-9.])[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?(?:/[-+−]?\d+)?%?')
@@ -120,7 +121,7 @@ def _check_unit(prompt,field,rule,unit,after):
                     raise ValueError('同类单位换算比例不正确或量纲不符')
 
 
-def _inputs(spec,ledger,prompt,field,rule,body,start,end):
+def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False):
     if not isinstance(ledger,dict):
         raise ValueError('缺少原题取数清单 inputs')
     tokens=list(NUMBER.finditer(prompt))
@@ -150,7 +151,20 @@ def _inputs(spec,ledger,prompt,field,rule,body,start,end):
             if observed and observed!=unit and not (observed in ('%','％') and unit=='1' and rule.get('allowPercent')):
                 raise ValueError('统计量的原始数据与结果单位不一致，须先核实换算')
     if op=='mean':
-        expanded=_MEAN_STEPS.search(body[:start])
+        span=body[:start]
+        if enhanced:
+            # A valid-looking final step must not hide a mean expanded
+            # from the wrong set of readings earlier in the same chain.
+            span=span.translate(str.maketrans('０１２３４５６７８９＋－／＝','0123456789+-/='))
+            chain=span.rstrip().split('=')
+            expanded=None
+            if not chain[-1]:
+                for expr in reversed(chain[:-1]):
+                    expanded=_MEAN_STEPS.search(expr+'=')
+                    if expanded or not re.fullmatch(r'[-+−0-9.,÷/()*×（）\s]+',expr):
+                        break
+        else:
+            expanded=_MEAN_STEPS.search(span)
         if expanded:
             terms=expanded[1].replace('−','-').split('+')
             if len(terms)!=int(expanded[2]) or sorted(map(exact,terms))!=sorted(map(exact,spec['tokens'])):
@@ -171,7 +185,7 @@ def _inputs(spec,ledger,prompt,field,rule,body,start,end):
             raise ValueError('需明确小数位数，容差不能超过末位的一半')
 
 
-def _one(q,pid,field,rule,proof,row,strict=False):
+def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False):
     # Restrict verification to this part's actual conclusion.
     con=row['conclusion']
     block=q['answer']['blocks'][con['block']]
@@ -222,7 +236,7 @@ def _one(q,pid,field,rule,proof,row,strict=False):
     if 'compute' in proof:
         calc=calculate(proof['compute'],prompt)
         if strict:
-            _inputs(proof['compute'],proof.get('inputs'),prompt,field,rule,body,start,end)
+            _inputs(proof['compute'],proof.get('inputs'),prompt,field,rule,body,start,end,enhanced)
         if abs(calc-value)>exact(rule.get('tolerance',0)):
             raise ValueError('题设复算值 '+str(calc)+' 与解析不一致')
     elif not isinstance(proof.get('reference'),str) or len(proof['reference'].strip())<6:
@@ -236,8 +250,11 @@ def _one(q,pid,field,rule,proof,row,strict=False):
 def grade_report(course, *, probes=False):
     report={'status':'not-configured','fields':0,'recomputed':0,'errors':[]}
     integrity=course.get('sourceIntegrity')
-    if not isinstance(integrity,dict) or integrity.get('profile') not in ('2.9','3.0'):return report
-    strict=integrity['profile']=='3.0'
+    if not isinstance(integrity,dict) or integrity.get('profile') not in ('2.9','3.0','3.1'):return report
+    enhanced=integrity['profile']=='3.1'
+    strict=enhanced or integrity['profile']=='3.0'
+    if enhanced:
+        report.update(checkedSteps=0,uncheckedSteps=0,stepReview=[])
     errors=report['errors']
     proofs=course.get('gradeProofs',{})
     cases=[]
@@ -249,6 +266,11 @@ def grade_report(course, *, probes=False):
         if validate_grading(q,course.get('partSolutions') or {}):
             errors.append(str(qid)+' 判分规则无效')
             continue
+        if enhanced:
+            try:
+                inspect_answer(q,report)
+            except (KeyError,TypeError,AttributeError,ValueError,ArithmeticError) as exc:
+                errors.append(f'{qid} 复核解析块失败 · {exc}')
         if grading.get('kind','self')=='self':continue
         used.add(qid)
         spec={a['partId']:a for a in grading.get('parts',[])}
@@ -263,7 +285,7 @@ def grade_report(course, *, probes=False):
                 try:
                     proof=proofs[qid][fid]
                     ref=course['partSolutions'][qid][p['id']]
-                    good[fid]=_one(q,p['id'],field,rr[fid],proof,ref,strict)
+                    good[fid]=_one(q,p['id'],field,rr[fid],proof,ref,strict,enhanced)
                     report['fields']+=1
                     report['recomputed']+=int(field['kind'] in ('number','fill') and 'compute' in proof)
                     checks.append({'id':fid,'part':p['id'],'wrong':proof['wrong']})

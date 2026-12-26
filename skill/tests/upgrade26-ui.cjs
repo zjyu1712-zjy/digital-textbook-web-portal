@@ -27,7 +27,7 @@ async function screen(p,name){
 async function run(){
  b=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE,headless:true});
  const p=await page();report.browser=await p.evaluate(()=>navigator.userAgent);
- assert.equal(await p.evaluate(()=>DTH.course.version),'3.0.0');
+ assert.equal(await p.evaluate(()=>DTH.course.version),'3.1.0');
  await go(p,'today');await p.click('#day-week summary');
  assert.equal(await p.locator('.week-row').count(),7);
  await p.click('#day-config summary');await p.fill('[name=minutes]','5');await p.selectOption('[name=focus]','new');await p.check('[name=timing]');await p.click('#day-config button');await ready(p);

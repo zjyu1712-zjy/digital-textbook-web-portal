@@ -114,7 +114,7 @@ class SourceChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             out=Path(td)/'observation.json'
             cmd=[sys.executable,'-B',str(ROOT/'scripts/source_integrity.py'),'--text',
-                 str(ROOT/'tests/fixtures/general-source.txt'),'--source-id','s1','--count','1','--out',str(out)]
+                 str(ROOT/'tests/fixtures/general-source.txt'),'--source-id','s1','--scan-version','5','--count','1','--out',str(out)]
             subprocess.run(cmd,check=True,capture_output=True)
             self.assertEqual(json.loads(out.read_text(encoding='utf-8'))['scanDigest'],self.ev['scanDigest'])
             self.assertNotEqual(subprocess.run(cmd,capture_output=True).returncode,0)

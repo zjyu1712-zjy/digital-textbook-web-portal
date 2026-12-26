@@ -1,4 +1,5 @@
 """Private source-sentence observations and verified render anchors. No source strings in scans."""
+from collections import Counter
 import hashlib
 import re
 import unicodedata
@@ -115,9 +116,46 @@ def anchor(key, text, quote=None, start=None):
     return {'block':key,'start':start,'end':start+len(quote),'stamp':_hash(quote)}
 
 
+def propose_group(paragraphs,blocks):
+    """Exact matches for v6 paragraphs mapped to one target, in source order.
+
+    Handles repeated conclusions over pages. Match only equal multiplicities
+    within the union of explicitly approved body blocks. Remain undecided if
+    an occurrence would point outside its own paragraph's block selection.
+    """
+    rows=list(paragraphs)
+    if not rows:
+        return []
+    if (len({p['targetId'] for p in rows})!=1 or
+            any(a['occurrence']>=b['occurrence'] for a,b in zip(rows,rows[1:]))):
+        raise ValueError('expected one target in source occurrence order')
+    wanted=Counter(x['digest'] for p in rows for x in p['sentences'])
+    index={}
+    for k in sorted({i for p in rows for i in p['blocks']}):
+        text=flatten(blocks[k])
+        pos=0
+        for sentence in sentences(text,strict=True):
+            left=text.index(sentence,pos)
+            pos=left+len(sentence)
+            key=_hash(_normal(sentence,True))
+            if key in wanted:
+                index.setdefault(key,[]).append(anchor(k,text,sentence,left))
+    matches={key:iter(refs) for key,refs in index.items() if len(refs)==wanted[key]}
+    result=[]
+    for p in rows:
+        claims=[]
+        for x in p['sentences']:
+            ref=next(matches[x['digest']]) if x['digest'] in matches else None
+            claims.append({'refs':[ref] if ref and ref['block'] in p['blocks'] else []})
+        result.append(claims)
+    return result
+
+
 def propose(p,blocks):
     # Auto-bind only literal matches. Unmatched or ambiguous claims remain
     # empty until a reader locates the actual reformulation.
+    if 'occurrence' in p:
+        return propose_group([p],blocks)[0]
     index={}
     strict=any(x.get('precision')==5 for x in p['sentences'])
     for k in p['blocks']:
@@ -147,7 +185,10 @@ class Verifier:
     def __init__(self,course):
         self.extra=slots(course)
         self.claims={}
-        self.strict=course.get('sourceIntegrity',{}).get('profile')=='3.0'
+        profile=course.get('sourceIntegrity',{}).get('profile')
+        self.strict=profile in ('3.0','3.1')
+        self.contextual=profile=='3.1'
+        self.order={}  # Reset on a new source, never compare order across books.
 
     def verify(self,p,blocks,result):
         observed=p.get('sentences')
@@ -194,9 +235,20 @@ class Verifier:
             spans.append((target,block,left,right))
         if len(set(spans))!=len(spans):
             return '重复定位'
-        shared=any(span in self.claims and self.claims[span]!=observation['digest'] for span in spans)
+        shared=any(span in self.claims and (self.contextual or self.claims[span]!=observation['digest']) for span in spans)
         if shared and not explanation(claim.get('sharedReason')):
             return '多处原文共用同一处讲解，需逐句核对并说明合并依据'
+        if self.contextual:
+            # Order the visible body, not metadata slots such as chapter or
+            # exercise labels. Reordering requires bound, reviewed evidence.
+            positions=[(k,l) for _,k,l,_ in spans if type(k) is int]
+            sequence=([self.order[target]] if target in self.order else [])+positions
+            if any(b<a for a,b in zip(sequence,sequence[1:])):
+                if (not (explanation(claim.get('orderReview')) or explanation(claim.get('review')))
+                        or claim.get('audited')!=reviewed_stamp(observation,claim)):
+                    return '在成品中的顺序改变，须对读组别、题设、条件及结论归属并绑定说明'
+            if positions:
+                self.order[target]=positions[-1]
         rendered=' '.join(texts)
         if (_hash(_normal(rendered,self.strict))!=observation['digest']
                 or (self.strict and differences(observation,rendered))):

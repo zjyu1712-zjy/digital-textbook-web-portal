@@ -177,15 +177,21 @@ window.DTHQuiz=(()=>{
   return {completed:finished.size,unfinished:starts.filter(s=>!finished.has(s.run)).length};
  }
  const papers=(course,ids)=>(course.exams||[]).filter(e=>e.questionIds.some(id=>ids.has(id))).map(e=>({...e,instructions:e.instructions||[]}));
- function continuations(course,events,answers=null){
+ // One eligibility check for the daily plan, practice list and quick link.
+ // Keep every chain for history. Expired timed tests settle on opening that run.
+ const clockIssue=(s,before)=>s.reversed||s.last.at>=before;
+ function resumable(s,course,current,before,quick=false){
+  if(s.finish||clockIssue(s,before)||limit(s)<Date.parse(before))return false;
+  if(quick&&(s.start.mode!=='test'||s.start.questions.length!==1))return false;
+  return matches(s,course,current);
+ }
+ function continuations(course,events,answers=null,before=cutoff()){
   const ids=new Set(),current=new Map(course.questions.map(q=>[q.id,q]));
   for(const s of runs(events,course.id)){
-   if(s.finish||s.start.mode!=='test'||s.start.questions.length!==1||s.reversed||s.last.at>=cutoff())continue;
-   const q=s.start.questions[0];
-   if(same(current.get(q.id),q)&&stable(s.start.papers)===stable(papers(course,new Set([q.id])))){
-    if(!ids.has(q.id))answers?.set(q.id,s.drafts[0]?.answers||{});
-    ids.add(q.id);
-   }
+   if(!resumable(s,course,current,before,true))continue;
+   const id=s.start.questions[0].id;
+   if(!ids.has(id))answers?.set(id,s.drafts[0]?.answers||{});
+   ids.add(id);
   }
   return ids;
  }
@@ -242,7 +248,7 @@ window.DTHQuiz=(()=>{
   const tied=state.lastTime===time;
   state.lastTime=time;
   if(!independent||tied||!Number.isFinite(time)){
-   state.days=0;state.dates=0;state.anchor=null;state.lastDay=null;state.tied=tied;return;
+   state.resetAt=time;state.days=0;state.dates=0;state.anchor=null;state.lastDay=null;state.tied=tied;return;
   }
   const day=new Date(first).toDateString();
   if(!state.lastDay||day!==state.lastDay&&first>=state.anchor)state.dates=(state.dates||0)+1;
@@ -269,14 +275,19 @@ window.DTHQuiz=(()=>{
  // A correct ungraded practice run neither earns nor resets a delayed test.
  function observe(f,o,hours){
   const time=Date.parse(o.at);
-  if(o.correct&&f.wrong&&o.at>f.wrong)f.recovered=true;
+  // A previously filled answer is a real grade but says nothing about a
+  // later setback. Do not move either the correction or its due date on replay.
+  const first=o.first===undefined?time:o.first;
+  const independent=!!(o.correct&&o.independent&&!o.help&&!o.wrong);
+  const resetAt=f.interval?.resetAt;
+  if(independent&&(!Number.isFinite(first)||first<=resetAt&&resetAt<time)){
+   f.excludedAt=o.at;
+   return;
+  }
+  if(o.correct&&f.wrong&&first>Date.parse(f.wrong))f.recovered=true;
   if(o.wrong){f.wrong=o.at;f.recovered=false}
   if(o.help)f.help=true;
   if(o.practice&&o.correct&&!o.wrong)return;
-  const independent=!!(o.correct&&o.independent&&!o.wrong);
-  // A timestamp from a legacy draft is only a lower bound on its first edit.
-  // Missing or contradictory timing never promotes a cross-day retest.
-  if(independent&&o.first===null)return;
   f.interval??={};
   advance(f.interval,time,independent,hours,o.first);
   if(o.help&&o.correct)f.awaiting=true;
@@ -302,10 +313,22 @@ window.DTHQuiz=(()=>{
      Array.isArray(recorded)&&recorded.length===rows.length&&rows.every((p,i)=>p.id===recorded[i]?.id&&p.status===recorded[i]?.status)));
   return q.parts.map((p,i)=>({id:p.id,status:usable?rows[i].status:'uncertain'}));
  }
- function tags(course,attempts,events,before=null,completed=results(course,events)){
+ function tags(course,attempts,events,before=null,completed=results(course,events),drafts=[]){
   before=cutoff(before);
   const hours=reviewHours(course,events,before);
   const current=new Map(course.questions.map(q=>[q.id,q])),facts=new Map(),manual=new Map(),help=new Map(),observations=[];
+  // A hint or full solution may have been opened in another tab, even
+  // without a submission there. Replay these times locally, never persist them.
+  const aids=new Map();
+  function aid(id,at,point=null){
+   if(!Number.isFinite(Date.parse(at))||at>=before)return;
+   observations.push({id,at,point,aid:true});
+  }
+  for(const d of drafts){
+   const q=current.get(d.questionId);
+   if(!d.submittedAt&&d.viewedAnswer&&q&&d.courseId===course.id&&d.questionVersion===q.version&&d.answerVersion===q.answer.version)
+    aid(q.id,d.viewedAt);
+  }
   for(const e of [...events].sort((a,b)=>String(a.at).localeCompare(String(b.at)))){
    if(e.courseId&&e.courseId!==course.id||!inScope(e,before))continue;
    if(e.type==='mistake-mark')manual.set(e.attemptId,e.marked);
@@ -319,6 +342,7 @@ window.DTHQuiz=(()=>{
     const point=spec?.pointId&&spec.pointId===saved?.pointId?spec.pointId:null;
     if(!help.has(id))help.set(id,new Set());
     help.get(id).add(point);
+    if(e.key.version&&e.key.version===course.activeVersions?.[e.key.target])aid(e.key.target,e.at,point);
    }
   }
   for(const a of attempts){
@@ -328,6 +352,7 @@ window.DTHQuiz=(()=>{
    const verified=DTHGrading.grade(q,a.userAnswer);
    const tracked=a.trainingTracking===1&&a.viewedAnswerBeforeSubmission===false&&a.judgment?.kind===verified.kind;
    const assistance=help.get(a.id);
+   if(a.viewedAnswerBeforeSubmission&&a.viewedAt<=a.submittedAt)aid(q.id,a.viewedAt);
    const parts=scoreParts(q,verified,a.judgment,a.userAnswer);
    for(const row of parts){
     const point=course.active?.questions?.[q.id]?.parts?.[row.id];
@@ -347,9 +372,15 @@ window.DTHQuiz=(()=>{
     parts:scoreParts(q,verified,e.judgment,e.answers),correct:e.status==='correct'&&verified.status==='correct',independent:e.mode==='test',practice:e.mode==='practice',
     selfResolved:e.status==='self'&&e.rating==='掌握',selfWeak:e.status==='self'&&!!e.rating&&e.rating!=='掌握'});
   }
-  for(const o of observations.sort((a,b)=>a.at.localeCompare(b.at))){
-   const f=facts.get(o.id)||{answered:true,parts:new Map()};
+  for(const o of observations.sort((a,b)=>a.at.localeCompare(b.at)||Number(!!b.aid)-Number(!!a.aid))){
    const end=Date.parse(o.at);
+   if(o.aid){
+    if(!aids.has(o.id))aids.set(o.id,new Map());
+    const times=aids.get(o.id);
+    times.set(o.point,end);times.set('*',end);
+    continue;
+   }
+   const f=facts.get(o.id)||{answered:true,parts:new Map()};
    if(o.timing!==undefined){
     const valid=validTiming(o.timing,current.get(o.id));
     const times=o.parts.map((p,i)=>{
@@ -362,12 +393,22 @@ window.DTHQuiz=(()=>{
     const start=Date.parse(o.start);
     o.first=start<=end?start:null;
    }
+   const times=aids.get(o.id);
+   if(times&&!o.practice){
+    const first=o.first===undefined?end:o.first;
+    if(first!==null&&times.get('*')>=first)o.help=true;
+    for(const row of o.parts){
+     const point=course.active?.questions?.[o.id]?.parts?.[row.id];
+     const start=row.first===undefined?first:row.first;
+     if(start!==null&&(times.get(null)>=start||times.get(point||'*')>=start))row.help=true;
+    }
+   }
    observe(f,o,hours);
    for(const row of o.parts){
     if(row.status==='self')continue;
     const sub=f.parts.get(row.id)||{};
     if(o.ordinary)sub.lastMode=row.help?'assisted':row.independent?'independent':'unknown';
-    observe(sub,{at:o.at,first:row.first===undefined?o.first:row.first,independent:row.independent??o.independent,help:row.help??o.help,practice:o.practice,
+    observe(sub,{at:o.at,first:row.first===undefined?o.first:row.first,independent:row.independent??o.independent,help:row.help,practice:o.practice,
       wrong:row.status==='incorrect',correct:row.status==='correct'},hours);
     f.parts.set(row.id,sub);
    }
@@ -402,8 +443,8 @@ window.DTHQuiz=(()=>{
  const name=s=>s.start.mode==='test'?'独立检测':'混合练习';
  const when=r=>new Date(r.at).toLocaleString('zh-CN');
  const limit=s=>s.start.minutes?Date.parse(s.start.at)+s.start.minutes*60000:Infinity;
- function matches(s,course){
-  const ids=new Set(s.start.questions.map(q=>q.id)),current=new Map(course.questions.map(q=>[q.id,q]));
+ function matches(s,course,current=new Map(course.questions.map(q=>[q.id,q]))){
+  const ids=new Set(s.start.questions.map(q=>q.id));
   return s.start.questions.every(q=>same(current.get(q.id),q))&&stable(s.start.papers)===stable(papers(course,ids));
  }
  const quotas={weak:'薄弱',new:'未答',due:'到期',mixed:'综合'};
@@ -646,11 +687,13 @@ window.DTHQuiz=(()=>{
   const index=topics(course),recent=new Set();
   for(const s of sessions.filter(s=>s.finish&&s.finish.at<cutoff()&&!s.reversed&&matches(s,course)).sort((a,b)=>b.finish.at.localeCompare(a.finish.at)).slice(0,2))
    for(const q of s.start.questions)recent.add(q.id);
-  const history=sessions.map(s=>'<li>'+link('quiz/'+s.start.run,(s.finish?'查看结果':'继续作答')+' · '+name(s)+' · '+s.start.questions.length+' 题')+
+  const before=cutoff(),current=new Map(course.questions.map(q=>[q.id,q]));
+  const resume=sessions.find(s=>resumable(s,course,current,before));
+  const history=sessions.map(s=>'<li>'+link('quiz/'+s.start.run,(s.finish?'查看结果':clockIssue(s,before)||!matches(s,course,current)?'查看草稿':limit(s)<Date.parse(before)?'查看到时交卷':'继续作答')+' · '+name(s)+' · '+s.start.questions.length+' 题')+
    '<small>'+esc(when(s.start))+(s.start.strategy?' · '+esc(strategies[s.start.strategy]):'')+(s.start.edition!==String(course.version)?' · 版本 '+esc(s.start.edition):'')+'</small></li>').join('');
   const options=Object.entries(filters).map(([key,text])=>'<option value="'+key+'">'+text+'</option>').join('');
   root.innerHTML='<div class="eyebrow">按需组题</div><h1>混合练习与独立检测</h1>'+
-   (sessions.some(s=>!s.finish)?'<p class="qz-resume">'+link('quiz/'+sessions.find(s=>!s.finish).start.run,'继续上次未交的练习 →')+'</p>':'')+
+   (resume?'<p class="qz-resume">'+link('quiz/'+resume.start.run,'继续上次未交的练习 →')+'</p>':'')+
    '<form id="qz-new"><div class="qz-grid"><label>练习方式<select id="qz-mode"><option value="test">独立检测 · 交卷后核对</option><option value="practice">混合练习 · 可逐题核对</option></select></label>'+
    '<label>选哪些题<select id="qz-filter">'+options+'</select></label></div>'+
    '<label class="qz-strategy">组题策略<select id="qz-strategy">'+Object.entries(strategies).map(([v,t])=>
@@ -669,7 +712,7 @@ window.DTHQuiz=(()=>{
    '<small>限时按本机时间计算，离开页面继续计时。到时自动交卷，离线关闭后在下次进入本轮时结算。</small></details>'+
    '<p id="qz-count" role="status"></p><button type="submit" id="qz-start">开始本轮</button>　'+link('home','回到首页')+
    '<p class="qz-sub">保留完整题干与全部小问。新一轮单独保存，原题草稿和提交历史保持不变。</p></form>'+
-   (sessions.some(s=>s.reversed||s.last.at>=cutoff())?'<p class="warning">检测记录时间异常。已保留历史，请核对设备日期。</p>':'')+
+   (sessions.some(s=>clockIssue(s,before))?'<p class="warning">检测记录时间异常。已保留历史，请核对设备日期。</p>':'')+
    '<h2>本书练习记录</h2>'+(history?'<ul class="qz-history">'+history+'</ul>':'<p>完成第一轮后，可在这里查看记录。</p>');
   const el=id=>root.querySelector('#qz-'+id);
   let pool=[],sample=[],due=null,loading=false,selection='';
@@ -747,7 +790,7 @@ window.DTHQuiz=(()=>{
  function runPage(ctx,root,s,prior){
   const {course,esc,link,blocks,field,source,canWrite,D}=ctx;
   const {questions,mode}=s.start,current=matches(s,course);
-  const archive=!current&&!s.finish,deadline=limit(s);
+  const invalidClock=clockIssue(s,cutoff()),archive=(!current||invalidClock)&&!s.finish,deadline=limit(s);
   const live=()=>root.isConnected&&ctx.isCurrent(ctx.seq);
   let index=s.finish&&/^\d+$/.test(ctx.target)&&Number(ctx.target)<questions.length?Number(ctx.target):s.index,locked=false,timer;
   const el=id=>root.querySelector('#qz-'+id);
@@ -803,6 +846,7 @@ window.DTHQuiz=(()=>{
     '已记录输入 '+done+' / '+questions.length;
    root.innerHTML='<div class="qz-row">'+link('quiz','← 练习与检测')+'<small>'+esc(when(s.start))+'</small><b id="qz-time"></b></div>'+
     '<h1>'+name(s)+(s.finish?s.finish.timedOut?' · 到时交卷':' · 本轮结果':'')+'</h1>'+
+    (invalidClock?'<p class="warning">记录时间异常，请核对设备日期。'+(archive?'已保留只读草稿，可另开一轮。':'')+'</p>':'')+
     (!current?'<p class="warning">题目、答案或试卷说明已更新。保留当时的快照'+(archive?'和草稿，本轮只读。请新建练习。':'与结果。')+'</p>':'')+
     '<p class="qz-sub">'+choices+'</p>'+(report?.summary||'')+
     '<div class="qz-row"><label>跳到第 <select id="qz-nav">'+questions.map((_,i)=>'<option value="'+i+'" '+(index===i?'selected':'')+'>'+(i+1)+' 题 · '+
@@ -817,7 +861,7 @@ window.DTHQuiz=(()=>{
      (mark.parts||[]).map(p=>'<p class="qz-part-feedback">'+esc(p.label)+' · '+esc(p.result)+' · '+esc(p.basis)+'</p>').join('')+
      (mark.basis?'<p>'+esc(mark.basis)+'</p>':'')+'<p class="badge">'+esc((snap&&window.DTHParts?.label(q,snap))||provenance[show.provenance])+'</p>'+
      (show.status==='ready'?'':'<p class="warning">参考答案待核对。</p>')+(snap?window.DTHParts?.render(q,snap)||'':'')+blocks(show.blocks)+source(show.sourceRefs)+(report?.detail||'')+
-     (mark.status==='self'?'<label>对照后自评<select id="qz-rating" '+(canWrite()?'':'disabled')+'><option disabled '+(!s.ratings[index]?'selected':'')+'>请选择</option>'+
+     (mark.status==='self'&&!archive?'<label>对照后自评<select id="qz-rating" '+(canWrite()?'':'disabled')+'><option disabled '+(!s.ratings[index]?'selected':'')+'>请选择</option>'+
      ratings.map(r=>'<option '+(r===s.ratings[index]?'selected':'')+'>'+r+'</option>').join('')+'</select></label>':'')+
      '<small>题目版本 '+esc(q.version)+' · 答案版本 '+esc(show.version)+'</small></div>':
      mode==='practice'&&!readOnly?'<button id="qz-check">锁定本题并核对</button>':'')+
@@ -935,16 +979,19 @@ window.DTHQuiz=(()=>{
   if(subroute==='quick'){
    const q=course.questions.find(q=>q.id===ctx.target);
    if(!q)throw Error('当前教材未找到此题，请返回练习记录查看。');
-   session=sessions.find(s=>!s.finish&&s.start.mode==='test'&&s.start.questions.length===1&&s.start.questions[0].id===q.id&&matches(s,course));
+   const before=cutoff(),current=new Map([[q.id,q]]);
+   session=sessions.find(s=>s.start.questions[0].id===q.id&&resumable(s,course,current,before,true));
    if(session)return ctx.go('quiz/'+session.start.run);
    if(!canWrite())throw Error('本机存储只读，无法开始新一轮检测。');
    return create(ctx,[q],'test',0);
   }
   const root=document.createElement('section');root.id='quiz';main.replaceChildren(root);
-  if(session)return runPage(ctx,root,session,tags(course,attempts,events,session.start.at));
+  const drafts=await D.db.list('drafts');
+  if(!isCurrent(seq))return;
+  if(session)return runPage(ctx,root,session,tags(course,attempts,events,session.start.at,undefined,drafts));
   const weak=new Set(),rows=await DTHMastery.rows(ctx);
   for(const r of rows)if(r.weak)for(const id of r.questionIds)weak.add(id);
-  if(isCurrent(seq))selectPage(ctx,root,sessions,tags(course,attempts,events),weak,
+  if(isCurrent(seq))selectPage(ctx,root,sessions,tags(course,attempts,events,null,undefined,drafts),weak,
     causeGroups(rows.filter(r=>r.id===r.sectionId).flatMap(r=>r.details),sessions,course));
  }
  return {editTimes,timing,validTiming,cutoff,inScope,render,summary,results,continuations,advance,reviewHours,nextCheck,readyLabel,tags,causeGroups,choose,diagnose,validate,checkMerge,flush,dirty:()=>pending>0||!!failed.size,unsaved:()=>[...failed.values()]};

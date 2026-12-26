@@ -73,3 +73,19 @@
 .round-bars i[data-direction=loss]{background:var(--warn)}
 .rounds button{font-size:.85em;min-height:42px}
 @media (max-width:520px){.explain-body{padding:.05em .65em .8em}.explain-row{padding-inline-start:.65em}.rounds{padding:.62em}.round-bars div{font-size:.8em}}
+
+/* Fixed, authored reasoning stays separate from live slider values. */
+.why-guide{margin:1em 0;min-width:0;max-width:100%;overflow-wrap:anywhere}
+.why-guide>small{display:block;color:var(--muted);margin-bottom:.35rem}
+#main .why-guide .why-step{padding:0;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;min-width:0}
+#main .why-step>summary{padding:.63em .2em;color:var(--accent);font-weight:550;cursor:pointer;line-height:1.55}
+.why-step>div{padding:0 .45em .55em;border-left:3px solid var(--line);min-width:0}
+.why-step p{margin:.15em 0 .45em;padding-inline:.45em}
+.why-step .deep-math{overflow-x:auto;max-width:100%;padding:.15em}
+.why-step .why-check{background:var(--rail);border-radius:.45em;padding:.58em .7em}
+.why-check b{color:var(--accent);font-size:.89em;padding-right:.45em}
+/* Permit line breaks between KaTeX groups, never inside a fraction or matrix. */
+.why-step .katex-display>.katex{white-space:normal}
+.why-step .katex-display .katex-html>.base{margin-block:.12em;white-space:nowrap}
+.why-guide,.why-step>summary{scroll-margin-top:calc(var(--top,64px) + 72px)}
+.why-step .katex-html{text-wrap:balance}

@@ -72,7 +72,7 @@
   ],
   "pageEvidence": [
     {
-      "scanVersion": 5,
+      "scanVersion": 6,
       "fragments": [],
       "sourceId": "prep-source",
       "sha256": "2632105534554695b618c1a0e80f305a30f3192c912a8fca80315e4f5757d8ef",
@@ -93,6 +93,7 @@
             "bank-5",
             "bank-6"
           ],
+          "layoutWarnings": [],
           "visualCount": 0
         }
       ],
@@ -105,6 +106,7 @@
           "parts": [],
           "warnings": [],
           "column": 1,
+          "lastCertainPage": 1,
           "sourceItemId": "bank-1",
           "questionId": "q1"
         },
@@ -116,6 +118,7 @@
           "parts": [],
           "warnings": [],
           "column": 1,
+          "lastCertainPage": 1,
           "sourceItemId": "bank-2",
           "questionId": "q2"
         },
@@ -127,6 +130,7 @@
           "parts": [],
           "warnings": [],
           "column": 1,
+          "lastCertainPage": 1,
           "sourceItemId": "bank-3",
           "questionId": "q3"
         },
@@ -138,6 +142,7 @@
           "parts": [],
           "warnings": [],
           "column": 1,
+          "lastCertainPage": 1,
           "sourceItemId": "bank-4",
           "questionId": "q4"
         },
@@ -149,6 +154,7 @@
           "parts": [],
           "warnings": [],
           "column": 1,
+          "lastCertainPage": 1,
           "sourceItemId": "bank-5",
           "questionId": "q5"
         },
@@ -160,6 +166,7 @@
           "parts": [],
           "warnings": [],
           "column": 1,
+          "lastCertainPage": 1,
           "sourceItemId": "bank-6",
           "questionId": "q6"
         }
@@ -190,6 +197,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 1,
           "classification": "metadata",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
@@ -256,6 +264,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 2,
           "sourceItemId": "outline-a",
           "targetId": "ratio",
           "blocks": [
@@ -377,6 +386,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 3,
           "sourceItemId": "outline-b",
           "targetId": "weighted",
           "blocks": [
@@ -481,6 +491,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 4,
           "sourceItemId": "bank-1",
           "targetId": "q1",
           "blocks": [
@@ -578,6 +589,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 5,
           "sourceItemId": "bank-2",
           "targetId": "q2",
           "blocks": [
@@ -674,6 +686,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 6,
           "sourceItemId": "bank-3",
           "targetId": "q3",
           "blocks": [
@@ -766,6 +779,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 7,
           "sourceItemId": "bank-4",
           "targetId": "q4",
           "blocks": [
@@ -861,6 +875,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 8,
           "sourceItemId": "bank-5",
           "targetId": "q5",
           "blocks": [
@@ -963,6 +978,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 9,
           "sourceItemId": "bank-6",
           "targetId": "q6",
           "blocks": [
@@ -1050,6 +1066,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 10,
           "classification": "metadata",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
@@ -1099,6 +1116,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 11,
           "sourceItemId": "bank-1",
           "targetId": "q1",
           "blocks": [
@@ -1180,6 +1198,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 12,
           "sourceItemId": "bank-1",
           "targetId": "q1",
           "blocks": [
@@ -1258,6 +1277,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 13,
           "sourceItemId": "bank-2",
           "targetId": "q2",
           "blocks": [
@@ -1347,6 +1367,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 14,
           "sourceItemId": "bank-2",
           "targetId": "q2",
           "blocks": [
@@ -1435,6 +1456,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 15,
           "sourceItemId": "bank-3",
           "targetId": "q3",
           "blocks": [
@@ -1512,6 +1534,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 16,
           "sourceItemId": "bank-3",
           "targetId": "q3",
           "blocks": [
@@ -1590,6 +1613,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 17,
           "sourceItemId": "bank-4",
           "targetId": "q4",
           "blocks": [
@@ -1667,6 +1691,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 18,
           "sourceItemId": "bank-4",
           "targetId": "q4",
           "blocks": [
@@ -1762,6 +1787,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 19,
           "sourceItemId": "bank-5",
           "targetId": "q5",
           "blocks": [
@@ -1849,6 +1875,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 20,
           "sourceItemId": "bank-5",
           "targetId": "q5",
           "blocks": [
@@ -1934,6 +1961,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 21,
           "sourceItemId": "bank-6",
           "targetId": "q6",
           "blocks": [
@@ -2002,6 +2030,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 22,
           "sourceItemId": "bank-6",
           "targetId": "q6",
           "blocks": [
@@ -2037,7 +2066,8 @@
           "binding": "d5ab084157d7dc665a885fdecd2bd269315bec3df0370829eaa6afc529b03b2b"
         }
       ],
-      "scanDigest": "311ef20f91a2145db591c820a5a0b06569075db29a71584fdb66f818e019cf72"
+      "boundaries": [],
+      "scanDigest": "539cead8c69cd7798b2a0a90d9aa68e0757b80a99f8a590d1a94658f68a2917b"
     }
   ]
 }

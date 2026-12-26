@@ -2,6 +2,8 @@
 import hashlib
 import json
 import re
+import math
+import unicodedata
 from collections import Counter
 from coverage29 import explanation
 
@@ -17,7 +19,12 @@ _SEQUENCE=re.compile(r'(?:测量值|观测值|数据|读数)(?:依次|分别)?[�
 _SLOPE={'向右下':'down','向右上':'up','向左下':'up','向左上':'down'}
 
 
-def hint(line):
+_SHIFT=re.compile(r'(?:从|由)\s*([a-zA-Z][a-zA-Z0-9_]*)\s*(?:向|往)?([左右上下])(?:平)?移(?:动)?(?:至|到)\s*([a-zA-Z][a-zA-Z0-9_]*)')
+def _moves(line):
+    return [list(m.groups()) for m in _SHIFT.finditer(unicodedata.normalize('NFKC',line))]
+
+
+def hint(line, *, spatial=False):
     """A small set of explicit caption claims, never a guess from a subject name."""
     hints={}
     series=_SEQUENCE.search(line)
@@ -26,6 +33,8 @@ def hint(line):
     slopes={v for k,v in _SLOPE.items() if k in line}
     if slopes:
         hints['directions']=sorted(slopes)
+    if spatial and _moves(line):
+        hints['moves']=_moves(line)
     return hints
 
 
@@ -91,7 +100,83 @@ def _diagram(spec,block,hints):
         raise ValueError('原图折点、极值或分段形状需要逐点核对')
 
 
-def _verify(ev,frag,by_page,targets,content,seen):
+def _point(p):
+    return (isinstance(p,list) and len(p)==2 and
+            all(type(x) in (float,int) and 0<=x<=limit and math.isfinite(x)
+                for x,limit in zip(p,(640,360))))
+
+
+def _distance(pos,line):
+    """Distance to the nearest segment, including a zero-length segment."""
+    x,y=pos
+    def distance(a,b):
+        dx,dy=b[0]-a[0],b[1]-a[1]
+        t=((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy or 1)
+        k=min(1,max(t,0))
+        return math.hypot(x-a[0]-k*dx,y-a[1]-k*dy)
+    return min(distance(a,b) for a,b in zip(line,line[1:]))
+
+
+def _shift(a,b,direction):
+    """Piecewise linear order on the common domain. A crossing violates a shift."""
+    axis=1 if direction in '左右' else 0
+    def series(line):
+        pairs=[(p[axis],p[1-axis]) for p in line]
+        if pairs[0][0]>pairs[-1][0]:
+            pairs.reverse()
+        if any(u[0]>=v[0] for u,v in zip(pairs,pairs[1:])):
+            raise ValueError('位移方向无法单值比较，须回看原图')
+        return pairs
+    def coord(s,t):
+        for (x,y),(u,v) in zip(s,s[1:]):
+            if x<=t<=u:
+                return y+(t-x)*(v-y)/(u-x)
+        raise ValueError('两条线没有可比区间')
+    left,right=series(a),series(b)
+    lo=max(left[0][0],right[0][0])
+    hi=min(left[-1][0],right[-1][0])
+    sign=1 if direction in '右下' else -1
+    if lo>=hi or any(sign*(coord(right,t)-coord(left,t))<=1e-7
+                     for t in {x for x,_ in left+right if lo<=x<=hi}):
+        raise ValueError('曲线相交、重合、缺少可比区间或位移方向与图文不符')
+
+
+def _spatial(spec,block,hints):
+    lines=[row['points'] for row in block['lines']]
+    positions=[[r['x'],r['y']] for r in block['labels']]
+    if (not lines or spec.get('points')!=lines or any(len(line)<2 or
+            not all(map(_point,line)) or len({tuple(p) for p in line})<2 for line in lines)):
+        raise ValueError('须按原图核对全部线段坐标与有效范围')
+    if positions!=spec.get('labelPositions') or not all(map(_point,positions)):
+        raise ValueError('标签位置或顺序与原图不符')
+    links=spec.get('labelLines')
+    if not isinstance(links,list) or len(links)!=len(positions):
+        raise ValueError('须标明每个标签所属线条，坐标轴与独立说明填 null')
+    for loc,i in zip(positions,links):
+        if i is None:
+            continue
+        if type(i)!=int or not 0<=i<len(lines):
+            raise ValueError('标签没有对应的线条')
+        dist=[_distance(loc,line) for line in lines]
+        if dist[i]>48 or any(d<=dist[i]+1 for j,d in enumerate(dist) if j!=i):
+            raise ValueError('标签远离目标线、靠近其他线或归属不清，须回看原图')
+    names=[unicodedata.normalize('NFKC',v) for v in spec['labels']]
+    moves=spec.get('moves',[])
+    if not isinstance(moves,list):
+        raise ValueError('位移记录应为数组')
+    for move in hints.get('moves',[])+moves+_moves(block.get('caption','')+' '+block.get('alt','')):
+        if not isinstance(move,list) or len(move)!=3 or move[1] not in ('左','右','上','下'):
+            raise ValueError('位移说明不完整')
+        old,direction,new=move
+        def line(name):
+            key=unicodedata.normalize('NFKC',name)
+            if names.count(key)!=1 or links[names.index(key)] is None:
+                raise ValueError('位移涉及的标签未绑定到唯一曲线')
+            return lines[links[names.index(key)]]
+        _shift(line(old),line(new),direction)
+
+
+def _verify(ev,frag,by_page,targets,content,seen,spatial=False):
     iid=frag.get('sourceItemId')
     if iid not in by_page.get(frag['page'],set()):
         raise ValueError('图表缺少同页来源条目')
@@ -120,6 +205,8 @@ def _verify(ev,frag,by_page,targets,content,seen):
         _grid(spec,block,hints)
     elif kind=='diagram':
         _diagram(spec,block,hints)
+        if spatial:
+            _spatial(spec,block,hints)
     elif kind=='image':
         if (not re.fullmatch('[a-f0-9]{64}',spec['sha256']) or spec['sha256']!=block.get('sha256')
                 or not block.get('path') or not block.get('alt')):
@@ -152,7 +239,7 @@ def check(ev,by_page,targets,content,seen,result,issue):
         found[f['page']]+=1
         result['visuals']+=1
         try:
-            manual=_verify(ev,f,by_page,targets,content,seen)
+            manual=_verify(ev,f,by_page,targets,content,seen,result.get("profile")=="3.1")
         except ValueError as e:
             issue(label+str(e),source=sid)
         except (TypeError,KeyError,AttributeError,IndexError):

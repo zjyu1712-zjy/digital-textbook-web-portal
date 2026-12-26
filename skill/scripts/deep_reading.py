@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+from decimal import Decimal,InvalidOperation
 from graphlib import TopologicalSorter, CycleError
 
 
@@ -45,6 +46,10 @@ def fingerprints(course):
         practice = _obj(guide.get('coach')).get('practiceId')
         if _text(practice):
             inputs['practice'] = questions.get(practice)
+        if 'whySteps' in guide:
+            ids={_obj(_obj(t).get('match')).get('questionId') for t in _rows(guide['whySteps'])
+                 if _text(_obj(_obj(t).get('match')).get('questionId'))}
+            inputs['whyQuestions']=[questions.get(key) for key in sorted(ids)]
         result[sid] = hashlib.sha256(json.dumps(inputs, ensure_ascii=False, sort_keys=True,
                 separators=(',',':')).encode('utf-8')).hexdigest()
     return result
@@ -79,6 +84,32 @@ def _demo_value(section, guide, value):
     return False
 
 
+def _why_match(sid,m,questions):
+    # Restrict recommendations to a reviewed, known-wrong input for an objective field.
+    if set(m)!={'questionId','fieldId','value'} or not all(map(_text,m.values())):
+        return False
+    q=questions.get(m['questionId'],{})
+    if sid not in _rows(q.get('knowledgeIds')):
+        return False
+    field=m['fieldId']
+    g=_obj(q.get('grading'))
+    rules=[x for x in _rows(g.get('rules')) if _obj(x).get('fieldId')==field]
+    if len(rules)!=1:
+        return False
+    rule=rules[0]
+    if g.get('kind')=='choice':
+        return rule.get('expected')!=m['value'] and any(
+            _obj(opt).get('value')==m['value'] for part in _rows(q.get('parts'))
+            for f in _rows(_obj(part).get('fields')) if _obj(f).get('id')==field and f.get('kind')=='choice'
+            for opt in _rows(f.get('options')))
+    if g.get('kind')!='numeric' or rule.get('units') or not re.fullmatch(r'[+-]?[0-9]{1,14}(?:[.][0-9]{1,12})?',m['value']):
+        return False
+    try:
+        return abs(Decimal(m['value'])-Decimal(str(rule['expected'])))>Decimal(str(rule.get('tolerance',0)))
+    except (KeyError,InvalidOperation):
+        return False
+
+
 def validate(course):
     if 'deepReading' not in course:
         return []
@@ -96,7 +127,7 @@ def validate(course):
         if not s:
             errors.append(path+': unknown section')
             continue
-        if set(g)-{'origin','title','sourceRefs','layers','links','explore','review','coach','bridge'} or (
+        if set(g)-{'origin','title','sourceRefs','layers','links','explore','review','coach','bridge','whySteps'} or (
                 g.get('origin') not in ('adapted','ai') or not _text(g.get('title'))):
             errors.append(path+': invalid fields or origin')
         refs = _rows(g.get('sourceRefs'))
@@ -122,6 +153,19 @@ def validate(course):
                     or any(t.strip() in {_obj(layer).get('text','') for layer in _rows(g.get('layers')) if _text(_obj(layer).get('text'))}
                            for t in bridge.values())):
                 errors.append(path+': bridge needs a distinct question, intuition, reasoning, contrast and check')
+        if 'whySteps' in g:
+            rows=_rows(g['whySteps'])
+            if not rows or len({_obj(row).get('question','').strip() for row in rows
+                                if _text(_obj(row).get('question'))})!=len(rows):
+                errors.append(path+': whySteps need distinct questions')
+            for raw_step in rows:
+                step=_obj(raw_step)
+                required={'question','reason','check'}
+                if (not required<=set(step) or set(step)-required-{'match','tex'}
+                    or not all(_text(step[k]) for k in set(step)-{'match'})
+                    or len({step[k].strip() for k in required})!=3
+                    or ('match' in step and not _why_match(sid,_obj(step['match']),questions))):
+                    errors.append(path+': invalid whySteps explanation or answer link')
         if 'links' in g and not _rows(g['links']):
             errors.append(path+': expected a nonempty links array')
         seen = set()
@@ -185,7 +229,7 @@ def validate(course):
 
 def formulas(course):
     for g in _obj(course.get('deepReading')).values():
-        for layer in _rows(_obj(g).get('layers')):
+        for layer in _rows(_obj(g).get('layers'))+_rows(_obj(g).get('whySteps')):
             if _text(_obj(layer).get('tex')):
                 yield layer['tex']
 

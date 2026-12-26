@@ -36,6 +36,36 @@ KINDS = ['basis','ledger','evidence','multiplier','sample']
 assert len(SOURCE) == 10 and len(BOOK['chapters']) == len(BOOK['questions']) == len(KINDS)
 assert hashlib.sha256(RAW).hexdigest() == BOOK['sources'][0]['sha256']
 
+def why_steps(index, qid):
+    sid = BOOK['chapters'][index]['sections'][0]['id']
+    steps = copy.deepcopy(BOOK['deepReading'][sid]['whySteps'])
+    for step in steps:
+        if 'match' in step:
+            assert step['match']['questionId'] == BOOK['questions'][index]['id']
+            step['match']['questionId'] = qid
+    return steps
+
+
+def symbolic_reviews(requests, index, qid):
+    # These six relations need mathematical context. Count them separately from arithmetic.
+    explanations = {
+        0: {(1,1): '矩阵两列为 (2,1)、(3,t)，主对角积减副对角积得到 2t−3。',
+            (2,1): '第一列向量非零，二阶行列式为零恰好表示两列共线。',
+            (2,2): '解 2t−3=0 得 t=1.5，此时第二列确为第一列的 1.5 倍。',
+            (3,1): '第二问给定 t=−1，代入得行列式 −5，几何面积为其绝对值 5。'},
+        3: {(1,1): '由 Y=C+I、C=45+0.8Y 得 0.2Y=45+I，所以乘数为 5。',
+            (2,1): '投资从 35 降到 23 亿元，变动 −12 亿元，乘以 5 后产出变动 −60 亿元。代回得 45+272+23=340。'}
+    }.get(index, {})
+    assert len(requests) == len(explanations)
+    rows = []
+    for i, req in enumerate(requests, 1):
+        assert req['id'] == i and req['questionId'] == qid and req['reason'].strip()
+        block, = req['path']
+        rows.append(dict(id=i, evidence=explanations.pop((block, req['ordinal']))))
+    assert not explanations
+    return rows
+
+
 def reviewed_passages(data):
     """Replay only quotes and explanations. Public IDs, offsets and stamps must be rechecked."""
     from portal.runner import load_pipeline
@@ -161,6 +191,7 @@ class SubjectsModel(FixtureModel):
             guide['sourceRefs'] = section['sourceRefs']
             assert guide['coach']['practiceId'] == BOOK['questions'][n]['id']
             guide['coach']['practiceId'] = question['id']
+            guide['whySteps'] = why_steps(n, question['id'])
             parts = copy.deepcopy(BOOK['partSolutions'][BOOK['questions'][n]['id']])
             for row in parts.values():
                 del row['reviewNote'], row['reviewedDigest']
@@ -208,8 +239,11 @@ class SubjectsModel(FixtureModel):
                 assert rule['entries'] == BOOK['disciplineChecks'][0]['entries']
             qid = data['candidate']['questions'][0]['id']
             expected_parts = BOOK['partSolutions'][BOOK['questions'][n]['id']]
-            assert data['candidate']['deepReading'][next(iter(data['candidate']['deepReading']))]['coach']['practiceId'] == qid
-            return dict(passageReviews=reviewed_passages(data),partReviews={qid:{pid:row['reviewNote'] for pid,row in expected_parts.items()}},
+            guide, = data['candidate']['deepReading'].values()
+            assert guide['coach']['practiceId'] == qid
+            assert guide['whySteps'] == why_steps(n, qid)
+            return dict(stepReviews=symbolic_reviews(data.get('stepRequests', []), n, qid),
+                        passageReviews=reviewed_passages(data),partReviews={qid:{pid:row['reviewNote'] for pid,row in expected_parts.items()}},
                         pointReviews={pid:'合成样本的知识点映射核查，匹配知识点别名和对应的讲解层。'+loc['aliases'][0]+' '+loc['layer']
                                       for pid,loc in locations.items()},
                         deepReviews={data['candidate']['sections'][0]['id']:'合成核查响应，核对参数关联。'+KINDS[n]},
@@ -224,7 +258,7 @@ class SubjectsModel(FixtureModel):
 def run(dst):
     dst.mkdir(exist_ok=False, parents=True)
     lock=read(ROOT/'skill-lock.json')
-    assert lock['version']==BOOK['version']=='3.0.0'
+    assert lock['version']==BOOK['version']=='3.1.0'
     data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
             'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
             'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}
@@ -272,6 +306,8 @@ def run(dst):
             verify_part_conclusions(course, 12, 15, 6, 31)
             assert len(course['deepReading'])==5
             assert all(t['bridge'] for t in course['deepReading'].values())
+            steps = [item for guide in course['deepReading'].values() for item in guide['whySteps']]
+            assert len(steps)==11 and sum('match' in item for item in steps)==3
             assert course['transferKinds']=={q['id']:BOOK['transferKinds'][source['id']]
                 for q,source in zip(course['questions'],BOOK['questions'])}
             assert course['validation']['disciplineChecks']['status'] == 'pass'
@@ -323,7 +359,9 @@ def run(dst):
                 for pid, part in actual.items():
                     assert part['reviewedDigest'] != expected[pid]['reviewedDigest']
                     assert part == dict(expected[pid], reviewedDigest=part['reviewedDigest'])
-                coach = course['deepReading'][chapter['sections'][0]['id']]['coach']
+                guide = course['deepReading'][chapter['sections'][0]['id']]
+                assert guide['whySteps'] == why_steps(n, q['id'])
+                coach = guide['coach']
                 assert coach == dict(BOOK['deepReading'][BOOK['chapters'][n]['sections'][0]['id']]['coach'],
                                      practiceId=q['id'])
                 assert q['prompt']==sample['prompt'] and q['parts']==sample['parts']
@@ -334,6 +372,7 @@ def run(dst):
                     assert chapter['sections'][0][field]==BOOK['chapters'][n]['sections'][0][field]
             (dst/'subjects.html').write_bytes(html)
             report=dict(status='pass',sha256=digest,realModelCalled=False,model='synthetic fixture only',
+                        whySteps=len(steps), gradeChecks=course['validation']['gradeChecks'],
                         inputSha256=hashlib.sha256(RAW).hexdigest(),opening='real localhost HTTP',kinds=KINDS,
                         checks=job['checks'],questions=len(course['questions']),
                         sourceIntegrity=course['validation']['sourceIntegrity'], skillVersion=lock['version'],

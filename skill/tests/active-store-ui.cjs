@@ -58,7 +58,7 @@ async function seedOld(legacy){
 }
 async function migrate(){
  const legacy=await open(old);
- const older=await legacy.evaluate(()=>DTH.course.version);assert.ok(['2.3.0','2.4.0','2.5.0','2.6.0','2.7.0','2.8.0','2.9.0'].includes(older));
+ const older=await legacy.evaluate(()=>DTH.course.version);assert.ok(['2.3.0','2.4.0','2.5.0','2.6.0','2.7.0','2.8.0','2.9.0','3.0.0'].includes(older));
  const {original,before}=await seedOld(legacy);
  assert.equal(before.formatVersion,1);
  assert.equal(before.tables.attempts.length,1);
@@ -334,12 +334,12 @@ async function testPreviousTraining(older){
  await restore(imported,snapshot24);
  assert.equal((await restore(imported,snapshot24)).added,0);
  for (const p of [inplace,imported]){
-  assert.equal(await p.evaluate(()=>DTH.course.version),'3.0.0');
+  assert.equal(await p.evaluate(()=>DTH.course.version),'3.1.0');
   assert.deepEqual(await list(p),all);
   assert.deepEqual(await load(p,recall),e);
   assert.deepEqual((await load(p,qKey)).data,snapshot);
   const next=await save(p,recall,{...e.data,rating:'遗漏部分'},'rate',e);
-  assert.equal(next.edition,'3.0.0');assert.equal(next.previous,e.id);
+  assert.equal(next.edition,'3.1.0');assert.equal(next.previous,e.id);
   assert.equal((await restore(p,snapshot24)).added,0);
   assert.deepEqual(await load(p,recall),next);
   const after=await backup(p);
@@ -352,13 +352,13 @@ async function testPreviousTraining(older){
   assert.deepEqual(await load(fresh,recall),next);
   assert.equal((await backup(fresh)).tables.attachments[0].blob.data,dot);
   await fresh.context().close();
-  pass(older+'-to-3.0.0-'+(p===inplace?'inplace':'import')+'-new-rate-preserves-parent-and-12-old-snapshots-and-image-without-rollback');
+  pass(older+'-to-3.1.0-'+(p===inplace?'inplace':'import')+'-new-rate-preserves-parent-and-12-old-snapshots-and-image-without-rollback');
   await p.context().close();
  }
 }
 async function test(){
  const {p,original,before,older}=await migrate();
- if(['2.4.0','2.5.0','2.6.0','2.7.0','2.8.0','2.9.0'].includes(older))await testPreviousTraining(older);
+ if(['2.4.0','2.5.0','2.6.0','2.7.0','2.8.0','2.9.0','3.0.0'].includes(older))await testPreviousTraining(older);
  const {newest,e}=await training(p,original,before);
  await rejectMalformed(newest);await forks(newest,e);await aliases(newest);
  await concurrency();await quota();await manyDrafts();

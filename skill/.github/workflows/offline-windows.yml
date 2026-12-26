@@ -26,7 +26,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: zjyu1712-zjy/digital-textbook-html
-          ref: 97bfbf41e4cdad0975857808eef43d64c2ab5460 # v2.9.0
+          ref: 1ed290e1918d3339668c37573d6400bd5bbf8801 # v3.0.0
           path: previous-skill
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

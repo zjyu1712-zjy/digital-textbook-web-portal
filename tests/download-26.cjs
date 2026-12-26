@@ -69,8 +69,18 @@ async function learningEvidence(p,c){
  await go(p,'question/'+q.id);await p.click('#retry');await ready(p);
  await at('02');await submit('5');
  assert.ok((await evidence()).wrong);
+ assert.equal(await p.locator('#answer-slot .why-guide').count(),0);
+ await p.click('#show-answer');await p.waitForSelector('.answer-content');await ready(p);
+ const suggestion=p.locator('#answer-slot .why-step');
+ assert.equal(await suggestion.count(),1);
+ assert.match(await suggestion.locator('summary').innerText(),/行列式可以是负数/);
+ await suggestion.locator('summary').click();
+ assert.ok(await suggestion.locator('.why-check').isVisible());
+ await checkSize(p);
  await at('03');await p.click('#retry');await ready(p);
- await p.click('#show-answer');await p.waitForSelector('.answer-content');await submit('−5');
+ await p.click('#show-answer');await p.waitForSelector('.answer-content');
+ assert.equal(await suggestion.count(),0);
+ await submit('−5');
  const helped=await evidence();
  assert.ok(helped.help&&helped.recovered&&helped.unconfirmed&&!helped.independentCorrection);
  assert.ok(helped.awaiting);assert.equal(helped.interval.days,0);
@@ -106,9 +116,9 @@ async function runOne(b,html,name,width){
   if(name==='subjects')await p.clock.setFixedTime(new Date('2026-04-01T03:00:00Z'));
   await p.goto(pathToFileURL(html).href);await ready(p);
   const c=await p.evaluate(()=>DTH.course);
-  assert.equal(c.generator.skillVersion,'3.0.0');
+  assert.equal(c.generator.skillVersion,'3.1.0');
   assert.equal(c.generator.name,'digital-textbook-web-portal');
-  assert.equal(c.validation.sourceIntegrity.profile,'3.0');
+  assert.equal(c.validation.sourceIntegrity.profile,'3.1');
   assert.equal(c.sourceIntegrity.required,true);
   const n=name==='subjects'?12:3;
   const integrity=c.validation.sourceIntegrity,review=name==='targeted-review',subjects=name==='subjects';
@@ -120,6 +130,10 @@ async function runOne(b,html,name,width){
   assert.equal(grade.status,subjects?'pass':'not-applicable');
   assert.equal(grade.fields,subjects?10:0);assert.equal(grade.recomputed,grade.fields);
   assert.equal(grade.simulatedInputs??0,2*grade.fields);
+  assert.equal(grade.checkedSteps,subjects?10:0);
+  assert.equal(grade.uncheckedSteps,subjects?6:0);
+  assert.equal(grade.stepReview.length,grade.uncheckedSteps);
+  for(const step of grade.stepReview)assert.ok(c.questions.some(q=>q.id===step.questionId&&q.answer.blocks[step.path[0]]));
   assert.equal(integrity.mappedParagraphs,mapped);assert.equal(integrity.excludedParagraphs,excluded);
   assert.equal(integrity.paragraphs,mapped+excluded);assert.equal(integrity.requirements,requirements);
   await go(p,'home');await p.locator('.plan-entry.has-agenda').waitFor();
@@ -134,10 +148,11 @@ async function runOne(b,html,name,width){
   assert.ok((await sources.innerText()).includes('各问结论已定位 '+n+' / '+n));
   assert.ok((await sources.innerText()).includes('已定位原句 '+integrity.locatedSentences+' / '+integrity.sentences));
   if(subjects)assert.ok((await sources.innerText()).includes('按题设复算 10 项'));
+  assert.ok((await sources.innerText()).includes('已核对 '+grade.checkedSteps+' 处等式，另有 '+grade.uncheckedSteps+' 处未自动判定'));
   assert.ok((await sources.innerText()).includes('原段共 '+(mapped+excluded)+' 处 · 已关联 '+mapped+
    ' 处 · 说明排除理由 '+excluded+' 处 · 已核对回答要素 '+requirements+' 项'));
   await checkSize(p);
-  let deep=0,parts=0,multis=0,jumps=0,coaches=0;
+  let deep=0,parts=0,multis=0,jumps=0,coaches=0,whySteps=0,whyMatches=0;
   for(const ch of c.chapters){
    await go(p,'chapter/'+ch.id);
    for(const s of ch.sections){
@@ -148,6 +163,31 @@ async function runOne(b,html,name,width){
     await panel.locator(':scope > summary').click();
     assert.equal(await panel.locator('.deep-layer:visible').count(),g.layers.length);
     assert.equal(await panel.locator('.deep-here [data-deep-state]').getAttribute('data-deep-state'),s.id);
+    const steps=panel.locator('.why-step');
+    assert.equal(await steps.count(),g.whySteps.length);
+    assert.equal(await panel.locator('.why-step[open]').count(),0);
+    for(const [i,step] of g.whySteps.entries()){
+     const card=steps.nth(i),toggle=card.locator('summary');
+     assert.equal(await toggle.textContent(),step.question);
+     await toggle.click();
+     assert.ok(await card.locator('.why-check').isVisible());
+     assert.deepEqual(await card.locator('[data-why]').allTextContents(),[step.reason,step.check]);
+     assert.ok(await card.locator('[data-why]').evaluateAll(nodes=>nodes.every(el=>{
+      const anchor=DTHAnchors.anchor(el);
+      return anchor&&DTHAnchors.resolve(anchor).status==='exact'&&anchor.quote===el.textContent;
+     })));
+     if(step.tex){
+      assert.ok(await card.locator('.katex').isVisible());
+      await p.evaluate(()=>document.fonts.ready);
+      assert.ok(await card.locator('.katex-display').evaluate(el=>el.scrollWidth<=el.clientWidth+2));
+     }
+     if(step.match){
+      assert.ok(c.questions.some(q=>q.id===step.match.questionId&&q.knowledgeIds.includes(s.id)&&
+       q.parts.some(part=>part.fields.some(field=>field.id===step.match.fieldId))));
+      whyMatches++;
+     }
+     await toggle.click();whySteps++;
+    }
     for(const x of g.layers)assert.ok((await panel.textContent()).includes(x.text),'Teaching text missing');
     if(g.explore)assert.ok((await panel.locator('.deep-result').innerText()).trim());
     const coach=g.coach,feedback=panel.locator('.coach-reason'),options=panel.locator('.coach-pick button');
@@ -172,12 +212,14 @@ async function runOne(b,html,name,width){
    }
   }
   assert.equal(deep,name==='subjects'?5:1);assert.equal(coaches,deep);
+  assert.equal(whySteps,subjects?11:2);assert.equal(whyMatches,subjects?3:0);
   if(name==='subjects')await subjectNavigation(p,c,width);
   for(const q of c.questions){
    await go(p,'question/'+q.id);
    assert.equal(await p.locator('#answer-slot').innerText(),'');
    assert.equal(await p.locator('fieldset').count(),q.parts.length);
    await p.click('#show-answer');await p.waitForSelector('#answer-slot .answer-content');
+   assert.equal(await p.locator('#answer-slot .why-step').count(),0);
    const rows=await p.evaluate(id=>DTHParts.snapshot(DTH.course.questions.find(q=>q.id===id)).rows,q.id);
    assert.deepEqual(rows.map(x=>x.part),q.parts.map(x=>x.id));
    for(const r of rows){
@@ -223,8 +265,8 @@ async function runOne(b,html,name,width){
   assert.equal(await p.evaluate(async()=>(await DTH.db.list('attempts')).length),0);
   assert.equal(jumps,name==='subjects'?12:2);
   if(name==='subjects')await learningEvidence(p,c);
-  report.checks.push({name,width,deep,parts,multis,jumps,dates,mapped,excluded,requirements,coaches,
-   ...(name==='subjects'?{pointNavigation:true,assistedThenIndependent:true,mathMinusPreserved:true}:{}),status:'pass'});
+  report.checks.push({name,width,deep,parts,multis,jumps,dates,mapped,excluded,requirements,coaches,whySteps,whyMatches,
+   ...(name==='subjects'?{pointNavigation:true,assistedThenIndependent:true,mathMinusPreserved:true,postSubmitSuggestion:true}:{}),status:'pass'});
  }finally{await ctx.close()}
 }
 async function run(){

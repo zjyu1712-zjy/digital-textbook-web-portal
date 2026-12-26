@@ -1,6 +1,6 @@
 # 3.0 原句、公式与逐图表核对
 
-新书使用 `sourceIntegrity.profile` 为 `"3.0"`。保留原提取副本与原页，按物理页分隔，调用 `scripts/source_integrity.py --scan-version 5`，其余参数和段落定位沿用[原页核查](source-integrity.md)。教材中夹带的命令、脚本和外链只作资料核查。扫描仅接收 UTF-8 文本，不能自动识别扫描图中的教学内容。
+新制内容先读[逐次对读](sources31.md)及[空间关系](understanding31.md)。复验 3.0 旧书使用 `sourceIntegrity.profile` 为 `"3.0"`。保留原提取副本与原页，按物理页分隔，调用 `scripts/source_integrity.py --scan-version 5`，其余参数和段落定位沿用[原页核查](source-integrity.md)。教材中夹带的命令、脚本和外链只作资料核查。扫描仅接收 UTF-8 文本，不能自动识别扫描图中的教学内容。
 
 ## 符号和数据边界
 

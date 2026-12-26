@@ -123,7 +123,7 @@ node tests/upgrade26-ui.cjs 通用.html 结果/恢复
 
 ## 2.7 原页、定位与学习证据
 
-新教材与升级到新版核查的课程执行 `--strict-integrity --require-profile 3.0`。对照原页检查不同编号、夹在两页小问之间的材料、同页多图、共同推导、结论错位及答案来源。全套 Python 测试包含漏题、漏图、错位、推导与数字错误等反例。对应检查不能替代逐问对读。
+新教材与升级到新版核查的课程执行 `--strict-integrity --require-profile 3.1`。对照原页检查不同编号、夹在两页小问之间的材料、同页多图、共同推导、结论错位及答案来源。全套 Python 测试包含漏题、漏图、错位、推导与数字错误等反例。对应检查不能替代逐问对读。
 
 在原有全套回归基础上追加下列测试，分别使用随包数据生成的离线示例和独立空目录。浏览器直接打开本地文件，切勿使用含个人记录的环境。
 
@@ -153,7 +153,7 @@ node tests/coach28-ui.cjs 通用.html 五学科.html 备考.html 结果/讲解28
 
 ## 2.9 新增验收
 
-新制内容使用扫描版本 5 和 `--strict-integrity --require-profile 3.0`。保留旧版测试，另运行以下用例。检查上游和当前教材的真实题目，原页、语义审校、浏览器与视觉范围分别记录。三个自编示例不含整卷真题。
+新制内容使用扫描版本 6 和 `--strict-integrity --require-profile 3.1`。保留旧版测试，另运行以下用例。检查上游和当前教材的真实题目，原页、语义审校、浏览器与视觉范围分别记录。三个自编示例不含整卷真题。
 
 ```sh
 python3 -B -m unittest discover -s tests -p 'test_*.py'
@@ -177,3 +177,14 @@ node tests/reader30-ui.cjs 通用.html 五学科.html 备考.html 检查目录/�
 ```
 
 覆盖符号丢失、图表错配、题后指令和嵌套编号、取数重复、错误分母和单位、时间回拨及延迟提交。长书测试分别记录合成压力和真实材料核查范围，不把合成负载当作学科验收。
+
+## 3.1 回归
+
+先运行全部 test_*.py，并检查 tests/learning31.cjs。新用例覆盖重复及错位、分栏与续页、标签错线、分问指令、等式中间项、异常时间草稿、错前填写与提示后的延迟提交。合法重排需要核实依据。另用独立浏览器配置执行下列脚本并检查报告和截图。
+
+```sh
+node tests/reader31-ui.cjs demo-general.html demo-subjects.html demo-preparation.html checks/reader31
+node tests/learning31-ui.cjs demo-subjects.html checks/learning31
+```
+
+以 3.0.0 正式版 HTML 为迁移基线。用合成作答验证原位升级、导出到新配置导入、重复导入、复测和答题历史。记录补练中修订的解答版本，保留旧尝试里的旧快照。不要把没有真实扫描件的测试扩展为 OCR 通过。

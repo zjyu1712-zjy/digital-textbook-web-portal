@@ -203,8 +203,8 @@
    if(!r.reversed&&r.at<before)return true;
    prefs.future=true;return false;
   });
-  const facts=DTHQuiz.tags(course,records,events,before,completed);
-  const tests=new Map(),ongoing=window.DTHQuiz?.continuations?.(course,events,unfinishedTests)||new Set();
+  const facts=DTHQuiz.tags(course,records,events,before,completed,drafts);
+  const tests=new Map(),ongoing=window.DTHQuiz?.continuations?.(course,events,unfinishedTests,before)||new Set();
   for(const r of completed){
    if(r.mode!=='test')continue;
    if(local(r.at)>today){prefs.future=true;continue}
@@ -281,7 +281,9 @@
     const anchor=v?.interval?.anchor;
     return anchor!=null&&local(anchor)===today;
    });
-   if(practiced&&(!t.readyAt||beganToday))complete.set(key,t);
+   // An old answer handed in today cannot consume an outstanding correction.
+   const staleOnly=needsCheck&&fact.excludedAt&&local(fact.excludedAt)===today&&fact.last&&local(fact.last)<today;
+   if(practiced&&!staleOnly&&(!t.readyAt||beganToday))complete.set(key,t);
    all.push({...t,prerequisiteFor:needsCheck||bad||unclear?q.id:null,reviews:history.length+submissions.length,why:cause+focus,score:bad||unclear||needsCheck?100:used?86:s||a?77:42,due});
   }
   for(const [sid,r] of sections){

@@ -77,11 +77,13 @@ window.DTHParts=(()=>{
   if(!r||r.status==='not-configured')return '<p class="note">本版未启用逐页反查，参见原有资料清单与核查范围。</p>';
   return '<details class="part-sources"'+(r.status==='pass'?'':' open')+'><summary>原页反查与小问核对 · '+(r.status==='pass'?'结构匹配':'仍有待核项')+'</summary>'+
    '<p>原始页或文本单元 '+esc(r.pages)+' · 识别题目候选 '+esc(r.candidates)+' · 已绑定解析的小问 '+esc(r.verifiedParts)+' / '+esc(r.parts)+'</p>'+
-   (['2.7','2.8','2.9','3.0'].includes(d.sourceIntegrity?.profile)?'<p>各问结论已定位 '+Object.values(d.partSolutions||{}).flatMap(g=>Object.values(g)).filter(x=>x.status==='ready'&&x.conclusion).length+' / '+esc(r.parts)+' · 另查图表、定义等候选 '+esc(r.fragments||0)+' 项</p>':'')+
-   (['2.8','2.9','3.0'].includes(r.profile)?'<p>原段共 '+esc(r.paragraphs)+' 处 · 已关联 '+esc(r.mappedParagraphs)+' 处 · 说明排除理由 '+esc(r.excludedParagraphs)+' 处 · 已核对回答要素 '+esc(r.requirements)+' 项</p>':'')+
-   (['2.9','3.0'].includes(r.profile)?'<p>已定位原句 '+esc(r.locatedSentences)+' / '+esc(r.sentences)+
+   (['2.7','2.8','2.9','3.0','3.1'].includes(d.sourceIntegrity?.profile)?'<p>各问结论已定位 '+Object.values(d.partSolutions||{}).flatMap(g=>Object.values(g)).filter(x=>x.status==='ready'&&x.conclusion).length+' / '+esc(r.parts)+' · 另查图表、定义等候选 '+esc(r.fragments||0)+' 项</p>':'')+
+   (['2.8','2.9','3.0','3.1'].includes(r.profile)?'<p>原段共 '+esc(r.paragraphs)+' 处 · 已关联 '+esc(r.mappedParagraphs)+' 处 · 说明排除理由 '+esc(r.excludedParagraphs)+' 处 · 已核对回答要素 '+esc(r.requirements)+' 项</p>':'')+
+   (['2.9','3.0','3.1'].includes(r.profile)?'<p>已定位原句 '+esc(r.locatedSentences)+' / '+esc(r.sentences)+
     (d.validation.gradeChecks?.status==='pass'?' · 核对客观字段 '+esc(d.validation.gradeChecks.fields)+' 项 · 按题设复算 '+esc(d.validation.gradeChecks.recomputed)+' 项':'')+'</p>':'')+
-   (r.profile==='3.0'&&r.visuals?'<p>原图表核对 '+esc(r.verifiedVisuals)+' / '+esc(r.visuals)+' · 其中视觉复核 '+esc(r.manualVisuals)+'</p>':'')+
+   (['3.0','3.1'].includes(r.profile)&&r.visuals?'<p>原图表核对 '+esc(r.verifiedVisuals)+' / '+esc(r.visuals)+' · 其中视觉复核 '+esc(r.manualVisuals)+'</p>':'')+
+   (r.profile==='3.1'&&Number.isInteger(d.validation.gradeChecks?.checkedSteps)?
+    '<p>逐步复算 · 已核对 '+esc(d.validation.gradeChecks.checkedSteps)+' 处等式，另有 '+esc(d.validation.gradeChecks.uncheckedSteps)+' 处未自动判定。</p>':'')+
    '<small>仅反映已核查的材料范围。候选识别可能漏掉图像和非常规编号，解答与原资料仍须逐项对读。</small>'+
    (r.errors||[]).map(e=>'<p>'+esc(e)+'</p>').join('')+'</details>';
  }

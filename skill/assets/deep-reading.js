@@ -33,6 +33,36 @@ window.DTHDeepReading=(()=>{
    badge.dataset.level=state;
   }
  }
+ function stepDetails(step,i,esc,math,inLesson){
+  const attrs=key=>inLesson?' data-why="'+i+'.'+key+'"':'';
+  return '<details class="why-step"><summary>'+esc(step.question)+'</summary>'+
+   '<div><p'+attrs('reason')+'>'+esc(step.reason)+'</p>'+
+   (step.tex?'<div class="deep-math" role="region" tabindex="0" aria-label="推理公式">'+math(step.tex,true)+'</div>':'')+
+   '<p class="why-check"><b>试着验证</b> <span'+attrs('check')+'>'+esc(step.check)+'</span></p></div></details>';
+ }
+ function suggested(q,answers,esc,math){
+  if(!answers||!book?.deepReading)return '';
+  const parts=DTHGrading.parts(q,answers);
+  for(const sid of q.knowledgeIds||[]){
+   for(const step of book.deepReading[sid]?.whySteps||[]){
+    const m=step.match;
+    if(m?.questionId!==q.id)continue;
+    const idx=q.parts.findIndex(p=>p.fields.some(f=>f.id===m.fieldId));
+    if(parts[idx]?.status!=='incorrect')continue;
+    const input=answers[m.fieldId];
+    if(q.grading.kind==='numeric'){
+     const parsed=DTHGrading.parseNumeric(input);
+     if(!parsed.ok||parsed.value!==Number(m.value))continue;
+    }else if(input!==m.value)continue;
+    return '<div class="why-guide" role="note"><small>可先核对这一步 · AI 辅助</small>'+stepDetails(step,0,esc,math,false)+'</div>';
+   }
+  }
+  return '';
+ }
+ function why(g,esc,math){
+  return g.whySteps?.length?'<div class="why-guide"><small>这一步为什么成立？ · AI 辅助</small>'+
+   g.whySteps.map((step,i)=>stepDetails(step,i,esc,math,true)).join('')+'</div>':'';
+ }
  function bridge(g,s,esc){
   if(!g.bridge)return '';
   const m=s.teaching?.experiment;
@@ -94,7 +124,7 @@ window.DTHDeepReading=(()=>{
     '<a href="#recall/'+esc(c.id)+'/'+esc(sid)+'/!new">不看讲解，自己回想 →</a>';
   const sources=g.sourceRefs.map(r=>esc(r.locator)).join('、');
   return '<details class="deep-guide" data-deep-id="'+esc(sid)+'"><summary><b>'+badgeText+
-   '</b>'+esc(g.title)+'</summary><div class="deep-content">'+bridge(g,section,esc)+detail+DTHCoach.panel(g.coach,esc,!!kind)+'<div class="deep-layers">'+steps+
+   '</b>'+esc(g.title)+'</summary><div class="deep-content">'+bridge(g,section,esc)+why(g,esc,math)+detail+DTHCoach.panel(g.coach,esc,!!kind)+'<div class="deep-layers">'+steps+
    '</div><div class="deep-route"><div class="deep-here">当前小节 · '+esc(section.title)+badge(sid)+'</div>'+
    routes+'<div class="deep-test">'+review+'</div></div><small class="deep-foot">'+
    (g.origin==='ai'?'AI 辅助讲解':'据本节资料改编')+' · '+sources+'</small></div></details>';
@@ -274,6 +304,8 @@ window.DTHDeepReading=(()=>{
      start.hidden=hide;
      live.hidden=hide;
      if(insight)insight.hidden=hide;
+     const help=box.querySelector('.why-guide');
+     if(help)help.hidden=hide;
      if(widget)widget.hidden=hide;
     };
     const verify=(jump)=>{
@@ -304,6 +336,7 @@ window.DTHDeepReading=(()=>{
    if(returning?.sid===sid){
     box.open=true;
     if(insight)insight.open=!!returning.insight;
+    box.querySelectorAll('.why-step').forEach((el,i)=>el.open=!!returning.steps?.[i]);
     if(propensity&&returning.mpc!==undefined)propensity.value=returning.mpc;
     apply(returning.selected);
     if(path)path.open=returning.open;
@@ -315,11 +348,11 @@ window.DTHDeepReading=(()=>{
     const link=ev.target.closest('a[data-deep-sid],a.coach-try,.point-practice a');
     if(!link)return;
     trail.push({from:here,to:link.hash.slice(1),anchor:DTHStudy.capture(),sid,selected:selected(),
-      open:!!path?.open,insight:!!insight?.open,mpc:propensity?.value,answer:trial.findIndex(b=>b.getAttribute('aria-pressed')==='true')});
+      steps:Array.from(box.querySelectorAll('.why-step'),el=>el.open),open:!!path?.open,insight:!!insight?.open,mpc:propensity?.value,answer:trial.findIndex(b=>b.getAttribute('aria-pressed')==='true')});
     if(trail.length>24)trail.shift();
    });
   }
   syncMarks(marks);
  }
- return {setup,render,mount,syncMarks};
+ return {setup,render,mount,syncMarks,suggested};
 })();

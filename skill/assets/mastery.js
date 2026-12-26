@@ -132,7 +132,7 @@ window.DTHMastery=(()=>{
   const ready=pending.map(p=>p.readyAt).filter(Number.isFinite);
   const localOnly=detail.mode==='assisted'&&mapped.every(p=>p.lastMode==='independent');
   return {...local,status,...(localOnly?{mode:'independent',support:'仅其他知识点用过分步辅助'}:{}),
-   partialPending:mixed&&wrong,unconfirmed:!mixed&&wrong,
+   partialPending:mixed&&wrong,unconfirmed:!mixed&&wrong,excluded:mapped.some(p=>p.excludedAt&&p.excludedAt>p.last),
    awaiting:mapped.some(p=>p.awaiting),readyAt:ready.length?Math.min(...ready):null,
    retainedDays:Math.min(...mapped.map(p=>p.interval?.days||0)),
    dateCount:Math.min(...mapped.map(p=>p.interval?.dates||0))};
@@ -187,10 +187,10 @@ window.DTHMastery=(()=>{
    causes:causeCounts(items.flatMap(d=>d.causes.filter(c=>!c.section||c.section===id||c.point===id)))
   };
  }
- function attemptsByQuestion(course,attempts,events,store){
+ function attemptsByQuestion(course,attempts,events,store,drafts){
   const {rows,help,causes}=training(course,events,store);
   const selfMarks=new Map();
-  const completed=DTHQuiz.results(course,events),hours=DTHQuiz.reviewHours(course,events),facts=DTHQuiz.tags(course,attempts,events,null,completed);
+  const completed=DTHQuiz.results(course,events),hours=DTHQuiz.reviewHours(course,events),facts=DTHQuiz.tags(course,attempts,events,null,completed,drafts);
   for(const e of events){
    if(e.type!=='self-assessment'||(e.courseId&&e.courseId!==course.id))continue;
    const prev=selfMarks.get(e.attemptId);
@@ -230,7 +230,7 @@ window.DTHMastery=(()=>{
     const sub=fact?.parts.get(p.id);
     return {...p,pending:!!sub?.unconfirmed,retainedDays:sub?.interval?.days||0};
    });
-   map.set(id,{id,partEvidence,hours,mixed,mode,retainedDays:interval?.days||0,readyAt:fact?.readyAt,
+   map.set(id,{id,partEvidence,hours,mixed,mode,excluded:!!(fact?.excludedAt&&fact.excludedAt>fact.last),retainedDays:interval?.days||0,readyAt:fact?.readyAt,
     dateCount:interval?.dates||0,unconfirmed:!!fact?.unconfirmed,partialPending:!!fact?.partialPending,awaiting:!!fact?.awaiting,causes:[...(causes.get(id)?.values()||[])],number:q.number,title:q.title,attempts,history,status,support,parts,practice:[...(rows.get(id)?.values()||[])],time:time??null,
     rating:['掌握','部分掌握','需重学'].includes(rating)?rating:'',
     viewed:a?.viewedAnswerBeforeSubmission===true,ai:q.answer?.provenance==='ai'});
@@ -249,10 +249,10 @@ window.DTHMastery=(()=>{
    details:details.map(({partEvidence,...d},i)=>({...d,recent:recent.includes(details[i])}))};
  }
  async function read({course,D}){
-  const [records,allAttempts,allEvents]=D.db?await Promise.all(['progress','attempts','events'].map(table=>D.db.list(table))):[[],[],[]];
+  const [records,allAttempts,allEvents,drafts]=D.db?await Promise.all(['progress','attempts','events','drafts'].map(table=>D.db.list(table))):[[],[],[],[]];
   const before=DTHQuiz.cutoff(),attempts=allAttempts.filter(a=>a.submittedAt<before);
   const events=allEvents.filter(e=>DTHQuiz.inScope(e,before));
-  const marks=states(course,records),byQuestion=attemptsByQuestion(course,attempts,events,D.activeStore);
+  const marks=states(course,records),byQuestion=attemptsByQuestion(course,attempts,events,D.activeStore,drafts);
   const bySection=new Map(),rows=[],recalls=recallEvidence(course,events,D.activeStore);
   for(const q of course.questions)for(const sid of new Set(q.knowledgeIds||[])){
    if(!bySection.has(sid))bySection.set(sid,[]);
@@ -340,6 +340,7 @@ window.DTHMastery=(()=>{
     if(d.ai)meta.push('非官方参考判定');
    }
    if(d.support)meta.push(d.support);
+   if(d.excluded)meta.push('已保留成绩，早填或时间待核对的作答未计入复测');
    if(d.partialPending||d.unconfirmed||d.awaiting)meta.push(d.readyAt>Date.now()?
     DTHQuiz.readyLabel(d.readyAt)+' 起可复测':'待独立复测');
    if(d.retainedDays>1)meta.push('跨日独立答对 '+d.retainedDays+' 天');

@@ -206,6 +206,62 @@ class ConversionTests(unittest.TestCase):
         self.assertTrue(course['version'].startswith('v-'))
         self.assertTrue((self.root/'full-source-inventory.json').exists())
         self.assertTrue((self.root/'checks/browser-final.json').exists())
+    def test_step_review_is_required_per_unresolved_relation_and_remains_private(self):
+        seen = {}
+        class Steps(FixtureModel):
+            def ask(self,stage,instructions,data,images=()):
+                result = super().ask(stage,instructions,data,images)
+                if stage.startswith('inventory:'):
+                    seen['layout'] = data['layoutWarnings'], data['boundaryCandidates']
+                if stage.startswith('unit:'):
+                    seen['instructions'] = instructions
+                    seen['order'] = [p['occurrence'] for p in data['pageParagraphs']]
+                    result['questions'][1]['answer']['blocks'][0]['text'] += '每件记录字段数 n=3。1+1+1=3。'
+                if stage.startswith('review:'):
+                    seen['requests'] = data['stepRequests']
+                    if stage.endswith(':1'):
+                        result['stepReviews'] = [dict(id=1,evidence='代号、日期与观察者三项分别计数，该式的 n 表示单件必要字段数。')]
+                return result
+        result = self.run_conversion(Steps)
+        self.assertEqual(result['status'],'ready',result)
+        self.assertEqual(seen['layout'],([],[]))
+        self.assertEqual(seen['order'],[5,6,7,8])
+        for token in ['whySteps','example 举例','precision 精度']:
+            self.assertIn(token,seen['instructions'])
+        step, = seen['requests']
+        self.assertEqual((step['id'],step['questionId'],step['path'],step['ordinal']),(1,'u01_q1',[0],1))
+        first=json.loads((self.root/'checks/u01-attempt-1.json').read_text())
+        self.assertIn('逐项说明',str(first['errors']))
+        self.assertEqual(first['stepRequests'],seen['requests'])
+        check=next(c for c in result['checks'] if c['name']=='中间等式核查')
+        self.assertIn('自动复算 1 处',check['detail'])
+        self.assertIn('另由模型独立核对 1 处',check['detail'])
+        html=(self.root/result['artifact']).read_text()
+        for private in ('stepRequests','stepReviews','单件必要字段数'):
+            self.assertNotIn(private,html)
+
+    def test_wrong_intermediate_value_on_a_self_assessed_question_blocks_delivery(self):
+        class Wrong(FixtureModel):
+            def ask(self,stage,instructions,data,images=()):
+                result=super().ask(stage,instructions,data,images)
+                if stage.startswith('unit:'):
+                    result['questions'][1]['answer']['blocks'][0]['text'] += '1+1+1=4=3。'
+                return result
+        result=self.run_conversion(Wrong)
+        self.assertEqual(result['status'],'needs_attention',result)
+        self.assertIn('两侧数值不一致',result['message'])
+        self.assertNotIn('artifact',result)
+
+    def test_step_evidence_rejects_short_duplicate_unknown_and_boolean_ids(self):
+        from portal.runner import _review_steps, _training_scope
+        explain=load_pipeline(ROOT/'skill').source_integrity.coverage29.explanation
+        expected=[dict(id=1),dict(id=2)]
+        valid=[dict(id=n,evidence='相应字段核对实物标本和原始记录表。') for n in (1,2)]
+        self.assertFalse(_review_steps(expected,dict(stepReviews=valid),explain))
+        for row in (valid[1],dict(valid[0],id=3),dict(valid[0],id=True),dict(valid[0],evidence='通过')):
+            self.assertTrue(_review_steps(expected,dict(stepReviews=[row,valid[1]]),explain))
+        self.assertEqual(_training_scope(dict(deepReading={'s':{'whySteps':[{},{}]}}))['whySteps'],2)
+
     def test_stable_question_ids_do_not_depend_on_processing_unit_name(self):
         a=json.loads((ROOT/'skill/tests/fixtures/general.json').read_text())
         b=copy.deepcopy(a)

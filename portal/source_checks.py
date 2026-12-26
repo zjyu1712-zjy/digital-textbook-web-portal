@@ -37,7 +37,7 @@ def sentence_texts(pipeline, scans, sources, pages, targeted):
             text = _scan_text(pipeline,page['text'],targeted)
             if n==1:
                 text = text.removeprefix('\ufeff')
-            for line, column, original in core._segments(text,5,numbered):
+            for line, column, original in core._segments(text,6,numbered):
                 p = next(observed,None)
                 _require(p and (p['page'],p['line'],p['column'])==(n,line,column)
                          and hashlib.sha256(original.encode()).hexdigest()==p['sha256'],
@@ -70,16 +70,18 @@ def scan_sources(pipeline, root, manifest, sources, pages):
             # attach a following selected question's parts to the preceding one.
             scan = None
             for n,body in enumerate(raw[:-1].split(b'\f'),1):
-                entry = core.scan_pages(sid,body+b'\f',original,first=n,count=1,version=5)
+                entry = core.scan_pages(sid,body+b'\f',original,first=n,count=1,version=6)
                 if scan is None:
                     scan = entry
                 else:
                     for key in ('pages','candidates','fragments','paragraphs'):
                         scan[key].extend(entry[key])
+            for index, paragraph in enumerate(scan['paragraphs'],1):
+                paragraph['occurrence'] = index
             scan['count'] = len(texts)
             scan['scanDigest'] = core._scan_digest(scan)
         else:
-            scan = core.scan_pages(sid,raw,original,count=len(texts),version=5,
+            scan = core.scan_pages(sid,raw,original,count=len(texts),version=6,
                 numbered=source['role'] in ('question_bank', 'exam', 'past_exam'))
         _require(scan['sha256'] == source['sha256'] and len(scan['pages']) == len(texts),
                  source['title'] + ' 原件摘要或分页数目不符。')
@@ -113,6 +115,46 @@ def scan_index(scans, pages, key='candidates'):
     return by_id
 
 
+def layout_index(scans, pages):
+    """Supply only the local warnings and seams ending on the page being inventoried."""
+    result = {}
+    for scan in scans:
+        local = [p for p in pages if p['sourceId'] == scan['sourceId']]
+        for page,info in zip(local,scan['pages']):
+            result[page['id']] = dict(layoutWarnings=list(info['layoutWarnings']),boundaryCandidates=[])
+        for n,seam in enumerate(scan['boundaries'],1):
+            page = local[seam['to'][0]-scan['first']]
+            result[page['id']]['boundaryCandidates'].append(dict(copy.deepcopy(seam),id=n))
+    return result
+
+
+def _bind_layout(scan, local, decisions):
+    seams = {n:b for n,b in enumerate(scan['boundaries'],1)}
+    def detailed(value):
+        return isinstance(value,str) and len(re.sub(r'[\W_]','',value))>=8
+    for page,info in zip(local,scan['pages']):
+        audit = decisions[page['id']]
+        label = page['locator']
+        note = audit.pop('layoutReview',None)
+        if info['layoutWarnings']:
+            _require(detailed(note),label+' 版面、识别或分栏疑点须对读并说明具体依据。')
+            info['layoutReview'] = note
+        replies = audit.pop('boundaryReviews',[])
+        _require(isinstance(replies,list),label+' 跨页复核须为数组。')
+        for row in replies:
+            _require(isinstance(row,dict) and set(row)<={'id','review','separate'}
+                     and type(row.get('id')) is int and row['id'] in seams
+                     and detailed(row.get('review')) and type(row.get('separate',False)) is bool,
+                     label+' 跨页核对缺少依据、重复或编号无效。')
+            seam = seams.pop(row['id'])
+            _require(seam['to'][0]==info['page'],label+' 跨页核对须归属对应的续页。')
+            seam['review'] = row['review']
+            if row.get('separate'):
+                _require(seam['reason']!='续页标记',label+' 明确续页不能拆分。')
+                seam['separate'] = True
+    _require(not seams,'缺少跨页核对，须核实相邻页内容、连续性及去向。')
+
+
 _VISUAL = ('图','表','图表')
 
 
@@ -140,6 +182,8 @@ def review_visuals(original, fragments, pipeline, answer=None):
                 continue
             entry = dict(kind='表' if kind in ('matrix','table') else '图',
                          source=source,locator=f'{label}第 {pos} 块')
+            if kind=='diagram':
+                source['labelPositions'] = [[r['x'],r['y']] for r in b['labels']]
             if markers:
                 fragment = markers.pop(0)
                 entry.update(kind=fragment['kind'],line=fragment['line'],column=fragment['column'])
@@ -190,6 +234,8 @@ def _bind_visuals(page, info, audit, fragments, excluded, reference):
                 path = spec.get('path')
                 _require(isinstance(path,str) and path in info.get('rasters',{}),label+'图片不是本页原始资源。')
                 spec = dict(type=kind,sha256=info['rasters'][path])
+            if kind=='diagram' and page.get('reviewEntry'):
+                f['snapshotDiagram'] = True
             f['visualId'] = item['id']+'.v'+str(i)
             f['visual'] = dict(locator=entry['locator'],source=spec)
             active += 1
@@ -287,7 +333,8 @@ def attach_pages(scans, pages, audits, plan):
     for scan in scans:
         sid = scan['sourceId']
         local = [p for p in pages if p['sourceId']==sid]
-        _require(scan.get('scanVersion') == 5 and len(local) == len(scan['pages']), '原页观察版本或分页不符。')
+        _require(scan.get('scanVersion') == 6 and len(local) == len(scan['pages']), '原页观察版本或分页不符。')
+        _bind_layout(scan, local, decisions)
         fragments = {}
         for fragment in scan['fragments']:
             fragments.setdefault(fragment['page'], []).append(fragment)
@@ -329,7 +376,11 @@ def attach_pages(scans, pages, audits, plan):
         positions = {}
         for c in scan['candidates']:
             positions[c['page'],c['line']] = positions.get((c['page'],c['line']),0)+1
-        for c in scan['candidates']:
+        confirmed = {}
+        for seam in scan['boundaries']:
+            if 'candidate' in seam and not seam.get('separate'):
+                confirmed[seam['candidate']] = seam['to'][0]
+        for ordinal,c in enumerate(scan['candidates']):
             p = local[c['page']-1]
             label = p['locator'] + ' ' + c['label']
             audit = decisions[p['id']]
@@ -365,7 +416,8 @@ def attach_pages(scans, pages, audits, plan):
                 c['checkedReason'] = reason
             c['sourceItemId'] = item['id']
             prior = item
-            for n in range(c['page'],c['lastPage']):
+            end = max(c['lastCertainPage'],confirmed.get(ordinal,0))
+            for n in range(c['page'],end):
                 later = decisions[local[n]['id']]
                 continuation = [r for r in later['items'] if r['id']==prior.get('continuedBy')]
                 _require(len(continuation)==1,label+' 跨页小问没有归入同一题。')
@@ -379,6 +431,24 @@ def attach_pages(scans, pages, audits, plan):
         for page,info in zip(local,scan['pages']):
             _bind_paragraphs(page,decisions[page['id']],by_page.get(info['page'],[]),excluded,sid in reference)
         owner = {(p['page'],p['line'],p['column']):p.get('sourceItemId') for p in scan['paragraphs']}
+        for seam in scan['boundaries']:
+            if 'candidate' not in seam:
+                continue
+            c = scan['candidates'][seam['candidate']]
+            if not c.get('sourceItemId'):
+                continue
+            offset = seam['to'][0] - c['page'] - 1
+            items = c.get('continuationItemIds',[])
+            if seam.get('separate'):
+                destination = owner[tuple(seam['to'])]
+                page_id = local[seam['to'][0]-1]['id']
+                _require(not any(item['id']==destination and item.get('continuesFromPrevious')
+                                 and item['kind'] in ('example','exercise')
+                                 for item in decisions[page_id]['items']),
+                         '跨页内容不能同时标记为续题和独立内容。')
+            else:
+                _require(offset<len(items) and owner[tuple(seam['to'])]==items[offset],
+                         c['label']+' 跨页首段须指向原题续页，不能排除或改为其他条目。')
         for c in scan['candidates']:
             if 'sourceItemId' in c:
                 _require(owner[c['page'],c['line'],c['column']]==c['sourceItemId'],
@@ -390,7 +460,8 @@ def has_private_evidence(value):
     if isinstance(value, dict):
         if set(value) & {'gradeProofs','passageReviews','passageRequests','paragraphBindings',
                          'pageEvidence','pageParagraphs','paragraphRefs','gradeChecks','visualSources','visualReviews',
-                         'snapshotVisuals','visualReceipts','visualId','visual','rasters'}:
+                         'layoutReview','layoutWarnings','boundaryReviews','boundaryCandidates',
+                         'stepRequests','stepReviews','stepReview','snapshotDiagram','snapshotVisuals','visualReceipts','visualId','visual','rasters'}:
             return True
         return any(has_private_evidence(x) for x in value.values())
     return isinstance(value,list) and any(has_private_evidence(x) for x in value)
@@ -437,18 +508,36 @@ def check_paragraphs(pipeline, unit, paragraphs):
 def _passage_inputs(pipeline, chapter, unit, paragraphs):
     """Prepare exact-match suggestions in the same order as the frozen source."""
     api = pipeline.source_integrity.coverage29
-    book = {'sourceIntegrity':{'profile':'3.0'}, 'chapters':[dict(title=chapter['title'],sections=unit['sections'])], 'questions':unit['questions']}
+    book = {'sourceIntegrity':{'profile':'3.1'}, 'chapters':[dict(title=chapter['title'],sections=unit['sections'])], 'questions':unit['questions']}
     verifier = api.Verifier(book)
     content = {s['id']:s['blocks'] for s in unit['sections']}
     content.update({q['id']:q['prompt']+q['answer']['blocks'] for q in unit['questions']})
     bindings = {_paragraph_key(row):row for row in unit.get('paragraphBindings',[])}
+    groups = {}
+    pieces = []
     proposals, requests = [], []
     for p in paragraphs:
         binding = bindings[_paragraph_key(p)]
         target = binding['targetId']
-        observed = dict(binding, sentences=p['sentences'])
-        claims = api.propose(observed,content[target])
+        observed = dict(binding, sentences=p['sentences'],occurrence=p['occurrence'])
+        groups.setdefault((p['sourceId'],target),[]).append(observed)
+        pieces.append((binding,observed))
+    suggestions = {}
+    for (sid,target),rows in groups.items():
+        for row,claims in zip(rows,api.propose_group(rows,content[target])):
+            suggestions[_paragraph_key(row)] = claims
+    previous = {}
+    for p,(binding,observed) in zip(paragraphs,pieces):
+        target = binding['targetId']
+        key = (p['sourceId'],target)
+        claims = suggestions[_paragraph_key(observed)]
         for i,claim in enumerate(claims):
+            if claim['refs']:
+                ref = claim['refs'][0]
+                pos = (ref['block'],ref['start'])
+                if key in previous and pos < previous[key]:
+                    claim['refs'] = []  # Reordering needs the independent reader's decision.
+                previous[key] = pos
             if not claim['refs']:
                 requests.append(dict(id=len(requests)+1, sourceItemId=p['sourceItemId'],
                      line=p['line'],column=p['column'],sentence=i+1,targetId=target,blocks=binding['blocks']))
@@ -466,14 +555,18 @@ def review_passages(pipeline, chapter, unit, paragraphs, review):
     records = review.get('passageReviews',[])
     if (not isinstance(records,list) or len(records)!=len(requests)
             or not all(isinstance(r,dict) and type(r.get('id')) is int and
-                       set(r)<={'id','refs','review','differences','sharedReason'} for r in records)
+                       set(r)<={'id','refs','review','differences','sharedReason','orderReview'} for r in records)
             or {r['id'] for r in records}!=set(range(1,len(requests)+1))):
         return ['逐句核查缺项、重复或含未获准的证据字段。']
     by_id = {r['id']:r for r in records}
     metrics = dict(sentences=0,locatedSentences=0,reviewedParaphrases=0)
     index = 0
     errors = []
-    for binding,observed,claims in proposals:
+    source = None
+    for p,(binding,observed,claims) in zip(paragraphs,proposals):
+        if source != p['sourceId']:
+            verifier.order.clear()
+            source = p['sourceId']
         target = binding['targetId']
         blocks = content[target]
         label = f"{binding['sourceItemId']} 第{binding['line']}行第{binding['column']}列"
@@ -520,7 +613,10 @@ def _review_visuals(pipeline, unit, fragments, records, reviewer):
     seen = set()
     for key,f in expected.items():
         row = records[key]
-        if (not isinstance(row,dict) or set(row)!={'targetId','path','evidence'}
+        fields = {'targetId','path','evidence'}
+        if f.get('snapshotDiagram'):
+            fields.add('labelLines')
+        if (not isinstance(row,dict) or set(row)!=fields
                 or not pipeline.source_integrity.coverage29.explanation(row['evidence'])
                 or row['targetId'] not in targets.get(f['sourceItemId'],[])):
             return [key+' 图表复核须指向同一来源并说明具体依据。']
@@ -537,6 +633,8 @@ def _review_visuals(pipeline, unit, fragments, records, reviewer):
                 api._grid(source,block,f.get('hint',{}))
             elif block['type']=='diagram':
                 api._diagram(source,block,f.get('hint',{}))
+                spec = dict(source,labelLines=row['labelLines']) if f.get('snapshotDiagram') else source
+                api._spatial(spec,block,f.get('hint',{}))
             elif block.get('sha256')!=source['sha256']:
                 return [key+' 原图像与成品文件不同。']
         except ValueError as exc:
@@ -567,15 +665,25 @@ def bind_reviewed(pipeline, scans, course, receipts, aliases):
             row = visuals.pop(f['visualId'],None)
             _require(row and f['visual']==row['original'],'图表缺少独立核查，或原图记录在核查后变化。')
             v = f['visual']
+            if f.get('snapshotDiagram'):
+                v['source']['labelLines'] = row['labelLines']
             v.update(targetId=aliases[row['targetId']],path=row['path'],reviewer=row['reviewer'],evidence=row['evidence'])
             b = pipeline.visual30._resolve(content[v['targetId']],v['path'])
             v['binding'] = pipeline.visual30.stamp(scan,f,b)
+        # Preserve unique, page-local item IDs while collecting receipts. Only
+        # after matching those receipts, bind a seam to the single parent item.
+        continuations = {tuple(b['to']):scan['candidates'][b['candidate']]
+                         for b in scan['boundaries'] if 'candidate' in b and not b.get('separate')}
         for p in scan['paragraphs']:
             if 'sourceItemId' not in p:
                 continue
             row = bindings.pop(_paragraph_key(p),None)
             _require(row is not None,'原段缺少独立复核记录。')
             p.update(targetId=aliases[row['targetId']],blocks=row['blocks'],passages=row['passages'])
+            parent = continuations.get((p['page'],p['line'],p['column']))
+            if parent and parent.get('sourceItemId'):
+                _require(parent['questionId']==p['targetId'],'跨页原段须指向同一完整父题。')
+                p['sourceItemId'] = parent['sourceItemId']
             p['binding'] = pipeline.source_integrity.paragraph_fingerprint(p,content[p['targetId']])
     _require(not bindings,'存在未对应原段的复核记录。')
     _require(not visuals,'存在未对应原图表的复核记录。')
@@ -640,7 +748,7 @@ def check_answers(pipeline, unit, sources, items):
                 not any(r['sourceId']==item['sourceId'] for r in q['sourceRefs'])):
             errors.append(item['label']+' 小问或来源与原题不一致。')
     solutions = unit.get('partSolutions',{})
-    # Run the same 3.0 leaf/requirement checks before review. The sole missing
+    # Run the same 3.1 leaf/requirement checks before review. The sole missing
     # evidence at this point should be the signature from the next stage.
     if not isinstance(solutions,dict):
         return errors+['逐问解析映射 partSolutions 必须为对象。']
@@ -655,7 +763,7 @@ def check_answers(pipeline, unit, sources, items):
             errors.append(message)
     core = pipeline.source_integrity
     core._parts(solutions,questions,{s['id']:s for s in sources},
-                dict(verifiedParts=0,requirements=0,profile='3.0'),collect,advanced=True)
+                dict(verifiedParts=0,requirements=0,profile='3.1'),collect,advanced=True)
     if errors:
         return errors
     for qid,q in questions.items():
@@ -704,6 +812,10 @@ def remap(course, aliases):
         course['pointLocations'] = {aliases[pid]:dict(loc,sectionId=aliases[loc['sectionId']])
                                     for pid,loc in course['pointLocations'].items()}
     for entry in course.get('deepReading',{}).values():
+        for step in entry.get('whySteps',[]):
+            if 'match' in step:
+                match = step['match']
+                match['questionId'] = aliases[match['questionId']]
         coach = entry.get('coach',{})
         if 'practiceId' in coach:
             coach['practiceId'] = aliases[coach['practiceId']]

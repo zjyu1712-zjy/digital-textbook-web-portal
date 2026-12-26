@@ -1,20 +1,20 @@
 {
   "name": "digital-textbook-html",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "contentSchemaVersion": 2,
   "backupFormatVersion": 1,
   "personalPreferencesVersion": 5,
   "privateCourseMaterialsIncluded": false,
   "changes": [
-    "逐句保护符号和数值分隔，图表按原页与对象核查。",
-    "逐问区分适用范围，复核取数、单位、计算和判分。",
-    "依据实质作答时点判断间隔，分开显示迁移证据。",
-    "按需拆解难点，追踪原文变化与局部修订。"
+    "对照重复句归属、续页与图中标注，核实曲线移动。",
+    "解析逐问分配要求，独立复算相邻等式，另列未核步骤。",
+    "区分错前作答和错后订正，统一有效复测和草稿恢复。",
+    "可展开具体推理并从已提交的解析定位常见疑问。"
   ],
   "supportedContentSchemaVersions": [
     1,
     2
   ],
-  "publishedVersion": "3.0.0",
-  "packageFile": "digital-textbook-html-3.0.0.zip"
+  "publishedVersion": "3.1.0",
+  "packageFile": "digital-textbook-html-3.1.0.zip"
 }

@@ -135,7 +135,8 @@ class LearningConversionTests(unittest.TestCase):
         self.assertEqual(len(course['questions']), 2)
         self.assertEqual(course['reviewSelection']['selectionSummary']['unsubmittedCount'], 1)
         scan, = json.loads((self.root / 'source-inventory.json').read_text())['pageEvidence']
-        self.assertEqual(scan['scanVersion'], 5)
+        self.assertEqual(scan['scanVersion'], 6)
+        self.assertEqual([p['occurrence'] for p in scan['paragraphs']], [1, 2])
         # Scan saved prompts, never JSON timestamps. The full selection is hashed and old answers are verified below.
         self.assertEqual([(p['page'], p['line'], p['column']) for p in scan['paragraphs']], [(1, 1, 1), (2, 1, 1)])
         self.assertEqual({p['targetId'] for p in scan['paragraphs']}, {q['id'] for q in course['questions']})

@@ -357,7 +357,7 @@ def main():
   if cmd=='chapter-binding':a.add_argument('--chapter',required=True)
  for cmd in ('validate','build'):
   a=sp.add_parser(cmd);a.add_argument('course');a.add_argument('--inventory',required=True);a.add_argument('--out',required=True)
-  a.add_argument('--require-profile',choices=['2.7','2.8','2.9','3.0'],help='Enforce the current strict page scan and per-part conclusion contract')
+  a.add_argument('--require-profile',choices=['2.7','2.8','2.9','3.0','3.1'],help='Enforce the current strict page scan and per-part conclusion contract')
   a.add_argument('--strict-integrity',action='store_true',help='Require source-page reverse checks and answers for every part, including incomplete builds')
   if cmd=='build':
    a.add_argument('--assets',default='.');a.add_argument('--allow-incomplete',action='store_true');a.add_argument('--node')

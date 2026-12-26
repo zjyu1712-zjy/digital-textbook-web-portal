@@ -94,7 +94,7 @@
   ],
   "pageEvidence": [
     {
-      "scanVersion": 5,
+      "scanVersion": 6,
       "fragments": [],
       "sourceId": "s1",
       "sha256": "2dc18a77faebcf6d12a873a478c7e9d1ee42359f10370baab3f576403cb6075d",
@@ -110,6 +110,7 @@
             "i2",
             "i3"
           ],
+          "layoutWarnings": [],
           "visualCount": 0
         }
       ],
@@ -122,6 +123,7 @@
           "parts": [],
           "warnings": [],
           "column": 1,
+          "lastCertainPage": 1,
           "sourceItemId": "i2",
           "questionId": "ex1"
         },
@@ -136,6 +138,7 @@
           ],
           "warnings": [],
           "column": 1,
+          "lastCertainPage": 1,
           "sourceItemId": "i3",
           "questionId": "q1"
         }
@@ -158,6 +161,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 1,
           "classification": "metadata",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
@@ -177,6 +181,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 2,
           "classification": "metadata",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
@@ -192,6 +197,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 3,
           "classification": "metadata",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
@@ -214,6 +220,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 4,
           "classification": "metadata",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
@@ -274,6 +281,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 5,
           "sourceItemId": "i1",
           "targetId": "k1",
           "blocks": [
@@ -363,6 +371,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 6,
           "sourceItemId": "i2",
           "targetId": "ex1",
           "blocks": [
@@ -426,6 +435,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 7,
           "sourceItemId": "i2",
           "targetId": "ex1",
           "blocks": [
@@ -497,6 +507,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 8,
           "sourceItemId": "i3",
           "targetId": "q1",
           "blocks": [
@@ -557,6 +568,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 9,
           "classification": "metadata",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
@@ -585,14 +597,16 @@
               "precision": 5
             }
           ],
+          "occurrence": 10,
           "classification": "metadata",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         }
       ],
-      "scanDigest": "d330e11f71d1f3ca9aa63fcabab1fd59c701577e28532f9c55749ea5333e6d4a"
+      "boundaries": [],
+      "scanDigest": "d507edb9712bc7718e8550a80b5124c069e3d8de905fe619173e1ca926c42cb5"
     },
     {
-      "scanVersion": 5,
+      "scanVersion": 6,
       "fragments": [],
       "sourceId": "s2",
       "sha256": "6509128a3e003e76a6c84f2abc5938a13ccb188ed528edff054eb980b3b02fc1",
@@ -606,6 +620,7 @@
           "itemIds": [
             "i4"
           ],
+          "layoutWarnings": [],
           "visualCount": 0
         }
       ],
@@ -664,6 +679,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 1,
           "sourceItemId": "i4",
           "targetId": "k1",
           "blocks": [
@@ -722,10 +738,11 @@
           "binding": "8bbbf8d4385c4662358f09be8222ed64f367b9efed9f75d55076bcf636641e2a"
         }
       ],
-      "scanDigest": "2be0696ab1780ff5ab44990cecbb371081ca216fc4d99d3f784b3d80d2e76400"
+      "boundaries": [],
+      "scanDigest": "748dc0ce8f0019bbf26acd553b7dc0b98fbf96bb377029ef1b27d0d2c28aee40"
     },
     {
-      "scanVersion": 5,
+      "scanVersion": 6,
       "fragments": [],
       "sourceId": "s3",
       "sha256": "2cc4bea9689b44ff05eefafc52b482fd2063093ae745d49d3e4bf7ef5babc6fd",
@@ -739,6 +756,7 @@
           "itemIds": [
             "i5"
           ],
+          "layoutWarnings": [],
           "visualCount": 0
         }
       ],
@@ -785,6 +803,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 1,
           "sourceItemId": "i5",
           "targetId": "k-ref",
           "blocks": [
@@ -825,10 +844,11 @@
           "binding": "cb47ac13616134c24fe271aa27af612227bbe9c40e89cd5a8bf260d27a9de94e"
         }
       ],
-      "scanDigest": "ad024789a6e41de46a5122f853fd32240c9e2376edcce27ebfc40793c416d351"
+      "boundaries": [],
+      "scanDigest": "170ef886f9666959cf1eeb462b7344be44b48c96c839c1e5178797ce6008a13f"
     },
     {
-      "scanVersion": 5,
+      "scanVersion": 6,
       "fragments": [],
       "sourceId": "s4",
       "sha256": "53cd0d8cf05a52fabd928bdf5f90f524175445159a5d95f512fb526cf764ed77",
@@ -847,6 +867,7 @@
             "i6",
             "i7"
           ],
+          "layoutWarnings": [],
           "visualCount": 0
         }
       ],
@@ -859,6 +880,7 @@
           "parts": [],
           "warnings": [],
           "column": 1,
+          "lastCertainPage": 1,
           "sourceItemId": "i8",
           "questionId": "q-mean"
         },
@@ -870,6 +892,7 @@
           "parts": [],
           "warnings": [],
           "column": 1,
+          "lastCertainPage": 1,
           "sourceItemId": "i9",
           "questionId": "q-count"
         },
@@ -881,6 +904,7 @@
           "parts": [],
           "warnings": [],
           "column": 1,
+          "lastCertainPage": 1,
           "sourceItemId": "i10",
           "questionId": "q-formula"
         },
@@ -892,6 +916,7 @@
           "parts": [],
           "warnings": [],
           "column": 1,
+          "lastCertainPage": 1,
           "sourceItemId": "i11",
           "questionId": "q-table"
         }
@@ -909,6 +934,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 1,
           "classification": "metadata",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
@@ -937,6 +963,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 2,
           "classification": "metadata",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
@@ -952,6 +979,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 3,
           "classification": "metadata",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
@@ -974,6 +1002,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 4,
           "classification": "metadata",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
@@ -1034,6 +1063,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 5,
           "sourceItemId": "i6",
           "targetId": "k-mean",
           "blocks": [
@@ -1159,6 +1189,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 6,
           "sourceItemId": "i6",
           "targetId": "k-mean",
           "blocks": [
@@ -1234,6 +1265,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 7,
           "classification": "metadata",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
@@ -1278,6 +1310,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 8,
           "sourceItemId": "i7",
           "targetId": "k-mean-recap",
           "blocks": [
@@ -1436,6 +1469,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 9,
           "sourceItemId": "i8",
           "targetId": "q-mean",
           "blocks": [
@@ -1561,6 +1595,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 10,
           "sourceItemId": "i9",
           "targetId": "q-count",
           "blocks": [
@@ -1711,6 +1746,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 11,
           "sourceItemId": "i10",
           "targetId": "q-formula",
           "blocks": [
@@ -1835,6 +1871,7 @@
               "precision": 5
             }
           ],
+          "occurrence": 12,
           "sourceItemId": "i11",
           "targetId": "q-table",
           "blocks": [
@@ -1897,7 +1934,8 @@
           "binding": "38359dcdc40b7993fe1553d4290188cd7aa9cc19baeb0a8413f9657521b954a8"
         }
       ],
-      "scanDigest": "95505b6f972fc2ba91c4446efcdd16a123739c7a366bfa29608a8950a221d6f4"
+      "boundaries": [],
+      "scanDigest": "a18b6405880ebe95d7acdcce987cedd47abec51630ab40840720b1532891ee29"
     }
   ]
 }
