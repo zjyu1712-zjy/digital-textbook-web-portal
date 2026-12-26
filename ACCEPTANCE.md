@@ -4,7 +4,7 @@
 
 ## 网页端 0.14.0 · 数字教材 2.7.0
 
-[本版清单](skill-lock.json)固定 [Skill 提交 f4f640b](https://github.com/zjyu1712-zjy/digital-textbook-html/commit/f4f640b10ead877d254153d6958959a03f3910cd) 的 282 个文件。每个文件都须与上游逐字节相同。发布结果、下载校验值及仓库检查见 [0.14.0 发布记录](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.14.0)。
+[本版清单](skill-lock.json)固定 [Skill 提交 7b55e28](https://github.com/zjyu1712-zjy/digital-textbook-html/commit/7b55e2841061fcca9dae5b082855004a875991c1) 的 282 个文件。每个文件都须与上游逐字节相同。发布结果、下载校验值及仓库检查见 [0.14.0 发布记录](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.14.0)。
 
 源码和 ZIP 各运行一次完整验收。用自编材料及模拟模型响应，通过本地 HTTP 分别上传教材、备考资料、专题复盘资料及五学科样本，下载四份 HTML。在断网浏览器检查逐问结论和出处、分层讲解、阅读切换、主动回忆与独立作答。对照每份下载文件与转换时的清单，检查新版原页核查、图表、跨页材料、解析位置与来源，并检查私有分页观察未随 HTML 导出。
 
