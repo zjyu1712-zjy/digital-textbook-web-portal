@@ -2,7 +2,9 @@
 
 将教材、课程组合资料、比赛/考试题库或学习记录，组织成可离线阅读、作答并保存学习记录的交互 HTML。
 
-**3.4.0** · [今日学习与间隔复习](references/planning.md) · [混合练习与检测](references/quiz.md) · [主动学习](references/active-learning.md) · [个人知识库](references/knowledge-management.md) · [阅读设置与学习模式](references/study.md) · [三个离线示例的重建方法](examples/README.md)
+**3.5.0** · [今日学习与间隔复习](references/planning.md) · [混合练习与检测](references/quiz.md) · [主动学习](references/active-learning.md) · [个人知识库](references/knowledge-management.md) · [阅读设置与学习模式](references/study.md) · [三个离线示例的重建方法](examples/README.md)
+
+3.5.0 增加[跨页和逐问核查](references/sources35.md)、[逐笔复算和读表](references/grade35.md)、[抽检证据定位](references/verification35.md)及[交卷提示和复测修复](references/learning35.md)。先备份学习记录再升级。
 
 3.4.0 使用[新版原页与分问核查](references/sources34.md)，加强[复算](references/grade34.md)、[审阅与图表核对](references/verification34.md)和[跨版本作答与错题辅导](references/learning34.md)。先用本题的数据解释，再按需打开另例。
 
@@ -48,13 +50,13 @@
 
 试用新版时，可以从五门课示例中的“同样的面积，符号从哪里来？”开始。选择一种判断，再展开推理和适用范围。
 
-[下载 3.4.0 安装包](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.4.0/digital-textbook-html-3.4.0.zip) · [示例重建方法](examples/README.md) · [上版 3.3.0](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v3.3.0)
+[下载 3.5.0 安装包](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.5.0/digital-textbook-html-3.5.0.zip) · [示例重建方法](examples/README.md) · [上版 3.4.0](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v3.4.0)
 
 下列三个示例均可下载后直接打开。可在首页进入“今日学习”，选择 10 分钟体验复习计划。在右上角切换阅读主题，进入小节后试试专注学习、收藏与快速复习。
 
-- [五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.4.0/demo-subjects.html) 拖动向量、比较两笔业务、点选理论材料、调整投资或样本值，再试做五道练习。
-- [教材示例 · 记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.4.0/demo-general.html) 含两章六道原有题和一道 AI 补练。试试单位换算、逐问反馈、公式和表格作答，再导出完整备份。
-- [备考示例 · 数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.4.0/demo-preparation.html) 包含两个单元六题，可从讲解进入练习，标记“仍不懂”后集中复习。
+- [五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.5.0/demo-subjects.html) 拖动向量、比较两笔业务、点选理论材料、调整投资或样本值，再试做五道练习。
+- [教材示例 · 记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.5.0/demo-general.html) 含两章六道原有题和一道 AI 补练。试试单位换算、逐问反馈、公式和表格作答，再导出完整备份。
+- [备考示例 · 数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.5.0/demo-preparation.html) 包含两个单元六题，可从讲解进入练习，标记“仍不懂”后集中复习。
 
 | 章节阅读（宽屏） | 公式作答（宽屏） | 备份与恢复（390px） |
 | --- | --- | --- |
@@ -66,7 +68,7 @@
 
 两种方式任选其一。使用生成后的 HTML 不需要 Python、Node 或安装技能。
 
-**方式一　手动安装。** 解压 digital-textbook-html-3.4.0.zip，将完整 digital-textbook-html 目录放入 AI 助手的技能目录。升级前备份已有安装，先比对本地改动。各平台目录见[跨平台说明](references/platform-compatibility.md)。
+**方式一　手动安装。** 解压 digital-textbook-html-3.5.0.zip，将完整 digital-textbook-html 目录放入 AI 助手的技能目录。升级前备份已有安装，先比对本地改动。各平台目录见[跨平台说明](references/platform-compatibility.md)。
 
 **方式二　安装仓库中的公开版本。** 安装前先核对公开仓库的版本。
 

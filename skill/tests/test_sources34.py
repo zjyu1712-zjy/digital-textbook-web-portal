@@ -69,7 +69,7 @@ class Sources34(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             dest=Path(td)/'out.json'
             subprocess.run([sys.executable,'-B',str(ROOT/'scripts/source_integrity.py'),'--source-id','s',
-                            '--text',str(ROOT/'tests/fixtures/general-source.txt'),'--count','1','--out',str(dest)],check=True,capture_output=True)
+                            '--text',str(ROOT/'tests/fixtures/general-source.txt'),'--count','1','--scan-version','9','--out',str(dest)],check=True,capture_output=True)
             self.assertEqual(json.loads(dest.read_text(encoding='utf8'))['scanVersion'],9)
         b,i,ev=legacy.synthetic('课程名称。\n仅当成本不变时适用。')
         new=si.upgrade_scan(ev,'课程名称。\n仅当成本不变时适用。'.encode(),{'s1':b['chapters'][0]['sections'][0]['blocks']})

@@ -287,7 +287,7 @@ def _paired(sample, record, obs, targets, course):
             return False
     return len(covered)==len(points)
 
-def _check_source_read(source_read, packet):
+def _check_source_read(source_read, packet, scoped=False):
     if not isinstance(source_read, dict):
         raise ValueError('sourceRead must record the source-first reading before comparison')
     reviewer = source_read.get('reviewerId')
@@ -312,6 +312,10 @@ def _check_source_read(source_read, packet):
             raise ValueError('sourceRead sample packet fingerprint does not match: ' + sid)
         if not _strings(row.get('expectedPoints')) or not row['expectedPoints'] or not _text(row.get('evidence')):
             raise ValueError('sourceRead requires actual source observations and evidence: ' + sid)
+        if scoped:
+            from review35 import observation_issue
+            reason=observation_issue(row)
+            if reason:raise ValueError(sid+' '+reason)
     if seen != set(samples):
         raise ValueError('sourceRead does not cover every selected sample')
     return _digest(source_read)
@@ -329,14 +333,14 @@ def review_packet(course, inventory, plan, phase='source', source_read=None, sam
         return _slice_packet(source, sample_id)
     if phase != 'compare':
         raise ValueError('review packet phase must be source or compare')
-    source_digest = _check_source_read(source_read, source)
+    source_digest = _check_source_read(source_read, source, (course.get('sourceIntegrity') or {}).get('profile')=='3.5')
     _, _, _, targets, _ = _context(course, inventory)
     mapping = {row['sourceItemId']: row for row in course.get('learningMap', [])}
     samples = []
     for sample in current['samples']:
         row = copy.deepcopy(sample)
         row['targets'] = [_clean(targets[tid]) for tid in sample['targetIds'] if tid in targets]
-        if (course.get('sourceIntegrity') or {}).get('profile') in ('3.2','3.3','3.4'):
+        if (course.get('sourceIntegrity') or {}).get('profile') in ('3.2','3.3','3.4','3.5'):
             guides=course.get('deepReading',{})
             row['teachingGuides']={tid:_clean({k:v for k,v in guides[tid].items() if k!='review'})
                                    for tid in sample['targetIds'] if tid in guides}
@@ -414,7 +418,7 @@ def audit_independent(course, inventory, required=False):
                    for sample in current['samples']]
         for sample in samples:
             sample.update(status='not-reviewed', reviewed=False)
-    except (ValueError, TypeError, KeyError) as exc:
+    except (ValueError, TypeError, KeyError, AttributeError) as exc:
         state = 'stale' if str(exc).startswith('stale ') else 'invalid'
         # Retain declared sample/chapter scope for a stale plan's visible report,
         # while never accepting its old pass or claiming a fresh current sample.
@@ -434,9 +438,10 @@ def audit_independent(course, inventory, required=False):
             return _report(course, samples, 'not-reviewed',
                            ['independent review has not been performed'] if required else [], required,
                            current['candidateCount'])
-        source_digest = _check_source_read(source_read, source_packet)
+        source_digest = _check_source_read(source_read, source_packet, (course.get('sourceIntegrity') or {}).get('profile')=='3.5')
         current_by_id = {sample['sampleId']: sample for sample in current['samples']}
-        strict=(course.get('sourceIntegrity') or {}).get('profile')=='3.4'
+        scoped=(course.get('sourceIntegrity') or {}).get('profile')=='3.5'
+        strict=(course.get('sourceIntegrity') or {}).get('profile') in ('3.4','3.5')
         if strict:
             observations={row['sampleId']:row for row in source_read['observations']}
             targets=_context(course,inventory)[3]
@@ -494,9 +499,16 @@ def audit_independent(course, inventory, required=False):
             if strict and result=='pass':
                 obs=observations[sid]
                 note=record['evidence']
+                if scoped:
+                    from review35 import problem
+                    reason=problem(sample,record,obs,targets,course)
+                    if reason:
+                        errors.append(label+' '+sid+' comparisons '+reason)
+                        evidence_by_id[sid].append('invalid')
+                        continue
                 if (not _specific(obs['evidence']) or source_notes[_normal(obs['evidence'])]>1
                         or not _specific(note) or _normal(note)==_normal(obs['evidence'])
-                        or len(notes[_normal(note)])>1 or not _paired(sample,record,obs,targets,course)):
+                        or len(notes[_normal(note)])>1 or (not scoped and not _paired(sample,record,obs,targets,course))):
                     errors.append(label+': 需针对本样本记录原件观察、对照依据和可定位的成品摘录 comparisons')
                     evidence_by_id[sid].append('invalid')
                     continue
@@ -510,7 +522,7 @@ def audit_independent(course, inventory, required=False):
             sample['reviewed'] = sample['status'] in ('sampled-pass', 'pending', 'failed')
         status = 'invalid' if errors else _aggregate([sample['status'] for sample in samples])
         return _report(course, samples, status, errors, required, current['candidateCount'], len(records))
-    except (ValueError, TypeError, KeyError) as exc:
+    except (ValueError, TypeError, KeyError, AttributeError) as exc:
         state = 'stale' if str(exc).startswith('stale ') else 'invalid'
         for sample in samples:
             sample.update(status=state, reviewed=False)

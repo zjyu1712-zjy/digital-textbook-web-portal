@@ -138,7 +138,7 @@ def inspect_course(course,report,extension=None):
                 links=_source_refs(refs,sources)
                 # Bind to the source content and target version without depending
                 # on unrelated chapters, other reviews or mutable learner data.
-                tag=_hash(['3.4' if extension else '3.3',course.get('id'),course.get('version'),target.get('version'),
+                tag=_hash([course['sourceIntegrity']['profile'] if extension else '3.3',course.get('id'),course.get('version'),target.get('version'),
                            target.get('answer',{}).get('version'),links,
                            [sources[ref['sourceId']] for ref in links]])
                 scope_cache[scope,tid]=tag,links

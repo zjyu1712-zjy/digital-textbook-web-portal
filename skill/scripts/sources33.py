@@ -199,7 +199,7 @@ def common(prompt,position,count,number):
     return prompt
 
 
-def scope(text,commands,n,positions,shared,waive,addresses,circled):
+def scope(text,commands,n,positions,shared,waive,addresses,circled,*,local=(),extra_waivers=()):
     # Use the same masked text as the offset parser, so inherited and local
     # commands remain distinct even if both occur in the final sentence.
     leaf=positions[n-1]
@@ -226,11 +226,11 @@ def scope(text,commands,n,positions,shared,waive,addresses,circled):
         if leaf['parent'] in ids:
             clauses.append(clause)
     body=' '.join(text[a:min(b,end,tail.start() if tail else b)] for a,b in leaf['_spans'])
-    for clause in clauses:
-        for pat in (waive,sources32._WAIVER):
+    for clause in (*clauses,*local):
+        for pat in (waive,sources32._WAIVER,*extra_waivers):
             for m in pat.finditer(clause):
                 head=head.replace(m[1],'')
-    return ' '.join([head,body,*clauses])
+    return ' '.join([head,body,*clauses,*local])
 
 
 def sanitize_markers(prompt,positions,parts,masked):

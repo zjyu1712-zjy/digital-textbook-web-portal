@@ -38,7 +38,7 @@ class Checks(unittest.TestCase):
         self.assertTrue(changed['targets'])
         self.assertLess(len(changed['chapters']),len(c['chapters']))
         self.assertFalse(audit.audit_independent(c,i)['complete'])
-        self.assertTrue(pipeline.validate(c,i,strict_integrity=True,require_profile='3.4'))
+        self.assertTrue(pipeline.validate(c,i,strict_integrity=True,require_profile=c['sourceIntegrity']['profile']))
 
     def test_rule_files_invalidate_checks(self):
         digest=chapter_status.renderer_fingerprint()

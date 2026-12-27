@@ -4,7 +4,7 @@ from collections import defaultdict
 from pathlib import Path
 
 def current(d):
-    return isinstance(d.get('sourceIntegrity'),dict) and d['sourceIntegrity'].get('profile') in ('2.9','3.0','3.1','3.2','3.3','3.4')
+    return isinstance(d.get('sourceIntegrity'),dict) and d['sourceIntegrity'].get('profile') in ('2.9','3.0','3.1','3.2','3.3','3.4','3.5')
 
 def digest(x):
     return hashlib.sha256(json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -36,7 +36,7 @@ def local_inputs(d, targets):
     data={key:{t:v for t,v in d.get(key,{}).items() if t in targets}
             for key in ('gradeProofs','deepReading','transferKinds') if isinstance(d.get(key),dict)}
 
-    if (d.get('sourceIntegrity') or {}).get('profile')=='3.4':
+    if (d.get('sourceIntegrity') or {}).get('profile') in ('3.4','3.5'):
         # Untagged receipts cannot safely be assigned to a single chapter.
         reviews=d.get('calculationReviews',{})
         if isinstance(reviews,dict):
@@ -118,7 +118,7 @@ def review_delta(a,b):
 
 def scope_inputs(d,inv):
     """Local scheduling only. The authoritative full review still binds the original bytes."""
-    if d.get('sourceIntegrity',{}).get('profile') not in ('3.0','3.1','3.2','3.3','3.4'):
+    if d.get('sourceIntegrity',{}).get('profile') not in ('3.0','3.1','3.2','3.3','3.4','3.5'):
         return d,inv
     # Do not use aggregate file/page digests to assign unrelated academic work.
     # Reconciliation and the full audit below separately retain those digests.
@@ -128,7 +128,7 @@ def scope_inputs(d,inv):
     local['deepReading']={sid:drop(g,'review') for sid,g in d.get('deepReading',{}).items()}
     scans=[]
     for ev in inv.get('pageEvidence',[]):
-        if ev.get('scanVersion') not in (5,6,7,8,9):
+        if ev.get('scanVersion') not in (5,6,7,8,9,10):
             scans.append(ev)
             continue
         # Only mapped textual content can be scoped to individual targets.
@@ -141,7 +141,7 @@ def scope_inputs(d,inv):
 
 def changes_by_source(d,inv):
     out={'pageDigests':{},'sourceDigests':{},'sourceParts':{}}
-    if d.get('sourceIntegrity',{}).get('profile') not in ('3.0','3.1','3.2','3.3','3.4'):return out
+    if d.get('sourceIntegrity',{}).get('profile') not in ('3.0','3.1','3.2','3.3','3.4','3.5'):return out
     for row in d.get('sources',[]):
         out['sourceDigests'][row['id']]=row.get('sha256')
     for ev in inv.get('pageEvidence',[]):

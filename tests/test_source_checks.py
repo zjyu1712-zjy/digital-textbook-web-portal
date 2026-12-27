@@ -45,6 +45,52 @@ class SourceGuardTests(unittest.TestCase):
                 self.assertEqual(result['status'],'needs_attention',result)
                 self.assertFalse((self.root/'output/学习教材.html').exists())
 
+    def test_v10_private_comparisons_must_link_source_and_visible_text(self):
+        for patch in ({'quote':'样本'}, {'path':['target','title']},
+                      {'sourceKey':'不存在的要点'}, {'quoteKey':'虚构字段'}, {'why':'核对无误'}):
+            with self.subTest(patch=patch):
+                class Detached(FixtureModel):
+                    def ask(self,stage,*args):
+                        result=super().ask(stage,*args)
+                        if stage.startswith('independent-compare:'):
+                            result['record']['comparisons'][0].update(patch)
+                        return result
+                job=self.convert(Detached)
+                self.assertEqual(job['status'],'needs_attention',job)
+                self.assertIn('comparisons',job['message'])
+                self.assertFalse((self.root/'output/学习教材.html').exists())
+
+    def test_v10_origin_does_not_replace_observations(self):
+        class SourceOnly(FixtureModel):
+            def ask(self,stage,*args):
+                result=super().ask(stage,*args)
+                if stage.startswith('independent-source:'):
+                    result['observation'].update(expectedPoints=['原资料未提供答案'],pointKinds=['origin'])
+                return result
+        job=self.convert(SourceOnly)
+        self.assertEqual(job['status'],'needs_attention',job)
+        self.assertIn('来源声明',job['message'])
+        self.assertFalse((self.root/'output/学习教材.html').exists())
+
+    def test_v10_lab_conditions_do_not_become_headers(self):
+        from portal.source_checks import scan_sources,review_exclusions
+        pipeline=load_pipeline(ROOT/'skill')
+        for line in ('计时前须将秒表归零。','统计口径一致才可以比较。','样本量不小于30。'):
+            with self.subTest(line=line):
+                raw=(line+'\f'+line).encode()
+                (self.root/'input.txt').write_bytes(raw)
+                src=dict(id='s',path='input.txt',title='实验',role='textbook',sha256=hashlib.sha256(raw).hexdigest())
+                pages=[dict(id=str(i),sourceId='s',locator=str(i),text=line,image=None) for i in [1,2]]
+                scan,=scan_sources(pipeline,self.root,dict(learningTask='textbook',files=[src]),[src],pages)
+                self.assertEqual(scan['scanVersion'],10)
+                p=scan['paragraphs'][0]
+                self.assertIn('teaching-claim',p['risks'])
+                p.update(classification='header',excludedReason='跨页重复出现')
+                model=FixtureModel(None,self.root,lambda:False)
+                with self.assertRaisesRegex(ValueError,'含教学条件'):
+                    review_exclusions(pipeline,[scan],pages,'全部',model,self.root)
+                self.assertFalse(model.calls)
+
     def test_v9_review_is_scoped_and_private(self):
         job=self.convert()
         self.assertEqual(job['status'],'ready',job)
@@ -111,7 +157,7 @@ class SourceGuardTests(unittest.TestCase):
         book = json.loads((self.root/'course.json').read_text())
         pipeline = load_pipeline(ROOT/'skill')
         audit = pipeline.report_integrity(book, inv)
-        self.assertEqual((audit['profile'], audit['sentences'], audit['locatedSentences']), ('3.4', 12, 12))
+        self.assertEqual((audit['profile'], audit['sentences'], audit['locatedSentences']), ('3.5', 12, 12))
         self.assertGreater(audit['reviewedParaphrases'], 0)
         html = (self.root/job['artifact']).read_text()
         for private in ('passageRequests','passageReviews','paragraphBindings','gradeProofs','pageEvidence'):
@@ -363,10 +409,10 @@ class SourceGuardTests(unittest.TestCase):
         result=self.convert(Bind)
         self.assertEqual(result['status'],'ready',result)
         book=json.loads((self.root/'course.json').read_text())
-        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='3.4'))
+        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='3.5'))
         inv=json.loads((self.root/'source-inventory.json').read_text())
         ev=inv['pageEvidence'][0]
-        self.assertEqual(ev['scanVersion'],9)
+        self.assertEqual(ev['scanVersion'], 10)
         self.assertEqual([r['sourceItemId'] for r in ev['fragments']],[inv['items'][0]['id']]*2)
         self.assertEqual(len([item['conclusion'] for rows in book['partSolutions'].values() for item in rows.values()]),3)
         pipeline=load_pipeline(ROOT/'skill')
@@ -730,6 +776,36 @@ class PageAlignment31Tests(unittest.TestCase):
         del self.audits[1]['boundaryReviews']
         with self.assertRaisesRegex(ValueError,'跨页'):
             checks.attach_pages([self.scan()],self.pages,self.audits,self.plan)
+
+    def test_v10_decimal_units_and_distributed_instructions(self):
+        from portal.source_checks import requirements
+        for unit in ('米','米²','微秒','摄氏度'):
+            with self.subTest(unit=unit):
+                page2='、'.join(n+' '+unit for n in ('3.14','4.50','5.00'))
+                raw=('习题1 所得三次记录如下。\f'+page2+'\n（1）(a)求均值；(b)求极差。\f'
+                     '（2）(a)解释均值；(b)检查异常。第（1）问的(a)和(b)均保留两位小数。')
+                ev=self.pipeline.source_integrity.scan_pages('src',raw.encode(),version=10)
+                question,=ev['candidates']
+                self.assertEqual(question['lastPage'],3)
+                self.assertEqual(len(ev['boundaries']),2)
+                rows=requirements(question)
+                self.assertEqual([x.get('decimalPlaces') for x in rows],[2,2,None,None])
+                self.assertEqual([x['requirements'] for x in rows],[['precision'],['precision'],['interpretation'],['check']])
+                probe=ev['paragraphs'][1]['sentences'][0]
+                self.assertIn('unit',self.pipeline.source_integrity.coverage29.differences(probe,page2.rsplit(' ',1)[0]))
+
+    def test_v10_quote_cannot_conceal_rounded_center(self):
+        from portal import source_checks as checks
+        ref=dict(sourceItemId='0',line=1,column=1)
+        observed=[dict(ref,sourceRequirements=[dict(requirements=['precision'],decimalPlaces=2)],questionStart=True)]
+        q=dict(id='q',parts=[dict(id='a')],prompt=[dict(type='paragraph',text='保留两位小数。')],
+               answer=dict(blocks=[dict(type='paragraph',text='1.2 ± 0.01')]))
+        sol=dict(conclusion=dict(block=0),requirements=dict(precision=dict(block=0,quote='0.01')))
+        unit=dict(sections=[],questions=[q],coverage=[dict(sourceItemId='0',status='covered',targets=['q'])],
+                  partSolutions=dict(q=dict(a=sol)),paragraphBindings=[dict(ref,targetId='q',blocks=[0])])
+        self.assertIn('精度',str(checks.check_paragraphs(self.pipeline,unit,observed)))
+        q['answer']['blocks'][0]['text']='1.20 ± 0.01'
+        self.assertFalse(checks.check_paragraphs(self.pipeline,unit,observed))
 
     def test_v9_boundaries_parent_tasks_and_significant_figures(self):
         from portal.source_checks import requirements

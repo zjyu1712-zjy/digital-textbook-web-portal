@@ -3,6 +3,7 @@ import copy
 import hashlib
 import io
 import json
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -162,12 +163,21 @@ class FixtureModel:
             checks = dict.fromkeys(['sourceFidelity','explanation','summary','emphasis'], 'pass')
             if sample['reviewMode'] == 'reference':
                 checks.update(summary='not-applicable', emphasis='not-applicable')
-            # Test double only. Quote a real target from the comparison request.
-            targets = [t for t in sample['targets'] if len(t.get('title',''))>=2]
-            comparisons = ([dict(point=0,targetId=targets[0]['id'],quote=targets[0]['title'][:120])]
-                           if targets else [])
+            # Synthetic responses use an actual visible sentence from the test book.
+            comparisons = []
+            for target in sample['targets']:
+                field = 'blocks' if 'blocks' in target else 'prompt'
+                for n, block in enumerate(target.get(field, [])):
+                    quote = block.get('text', '')[:120]
+                    if len(re.sub(r'[\W_]', '', quote)) < 4:
+                        continue
+                    comparisons.append(dict(point=0,targetId=target['id'],path=['target',field,n,'text'],
+                        sourceKey='测试替身',quote=quote,quoteKey=quote,why='测试替身仅对照实际摘录与样本位置，摘录为'+quote))
+                    break
+                if comparisons:
+                    break
             return {'record':{'sampleId':sample['sampleId'],'result':'pass','checks':checks,'comparisons':comparisons,
-                'evidence':'测试替身：核对 '+sample['sampleId']+' 目标的标题及定位，仅用于流程验证','issues':[]}}
+                'evidence':'测试替身：核对 '+sample['sampleId']+' 目标的引文及定位，仅用于流程验证','issues':[]}}
         if stage == 'visual-review':
             return {'pass':True,'scope':'测试替身，不代表实际视觉核查','evidence':'单元测试依赖注入','issues':[]}
         raise AssertionError(stage)
@@ -306,6 +316,26 @@ class ConversionTests(unittest.TestCase):
                 self.assertTrue(_review_steps(expected,dict(stepReviews=[invalid,two]),checks))
         bare=dict(one,evidence=one['evidence']['result'])
         self.assertTrue(_review_steps(expected,dict(stepReviews=[bare,two]),checks))
+
+    def test_v10_changed_readings_with_identical_mean_need_new_evidence(self):
+        class Repair(FixtureModel):
+            def ask(self, stage, instructions, data, images=()):
+                r=super().ask(stage,instructions,data,images)
+                if stage.startswith('unit:'):
+                    r['sections'][0]['blocks'].append(dict(type='math',tex=r'\bar{x}=\frac{800+1000+1200}{3}'))
+                if stage.startswith('review:'):
+                    values='700,1000,1300' if stage.endswith(':0') else '800、1000、1200'
+                    note='原始读数为 '+values+' 毫米。逐笔复算，均值为 1000 毫米。'
+                    req,=data['stepRequests']
+                    r['stepReviews']=[synthetic_step(req,note)]
+                return r
+        result=self.run_conversion(Repair)
+        self.assertEqual(result['status'],'ready',result)
+        first=json.loads((self.root/'checks/u01-attempt-1.json').read_text())
+        self.assertIn('逐笔',str(first['errors']))
+        record,=json.loads((self.root/'course.json').read_text())['calculationReviews'].values()
+        self.assertIn('800、1000、1200',record['result'])
+        self.assertTrue(record['targetId'].startswith('section_'))
 
     def test_v9_incorrect_step_result_is_returned_for_repair(self):
         class Repair(FixtureModel):

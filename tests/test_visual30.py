@@ -59,7 +59,7 @@ class PageVisualTests(unittest.TestCase):
 
     def test_preexisting_table_needs_independent_receipt_and_correct_id(self):
         self.attach()
-        self.assertEqual(self.observation['scanVersion'],9)
+        self.assertEqual(self.observation['scanVersion'], 10)
         self.assertFalse(self.review_unit())
         self.assertTrue(audit.has_private_evidence(self.unit))
         self.unit['paragraphBindings'] = [dict(sourceItemId='i',line=1,column=1,
@@ -91,6 +91,38 @@ class PageVisualTests(unittest.TestCase):
         self.assertFalse(self.review_unit())
         self.table['caption']='甲的读数为5米，乙的读数为7米，丙的读数为6米。'
         self.assertIn('读数',str(self.review_unit()))
+
+    def test_v10_explicit_measurement_reaches_stable_table(self):
+        self.page['text']='表1 甲的读数为5米。'
+        self.table.update(columns=['测点','第一次测量值（米）','第二次测量值（米）'],
+                          rows=[['甲','5','9'],['乙','6','4'],['丙','7','1']])
+        self.decision['source']=copy.deepcopy(self.table)
+        self.attach()
+        rec=self.review['visualReviews']['i.v1']
+        rec['relationReview']='原页另有两列，第一列读数对应最初测量。'
+        self.assertIn('行列',str(self.review_unit()))
+        item=dict(origin='source',kind='reading',index=0,axis='column',position=1,header=self.table['columns'][1])
+        rec['tableBindings']=[dict(item,position=2,header=self.table['columns'][2])]
+        self.assertIn('读数',str(self.review_unit()))
+        rec['tableBindings']=[item]
+        self.assertFalse(self.review_unit())
+        self.unit['paragraphBindings']=[dict(sourceItemId='i',line=1,column=1,targetId='s',blocks=[0],passages=[])]
+        self.finalize()
+        f=self.fragments[0]
+        self.assertEqual(f['visual']['tableBindings'],[item])
+        self.assertEqual(f['visual']['binding'],self.pipeline.visual30.stamp(self.observation,f,self.table))
+        self.assertTrue(audit.has_private_evidence(dict(tableBindings=[item])))
+
+    def test_v10_caption_must_match_requested_round(self):
+        self.page['text']='表1 第一次测量，甲的读数为5米。'
+        self.table.update(columns=['测点','第一次测量值（米）','第二次测量值（米）'],
+                          rows=[['甲','5','9'],['乙','6','4'],['丙','7','1']])
+        self.decision['source']=copy.deepcopy(self.table)
+        self.attach()
+        self.table['caption']='第一次测量，甲的读数为9米。'
+        self.assertIn('读数',str(self.review_unit()))
+        self.table['caption']='第二次测量，甲的读数为9米。'
+        self.assertFalse(self.review_unit())
 
     def test_receipt_cannot_replace_source_or_skip_position(self):
         self.attach()

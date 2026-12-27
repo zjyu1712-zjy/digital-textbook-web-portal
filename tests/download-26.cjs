@@ -119,9 +119,9 @@ async function runOne(b,html,name,width){
   if(name==='subjects')await p.clock.setFixedTime(new Date('2026-04-01T03:00:00Z'));
   await p.goto(pathToFileURL(html).href);await ready(p);
   const c=await p.evaluate(()=>DTH.course);
-  assert.equal(c.generator.skillVersion,'3.4.0');
+  assert.equal(c.generator.skillVersion,'3.5.0');
   assert.equal(c.generator.name,'digital-textbook-web-portal');
-  assert.equal(c.validation.sourceIntegrity.profile,'3.4');
+  assert.equal(c.validation.sourceIntegrity.profile,'3.5');
   assert.equal(c.sourceIntegrity.required,true);
   const n=name==='subjects'?12:3;
   const integrity=c.validation.sourceIntegrity,review=name==='targeted-review',subjects=name==='subjects';
@@ -290,7 +290,7 @@ async function runOne(b,html,name,width){
    }
   }
   assert.equal(deep,name==='subjects'?5:1);assert.equal(coaches,deep);assert.equal(changeCases,deep);assert.equal(supports,deep);
-  assert.equal(whySteps,subjects?11:2);assert.equal(whyMatches,subjects?4:0);
+  assert.equal(whySteps,subjects?15:2);assert.equal(whyMatches,subjects?6:0);
   if(name==='subjects')await subjectNavigation(p,c,width);
   for(const q of c.questions){
    await go(p,'question/'+q.id);

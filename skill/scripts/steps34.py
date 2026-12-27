@@ -250,7 +250,7 @@ def _readings(right,text):
     return None
 
 
-def _check_result(text,left,op,right,body):
+def _check_result(text,left,op,right,body,readings=None):
     if op not in _OPS:
         return None
     # Only compare a free scalar or mean explicitly defined by this relation.
@@ -278,7 +278,7 @@ def _check_result(text,left,op,right,body):
                 unit=dim
                 break
     if mean:
-        error=_readings(right,text)
+        error=readings(right,text,unit) if readings else _readings(right,text)
         if error:
             return error
     claims=list(_assertions(text,var[1] if var else None,op))
@@ -305,7 +305,7 @@ def _check_result(text,left,op,right,body):
     return None
 
 
-def review(note,row,sources,repeated,left,op,right,body):
+def review(note,row,sources,repeated,left,op,right,body,readings=None):
     if isinstance(note,dict) and 'targetId' in note:
         if note['targetId']!=row['targetId']:
             return '复核记录关联的教材对象不符'
@@ -317,4 +317,4 @@ def review(note,row,sources,repeated,left,op,right,body):
     for a,rel,b,reason in adjacent(text):
         if compare(a,rel,b,reason)[0]=='failed':
             return '复核说明中的比较或等式不成立'
-    return _check_result(text,left,op,right,body)
+    return _check_result(text,left,op,right,body,readings)

@@ -301,7 +301,7 @@ class SubjectsModel(FixtureModel):
 def run(dst):
     dst.mkdir(exist_ok=False, parents=True)
     lock=read(ROOT/'skill-lock.json')
-    assert lock['version']==BOOK['version']=='3.4.0'
+    assert lock['version']==BOOK['version']=='3.5.0'
     data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
             'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
             'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}
@@ -350,8 +350,8 @@ def run(dst):
             assert len(course['deepReading'])==5
             assert all(t['bridge'] for t in course['deepReading'].values())
             steps = [item for guide in course['deepReading'].values() for item in guide['whySteps']]
-            assert len(steps)==11 and sum('match' in item for item in steps)==4
-            assert sum('feedback' in item for item in steps)==4
+            assert len(steps)==15 and sum('match' in item for item in steps)==6
+            assert sum('feedback' in item for item in steps)==6
             assert course['transferKinds']=={q['id']:BOOK['transferKinds'][source['id']]
                 for q,source in zip(course['questions'],BOOK['questions'])}
             assert course['validation']['disciplineChecks']['status'] == 'pass'

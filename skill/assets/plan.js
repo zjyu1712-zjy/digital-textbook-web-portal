@@ -176,7 +176,7 @@
   const groups=await DTHMistakes.collect(course,records,events);
   const wrong=new Set(groups.filter(g=>g.currentStatus==='same'&&g.state==='review').map(g=>g.questionId));
   const completed=DTHQuiz.results(course,events).filter(r=>{
-   if(!r.reversed&&r.at<before)return true;
+   if(!r.reversed&&!r.clockConflict&&r.at<before)return true;
    prefs.future=true;return false;
   });
   const facts=DTHQuiz.tags(course,records,events,before,completed,drafts);

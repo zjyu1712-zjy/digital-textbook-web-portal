@@ -1,19 +1,19 @@
 {
   "name": "digital-textbook-html",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "contentSchemaVersion": 2,
   "backupFormatVersion": 1,
   "personalPreferencesVersion": 5,
   "privateCourseMaterialsIncluded": false,
   "changes": [
-    "复查重复页首的教学条件与跨页设问，逐项定位父问、子问、题尾要求和有效数字。",
-    "复核取数、比较关系、推导及结果，跟踪审阅变更，核对图形斜率和表中各对象的读数。",
-    "区分旧草稿与实际查看的解析版本，按出错小问先核对原题再切换例子。"
+    "逐条定位抽检要点与实际引文，复核多次测量、同值异源和指定列。",
+    "第 10 版扫描追踪误排条件、带单位的续页、并列要求与豁免，多值精度另核。",
+    "修复未填小问掩盖已判错答和超时后查阅问题，交卷后可对照本题提示。"
   ],
   "supportedContentSchemaVersions": [
     1,
     2
   ],
-  "publishedVersion": "3.4.0",
-  "packageFile": "digital-textbook-html-3.4.0.zip"
+  "publishedVersion": "3.5.0",
+  "packageFile": "digital-textbook-html-3.5.0.zip"
 }

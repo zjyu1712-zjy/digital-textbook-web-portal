@@ -6,10 +6,11 @@ window.DTHDeepReading=(()=>{
  const relations={requires:'先补基础',application:'后续应用',contrast:'对照辨析',cause:'原因',related:'相关内容'};
  const reversed={requires:'后续应用',application:'回看基础',contrast:'对照辨析',cause:'影响',related:'相关内容'};
  const labels={read:'已阅读',practice:'还需巩固',unclear:'没看懂',mastered:'已掌握',unread:'未学习'};
- const seen=new WeakSet(),sections=new Map(),neighbors=new Map(),points=new Map(),trail=[];
+ const seen=new WeakSet(),questions=new Map(),sections=new Map(),neighbors=new Map(),points=new Map(),trail=[];
  let book,marks=new Map(),returning;
  function setup(course){
-  book=course;
+  book=course;questions.clear();
+  for(const q of course.questions||[])questions.set(q.id,q);
   if(!book.deepReading)return;
   for(const c of book.chapters)for(const s of c.sections){
    sections.set(s.id,{s,c});neighbors.set(s.id,[]);
@@ -40,9 +41,23 @@ window.DTHDeepReading=(()=>{
    (step.tex?'<div class="deep-math" role="region" tabindex="0" aria-label="推理公式">'+math(step.tex,true)+'</div>':'')+
    '<p class="why-check"><b>试着验证</b> <span'+attrs('check')+'>'+esc(step.check)+'</span></p></div></details>';
  }
- function suggested(q,answers,esc,math){
-  if(!answers||!book?.deepReading)return '';
+ function suggested(q,answers,esc,math,snapshot=null){
+  if(!answers||!book?.deepReading||q?.answer?.status!=='ready')return '';
+  const current=questions.get(q.id);
+  if(!current||current!==q&&DTHMistakes.stable(current)!==DTHMistakes.stable(q))return '';
+  if(snapshot&&DTHMistakes.stable(snapshot)!==DTHMistakes.stable(window.DTHParts?.snapshot(current)))return '';
   const parts=DTHGrading.parts(q,answers),rows=new Map();
+  // Offer only explicitly authored prerequisites, never infer one from a wrong value.
+  const revisit=(sid,label)=>{
+   const section=sections.get(sid);
+   if(!section)return '';
+   return '<a class="feedback-example" data-knowledge="'+esc(q.id)+'" href="#focus/'+
+    esc(section.c.id)+'/'+esc(sid)+'">'+esc(label+' · '+section.s.title)+' →</a>';
+  };
+  const prerequisite=sid=>{
+   const links=book.deepReading[sid]?.links?.filter(e=>e.kind==='requires'&&sections.has(e.sectionId))||[];
+   return links.length===1?'<p>'+revisit(links[0].sectionId,'先补基础')+'</p>':'';
+  };
   for(const sid of q.knowledgeIds||[]){
    for(const step of book.deepReading[sid]?.whySteps||[]){
     const m=step.match;
@@ -75,14 +90,18 @@ window.DTHDeepReading=(()=>{
      esc(reply.check)+'</p>'+(reply.exampleTitle?link(reply.exampleTitle,true):''):
      (exact||'')+'<p class="why-check">参照本问的原始解析核对，再对照课内例子。两处的条件可能不同。</p>'+
      link('回到课内讲解',false);
-    rows.set(m.fieldId,{idx,title,part:part.id,body});
+    rows.set(m.fieldId,{idx,title,part:part.id,body:body+prerequisite(sid)});
    }
   }
-  if(!rows.size)return '';
+  const missing=parts.filter(p=>p.status==='incorrect'&&!q.parts.find(t=>t.id===p.id)?.fields.some(f=>rows.has(f.id)));
+  const review=missing.length&&q.knowledgeIds?.length===1?revisit(q.knowledgeIds[0],'回看本节'):'';
+  const check=missing.length?'<details data-feedback-check><summary>自查 · '+esc(missing.map(p=>p.label||p.id).join('、'))+
+   '</summary><p>先对照本问的已知条件和求解目标，再从原解的第一步往下核对。找出最早出现差异的一步，遮住答案重新试一次。</p>'+review+'</details>':'';
+  if(!rows.size)return check;
   const cues=[...rows.values()].sort((a,b)=>a.idx-b.idx);
   return '<div class="why-guide" role="note"><small>可先核对这一步 · AI 辅助</small>'+
     cues.map(({part,title,body},i)=>'<details class="why-step" data-feedback-part="'+esc(part)+'"'+
-      (!i&&cues.length>1?' open':'')+'><summary>'+title+'</summary><div>'+body+'</div></details>').join('')+'</div>';
+      (!i&&cues.length>1?' open':'')+'><summary>'+title+'</summary><div>'+body+'</div></details>').join('')+'</div>'+check;
  }
  function focusExample(root,sid){
   const box=[...root.querySelectorAll('.deep-guide')].find(node=>node.dataset.deepId===sid);

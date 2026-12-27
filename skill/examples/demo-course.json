@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "digital-textbook-public-demo",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "title": "记录与测量 · 交互教材示例",
   "edition": "项目自编演示节选",
   "scope": {
@@ -1803,7 +1803,7 @@
   },
   "sourceIntegrity": {
     "required": true,
-    "profile": "3.4"
+    "profile": "3.5"
   },
   "deepReading": {
     "k1": {
@@ -1929,9 +1929,9 @@
         }
       ],
       "review": {
-        "reviewer": "3.4 讲解及原题小问对读（AI）",
-        "evidence": "对照原题计算及已知误答。题面只有三次有效观测。把总量分成四份才会得到 750 毫米，请先查第四份是否有对应读数。 本问第三次没有记录，只有三项能计入平均。750 毫米对应下一问的情形，那里才把第三次改成实测零。",
-        "fingerprint": "a26145e37c0f494a05a3018cbad97dfd68ccbc2b710cfa94f0dfbb3557f591b6"
+        "reviewer": "3.5 讲解及原题小问对读（AI）",
+        "evidence": "对照原题计算及已知误答。题面只有三次有效观测。把总量分成四份才会得到 750 毫米，请先查第四份是否有对应读数。 本问第三次没有记录，只有三项能计入平均。750 毫米对应下一问的情形，那里才把第三次改成实测零。 最大值是 1200 毫米，单位是长度。分母要填的是次数，三条记录各贡献一次。",
+        "fingerprint": "935fd9350210fc007c587d4166f8e77f6da892b1546c90df2e24b1f69646e78c"
       },
       "links": [
         {
@@ -2017,6 +2017,21 @@
             "reason": "本问第三次没有记录，只有三项能计入平均。750 毫米对应下一问的情形，那里才把第三次改成实测零。",
             "check": "圈出第四次的 1200。第三行空着会改变分子吗？再数一遍分母。",
             "exampleTitle": "换到演示，切换最后一行的空白与零"
+          }
+        },
+        {
+          "question": "换掉最大值，分母会变吗？",
+          "reason": "观测次数只看有几次有效记录。把一根尺换成更长的尺，测量次数并没有变。",
+          "check": "把最大读数改成两倍，数一数还剩几笔有效观测。",
+          "match": {
+            "questionId": "q-count",
+            "fieldId": "count",
+            "value": "b"
+          },
+          "feedback": {
+            "partId": "a",
+            "reason": "最大值是 1200 毫米，单位是长度。分母要填的是次数，三条记录各贡献一次。",
+            "check": "把最后一笔改成 1400 毫米，再数一次有效观测。"
           }
         }
       ],
@@ -2153,7 +2168,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。 先把实物和登记表分开放。抄下各自代号，再按日期、观察者去找当天的原始笔记，查哪条记录能把两者连起来。 增补逐步讲解。把两件实物并排放在桌上。日期只能帮你缩小查找范围，同一天也可能有多批。还要结合代号、观察者和采集笔记逐件核对。 已核对变动范围。在核实编号的适用范围前，保留两条记录和各自来源。即使日期一致，也还要检查是否重复登记。",
       "binding": {
         "version": 1,
-        "fingerprint": "589ebfd2454bce1d4bf66c2acec2a8ee7f71e0311609f4cb615159c481a29a36"
+        "fingerprint": "ed5962c597f3e630752d017f675fadc341f62ade462dd40f8f036d60ab6a091e"
       }
     },
     {
@@ -2166,7 +2181,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "2a60eda3b170471a479da312c28f91ae9c2bc3e5b97f36b82f0059e05055597e"
+        "fingerprint": "8e09937d8c91f77acea76450106d1e9cf9bbe70f4f911896fb7fb50df2202be3"
       }
     },
     {
@@ -2179,7 +2194,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "5c8101d44089987e94729b5cd955e0bb56a87aef070592b5aeea0725f81ae42d"
+        "fingerprint": "416b12a1960c7539bf57a74544645dacb5b09894a530a08657d42c74e1ced627"
       }
     },
     {
@@ -2192,7 +2207,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。 空白行没有有效读数。实测为零时，总和没有增加，有效次数却从 3 增至 4。新均值是原来的四分之三。 增补逐步讲解。先逐行配对。每个有效读数给分子贡献它的值，同时给分母贡献一次。空白行两边都不计，只有实测的零才会贡献一次。 已核对变动范围。确认仪器正常、确实测得零时，才把这次零值和另外三次一起平均。日志缺失时先标为待核。",
       "binding": {
         "version": 1,
-        "fingerprint": "aab8eda257bb39d932124bdb02f5ff0aaf627c5f507d4d3022a9efd6c1c07159"
+        "fingerprint": "878013c31a03f68593ab8ee3754d5226d4e6c0bd664c27d7b1881dd673eb1036"
       }
     },
     {
@@ -2205,7 +2220,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "db17faa7e17da7fe47eb17b8a17ab298c8e8b759640d4cb2f8b8cf9bd16794a0"
+        "fingerprint": "bc6114095c36d749b319cbaed5f07fabd2947c0e428164af9b82f295573c89eb"
       }
     },
     {
@@ -2218,7 +2233,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "1befb0dee03b046e67bc5145fbc8ae671fcefe050da12c59b8a5095c1f72a1d1"
+        "fingerprint": "b6f28e86f12b2ba2c8336edb94c340df9a0564379f1ff9adfafb39c21aa30030"
       }
     },
     {
@@ -2231,7 +2246,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "d9312e1c6874d62fa4f2ea6e5a1de620d5fbfcc3e7b4f6c1456e431171002293"
+        "fingerprint": "842bf1786a1bbcdac1fa23b4d4c2e620c47c1aa0fefacfbc48e01e3e82d40787"
       }
     },
     {
@@ -2244,7 +2259,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "c772b83a242a76df324b95a22aa299af134154df074c30a1740a1d3e2920d54f"
+        "fingerprint": "f7ee003eed84cfb9ef98af04865127bb5081b62d8e20f58fc31567f653f7b8b4"
       }
     },
     {
@@ -2257,7 +2272,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "6d8d3000eb2021ed19559ec0c6db117ee9430c21ea7ca9951706104e956b7bc0"
+        "fingerprint": "bcf950f3745f9169abb394b076be3218be4f648a46c1714ff64e25fbc7337b5e"
       }
     },
     {
@@ -2270,7 +2285,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "2bec228afdd53e193ac5d015768ee9e6929dfb83020fc06d00fa611653016883"
+        "fingerprint": "f990c248979bcc17f49ef6f970c328f3690c50e4a78299fd5910e9c21d906a09"
       }
     },
     {
@@ -2283,7 +2298,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "8edf6212c068a3ccf01077537d05873e4bc338cf8fc512410f76bd1c443fb717"
+        "fingerprint": "8468a91405a7a299291ba4145d22a2e525d05968f39432e00e3e520511784246"
       }
     },
     {
@@ -2296,7 +2311,7 @@
       "evidence": "三项总和 3000 毫米，加入有效零值后由 1000 下降至 750 毫米。 第三次是新增的有效零值，第四次仍为1200，核实分母为4。",
       "binding": {
         "version": 1,
-        "fingerprint": "701715bc8bac9e77f6823ead195809476f2030a66b329770ae9a06d2a029f871"
+        "fingerprint": "223f505e8cd28048cd4e2b28c4a18331b47c12944dc30fe45534920c5ad47150"
       }
     }
   ],
@@ -2306,7 +2321,7 @@
     }
   },
   "calculationReviews": {
-    "05a472cbe714259063095d09bdbd290edc225114011d364244e746ef28cd99f0": {
+    "70b820e592627123c09bd1493d011d1d79e35ea3e7c82ba50a98625afe387f43": {
       "status": "verified",
       "expression": "\\bar{x}=\\frac{x_1+x_2+\\cdots+x_n}{n}",
       "sourceId": "s4",
@@ -2316,7 +2331,7 @@
       "issues": [],
       "targetId": "k-mean"
     },
-    "7d3194cff7806673b3208341876edc9774515b556e3ed7bc7fdc8843b8500e42": {
+    "1599b9167552c6387c2fb72b57fac688f38fe49975cc4697846aea7f05de1196": {
       "status": "verified",
       "expression": "n≥1",
       "sourceId": "s4",
@@ -2326,7 +2341,7 @@
       "issues": [],
       "targetId": "k-mean"
     },
-    "702438edcb3264a2a1a543f29c77f3f7961b3e6d1d0f631e0c86e66db1153edc": {
+    "b8d16ad47ab418ced01db934527dc7afef3d57e99c74e643910ab0ea2de56cc3": {
       "status": "verified",
       "expression": "\\bar{x}=\\frac{800+1000+1200}{3}",
       "sourceId": "s4",
@@ -2336,7 +2351,7 @@
       "issues": [],
       "targetId": "k-mean"
     },
-    "2f92f417b5cc7335f1077b6a807319fe261701162db533dfa8a268a30039a14c": {
+    "47f3a60dc84e180e4d0233ada33704028e8788dc20be79a8682fde92f354ac32": {
       "status": "verified",
       "expression": "n=3",
       "sourceId": "s4",
@@ -2346,7 +2361,7 @@
       "issues": [],
       "targetId": "k-mean"
     },
-    "c246ded7270ed0e53394c88a1b2b487539fac536727ce2b293fc5d3e55c82027": {
+    "5f00d9288d6f543c947c28bae8927c0c0e61e86751653e9daba461ac03ef7bbf": {
       "status": "verified",
       "expression": "\\bar{x}=\\frac{3000}{3}",
       "sourceId": "s4",
@@ -2356,7 +2371,7 @@
       "issues": [],
       "targetId": "k-mean"
     },
-    "69c3e5d070a3710fea387ea628fb1abb1be33bd221c4706892798bc22efe9e7a": {
+    "2dd8ccec66ba689c32564ecb9b3bcd0f76f6c697559e7081a76a0da7b2ee7d35": {
       "status": "verified",
       "expression": "\\bar x=\\frac{\\sum_{i=1}^n x_i}{n}",
       "sourceId": "s4",
@@ -2366,7 +2381,7 @@
       "issues": [],
       "targetId": "k-mean"
     },
-    "517fc71e8a845cabf7256f22bc26b9b3a3301461a339686b7721753bce07e976": {
+    "15f2ea65c8b703e662e3284f782a153000f577d543113d492097eb35cbb79013": {
       "status": "verified",
       "expression": "n≥1",
       "sourceId": "s4",
@@ -2376,7 +2391,7 @@
       "issues": [],
       "targetId": "k-mean"
     },
-    "8d2982fa0759f81921fd1717ada8e173b6e4d6652b7ef025f126c1e299fc9b61": {
+    "ffcb95accf8473a1d85a690840c55c5891f0844182c4f3701b7f642d1b417082": {
       "status": "verified",
       "expression": "\\bar x=\\frac{800+1000+1200}{1+1+1}",
       "sourceId": "s4",
@@ -2392,7 +2407,7 @@
     "plan": {
       "version": 1,
       "algorithm": "chapter-source-kind-v1",
-      "producerId": "author34",
+      "producerId": "author35",
       "minimumPerGroup": 1,
       "extraItemIds": [
         "i1",
@@ -2408,7 +2423,7 @@
         "i9"
       ],
       "candidateCount": 11,
-      "universeFingerprint": "77bcfb69a06a9ed4a22fd0e13f43248bf8224c40d889b0dfa082f873a9ad5a21",
+      "universeFingerprint": "2f2eb640de05084320efd79fbadc82d32d09e9e784c3fb330a502f3e49330c55",
       "samples": [
         {
           "sampleId": "i1",
@@ -2427,7 +2442,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "9dd3a60cb03f69cf2c489e9eaa7fe7ee1938ea0cb8842a0d858ba87318974bee"
+          "sampleFingerprint": "ec69d0a2b0c1d0b3cae9f16efe92c4bd3f7d6a3cf579bdb85e9e07fc9230c428"
         },
         {
           "sampleId": "i10",
@@ -2446,7 +2461,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "ce5b7b160cde5d531e63f834f954a39dd539412cc7c7b00e9bc7f78b453f9b3f"
+          "sampleFingerprint": "71ca17fd9a1fcb877027b594f128cade18d24c250eca0587ea877e0387ce8856"
         },
         {
           "sampleId": "i11",
@@ -2465,7 +2480,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "8993712ec070395219d342fe9cd264267020c25ac40017a361639e418705212d"
+          "sampleFingerprint": "c1dc179d4589c247c7899949b3d2b3135de7a19bb8edbbc9a0f508bf751e540d"
         },
         {
           "sampleId": "i2",
@@ -2484,7 +2499,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "de91cd6dde75c0813046da508cdfa8dd0d58e52ec5b7959fe6c29f3d5a0b8699"
+          "sampleFingerprint": "8c5b06b975a30524e73848ada27ba8b8a6947ae20d4e909153ffaf9823033e18"
         },
         {
           "sampleId": "i3",
@@ -2503,7 +2518,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "2f0964405a2948484cfb55d2a95174737107a4c14015b8c17096ed54747d8007"
+          "sampleFingerprint": "c902d046d6e16a1a86aeb9c54d126fbc4f2d06b409dd7fbf241bec2c699b727e"
         },
         {
           "sampleId": "i4",
@@ -2522,7 +2537,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "be253bd27e761264b35c0a1c334bb6475617abe87b9bbc0ed906ab05a428f8f9"
+          "sampleFingerprint": "b1c1626c917ba8555a55f10f660f9be870a5e8bc98b74f2be9324b52c58b9781"
         },
         {
           "sampleId": "i5",
@@ -2540,7 +2555,7 @@
           "kindGroup": "reference",
           "reviewMode": "reference",
           "unresolvedMapping": false,
-          "sampleFingerprint": "ea075f5676afaf54abd657e4ca4a21473ef1b2e197fd22c6aee5f14bd5b263b0"
+          "sampleFingerprint": "d6487c9c61a94721dc2c3fba806c0399f30e582007be93fc0f2a84cee931806a"
         },
         {
           "sampleId": "i6",
@@ -2559,7 +2574,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "9d87ee300c25176eb7e5412e761d750c7f31b251033c74ee3259953efea2c08a"
+          "sampleFingerprint": "cfe88c72198921c77c3b9e05e0651e339f6c3d4271728b6bf434158131fea62a"
         },
         {
           "sampleId": "i7",
@@ -2577,7 +2592,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "8a60a5a4050f82af4d8318f8ace1934c7b9e2330a05fce2be176f413ebaf7e87"
+          "sampleFingerprint": "cf2a968ec42581e387ab594d04700660e354378fd06728b6647fe3faea72cce5"
         },
         {
           "sampleId": "i8",
@@ -2596,7 +2611,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "d2e52ec6cb11c002b7681a7abe13445b0ed6d1506d616f753ca8c1c92ec933fc"
+          "sampleFingerprint": "25204c25279f6ce89b6753df773c63752f77e4006d3070c425c9c21eca489cd0"
         },
         {
           "sampleId": "i9",
@@ -2615,140 +2630,146 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "ee0a7c88488a05665259bbee0bc3b099f3a2cf80236e6033ef17003312f334ab"
+          "sampleFingerprint": "facb75841f8c4cece85e5832fb6dae4ee9d0c3924f803072f4e2c8172cbc01e2"
         }
       ],
-      "planFingerprint": "b120dcdfcd7d7c04d2e0e911f4e372166c310ed92a7bbc1679cc8bd44c95c367"
+      "planFingerprint": "5a30d20e32f21950ed2fd96b05eddc48447e321af2b68b8f701e36fcefdcea9e"
     },
     "sourceRead": {
-      "reviewerId": "audit34",
+      "reviewerId": "audit35",
       "contextMode": "fresh-source-first",
-      "packetFingerprint": "52cc2c2d4e80749725a27d1674d7c169aee68b3e21cb8d3e728b4ccc148e0851",
+      "packetFingerprint": "ffa0b54c802265f88412f7a1d6494423bc5cbdef46a4f692a840956741857458",
       "observations": [
         {
           "sampleId": "i1",
           "sourceId": "s1",
           "locator": "第1页/1.1",
           "expectedPoints": [
-            "代号关联实物，采集日期区分批次，观察者供核查",
-            "缺项标缺失，不凭邻项推定",
-            "冲突保留双份，查采集笔记后再决定能否合并"
+            "样本代号联系实物和记录，采集日期区分批次，观察者便于核查。",
+            "未记录的信息须标为缺失，不能照邻项补写。",
+            "标签与登记表冲突时保留两份并回查采集笔记，解决前不合并。"
           ],
-          "evidence": "1.1 列明标签至少记录样本代号、采集日期和观察者，并写明在解决前，不把它们合并为一个确定值。"
+          "evidence": "第1页1.1先列三个必要字段及其用途，再分别规定缺项与两份记录冲突时的处理方式。"
         },
         {
           "sampleId": "i10",
           "sourceId": "s4",
           "locator": "练习2-3",
           "expectedPoints": [
-            "计算式含800、1000、1200，和除以3等于1000",
-            "接受等价式，按三次观测、除数及结果核对"
+            "用三次观测写平均值计算式，原参考为 (800+1000+1200)/3=1000。",
+            "允许不同表达，核对是否用全三项、除以3且结果一致。"
           ],
-          "evidence": "练习2-3 参考表达为(800+1000+1200)/3=1000，明确表达方式可能不同。"
+          "evidence": "练习2-3明确称所给算式为参考表达，并逐一列出核对条件。"
         },
         {
           "sampleId": "i11",
           "sourceId": "s4",
           "locator": "练习2-4",
           "expectedPoints": [
-            "表格D填900，E填1100，均为毫米",
-            "两次有效观测总和2000除以2，平均1000毫米"
+            "表格须对应填写 D 为900毫米、E 为1100毫米，均有效。",
+            "另填平均值1000毫米，原解析为 (900+1100)/2。"
           ],
-          "evidence": "练习2-4 的原资料答案按D、E和平均值给出900、1100和1000毫米，解析除数为2。"
+          "evidence": "练习2-4要求记录表中的两项读数和平均值，原答案逐项指定 D、E 的数值。"
         },
         {
           "sampleId": "i2",
           "sourceId": "s1",
           "locator": "第1页/例1-1",
           "expectedPoints": [
-            "S01 与 S10 两种代号都保留并标冲突",
-            "其他信息相同不足以认定同一样本，要回查笔记"
+            "实物为 S01，登记表为 S10，其余信息相同。",
+            "原解答要求并存两种代号、标记冲突并回查笔记，不能据其余信息认定为同一样本。"
           ],
-          "evidence": "例1-1 的实物写 S01，登记表写 S10，原解要求保留两种代号，标记冲突，回查采集笔记。"
+          "evidence": "第1页例1-1把代号末两位对调，题后有单独的原资料解答，未指定哪个代号正确。"
         },
         {
           "sampleId": "i3",
           "sourceId": "s1",
           "locator": "第1页/练习1",
           "expectedPoints": [
-            "第一问要列样本代号、采集日期和观察者",
-            "第二问说明缺少日期不能由邻项推断，应标缺失",
-            "练习本身未附答案，解答可据1.1推得"
+            "第一问要求列出标签的三个必要字段。",
+            "第二问要求判断能否从相邻样本推断缺失日期，并说明理由。",
+            "未提供答案"
           ],
-          "evidence": "练习1 先问三个必要字段，再问缺日期能否从相邻样本推断及理由。末句为练习未提供答案。"
+          "evidence": "第1页练习1分为（1）和（2），后一问还要求说明理由。题后明确写着“练习未提供答案”。",
+          "pointKinds": [
+            "content",
+            "content",
+            "origin"
+          ]
         },
         {
           "sampleId": "i4",
           "sourceId": "s2",
           "locator": "第1页/同编号案例",
           "expectedPoints": [
-            "两件都记 S01，分别于3月1日和4月1日采集，需结合范围与批次辨认",
-            "日期缺失应查原笔记，排列顺序不能代替证据"
+            "两件标签均为 S01，采集日分别为3月1日和4月1日。",
+            "须结合记录范围和采集批次辨识，编号相同不足以认作同一件。",
+            "日期缺失须标记并核查原笔记，不能按排列次序补填。"
           ],
-          "evidence": "课堂页明确两件物品同号但月份不同，还写到不能根据排列次序补填。"
+          "evidence": "课堂补充第1页用两个相隔一个月的采集日解释相同编号的局限，末句另谈没有日期的情况。"
         },
         {
           "sampleId": "i5",
           "sourceId": "s3",
           "locator": "第1页/旧模板",
           "expectedPoints": [
-            "旧模板允许日期留空，只用于存档对照",
-            "现行教材仍要求标注缺失并核查"
+            "存档页列样本代号、采集日期，旧日期栏注明可留空。",
+            "旧模板仅供对照，当前缺失标注和核查要求仍以教材为准。"
           ],
-          "evidence": "旧版标签模板的采集日期后标可留空，末句明确不能用此旧模板取消缺失标注与核查。"
+          "evidence": "旧版标签模板第1页保留日期栏括注，紧接着说明旧模板的使用范围。"
         },
         {
           "sampleId": "i6",
           "sourceId": "s4",
           "locator": "2.1与示例记录",
           "expectedPoints": [
-            "对象、单位、口径相同，观测值求和除以有效次数，n 为正整数",
-            "不以零代缺失，不计缺失次数，保留原单位",
-            "800、1000、1200毫米合计3000毫米，均值1000毫米"
+            "对象、单位和测量口径一致时，有效值之和除以正整数 n，n 是有效观测次数。",
+            "缺失值不能擅自算作零或计入次数，平均值保留原单位。",
+            "A、B、C 为800、1000、1200毫米，总和3000毫米，除以3得1000毫米。"
           ],
-          "evidence": "2.1 规定n为有效观测次数，且n为正整数。示例记录A、B、C均有效，总和为3000毫米，n=3。"
+          "evidence": "2.1在公式后限定 n 和缺失值的处理，示例记录另列三项有效读数与合计值。"
         },
         {
           "sampleId": "i7",
           "sourceId": "s4",
           "locator": "2.2本节总结",
           "expectedPoints": [
-            "先查对象、单位、口径并筛选有效记录",
-            "分子和分母同取有效记录，缺失不等同零，结果有单位"
+            "先核对对象、单位和测量口径，再选有效记录。",
+            "分子与分母取同一组有效记录，缺失不等于零，结果保留单位。"
           ],
-          "evidence": "2.2 本节总结要求计算时分子与分母使用同一组有效记录，计算结果应保留单位。"
+          "evidence": "2.2总结把核对、筛选放在计算前，末两句分别提醒缺失与单位问题。"
         },
         {
           "sampleId": "i8",
           "sourceId": "s4",
           "locator": "练习2-1",
           "expectedPoints": [
-            "三次有效观测相加除以3，均值1000毫米",
-            "单位已固定，只填数值1000"
+            "800、1000、1200均为有效观测，单位固定为毫米，输入框只填数值。",
+            "原答案为1000，解析将三数相加后除以3。"
           ],
-          "evidence": "练习2-1 说明输入框只填数值，原解析为(800+1000+1200)/3=1000毫米。"
+          "evidence": "练习2-1的输入说明和解析分列，解析带毫米，答案栏只写1000。"
         },
         {
           "sampleId": "i9",
           "sourceId": "s4",
           "locator": "练习2-2",
           "expectedPoints": [
-            "正确选项A指有效观测次数",
-            "分母n与分子计入的有效值逐一对应"
+            "单选辨认 n，备选为有效观测次数、最大观测值和缺失记录数。",
+            "原答案 A，n 与分子所加的有效观测值一一对应。"
           ],
-          "evidence": "练习2-2 的B为最大观测值，C为缺失记录数，解析写明n与分子所加的有效观测值一一对应。"
+          "evidence": "练习2-2在三个选项后给出字母答案和分母的计数依据。"
         }
       ]
     },
     "records": [
       {
         "sampleId": "i1",
-        "reviewerId": "audit34",
+        "reviewerId": "audit35",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "b120dcdfcd7d7c04d2e0e911f4e372166c310ed92a7bbc1679cc8bd44c95c367",
-        "sampleFingerprint": "9dd3a60cb03f69cf2c489e9eaa7fe7ee1938ea0cb8842a0d858ba87318974bee",
-        "sourceReadFingerprint": "cfc74cf2901d7a60914c0cc3a978e634df28717d9e089f17a0d4860e203ed88d",
+        "planFingerprint": "5a30d20e32f21950ed2fd96b05eddc48447e321af2b68b8f701e36fcefdcea9e",
+        "sampleFingerprint": "ec69d0a2b0c1d0b3cae9f16efe92c4bd3f7d6a3cf579bdb85e9e07fc9230c428",
+        "sourceReadFingerprint": "077425a988dd32e2ea0d9f8344ef938708fc86dbf0127d44b5ad65f63da5ede7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2756,34 +2777,61 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "教材逐项解释代号、日期和观察者的作用，总结保留冲突双方，辅导提示也要求查原始笔记。",
         "issues": [],
+        "evidence": "1.1正文保留各字段用途和两种异常的处理原则。总结先列三项，再归纳缺失、冲突和核查前不合并的要求。",
         "comparisons": [
           {
             "targetId": "k1",
             "point": 0,
-            "quote": "代号用于连接实物与记录，日期区分不同采集批次，观察者便于核查。"
+            "path": [
+              "target",
+              "blocks",
+              0,
+              "text"
+            ],
+            "quote": "日期区分不同采集批次，观察者便于核查",
+            "sourceKey": "采集日期",
+            "quoteKey": "采集批次",
+            "why": "采集日期用于区分采集批次，紧接着还说明观察者的核查作用。"
           },
           {
             "targetId": "k1",
             "point": 1,
-            "quote": "未记录的信息应标为缺失，不能根据相邻记录猜测。"
+            "path": [
+              "target",
+              "blocks",
+              0,
+              "text"
+            ],
+            "quote": "未记录的信息应标为缺失，不能根据相邻记录猜测",
+            "sourceKey": "标为缺失",
+            "quoteKey": "相邻记录",
+            "why": "原要求是标为缺失，讲解明确排除拿相邻记录补缺的做法。"
           },
           {
             "targetId": "k1",
             "point": 2,
-            "quote": "应保留两份记录并回查采集笔记"
+            "path": [
+              "target",
+              "blocks",
+              0,
+              "text"
+            ],
+            "quote": "应保留两份记录并回查采集笔记",
+            "sourceKey": "保留两份",
+            "quoteKey": "回查采集笔记",
+            "why": "保留两份让冲突双方都有据可查，回查采集笔记是下一步。"
           }
         ]
       },
       {
         "sampleId": "i10",
-        "reviewerId": "audit34",
+        "reviewerId": "audit35",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "b120dcdfcd7d7c04d2e0e911f4e372166c310ed92a7bbc1679cc8bd44c95c367",
-        "sampleFingerprint": "ce5b7b160cde5d531e63f834f954a39dd539412cc7c7b00e9bc7f78b453f9b3f",
-        "sourceReadFingerprint": "cfc74cf2901d7a60914c0cc3a978e634df28717d9e089f17a0d4860e203ed88d",
+        "planFingerprint": "5a30d20e32f21950ed2fd96b05eddc48447e321af2b68b8f701e36fcefdcea9e",
+        "sampleFingerprint": "71ca17fd9a1fcb877027b594f128cade18d24c250eca0587ea877e0387ce8856",
+        "sourceReadFingerprint": "077425a988dd32e2ea0d9f8344ef938708fc86dbf0127d44b5ad65f63da5ede7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2791,29 +2839,51 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "解析按原题列出三项加数和分母3，结果为1000。题面允许多种写法并引导对照自评。",
         "issues": [],
+        "evidence": "公式自评保留原算式与三项核对条件，题面允许等价写法。小结关于分母和分子的要求落实为三项相加除以三。",
         "comparisons": [
           {
             "targetId": "q-formula",
             "point": 0,
-            "quote": "(800+1000+1200)/3=1000"
+            "path": [
+              "target",
+              "answer",
+              "blocks",
+              0,
+              "text"
+            ],
+            "quote": "参考：(800+1000+1200)/3=1000",
+            "sourceKey": "三次观测",
+            "quoteKey": "800+1000+1200",
+            "why": "三次观测逐个进入800+1000+1200的和式，分母与结果也一致。",
+            "partId": "a"
           },
           {
             "targetId": "q-formula",
             "point": 1,
-            "quote": "核对三次有效观测是否齐全、分母是否为3、结果是否一致。"
+            "path": [
+              "target",
+              "answer",
+              "blocks",
+              0,
+              "text"
+            ],
+            "quote": "核对三次有效观测是否齐全、分母是否为3、结果是否一致",
+            "sourceKey": "结果一致",
+            "quoteKey": "分母是否为3",
+            "why": "检查分母是否为3以外还要求观测齐全、结果一致，覆盖全部自评条件。",
+            "partId": "a"
           }
         ]
       },
       {
         "sampleId": "i11",
-        "reviewerId": "audit34",
+        "reviewerId": "audit35",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "b120dcdfcd7d7c04d2e0e911f4e372166c310ed92a7bbc1679cc8bd44c95c367",
-        "sampleFingerprint": "8993712ec070395219d342fe9cd264267020c25ac40017a361639e418705212d",
-        "sourceReadFingerprint": "cfc74cf2901d7a60914c0cc3a978e634df28717d9e089f17a0d4860e203ed88d",
+        "planFingerprint": "5a30d20e32f21950ed2fd96b05eddc48447e321af2b68b8f701e36fcefdcea9e",
+        "sampleFingerprint": "c1dc179d4589c247c7899949b3d2b3135de7a19bb8edbbc9a0f508bf751e540d",
+        "sourceReadFingerprint": "077425a988dd32e2ea0d9f8344ef938708fc86dbf0127d44b5ad65f63da5ede7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2821,29 +2891,49 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "表中D、E行与原题次序相同，答案按行给出900和1100，两条合计2000毫米，取平均为1000毫米。",
         "issues": [],
+        "evidence": "D、E各有独立表格行，均值另填，单位为毫米。答案按两项有效记录相加除以2，落实同组计数的重点。",
         "comparisons": [
           {
             "targetId": "q-table",
             "point": 0,
-            "quote": "D填900，E填1100"
+            "path": [
+              "target",
+              "prompt",
+              0,
+              "text"
+            ],
+            "quote": "将D=900毫米、E=1100毫米填入记录表",
+            "sourceKey": "900毫米",
+            "quoteKey": "E=1100毫米",
+            "why": "D对应900毫米，E=1100毫米，原表的行与数值对应无误。"
           },
           {
             "targetId": "q-table",
             "point": 1,
-            "quote": "(900+1100)/2=1000毫米。"
+            "path": [
+              "target",
+              "answer",
+              "blocks",
+              0,
+              "text"
+            ],
+            "quote": "(900+1100)/2=1000毫米",
+            "sourceKey": "平均值1000毫米",
+            "quoteKey": "900+1100",
+            "why": "由900+1100除以2得到平均值1000毫米，结果带有正确单位。",
+            "partId": "a"
           }
         ]
       },
       {
         "sampleId": "i2",
-        "reviewerId": "audit34",
+        "reviewerId": "audit35",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "b120dcdfcd7d7c04d2e0e911f4e372166c310ed92a7bbc1679cc8bd44c95c367",
-        "sampleFingerprint": "de91cd6dde75c0813046da508cdfa8dd0d58e52ec5b7959fe6c29f3d5a0b8699",
-        "sourceReadFingerprint": "cfc74cf2901d7a60914c0cc3a978e634df28717d9e089f17a0d4860e203ed88d",
+        "planFingerprint": "5a30d20e32f21950ed2fd96b05eddc48447e321af2b68b8f701e36fcefdcea9e",
+        "sampleFingerprint": "8c5b06b975a30524e73848ada27ba8b8a6947ae20d4e909153ffaf9823033e18",
+        "sourceReadFingerprint": "077425a988dd32e2ea0d9f8344ef938708fc86dbf0127d44b5ad65f63da5ede7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2851,29 +2941,49 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "题干保持实物为 S01、登记表为 S10，解答依原例保留代号、查笔记，未用相同字段强行认定。",
         "issues": [],
+        "evidence": "例题的两个代号及其对应物未调换。原解答保留冲突、回查和不能认定同一样本三层意思，章末强调冲突保留双方。",
         "comparisons": [
           {
             "targetId": "ex1",
             "point": 0,
-            "quote": "保留两种代号，标记冲突，回查采集笔记"
+            "path": [
+              "target",
+              "prompt",
+              0,
+              "text"
+            ],
+            "quote": "实物标签为 S01，登记表为 S10，其他信息相同",
+            "sourceKey": "登记表",
+            "quoteKey": "实物标签",
+            "why": "登记表对应 S10，实物标签对应 S01，原有冲突仍在。"
           },
           {
             "targetId": "ex1",
             "point": 1,
-            "quote": "仅凭其他信息相同不能确定属于同一个样本。"
+            "path": [
+              "target",
+              "answer",
+              "blocks",
+              0,
+              "text"
+            ],
+            "quote": "保留两种代号，标记冲突，回查采集笔记",
+            "sourceKey": "标记冲突",
+            "quoteKey": "保留两种代号",
+            "why": "必须保留两种代号并标记冲突，答案还把回查作为核实办法。",
+            "partId": "a"
           }
         ]
       },
       {
         "sampleId": "i3",
-        "reviewerId": "audit34",
+        "reviewerId": "audit35",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "b120dcdfcd7d7c04d2e0e911f4e372166c310ed92a7bbc1679cc8bd44c95c367",
-        "sampleFingerprint": "2f0964405a2948484cfb55d2a95174737107a4c14015b8c17096ed54747d8007",
-        "sourceReadFingerprint": "cfc74cf2901d7a60914c0cc3a978e634df28717d9e089f17a0d4860e203ed88d",
+        "planFingerprint": "5a30d20e32f21950ed2fd96b05eddc48447e321af2b68b8f701e36fcefdcea9e",
+        "sampleFingerprint": "c902d046d6e16a1a86aeb9c54d126fbc4f2d06b409dd7fbf241bec2c699b727e",
+        "sourceReadFingerprint": "077425a988dd32e2ea0d9f8344ef938708fc86dbf0127d44b5ad65f63da5ede7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2881,34 +2991,56 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "两问分别核对三项必填内容和邻项推断的证据限制，新增解答标为AI，与原资料未附答案的情况吻合。",
         "issues": [],
+        "evidence": "题干同时保留列字段和解释判断两问，两个输入区分别对应答案中的（1）（2）。教材只给练习，分问解答均注明 AI 来源。总结重申缺失要标注。",
         "comparisons": [
           {
             "targetId": "q1",
             "point": 0,
-            "quote": "样本代号、采集日期、观察者。"
+            "path": [
+              "target",
+              "answer",
+              "blocks",
+              0,
+              "text"
+            ],
+            "quote": "（1）样本代号、采集日期、观察者。",
+            "sourceKey": "必要字段",
+            "quoteKey": "样本代号",
+            "why": "第一问的必要字段从样本代号列到观察者，共三项，与1.1一致。",
+            "partId": "a"
           },
           {
             "targetId": "q1",
             "point": 1,
-            "quote": "相邻记录不证明采集日期相同，应明确标注缺失并核查原始笔记。"
+            "path": [
+              "target",
+              "answer",
+              "blocks",
+              0,
+              "text"
+            ],
+            "quote": "（2）不能。相邻记录不证明采集日期相同，应明确标注缺失并核查原始笔记。",
+            "sourceKey": "相邻样本",
+            "quoteKey": "相邻记录",
+            "why": "相邻样本的位置只说明相邻记录的次序，不能据此推出同日采集，第二问有结论也有理由。",
+            "partId": "b"
           },
           {
-            "targetId": "q1",
             "point": 2,
+            "targetId": "q1",
             "provenance": "ai"
           }
         ]
       },
       {
         "sampleId": "i4",
-        "reviewerId": "audit34",
+        "reviewerId": "audit35",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "b120dcdfcd7d7c04d2e0e911f4e372166c310ed92a7bbc1679cc8bd44c95c367",
-        "sampleFingerprint": "be253bd27e761264b35c0a1c334bb6475617abe87b9bbc0ed906ab05a428f8f9",
-        "sourceReadFingerprint": "cfc74cf2901d7a60914c0cc3a978e634df28717d9e089f17a0d4860e203ed88d",
+        "planFingerprint": "5a30d20e32f21950ed2fd96b05eddc48447e321af2b68b8f701e36fcefdcea9e",
+        "sampleFingerprint": "b1c1626c917ba8555a55f10f660f9be870a5e8bc98b74f2be9324b52c58b9781",
+        "sourceReadFingerprint": "077425a988dd32e2ea0d9f8344ef938708fc86dbf0127d44b5ad65f63da5ede7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2916,29 +3048,62 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "两个S01的采集日仍差一个月，案例、核查步骤和总结都要求查清编号范围及批次，未据排列补日期。",
         "issues": [],
+        "evidence": "课堂材料中的编号和两个日期都进入正文。总结单列记录范围及批次，补充自测延伸到缺日期的情形，没有把编号相同当作合并依据。",
         "comparisons": [
           {
             "targetId": "k1",
             "point": 0,
-            "quote": "课堂案例给出两个S01标签，但采集日期分别是3月1日和4月1日。"
+            "path": [
+              "target",
+              "blocks",
+              1,
+              "text"
+            ],
+            "quote": "两个S01标签，但采集日期分别是3月1日和4月1日",
+            "sourceKey": "3月1日",
+            "quoteKey": "两个S01",
+            "why": "两个S01同号，采集日却分属3月1日和4月1日，保留了案例的对照条件。"
+          },
+          {
+            "targetId": "k-recap",
+            "point": 1,
+            "path": [
+              "target",
+              "blocks",
+              0,
+              "items",
+              1
+            ],
+            "quote": "同编号不自动等于同一物品，需结合记录范围、批次和原始记录",
+            "sourceKey": "记录范围",
+            "quoteKey": "同编号",
+            "why": "同编号仍须查记录范围和批次，正是案例要说明的辨识条件。"
           },
           {
             "targetId": "k1",
-            "point": 1,
-            "quote": "缺日期时标注缺失并回查，而非按排列次序猜测。"
+            "point": 2,
+            "path": [
+              "target",
+              "blocks",
+              1,
+              "text"
+            ],
+            "quote": "缺日期时标注缺失并回查，而非按排列次序猜测",
+            "sourceKey": "排列次序",
+            "quoteKey": "标注缺失",
+            "why": "日期须先标注缺失再核查，不能凭排列次序补写。"
           }
         ]
       },
       {
         "sampleId": "i5",
-        "reviewerId": "audit34",
+        "reviewerId": "audit35",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "b120dcdfcd7d7c04d2e0e911f4e372166c310ed92a7bbc1679cc8bd44c95c367",
-        "sampleFingerprint": "ea075f5676afaf54abd657e4ca4a21473ef1b2e197fd22c6aee5f14bd5b263b0",
-        "sourceReadFingerprint": "cfc74cf2901d7a60914c0cc3a978e634df28717d9e089f17a0d4860e203ed88d",
+        "planFingerprint": "5a30d20e32f21950ed2fd96b05eddc48447e321af2b68b8f701e36fcefdcea9e",
+        "sampleFingerprint": "d6487c9c61a94721dc2c3fba806c0399f30e582007be93fc0f2a84cee931806a",
+        "sourceReadFingerprint": "077425a988dd32e2ea0d9f8344ef938708fc86dbf0127d44b5ad65f63da5ede7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2946,29 +3111,47 @@
           "emphasis": "not-applicable"
         },
         "result": "pass",
-        "evidence": "对照页保留日期可留空的旧写法，同时保留原页对现行标注和核查义务的说明。",
         "issues": [],
+        "evidence": "存档页仍能看到可留空的原括注，后文明确保留当前的缺失标注与核查要求。对照材料没有作为章节重点。",
         "comparisons": [
           {
             "targetId": "k-ref",
             "point": 0,
-            "quote": "采集日期（可留空）"
+            "path": [
+              "target",
+              "blocks",
+              0,
+              "text"
+            ],
+            "quote": "样本代号____，采集日期（可留空）",
+            "sourceKey": "采集日期",
+            "quoteKey": "可留空",
+            "why": "可留空仍附在旧版采集日期栏，保留了模板原貌。"
           },
           {
             "targetId": "k-ref",
             "point": 1,
-            "quote": "不能用此旧模板取消缺失标注与核查。"
+            "path": [
+              "target",
+              "blocks",
+              0,
+              "text"
+            ],
+            "quote": "当前学习要求见教材，不能用此旧模板取消缺失标注与核查",
+            "sourceKey": "教材",
+            "quoteKey": "缺失标注",
+            "why": "当前以教材为准，旧表不能取消缺失标注与核查。"
           }
         ]
       },
       {
         "sampleId": "i6",
-        "reviewerId": "audit34",
+        "reviewerId": "audit35",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "b120dcdfcd7d7c04d2e0e911f4e372166c310ed92a7bbc1679cc8bd44c95c367",
-        "sampleFingerprint": "9d87ee300c25176eb7e5412e761d750c7f31b251033c74ee3259953efea2c08a",
-        "sourceReadFingerprint": "cfc74cf2901d7a60914c0cc3a978e634df28717d9e089f17a0d4860e203ed88d",
+        "planFingerprint": "5a30d20e32f21950ed2fd96b05eddc48447e321af2b68b8f701e36fcefdcea9e",
+        "sampleFingerprint": "cfe88c72198921c77c3b9e05e0651e339f6c3d4271728b6bf434158131fea62a",
+        "sourceReadFingerprint": "077425a988dd32e2ea0d9f8344ef938708fc86dbf0127d44b5ad65f63da5ede7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2976,34 +3159,61 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "三条读数合计3000毫米，分母取3。提示另设实测零才改用4得750，仪器断电的默认零仍排除，符合有效次数定义。",
         "issues": [],
+        "evidence": "2.1定义、公式和三行数据相符，空白与实测零的补练正确区分有效次数。总结保留测量口径、有效集合与单位。",
         "comparisons": [
           {
             "targetId": "k-mean",
             "point": 0,
-            "quote": "这里n是有效观测次数，为正整数。"
+            "path": [
+              "target",
+              "blocks",
+              0,
+              "text"
+            ],
+            "quote": "先确认对象、单位和测量口径一致，再计算算术平均值。把有效观测值相加，除以有效观测次数。",
+            "sourceKey": "有效观测次数",
+            "quoteKey": "测量口径",
+            "why": "先核对测量口径再用有效观测次数作除数，保持了公式的适用条件。"
           },
           {
             "targetId": "k-mean",
             "point": 1,
-            "quote": "缺失值不能擅自当作0，也不能计入有效观测次数。"
+            "path": [
+              "target",
+              "blocks",
+              0,
+              "text"
+            ],
+            "quote": "缺失值不能擅自当作0，也不能计入有效观测次数",
+            "sourceKey": "缺失值",
+            "quoteKey": "不能计入",
+            "why": "缺失值不能计入分母，讲解同时明确不得当作零。"
           },
           {
             "targetId": "k-mean",
             "point": 2,
-            "quote": "下面三次有效观测的总和为3000毫米，除以3，得到1000毫米。"
+            "path": [
+              "target",
+              "blocks",
+              2,
+              "text"
+            ],
+            "quote": "三次有效观测的总和为3000毫米，除以3，得到1000毫米",
+            "sourceKey": "总和3000毫米",
+            "quoteKey": "得到1000毫米",
+            "why": "表中三次读数的总和3000毫米，除以有效次数3得到1000毫米。"
           }
         ]
       },
       {
         "sampleId": "i7",
-        "reviewerId": "audit34",
+        "reviewerId": "audit35",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "b120dcdfcd7d7c04d2e0e911f4e372166c310ed92a7bbc1679cc8bd44c95c367",
-        "sampleFingerprint": "8a60a5a4050f82af4d8318f8ace1934c7b9e2330a05fce2be176f413ebaf7e87",
-        "sourceReadFingerprint": "cfc74cf2901d7a60914c0cc3a978e634df28717d9e089f17a0d4860e203ed88d",
+        "planFingerprint": "5a30d20e32f21950ed2fd96b05eddc48447e321af2b68b8f701e36fcefdcea9e",
+        "sampleFingerprint": "cf2a968ec42581e387ab594d04700660e354378fd06728b6647fe3faea72cce5",
+        "sourceReadFingerprint": "077425a988dd32e2ea0d9f8344ef938708fc86dbf0127d44b5ad65f63da5ede7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3011,29 +3221,49 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "三条回顾覆盖对象、单位与口径、同一组有效数据和缺失与零的区别，也明确均值单位。",
         "issues": [],
+        "evidence": "2.2总结由核对条件起笔，再要求分子和分母同取有效记录，收尾保留缺失与单位两条规则。",
         "comparisons": [
           {
             "targetId": "k-mean-recap",
             "point": 0,
-            "quote": "先核对对象、单位和测量口径。"
+            "path": [
+              "target",
+              "blocks",
+              0,
+              "items",
+              0
+            ],
+            "quote": "先核对对象、单位和测量口径",
+            "sourceKey": "测量口径",
+            "quoteKey": "先核对",
+            "why": "先核对三项的顺序明确，测量口径仍与对象、单位并列。"
           },
           {
             "targetId": "k-mean-recap",
             "point": 1,
-            "quote": "分子与分母必须使用同一组有效记录。"
+            "path": [
+              "target",
+              "blocks",
+              0,
+              "items",
+              1
+            ],
+            "quote": "分子与分母必须使用同一组有效记录",
+            "sourceKey": "同一组有效记录",
+            "quoteKey": "分子与分母",
+            "why": "同一组有效记录同时限定分子与分母，避免多计次数。"
           }
         ]
       },
       {
         "sampleId": "i8",
-        "reviewerId": "audit34",
+        "reviewerId": "audit35",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "b120dcdfcd7d7c04d2e0e911f4e372166c310ed92a7bbc1679cc8bd44c95c367",
-        "sampleFingerprint": "d2e52ec6cb11c002b7681a7abe13445b0ed6d1506d616f753ca8c1c92ec933fc",
-        "sourceReadFingerprint": "cfc74cf2901d7a60914c0cc3a978e634df28717d9e089f17a0d4860e203ed88d",
+        "planFingerprint": "5a30d20e32f21950ed2fd96b05eddc48447e321af2b68b8f701e36fcefdcea9e",
+        "sampleFingerprint": "25204c25279f6ce89b6753df773c63752f77e4006d3070c425c9c21eca489cd0",
+        "sourceReadFingerprint": "077425a988dd32e2ea0d9f8344ef938708fc86dbf0127d44b5ad65f63da5ede7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3041,29 +3271,49 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "练习固定单位为毫米，三项之和3000除3得1000。数值判分为1000，提示没有引入第四次有效测量。",
         "issues": [],
+        "evidence": "题面保留三次观测与毫米单位，数值判定为1000且无容差，解析保留单位，和小结对有效次数及单位的要求一致。",
         "comparisons": [
           {
             "targetId": "q-mean",
             "point": 0,
-            "quote": "(800+1000+1200)/3=1000毫米。"
+            "path": [
+              "target",
+              "prompt",
+              0,
+              "text"
+            ],
+            "quote": "800、1000、1200毫米三次有效观测的平均值是多少？单位已固定为毫米，请只填数值。",
+            "sourceKey": "只填数值",
+            "quoteKey": "单位已固定",
+            "why": "单位已固定为毫米，故保留只填数值的输入约定。"
           },
           {
             "targetId": "q-mean",
             "point": 1,
-            "quote": "单位已固定为毫米，请只填数值。"
+            "path": [
+              "target",
+              "answer",
+              "blocks",
+              0,
+              "text"
+            ],
+            "quote": "(800+1000+1200)/3=1000毫米",
+            "sourceKey": "三数相加",
+            "quoteKey": "1000毫米",
+            "why": "解析将三数相加再除以3，得1000毫米，与原答案同值。",
+            "partId": "a"
           }
         ]
       },
       {
         "sampleId": "i9",
-        "reviewerId": "audit34",
+        "reviewerId": "audit35",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "b120dcdfcd7d7c04d2e0e911f4e372166c310ed92a7bbc1679cc8bd44c95c367",
-        "sampleFingerprint": "ee0a7c88488a05665259bbee0bc3b099f3a2cf80236e6033ef17003312f334ab",
-        "sourceReadFingerprint": "cfc74cf2901d7a60914c0cc3a978e634df28717d9e089f17a0d4860e203ed88d",
+        "planFingerprint": "5a30d20e32f21950ed2fd96b05eddc48447e321af2b68b8f701e36fcefdcea9e",
+        "sampleFingerprint": "facb75841f8c4cece85e5832fb6dae4ee9d0c3924f803072f4e2c8172cbc01e2",
+        "sourceReadFingerprint": "077425a988dd32e2ea0d9f8344ef938708fc86dbf0127d44b5ad65f63da5ede7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3071,18 +3321,42 @@
           "emphasis": "pass"
         },
         "result": "pass",
-        "evidence": "首项有效观测次数对应原题A，判分选a，解析说明分子里的每个值向分母贡献一次。",
         "issues": [],
+        "evidence": "三选项次序和含义与题源一致。判定 a 对应有效观测次数，原解释和总结都要求分子、分母按同一组观测计数。",
         "comparisons": [
           {
             "targetId": "q-count",
             "point": 0,
-            "quote": "应选有效观测次数"
+            "path": [
+              "target",
+              "parts",
+              0,
+              "fields",
+              0,
+              "options",
+              1,
+              "label"
+            ],
+            "quote": "最大观测值",
+            "sourceKey": "最大观测值",
+            "quoteKey": "最大观测值",
+            "why": "最大观测值仍是第二个干扰项，与有效观测次数和缺失记录数构成原有三项。"
           },
           {
             "targetId": "q-count",
             "point": 1,
-            "quote": "它与分子所加的有效观测值一一对应。"
+            "path": [
+              "target",
+              "answer",
+              "blocks",
+              0,
+              "text"
+            ],
+            "quote": "应选有效观测次数；它与分子所加的有效观测值一一对应。",
+            "sourceKey": "一一对应",
+            "quoteKey": "应选有效观测次数",
+            "why": "解释给出应选有效观测次数，理由是每次计数与参与求和的值一一对应。",
+            "partId": "a"
           }
         ]
       }
@@ -3095,8 +3369,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "3.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-28T01:56:27+08:00",
+      "evidence": "3.5.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-28T02:44:32+08:00",
       "targetIds": [
         "k1",
         "k-recap",
@@ -3110,11 +3384,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "de7a15194dd1ca1690360d25077aa670f10964bac2b96d553d094b48fc02bd2f",
+      "artifactSHA256": "54f599a85f227e5ca87c9095808b74479c7773349691a13b4a0ac105ac293ff3",
       "binding": {
         "version": 1,
-        "fingerprint": "772320a149f1dfa27530b6f0ce5ba2e7f9c10337d068ec63e09294d1e868dcec",
-        "rendererFingerprint": "8af61a897059e5fc4ab52de2fac84b3037b96c36dc65b48e85d463d09754daa6"
+        "fingerprint": "6bb4d66fe8daee1c7c3c34bf87646b5228bef02f193e617a36b2e28d858e13d4",
+        "rendererFingerprint": "6ca300c28cf342ae4eb091c375741695fc17bd930ae060bb20c68dc15a8d8934"
       }
     },
     {
@@ -3123,8 +3397,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "3.4.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-28T01:56:27+08:00",
+      "evidence": "3.5.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-28T02:44:32+08:00",
       "targetIds": [
         "k1",
         "k-recap",
@@ -3137,11 +3411,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "de7a15194dd1ca1690360d25077aa670f10964bac2b96d553d094b48fc02bd2f",
+      "artifactSHA256": "54f599a85f227e5ca87c9095808b74479c7773349691a13b4a0ac105ac293ff3",
       "binding": {
         "version": 1,
-        "fingerprint": "772320a149f1dfa27530b6f0ce5ba2e7f9c10337d068ec63e09294d1e868dcec",
-        "rendererFingerprint": "8af61a897059e5fc4ab52de2fac84b3037b96c36dc65b48e85d463d09754daa6"
+        "fingerprint": "6bb4d66fe8daee1c7c3c34bf87646b5228bef02f193e617a36b2e28d858e13d4",
+        "rendererFingerprint": "6ca300c28cf342ae4eb091c375741695fc17bd930ae060bb20c68dc15a8d8934"
       }
     },
     {
@@ -3150,8 +3424,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "3.4.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-28T01:56:27+08:00",
+      "evidence": "3.5.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-28T02:44:32+08:00",
       "targetIds": [
         "k-mean",
         "k-mean-recap",
@@ -3167,11 +3441,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "de7a15194dd1ca1690360d25077aa670f10964bac2b96d553d094b48fc02bd2f",
+      "artifactSHA256": "54f599a85f227e5ca87c9095808b74479c7773349691a13b4a0ac105ac293ff3",
       "binding": {
         "version": 1,
-        "fingerprint": "7c2a9da78277733263f7c382444e2fb470bd8ca322684633fecf329e4d7ed07d",
-        "rendererFingerprint": "8af61a897059e5fc4ab52de2fac84b3037b96c36dc65b48e85d463d09754daa6"
+        "fingerprint": "5cefca7736ed910e8d87ed65bc9e39762a812e5f163107aa29fdbe2f7f3be18f",
+        "rendererFingerprint": "6ca300c28cf342ae4eb091c375741695fc17bd930ae060bb20c68dc15a8d8934"
       }
     },
     {
@@ -3180,8 +3454,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "3.4.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-28T01:56:27+08:00",
+      "evidence": "3.5.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-28T02:44:32+08:00",
       "targetIds": [
         "k-mean",
         "k-mean-recap",
@@ -3196,11 +3470,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "de7a15194dd1ca1690360d25077aa670f10964bac2b96d553d094b48fc02bd2f",
+      "artifactSHA256": "54f599a85f227e5ca87c9095808b74479c7773349691a13b4a0ac105ac293ff3",
       "binding": {
         "version": 1,
-        "fingerprint": "7c2a9da78277733263f7c382444e2fb470bd8ca322684633fecf329e4d7ed07d",
-        "rendererFingerprint": "8af61a897059e5fc4ab52de2fac84b3037b96c36dc65b48e85d463d09754daa6"
+        "fingerprint": "5cefca7736ed910e8d87ed65bc9e39762a812e5f163107aa29fdbe2f7f3be18f",
+        "rendererFingerprint": "6ca300c28cf342ae4eb091c375741695fc17bd930ae060bb20c68dc15a8d8934"
       }
     }
   ]

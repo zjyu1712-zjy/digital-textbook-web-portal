@@ -70,7 +70,7 @@ def scan_sources(pipeline, root, manifest, sources, pages):
             # attach a following selected question's parts to the preceding one.
             scan = None
             for n,body in enumerate(raw[:-1].split(b'\f'),1):
-                entry = core.scan_pages(sid,body+b'\f',original,first=n,count=1,version=9)
+                entry = core.scan_pages(sid,body+b'\f',original,first=n,count=1,version=10)
                 if scan is None:
                     scan = entry
                 else:
@@ -81,7 +81,7 @@ def scan_sources(pipeline, root, manifest, sources, pages):
             scan['count'] = len(texts)
             scan['scanDigest'] = core._scan_digest(scan)
         else:
-            scan = core.scan_pages(sid,raw,original,count=len(texts),version=9,
+            scan = core.scan_pages(sid,raw,original,count=len(texts),version=10,
                 numbered=source['role'] in ('question_bank', 'exam', 'past_exam'))
         _require(scan['sha256'] == source['sha256'] and len(scan['pages']) == len(texts),
                  source['title'] + ' 原件摘要或分页数目不符。')
@@ -334,7 +334,7 @@ def attach_pages(scans, pages, audits, plan):
     for scan in scans:
         sid = scan['sourceId']
         local = [p for p in pages if p['sourceId']==sid]
-        _require(scan.get('scanVersion') in (8,9) and len(local) == len(scan['pages']), '原页观察版本或分页不符。')
+        _require(scan.get('scanVersion') in (8,9,10) and len(local) == len(scan['pages']), '原页观察版本或分页不符。')
         _bind_layout(scan, local, decisions)
         fragments = {}
         for fragment in scan['fragments']:
@@ -553,7 +553,7 @@ def has_private_evidence(value):
         if set(value) & {'gradeProofs','passageReviews','passageRequests','paragraphBindings',
                          'pageEvidence','pageParagraphs','paragraphRefs','gradeChecks','visualSources','visualReviews',
                          'layoutReview','layoutWarnings','boundaryReviews','boundaryCandidates','columnBreaks',
-                         'scopeReview','requiresScopeReview','independentReview','sourceRead','comparisons',
+                         'scopeReview','requiresScopeReview','independentReview','sourceRead','comparisons','tableBindings','pointKinds','sourceKey','quoteKey',
                          'calculationReviews','relationReview','edgeReview','requiresEdgeReview','reflectionVersions','exclusionReview','exclusionDigest','sourceRequirements',
                          'stepRequests','stepReviews','stepReview','snapshotDiagram','snapshotVisuals','visualReceipts','visualId','visual','rasters'}:
             return True
@@ -607,7 +607,7 @@ def check_paragraphs(pipeline, unit, paragraphs):
                     ref = proof['requirements']['precision']
                     q = next(q for q in unit['questions'] if q['id']==target)
                     quote = ref.get('quote') or core.coverage29.flatten(q['answer']['blocks'][ref['block']])
-                    problem = core.sources34.format_issue(quote,obs)
+                    problem = core._precision_issue(quote,obs,True,proof,q['answer']['blocks'])
                     if problem:
                         errors.append(iid+' '+part['id']+' 原页精度要求'+problem)
         if (target not in coverage.get(iid,[]) or not isinstance(indices,list) or not indices
@@ -622,7 +622,7 @@ def check_paragraphs(pipeline, unit, paragraphs):
 def _passage_inputs(pipeline, chapter, unit, paragraphs):
     """Prepare exact-match suggestions in the same order as the frozen source."""
     api = pipeline.source_integrity.coverage29
-    book = {'sourceIntegrity':{'profile':'3.4'}, 'chapters':[dict(title=chapter['title'],sections=unit['sections'])], 'questions':unit['questions']}
+    book = {'sourceIntegrity':{'profile':'3.5'}, 'chapters':[dict(title=chapter['title'],sections=unit['sections'])], 'questions':unit['questions']}
     verifier = api.Verifier(book)
     content = {s['id']:s['blocks'] for s in unit['sections']}
     content.update({q['id']:q['prompt']+q['answer']['blocks'] for q in unit['questions']})
@@ -734,6 +734,8 @@ def _review_visuals(pipeline, unit, fragments, records, reviewer):
             if not isinstance(row['relationReview'],str):
                 return [key+' 图文位移复核依据无效。']
             fields.add('relationReview')
+        if isinstance(row,dict) and 'tableBindings' in row and f['visual']['source']['type'] in ('table','matrix'):
+            fields.add('tableBindings')
         if (not isinstance(row,dict) or set(row)!=fields
                 or not pipeline.source_integrity.coverage29.explanation(row['evidence'])
                 or row['targetId'] not in targets.get(f['sourceItemId'],[])):
@@ -750,9 +752,11 @@ def _review_visuals(pipeline, unit, fragments, records, reviewer):
             if block['type'] in ('table','matrix'):
                 api._grid(source,block,f.get('hint',{}))
                 api._order(block,f.get('hint',{}),precise=True)
-                for claim in (f.get('hint',{}),api.hint(block.get('caption',''),semantic=True,extended=True,precise=True)):
+                caption = api.hint(block.get('caption',''),semantic=True,extended=True,precise=True,bound=True)
+                claims = [('source',f.get('hint',{})),('caption',caption)]
+                for _,claim in claims:
                     pipeline.visual33.table(block,claim)
-                    pipeline.visual34.table(block,claim,row.get('relationReview'))
+                pipeline.visual35.table(block,claims,row.get('tableBindings',[]))
             elif block['type']=='diagram':
                 api._diagram(source,block,f.get('hint',{}))
                 spec = dict(source,labelLines=row['labelLines']) if f.get('snapshotDiagram') else source
@@ -796,6 +800,8 @@ def bind_reviewed(pipeline, scans, course, receipts, aliases):
                 v['source']['labelLines'] = row['labelLines']
             if 'relationReview' in row:
                 v['relationReview'] = row['relationReview']
+            if 'tableBindings' in row:
+                v['tableBindings'] = copy.deepcopy(row['tableBindings'])
             v.update(targetId=aliases[row['targetId']],path=row['path'],reviewer=row['reviewer'],evidence=row['evidence'])
             b = pipeline.visual30._resolve(content[v['targetId']],v['path'])
             v['binding'] = pipeline.visual30.stamp(scan,f,b)
@@ -878,7 +884,7 @@ def check_answers(pipeline, unit, sources, items):
                 not any(r['sourceId']==item['sourceId'] for r in q['sourceRefs'])):
             errors.append(item['label']+' 小问或来源与原题不一致。')
     solutions = unit.get('partSolutions',{})
-    # Run the same 3.4 leaf/requirement checks before review. The sole missing
+    # Run the same 3.5 leaf/requirement checks before review. The sole missing
     # evidence at this point should be the signature from the next stage.
     if not isinstance(solutions,dict):
         return errors+['逐问解析映射 partSolutions 必须为对象。']
@@ -893,7 +899,7 @@ def check_answers(pipeline, unit, sources, items):
             errors.append(message)
     core = pipeline.source_integrity
     core._parts(solutions,questions,{s['id']:s for s in sources},
-                dict(verifiedParts=0,requirements=0,profile='3.4'),collect,advanced=True)
+                dict(verifiedParts=0,requirements=0,profile='3.5'),collect,advanced=True)
     if errors:
         return errors
     for qid,q in questions.items():

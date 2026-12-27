@@ -195,7 +195,7 @@ def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False,full=Fal
             raise ValueError('需明确小数位数，容差不能超过末位的一半')
 
 
-def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False,trace=False,neighbors=()):
+def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False,trace=False,neighbors=(),tracked=False):
     # Restrict verification to this part's actual conclusion.
     con=row['conclusion']
     block=q['answer']['blocks'][con['block']]
@@ -251,6 +251,9 @@ def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False,trace
                 spec=proof['compute']
                 steps33.check_trace(q['answer']['blocks'],row,body[:start],spec['op'],
                                     list(map(exact,spec['tokens'])),calc,neighbors)
+                if tracked and spec['op'] in ('sum','mean','median'):
+                    import steps35
+                    steps35.check_inputs(q['answer']['blocks'],row,list(map(exact,spec['tokens'])),proof['inputs']['unit'])
         if abs(calc-value)>exact(rule.get('tolerance',0)):
             raise ValueError('题设复算值 '+str(calc)+' 与解析不一致')
     elif not isinstance(proof.get('reference'),str) or len(proof['reference'].strip())<6:
@@ -264,8 +267,9 @@ def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False,trace
 def grade_report(course, *, probes=False):
     report={'status':'not-configured','fields':0,'recomputed':0,'errors':[]}
     integrity=course.get('sourceIntegrity')
-    if not isinstance(integrity,dict) or integrity.get('profile') not in ('2.9','3.0','3.1','3.2','3.3','3.4'):return report
-    current=integrity['profile']=='3.4'
+    if not isinstance(integrity,dict) or integrity.get('profile') not in ('2.9','3.0','3.1','3.2','3.3','3.4','3.5'):return report
+    tracked=integrity['profile']=='3.5'
+    current=tracked or integrity['profile']=='3.4'
     trace=current or integrity['profile']=='3.3'
     full=trace or integrity['profile']=='3.2'
     enhanced=full or integrity['profile']=='3.1'
@@ -278,8 +282,8 @@ def grade_report(course, *, probes=False):
             reviews=course.get('calculationReviews')
             structured=isinstance(reviews,dict) and any(isinstance(v,dict) for v in reviews.values())
             if current:
-                import steps34
-                steps33.inspect_course(course,report,extension=steps34)
+                import steps34, steps35
+                steps33.inspect_course(course,report,extension=steps35 if tracked else steps34)
             else:
                 (steps33 if trace or structured else steps32).inspect_course(course,report)
         except (KeyError,TypeError,AttributeError,ValueError,ArithmeticError,RecursionError) as exc:
@@ -315,7 +319,7 @@ def grade_report(course, *, probes=False):
                     ref=course['partSolutions'][qid][p['id']]
                     neighbors=[proofs[qid].get(other['id'],{}).get('quote') for other in p['fields']
                                if other['id']!=fid] if trace else ()
-                    good[fid]=_one(q,p['id'],field,rr[fid],proof,ref,strict,enhanced,full,trace,neighbors)
+                    good[fid]=_one(q,p['id'],field,rr[fid],proof,ref,strict,enhanced,full,trace,neighbors,tracked)
                     report['fields']+=1
                     report['recomputed']+=int(field['kind'] in ('number','fill') and 'compute' in proof)
                     trial={'id':fid,'part':p['id'],'wrong':proof['wrong']}
