@@ -102,3 +102,4 @@
 .case-try{display:inline-block;color:var(--accent);padding:.5em 0;font-size:.9em}
 @media(max-width:560px){.case-compare dl>div{display:block}.case-compare{padding-inline:.7em}}
 .case-compare{scroll-margin-top:calc(var(--top,64px) + 72px)}
+.why-step .feedback-example{display:inline-block;padding:.38em .45em;line-height:1.55;text-decoration:underline;text-underline-offset:.18em}

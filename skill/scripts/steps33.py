@@ -94,8 +94,8 @@ def _source_refs(refs, sources):
             if r.get('sourceId') in sources]
 
 
-def _locations(course):
-    yield from prev._locations(course)
+def _locations(course,**grammar):
+    yield from prev._locations(course,**grammar)
     # The change-of-condition prediction prompt is teaching text. Unlike
     # multiple-choice alternatives, it must not silently assert a false identity.
     for sid,guide in course.get('deepReading',{}).items():
@@ -104,7 +104,7 @@ def _locations(course):
             yield 'deepReading',sid,('changeCase','prompt'),case['prompt'],None
 
 
-def inspect_course(course,report):
+def inspect_course(course,report,extension=None):
     reviews=course.get('calculationReviews',{})
     if not isinstance(reviews,dict):
         raise ValueError('calculationReviews 须按核查位置登记复核依据')
@@ -116,9 +116,16 @@ def inspect_course(course,report):
                      if isinstance(r,dict) and r.get('status')=='verified')
     scope_cache={}
     live=set()
-    for scope,tid,path,body,context in _locations(course):
-        for ordinal,(left,op,right,reason) in enumerate(prev._adjacent(body),1):
-            status,reason=_compare(left,op,right,reason)
+    locations=_locations(course,relation=extension.RELATION) if extension else _locations(course)
+    adjacent=extension.adjacent if extension else prev._adjacent
+    compare=extension.compare if extension else _compare
+    for scope,tid,path,body,context in locations:
+        if extension:
+            for message in extension.derivation_errors(body):
+                where='.'.join(map(str,path))
+                report['errors'].append(f'{tid} {scope} {where} {message}')
+        for ordinal,(left,op,right,reason) in enumerate(adjacent(body),1):
+            status,reason=compare(left,op,right,reason)
             if status=='checked':
                 report['checkedSteps']+=1
                 continue
@@ -131,7 +138,7 @@ def inspect_course(course,report):
                 links=_source_refs(refs,sources)
                 # Bind to the source content and target version without depending
                 # on unrelated chapters, other reviews or mutable learner data.
-                tag=_hash(['3.3',course.get('id'),course.get('version'),target.get('version'),
+                tag=_hash(['3.4' if extension else '3.3',course.get('id'),course.get('version'),target.get('version'),
                            target.get('answer',{}).get('version'),links,
                            [sources[ref['sourceId']] for ref in links]])
                 scope_cache[scope,tid]=tag,links
@@ -144,11 +151,12 @@ def inspect_course(course,report):
                 row['questionId']=tid
             if status=='failed':
                 where='.'.join(map(str,path))
-                report['errors'].append(f'{tid} {scope} {where} 第{ordinal}处等号{reason}')
+                report['errors'].append(f"{tid} {scope} {where} 第{ordinal}处{'关系' if extension else '等号'}{reason}")
             else:
                 report['uncheckedSteps']+=1
                 note=reviews.get(key)
-                problem=_review(note,row,sources,repeated)
+                problem=(extension.review(note,row,sources,repeated,left,op,right,body)
+                         if extension else _review(note,row,sources,repeated))
                 if problem:
                     row['reviewIssue']=problem
                     if isinstance(note,dict) and note.get('status')=='failed':

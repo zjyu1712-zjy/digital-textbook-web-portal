@@ -72,7 +72,7 @@
   ],
   "pageEvidence": [
     {
-      "scanVersion": 8,
+      "scanVersion": 9,
       "fragments": [],
       "sourceId": "prep-source",
       "sha256": "2632105534554695b618c1a0e80f305a30f3192c912a8fca80315e4f5757d8ef",
@@ -220,10 +220,10 @@
             "header"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "本行仅声明题库为合成资料，首页标明非官方示例。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "128c5a429d810e0783383bcd8df8d068be74d0a36abd515a605efff931ec3f62"
+          "exclusionReview": "本行仅声明题库为合成资料，首页标明非官方示例。",
+          "exclusionDigest": "5d4e200721846960bb29c7dfc93871ec991fe60c743cc48cb72eef48cfdf76be",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -296,8 +296,6 @@
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "outline-a",
-          "targetId": "ratio",
           "passages": [
             {
               "refs": [
@@ -381,7 +379,9 @@
             5,
             6
           ],
-          "binding": "31a7582622eca392f3331bdc8deedc23080fcb72ffd4643aa39d6d69b56bf57a"
+          "targetId": "ratio",
+          "binding": "31a7582622eca392f3331bdc8deedc23080fcb72ffd4643aa39d6d69b56bf57a",
+          "sourceItemId": "outline-a"
         },
         {
           "page": 1,
@@ -422,11 +422,10 @@
             "math",
             "negative",
             "number",
-            "prose"
+            "prose",
+            "teaching-claim"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "outline-b",
-          "targetId": "weighted",
           "passages": [
             {
               "refs": [
@@ -487,7 +486,9 @@
             5,
             6
           ],
-          "binding": "3796c79ae9b7fb7c5bc461da79d9e48c9fac12e7bc0d42b8493867125800d6dd"
+          "targetId": "weighted",
+          "binding": "3796c79ae9b7fb7c5bc461da79d9e48c9fac12e7bc0d42b8493867125800d6dd",
+          "sourceItemId": "outline-b"
         },
         {
           "page": 1,
@@ -539,8 +540,6 @@
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-1",
-          "targetId": "q1",
           "passages": [
             {
               "refs": [
@@ -590,7 +589,9 @@
             0,
             1
           ],
-          "binding": "757af87602989d12e6a98a28b783966b7b29ce49f6753433cbb1f2b72284514d"
+          "targetId": "q1",
+          "binding": "757af87602989d12e6a98a28b783966b7b29ce49f6753433cbb1f2b72284514d",
+          "sourceItemId": "bank-1"
         },
         {
           "page": 1,
@@ -646,8 +647,6 @@
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-2",
-          "targetId": "q2",
           "passages": [
             {
               "refs": [
@@ -697,7 +696,9 @@
             0,
             1
           ],
-          "binding": "d6f36c81f14efc8bedd649fff02e4915d243da516815927ee3f5e47e593882b3"
+          "targetId": "q2",
+          "binding": "d6f36c81f14efc8bedd649fff02e4915d243da516815927ee3f5e47e593882b3",
+          "sourceItemId": "bank-2"
         },
         {
           "page": 1,
@@ -751,8 +752,6 @@
             "question"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-3",
-          "targetId": "q3",
           "passages": [
             {
               "refs": [
@@ -801,7 +800,9 @@
             0,
             1
           ],
-          "binding": "51cc700562f773ea903d95da85786c015776f08bdb8621e14e8d0ed04dbeeebd"
+          "targetId": "q3",
+          "binding": "51cc700562f773ea903d95da85786c015776f08bdb8621e14e8d0ed04dbeeebd",
+          "sourceItemId": "bank-3"
         },
         {
           "page": 1,
@@ -852,8 +853,6 @@
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-4",
-          "targetId": "q4",
           "passages": [
             {
               "refs": [
@@ -903,7 +902,9 @@
             0,
             1
           ],
-          "binding": "09511b9929cbe85c56d683849f620d38d046988fab72c6d8f3955565a8354b64"
+          "targetId": "q4",
+          "binding": "09511b9929cbe85c56d683849f620d38d046988fab72c6d8f3955565a8354b64",
+          "sourceItemId": "bank-4"
         },
         {
           "page": 1,
@@ -956,8 +957,6 @@
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-5",
-          "targetId": "q5",
           "passages": [
             {
               "refs": [
@@ -1007,7 +1006,9 @@
             0,
             1
           ],
-          "binding": "110010d40571a179bb59e51972194f73cffb6713e795d9c3ea9fc42a7546915d"
+          "targetId": "q5",
+          "binding": "110010d40571a179bb59e51972194f73cffb6713e795d9c3ea9fc42a7546915d",
+          "sourceItemId": "bank-5"
         },
         {
           "page": 1,
@@ -1066,11 +1067,10 @@
             "number",
             "prose",
             "question",
+            "teaching-claim",
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-6",
-          "targetId": "q6",
           "passages": [
             {
               "refs": [
@@ -1119,7 +1119,9 @@
             0,
             1
           ],
-          "binding": "4d0122c8d8d56db0a7aa75fa7ae6b978a77fa88c9421b4c408552b9f1a7a6dd0"
+          "targetId": "q6",
+          "binding": "4d0122c8d8d56db0a7aa75fa7ae6b978a77fa88c9421b4c408552b9f1a7a6dd0",
+          "sourceItemId": "bank-6"
         },
         {
           "page": 1,
@@ -1166,10 +1168,10 @@
             "teaching"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "版本说明区分自编解析和题库原答案，下面六组解答和变式均单独核对。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "e6512b9c93ad6848aed0d2d6434f5b9807d35fd92440e7a8de1512b7c0cc1d42"
+          "exclusionReview": "版本说明区分自编解析和题库原答案，下面六组解答和变式均单独核对。",
+          "exclusionDigest": "393413c064719eae99d309cd4bf9e1083ff7a2bce1d23e0b8787e7a968737bfb",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -1225,8 +1227,6 @@
             "prose"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-1",
-          "targetId": "q1",
           "passages": [
             {
               "refs": [
@@ -1267,7 +1267,9 @@
           "blocks": [
             3
           ],
-          "binding": "7b3646f867352018ebb6442d1d2223853fc64aab4790e1dbbf31e75d77670c42"
+          "targetId": "q1",
+          "binding": "7b3646f867352018ebb6442d1d2223853fc64aab4790e1dbbf31e75d77670c42",
+          "sourceItemId": "bank-1"
         },
         {
           "page": 1,
@@ -1312,11 +1314,10 @@
             "instruction",
             "math",
             "number",
-            "prose"
+            "prose",
+            "teaching-claim"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-1",
-          "targetId": "q1",
           "passages": [
             {
               "refs": [
@@ -1347,7 +1348,9 @@
           "blocks": [
             4
           ],
-          "binding": "5d803afa6762ce868b57271636fa6485a4698fc0200d7ae42c81bc3a96186bf0"
+          "targetId": "q1",
+          "binding": "5d803afa6762ce868b57271636fa6485a4698fc0200d7ae42c81bc3a96186bf0",
+          "sourceItemId": "bank-1"
         },
         {
           "page": 1,
@@ -1397,11 +1400,10 @@
           "risks": [
             "math",
             "number",
-            "prose"
+            "prose",
+            "teaching-claim"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-2",
-          "targetId": "q2",
           "passages": [
             {
               "refs": [
@@ -1442,7 +1444,9 @@
           "blocks": [
             3
           ],
-          "binding": "ab4bf864f32afcad03fd979ed1eea6e9da81c7e7334f659267b91a330b2b2595"
+          "targetId": "q2",
+          "binding": "ab4bf864f32afcad03fd979ed1eea6e9da81c7e7334f659267b91a330b2b2595",
+          "sourceItemId": "bank-2"
         },
         {
           "page": 1,
@@ -1495,11 +1499,10 @@
             "math",
             "number",
             "prose",
+            "teaching-claim",
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-2",
-          "targetId": "q2",
           "passages": [
             {
               "refs": [
@@ -1530,7 +1533,9 @@
           "blocks": [
             4
           ],
-          "binding": "588d5d71ed745083e37b4a20d1557717d633c05616332dc3e8224fc517b79dd0"
+          "targetId": "q2",
+          "binding": "588d5d71ed745083e37b4a20d1557717d633c05616332dc3e8224fc517b79dd0",
+          "sourceItemId": "bank-2"
         },
         {
           "page": 1,
@@ -1593,8 +1598,6 @@
             "prose"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-3",
-          "targetId": "q3",
           "passages": [
             {
               "refs": [
@@ -1635,7 +1638,9 @@
           "blocks": [
             3
           ],
-          "binding": "0237b9cc29ed0a84d7d9183c49c1caca950eb6d0c103844f07b102933ff75724"
+          "targetId": "q3",
+          "binding": "0237b9cc29ed0a84d7d9183c49c1caca950eb6d0c103844f07b102933ff75724",
+          "sourceItemId": "bank-3"
         },
         {
           "page": 1,
@@ -1679,8 +1684,6 @@
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-3",
-          "targetId": "q3",
           "passages": [
             {
               "refs": [
@@ -1701,7 +1704,9 @@
           "blocks": [
             4
           ],
-          "binding": "6487478f67a783ad8f38a97d05f7b5dd0525df6b7faa03d0257036f2b5eeaaec"
+          "targetId": "q3",
+          "binding": "6487478f67a783ad8f38a97d05f7b5dd0525df6b7faa03d0257036f2b5eeaaec",
+          "sourceItemId": "bank-3"
         },
         {
           "page": 1,
@@ -1761,11 +1766,10 @@
           "risks": [
             "math",
             "number",
-            "prose"
+            "prose",
+            "teaching-claim"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-4",
-          "targetId": "q4",
           "passages": [
             {
               "refs": [
@@ -1806,7 +1810,9 @@
           "blocks": [
             3
           ],
-          "binding": "8e867ad8e1be9aef31dbbff9fd15c2c199b9e9052781f19be85157787c7b5e46"
+          "targetId": "q4",
+          "binding": "8e867ad8e1be9aef31dbbff9fd15c2c199b9e9052781f19be85157787c7b5e46",
+          "sourceItemId": "bank-4"
         },
         {
           "page": 1,
@@ -1846,11 +1852,10 @@
             "condition",
             "negative",
             "number",
-            "prose"
+            "prose",
+            "teaching-claim"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-4",
-          "targetId": "q4",
           "passages": [
             {
               "refs": [
@@ -1881,7 +1886,9 @@
           "blocks": [
             4
           ],
-          "binding": "da8141b2b632a785bf6927a18219cb8b793cd8c1be47041efd2d4ce8e0a57596"
+          "targetId": "q4",
+          "binding": "da8141b2b632a785bf6927a18219cb8b793cd8c1be47041efd2d4ce8e0a57596",
+          "sourceItemId": "bank-4"
         },
         {
           "page": 1,
@@ -1951,8 +1958,6 @@
             "prose"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-5",
-          "targetId": "q5",
           "passages": [
             {
               "refs": [
@@ -1993,7 +1998,9 @@
           "blocks": [
             3
           ],
-          "binding": "8c93cce1147d047db21bac1b2151a3a39d0c850fb8a0876f5b16af1a2748fe1d"
+          "targetId": "q5",
+          "binding": "8c93cce1147d047db21bac1b2151a3a39d0c850fb8a0876f5b16af1a2748fe1d",
+          "sourceItemId": "bank-5"
         },
         {
           "page": 1,
@@ -2046,8 +2053,6 @@
             "prose"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-5",
-          "targetId": "q5",
           "passages": [
             {
               "refs": [
@@ -2078,7 +2083,9 @@
           "blocks": [
             4
           ],
-          "binding": "63bb7999f5e1ba24da96c1c6172c0cca7e444137632dfa68fbe6f89b6c11ace4"
+          "targetId": "q5",
+          "binding": "63bb7999f5e1ba24da96c1c6172c0cca7e444137632dfa68fbe6f89b6c11ace4",
+          "sourceItemId": "bank-5"
         },
         {
           "page": 1,
@@ -2138,8 +2145,6 @@
             "prose"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-6",
-          "targetId": "q6",
           "passages": [
             {
               "refs": [
@@ -2170,7 +2175,9 @@
           "blocks": [
             3
           ],
-          "binding": "ccee7758529ff140a4799248bfdab594862d49c52bfae0e2efe868fb6d9991fa"
+          "targetId": "q6",
+          "binding": "ccee7758529ff140a4799248bfdab594862d49c52bfae0e2efe868fb6d9991fa",
+          "sourceItemId": "bank-6"
         },
         {
           "page": 1,
@@ -2211,14 +2218,13 @@
             "condition",
             "negative",
             "number",
-            "prose"
+            "prose",
+            "teaching-claim"
           ],
           "edge": [
             "footer"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "bank-6",
-          "targetId": "q6",
           "passages": [
             {
               "refs": [
@@ -2249,11 +2255,13 @@
           "blocks": [
             4
           ],
-          "binding": "d5ab084157d7dc665a885fdecd2bd269315bec3df0370829eaa6afc529b03b2b"
+          "targetId": "q6",
+          "binding": "d5ab084157d7dc665a885fdecd2bd269315bec3df0370829eaa6afc529b03b2b",
+          "sourceItemId": "bank-6"
         }
       ],
       "boundaries": [],
-      "scanDigest": "6dc4e9f3c2083c17c1c43ea0c47363d1131280fb6514b0d3053df1b72046c5d2"
+      "scanDigest": "d1ed2b60f2b1c9f4bb569dbeb382f852921442913572e929a27c4c8686bc486d"
     }
   ]
 }

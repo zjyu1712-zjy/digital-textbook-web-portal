@@ -23,8 +23,39 @@ async function shot(p,name,width){await p.setViewportSize({width,height:980});aw
  assert.ok(course.questions.some(q=>q.id==='q-mean')&&course.questions.some(q=>q.id==='q-formula'),'Use the public self-authored demo');assert.ok(await main.evaluate(()=>!!window.DTHMistakeExports&&!!window.DTHMistakeReview),'Exporter modules must be integrated into the actual demo');
  course.id='mistake-exports-'+crypto.randomUUID();course.questions.find(q=>q.id==='q-mean').title='=SUM(1,2)';course.questions.find(q=>q.id==='q-formula').prompt.push({type:'paragraph',text:'安全样例 </script><img src=x onerror="window.exportAttack=1">'});
  const first=variant(course,'first');await main.goto(pathToFileURL(first).href);await ready(main);report.browser=await main.evaluate(()=>navigator.userAgent);
- await go(main,'question/q-mean');await main.locator('[data-field=mean]').fill('999');await ready(main);await main.locator('#attachment').setInputFiles({name:'self-authored-dot.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64')});await main.waitForFunction(async()=>(await DTH.db.list('attachments')).length===1&&DTH.pending===0);await main.locator('button[type=submit]').click();await main.waitForFunction(()=>document.getElementById('question-status').textContent.startsWith('已提交'));
- await go(main,'question/q-mean');
+ await go(main,'question/q-mean');await main.locator('[data-field=mean]').fill('999');await ready(main);// Simulate a committed blob whose ID has not yet returned to the draft.
+ await main.evaluate(()=>{
+  const db=DTH.db,add=db.addAttachment;
+  db.addAttachment=async function(...args){
+   db.addAttachment=add;
+   const row=await add.apply(this,args);
+   await new Promise(resolve=>{window.finishAttachment=resolve});
+   return row;
+  };
+ });
+ await main.locator('#attachment').setInputFiles({name:'self-authored-dot.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64')});
+ await main.waitForFunction(()=>!!window.finishAttachment);
+ const during=await main.evaluate(async()=>({
+  pending:DTH.pending, blobs:(await DTH.db.list('attachments')).length
+ }));
+ assert.equal(during.blobs,1);
+ await main.locator('[data-field=mean]').fill('999');
+ await main.locator('button[type=submit]').click();
+ const premature=await main.evaluate(async()=>{
+  const n=(await DTH.db.list('attempts')).length;
+  window.finishAttachment();return n;
+ });
+ assert.ok(during.pending>0,'The draft must remain pending until the attachment ID is durably saved');
+ assert.equal(premature,0,'Never submit before the chosen image is bound');
+ await main.waitForFunction(()=>document.getElementById('question-status').textContent.startsWith('已提交'));
+ await ready(main);
+ const linked=await main.evaluate(async()=>{
+  const [attempt]=await DTH.db.list('attempts'),[file]=await DTH.db.list('attachments');
+  const draft=await DTH.db.get('drafts',attempt.id);
+  return [attempt.attachments,draft.attachments,[file.id]];
+ });
+ assert.deepEqual(linked[0],linked[2]);assert.deepEqual(linked[1],linked[2]);
+  await go(main,'question/q-mean');
  // Hold the outgoing position write. The previous form must not accept the next answer.
  await main.evaluate(()=>{
   const db=DTH.db,transaction=db.transaction,old=document.querySelector('#answer-form');

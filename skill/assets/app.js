@@ -73,18 +73,37 @@ function gather(){const a={};if(!active)return a;for(const part of active.q.part
  else if(f.kind==='choice')a[f.id]=els.find(el=>el.checked)?.value??'';
  else a[f.id]=els[0]?.value??'';
  }return a}
-function save(){const e=active;if(!e||e.submitted)return Promise.resolve();if(!canWrite()){e.error=Error('此入口不能写入，请保持页面并导出已有记录及未保存草稿');status('保存失败 · 当前不能写入，输入未可靠保存',true);return Promise.resolve()}const answers=gather(),at=new Date().toISOString();
+function save(files=[]){const e=active;if(!e||e.submitted)return Promise.resolve();if(!canWrite()){e.error=Error('此入口不能写入，请保持页面并导出已有记录及未保存草稿');status('保存失败 · 当前不能写入，输入未可靠保存',true);return Promise.resolve()}const answers=gather(),at=new Date().toISOString();
  // Keep the input clock separate from the previous async write's result.
  if(!e.edits)e.edits=e.draft.partEdits||DTHQuiz.editTimes(e.q,[],{},e.draft.answers,e.draft.startedAt||e.draft.updatedAt||at);
  const partEdits=e.edits=DTHQuiz.editTimes(e.q,e.edits,e.lastAnswers||e.draft.answers,answers,at);
  e.lastAnswers=answers;
+ const viewedAnswerVersion=e.viewedAnswerVersion??e.draft.viewedAnswerVersion;
  const viewedAt=e.viewedAt||e.draft.viewedAt,viewedAnswer=!!viewedAt||!!e.draft.viewedAnswer;
  e.draft.answers=clone(answers);memoryDrafts.set(e.q.id,clone(e.draft));unsavedDraftIds.add(e.q.id);D.pending++;status('正在保存…');
  const job=e.chain=(e.chain||Promise.resolve()).catch(()=>{}).then(async()=>{if(!canWrite())throw Error('此入口无法保存到浏览器，请保持页面并导出未保存草稿');
- const next={...e.draft,answers,partEdits,viewedAnswer,...(viewedAt?{viewedAt}:{})};try{e.draft=await D.db.saveDraft(next)}catch(err){if(err.name==='DraftConflictError'){e.draft=await D.db.saveDraft({...next,id:uid(),rev:0,forkOf:next.id});notice('检测到另一页面修改，已另存独立草稿。')}else throw err}e.error=null;
+ // Keep selected files and their draft references on the same write chain.
+ // The blob store can finish before the draft is linked. Neither a new text
+ // edit, a quick submit nor a route change may overtake that second write.
+ if(files.length){
+  try{
+   if(files.some(f=>!/^image\/(png|jpeg|webp|gif)$/.test(f.type)))throw Error('仅支持 PNG、JPEG、WebP、GIF');
+   const added=[];
+   for(const f of files)added.push((await D.db.addAttachment(f,f.name)).id);
+   e.draft.attachments=[...e.draft.attachments,...added];
+   e.attachmentError=null;
+  }catch(err){
+   e.attachmentError=Error('图片保存失败，请保留原图并重新选择。'+err.message);
+   throw e.attachmentError;
+  }
+ }
+ const next={...e.draft,answers,partEdits,viewedAnswer,...(viewedAt?{viewedAt}:{}),...(viewedAnswerVersion!==undefined?{viewedAnswerVersion}:{})};try{e.draft=await D.db.saveDraft(next)}catch(err){if(err.name==='DraftConflictError'){e.draft=await D.db.saveDraft({...next,id:uid(),rev:0,forkOf:next.id});notice('检测到另一页面修改，已另存独立草稿。')}else throw err}e.error=null;
  // Only the newest write owns the cached answers and the draft indicator. Reading events also use D.pending.
  if(e.chain===job){memoryDrafts.set(e.q.id,clone(e.draft));unsavedDraftIds.delete(e.q.id);}
- }).catch(err=>{e.error=err;if(e.chain===job&&active===e){status('保存失败 · 当前输入未可靠保存',true);notice(err.message)}}).finally(()=>{D.pending--;if(e.chain===job&&active===e&&!e.submitted&&!e.error&&canWrite())status('已保存 · 本次草稿');});return e.chain}
+ }).catch(err=>{e.error=err;if(e.chain===job&&active===e){status('保存失败 · 当前输入未可靠保存',true);notice(err.message)}}).finally(()=>{D.pending--;if(e.chain===job&&active===e&&!e.submitted&&!e.error&&canWrite()){
+   if(e.attachmentError)status('文字已保存 · 图片未保存，请重新选择图片',true);
+   else status('已保存 · 本次草稿');
+  }});return e.chain}
 function newDraft(q){return {id:uid(),questionId:q.id,questionVersion:q.version,answerVersion:q.answer.version,courseId:course.id,rev:0,answers:{},attachments:[],viewedAnswer:false,startedAt:new Date().toISOString()}}
 async function question(q,seq){let d=memoryDrafts.get(q.id),attempts=[];
  if(D.db){const ds=await D.db.list('drafts');attempts=(await D.db.list('attempts')).filter(a=>a.questionId===q.id);if(!d)d=ds.filter(x=>x.questionId===q.id&&x.questionVersion===q.version&&!x.submittedAt).sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''))[0]}
@@ -108,7 +127,19 @@ function field(f,value,question=active?.q){const id='field-'+f.id,label='<label 
 }
 function previewFormula(el){el.nextElementSibling.innerHTML=el.value?math(el.value):'可输入 LaTeX；下方实时预览。'}
 async function renderAttachments(ids){const el=document.getElementById('attachment-list');if(!el)return;let result='';for(const id of ids||[]){const a=await D.db?.get('attachments',id);if(a){const data=await new Promise((resolve,reject)=>{const r=new FileReader;r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(a.blob)});result+='<figure><img class="attachment-image" src="'+esc(data)+'" alt="'+esc(a.name)+'"><figcaption>'+esc(a.name)+'</figcaption></figure>'}}el.innerHTML=result}
-async function attach(ev){const e=active;try{await save();if(e.error)throw e.error;for(const f of ev.target.files){if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type))throw Error('仅支持PNG、JPEG、WebP、GIF');const a=await D.db.addAttachment(f,f.name);e.draft.attachments.push(a.id)}await save();await renderAttachments(e.draft.attachments)}catch(err){status('图片保存失败 · 请保留原图片',true);notice(err.message)}}
+async function attach(ev){
+ const e=active,files=Array.from(ev.target.files);
+ if(!e||!files.length||e.retrying||e.submitted||e.submitting)return;
+ ev.target.value='';
+ await save(files);
+ if(active!==e)return;
+ if(e.error||e.attachmentError){
+  status('图片保存失败 · 请保留原图片并重新选择',true);
+  notice((e.attachmentError||e.error).message);return;
+ }
+ try{await renderAttachments(e.draft.attachments)}
+ catch(err){if(active===e)notice('图片预览失败。'+err.message)}
+}
 function grade(q,answers){
  const judgment=DTHGrading.grade(q,answers);
  if(q.parts.length>1&&['numeric','choice'].includes(judgment.kind)&&['correct','incorrect'].includes(judgment.status)){
@@ -140,7 +171,7 @@ function showPartFeedback(a){
   if(target){target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'center'})}
  });
 }
-async function submit(){const e=active;if(!e||e.submitting||e.submitted||e.retrying)return;e.submitting=true;try{if(!canWrite())throw Error('当前不能保存，请先备份已有记录和未保存草稿');await save();await flush();if(active!==e)return;const judgment=grade(e.q,e.draft.answers);if(judgment.status==='invalid-input'){status('输入格式需调整 · 草稿已保存，未提交、未判错。'+judgment.errors.map(x=>x.message).join('；'),true);return}if(judgment.status==='unavailable'){status('判分规则待修复 · 草稿已保存，未作正确性判定。'+judgment.errors.join('；'),true);return}const a=await D.db.submit({draft:e.draft,question:e.q,judgment});e.submitted=true;e.draft.submittedAt=a.submittedAt;memoryDrafts.delete(e.q.id);unsavedDraftIds.delete(e.q.id);if(active!==e)return;const historyLink=document.getElementById('attempt-history');if(historyLink)historyLink.textContent='历次记录（'+(e.attemptCount+1)+'）';main.querySelectorAll('[data-field],#attachment').forEach(x=>x.disabled=true);status('已提交 · '+a.judgment.result+' · '+a.judgment.basis+'。本次已单独记录，旧记录保留。');showPartFeedback(a)}catch(err){if(active!==e)return;status('提交失败 · 未记录为成功',true);notice(err.message)}finally{e.submitting=false}}
+async function submit(){const e=active;if(!e||e.submitting||e.submitted||e.retrying)return;e.submitting=true;const upload=document.getElementById('attachment');if(upload)upload.disabled=true;try{if(!canWrite())throw Error('当前不能保存，请先备份已有记录和未保存草稿');await save();await flush();if(active!==e)return;if(e.attachmentError)throw e.attachmentError;const judgment=grade(e.q,e.draft.answers);if(judgment.status==='invalid-input'){status('输入格式需调整 · 草稿已保存，未提交、未判错。'+judgment.errors.map(x=>x.message).join('；'),true);return}if(judgment.status==='unavailable'){status('判分规则待修复 · 草稿已保存，未作正确性判定。'+judgment.errors.join('；'),true);return}const a=await D.db.submit({draft:e.draft,question:e.q,judgment});e.submitted=true;e.draft.submittedAt=a.submittedAt;memoryDrafts.delete(e.q.id);unsavedDraftIds.delete(e.q.id);if(active!==e)return;const historyLink=document.getElementById('attempt-history');if(historyLink)historyLink.textContent='历次记录（'+(e.attemptCount+1)+'）';main.querySelectorAll('[data-field],#attachment').forEach(x=>x.disabled=true);status('已提交 · '+a.judgment.result+' · '+a.judgment.basis+'。本次已单独记录，旧记录保留。');showPartFeedback(a)}catch(err){if(active!==e)return;status(e.attachmentError?'图片未保存 · 未提交，请重新选择图片':'提交失败 · 未记录为成功',true);notice(err.message)}finally{e.submitting=false;if(upload&&!e.submitted&&active===e&&canWrite())upload.disabled=false}}
 async function retry(){
  const entry=active,form=document.getElementById('answer-form');
  if(!entry||entry.submitting||entry.retrying||!form||!canWrite())return;
@@ -170,6 +201,7 @@ async function showAnswer(){
  if(canWrite()){
   if(draft){
    // Keep the first time for old backups. Record each new display separately.
+   e.viewedAnswerVersion??=e.draft.viewedAt?(e.draft.viewedAnswerVersion??e.draft.answerVersion):e.q.answer.version;
    e.viewedAt??=e.draft.viewedAt||new Date().toISOString();
    e.draft.viewedAnswer=true;
    await save();
@@ -393,6 +425,7 @@ async function go(next,force=false,options={}){
  else if(target&&type!=='focus')DTHStudy.aim(target);
  else scrollTo(0,0);
  DTHLibrary.followPoint?.(route);
+ if(type==='focus'&&options.feedbackDemo)DTHDeepReading.focusExample(main,target);
  D.ready=true;
  await savePosition();
  if(seq!==sequence)return;
@@ -400,7 +433,7 @@ async function go(next,force=false,options={}){
 if(notebookUpdate&&/^(mistakes|history)(\/|$)/.test(route)){notebookUpdate=false;queueMicrotask(()=>go(route,true))}
  }catch(e){if(seq!==sequence)return;main.innerHTML='<p class="warning">'+esc(e.message)+'</p>';notice(e.message)}}
 function historyReplace(r){window.history.replaceState(null,'','#'+r)}
-document.addEventListener('click',ev=>{const a=ev.target.closest('a[href^="#"]');if(a){ev.preventDefault();if(a.dataset.knowledge)returnTo='question/'+a.dataset.knowledge;go(a.getAttribute('href').slice(1))}});
+document.addEventListener('click',ev=>{const a=ev.target.closest('a[href^="#"]');if(a){ev.preventDefault();if(a.dataset.knowledge)returnTo='question/'+a.dataset.knowledge;go(a.getAttribute('href').slice(1),false,{feedbackDemo:a.hasAttribute('data-feedback-demo')})}});
 // Save the first scroll immediately, then coalesce the rest of a gesture.
 window.addEventListener('scroll',()=>{
  if(!D.ready||resizeFrame||innerWidth!==layoutWidth)return;

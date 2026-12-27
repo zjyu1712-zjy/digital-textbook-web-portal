@@ -14,7 +14,17 @@ import grade_proofs as gp
 
 def sample():
     d=json.loads((ROOT/'examples/demo-course.json').read_text(encoding='utf8'))
+    # Use the original 3.2 authored calculation receipts. No current evidence is
+    # downgraded or re-keyed to make the older validator accept the sample.
     d['sourceIntegrity']['profile']='3.2'
+    d['calculationReviews']={
+        "f5a63c74b4abf65d41aaa0b4dec0b306802cb3d439f880d9f88226cb0f9692f3": "设有效观测有 n 次，求和保留重复值，n 至少为一。分子与分母使用同一批数据。",
+        "6913ec9ae9486089e02c96db05badb29a53c5636105f0623c962046bd7717e64": "原页有 800、1000、1200 毫米三项，缺失记录不算零，总和 3000 毫米，除三得 1000 毫米。",
+        "075fb922d1af19a0765bef240f527a5c99503363d32e37ed4ba7cb4d3b0a869f": "按有效值逐笔计数为三，另一个空白不能增加样本量。",
+        "ef58801862f25ebdee0cd15bd7c791d0fa6e61fd76fa1fdb1e3a3276a453579a": "三笔毫米数相加得 3000，等权分配到这三次，每次 1000 毫米。",
+        "13cc140082c605db5082d5889b8b6f0f358dd504437cc3c2528ccf00fb448f36": "求和下标从首笔到第 n 笔，恰有 n 项。有效次数正，允许除以 n。",
+        "13c9c9579f5789599f2a00225671706ece283cbb1aca17b0f2375f9c9e2ad1ca": "每个观测各贡献一个计数，三笔相加和为 3000，分母为三个一的和。"
+    }
     return d
 
 

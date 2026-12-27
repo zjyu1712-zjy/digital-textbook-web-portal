@@ -26,6 +26,35 @@ class SourceGuardTests(unittest.TestCase):
         return Converter(Config(api_key='test',model='explicit-double'),model,browser_double).run(
             self.root, manifest, lambda *a,**kw:None,lambda:False)
 
+    def test_v9_incomplete_or_unrelated_review_is_not_delivered(self):
+        for error in ('wrong_quote', 'uncovered', 'generic'):
+            with self.subTest(error=error):
+                class Weak(FixtureModel):
+                    def ask(self, stage, *args):
+                        r=super().ask(stage,*args)
+                        if stage.startswith('independent-compare:'):
+                            row=r['record']
+                            if error=='wrong_quote':
+                                row['comparisons']=[dict(point=0,targetId='not-this-target',quote='虚构的一句')]
+                            elif error=='uncovered':
+                                row['comparisons']=[]
+                            else:
+                                row['evidence']='已核对'
+                        return r
+                result=self.convert(Weak)
+                self.assertEqual(result['status'],'needs_attention',result)
+                self.assertFalse((self.root/'output/学习教材.html').exists())
+
+    def test_v9_review_is_scoped_and_private(self):
+        job=self.convert()
+        self.assertEqual(job['status'],'ready',job)
+        course=json.loads((self.root/'course.json').read_text())
+        records=course['independentReview']['records']
+        self.assertTrue(all(x['comparisons'] for x in records))
+        html=(self.root/job['artifact']).read_text()
+        for name in ('independentReview','comparisons','sourceRead','scopeReview'):
+            self.assertNotIn('"'+name+'"',html)
+
     def test_same_question_missing_from_inventory_and_content(self):
         self.data += '\n练习2 （1）核对编号。（2）写出依据。'.encode()
         result = self.convert()
@@ -82,7 +111,7 @@ class SourceGuardTests(unittest.TestCase):
         book = json.loads((self.root/'course.json').read_text())
         pipeline = load_pipeline(ROOT/'skill')
         audit = pipeline.report_integrity(book, inv)
-        self.assertEqual((audit['profile'], audit['sentences'], audit['locatedSentences']), ('3.3', 12, 12))
+        self.assertEqual((audit['profile'], audit['sentences'], audit['locatedSentences']), ('3.4', 12, 12))
         self.assertGreater(audit['reviewedParaphrases'], 0)
         html = (self.root/job['artifact']).read_text()
         for private in ('passageRequests','passageReviews','paragraphBindings','gradeProofs','pageEvidence'):
@@ -138,6 +167,34 @@ class SourceGuardTests(unittest.TestCase):
         row=next(r for r in inv['pageEvidence'][0]['paragraphs'] if 'exclusionDigest' in r)
         row['classification']='layout'
         self.assertIn('高风险排除',str(pipeline.report_integrity(course,inv)['errors']))
+
+    def test_v9_scope_evidence_for_repeated_teaching_conditions(self):
+        from portal.source_checks import review_exclusions
+        pipeline=load_pipeline(ROOT/'skill')
+        raw='本方法仅当总体方差已知时适用。'
+        page=dict(id='p',sourceId='s1',locator='第二章扉页',text=raw,image=None)
+        scan=pipeline.source_integrity.scan_pages('s1',(raw+'\f'+raw).encode(),version=9)
+        p=scan['paragraphs'][0]
+        self.assertIn('teaching-claim',p['risks'])
+        p.update(classification='header',excludedReason='行首跨页重复出现。')
+        model=FixtureModel(None,self.root,lambda:False)
+        with self.assertRaisesRegex(ValueError,'含教学条件'):
+            review_exclusions(pipeline,[scan],[page],'仅第一章',model,self.root)
+        self.assertFalse(model.calls)
+        p.update(classification='out-of-scope',excludedReason='本次仅第一章，后附第二章不在约定内。')
+        with self.assertRaisesRegex(ValueError,'scopeReview'):
+            review_exclusions(pipeline,[scan],[page],'仅第一章',model,self.root)
+        class Scoped(FixtureModel):
+            def ask(self,stage,instructions,data,images=()):
+                assert data['exclusions'][0]['requiresScopeReview']
+                result=super().ask(stage,instructions,data,images)
+                result['reviews'][0]['scopeReview']='用户指定第一章，第二章扉页第一行的方差前提属于后续抽样方法。'
+                return result
+        review_exclusions(pipeline,[scan],[page],'仅第一章',Scoped(None,self.root,lambda:False),self.root)
+        stamp=p['exclusionDigest']
+        self.assertEqual(stamp,pipeline.source_integrity.exclusion_fingerprint(scan,p))
+        p['scopeReview']='改写范围依据后，不能继续沿用原来的校验结果。'
+        self.assertNotEqual(stamp,pipeline.source_integrity.exclusion_fingerprint(scan,p))
 
     def test_nonrepeating_header_must_have_a_separate_page_observation(self):
         for mode in ('missing','same','uncertain','misplaced','observed'):
@@ -306,10 +363,10 @@ class SourceGuardTests(unittest.TestCase):
         result=self.convert(Bind)
         self.assertEqual(result['status'],'ready',result)
         book=json.loads((self.root/'course.json').read_text())
-        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='3.3'))
+        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='3.4'))
         inv=json.loads((self.root/'source-inventory.json').read_text())
         ev=inv['pageEvidence'][0]
-        self.assertEqual(ev['scanVersion'],8)
+        self.assertEqual(ev['scanVersion'],9)
         self.assertEqual([r['sourceItemId'] for r in ev['fragments']],[inv['items'][0]['id']]*2)
         self.assertEqual(len([item['conclusion'] for rows in book['partSolutions'].values() for item in rows.values()]),3)
         pipeline=load_pipeline(ROOT/'skill')
@@ -673,6 +730,17 @@ class PageAlignment31Tests(unittest.TestCase):
         del self.audits[1]['boundaryReviews']
         with self.assertRaisesRegex(ValueError,'跨页'):
             checks.attach_pages([self.scan()],self.pages,self.audits,self.plan)
+
+    def test_v9_boundaries_parent_tasks_and_significant_figures(self):
+        from portal.source_checks import requirements
+        scan=lambda t:self.pipeline.source_integrity.scan_pages('src',t.encode(),version=9)
+        first=scan('习题1 已知 f(x)=x²。\f证明：（1）f 连续。（2）f 可导。')
+        self.assertEqual(first['candidates'][0]['lastPage'],2)
+        self.assertEqual(len(requirements(first['candidates'][0])),2)
+        parts=scan('习题1：（1）先求总数，再分别求：(a)甲的占比；(b)乙的占比。（2）求丙的占比。')
+        self.assertEqual([p['path'] for p in requirements(parts['candidates'][0])],[[1],[1,1],[1,2],[2]])
+        lone=scan('练习1 计算总数，保留两位有效数字。')
+        self.assertEqual(requirements(lone['candidates'][0])[0]['significantFigures'],2)
 
     def test_v8_same_question_owns_data_and_later_ask(self):
         from portal.source_checks import attach_pages, layout_index

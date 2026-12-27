@@ -5,6 +5,8 @@ creates a review conclusion, reads source files, or upgrades a sample pass to a
 whole-book assurance. Callers must independently read the actual source pages.
 """
 import copy
+import unicodedata
+from collections import Counter
 import hashlib
 import json
 import re
@@ -238,6 +240,53 @@ def _slice_packet(packet, sample_id):
     return sliced
 
 
+def _normal(value):
+    return re.sub(r'[\W_]', '', unicodedata.normalize('NFKC', value)).casefold() if isinstance(value,str) else ''
+
+def _specific(value):
+    text = _normal(value)
+    return (len(text)>=8 and len(set(text))>=5 and not re.fullmatch(
+        r'(?:已|经|均|全部|原文|核对|核实|校验|确认|复核|通过|无误|一致|完毕|同上|不适用|checked|verified|pass)+',text))
+
+def _readable(obj):
+    if isinstance(obj,dict):
+        for k,v in obj.items():
+            if k in ('id','version','review','data','sourceRefs','sha256','path','grading','match'):
+                continue
+            if isinstance(v,str) and k in ('text','tex','caption','alt','title','reason','check','prompt','task','solution','concept','example','pitfall'):
+                yield v
+            elif isinstance(v,(dict,list)):yield from _readable(v)
+    elif isinstance(obj,list):
+        for x in obj:
+            if isinstance(x,str):yield x
+            else:yield from _readable(x)
+
+def _paired(sample, record, obs, targets, course):
+    # Pin actual quoted content to the named target and a source-first observation.
+    pairs=record.get('comparisons')
+    if not isinstance(pairs,list) or not pairs:return False
+    points=obs['expectedPoints']
+    covered=set()
+    for pair in pairs:
+        if not isinstance(pair,dict):return False
+        key=pair.get('targetId')
+        idx=pair.get('point')
+        quote=pair.get('quote')
+        if (key not in sample['targetIds'] or key not in targets or type(idx)!=int or
+            not 0<=idx<len(points)):
+            return False
+        covered.add(idx)
+        if 'provenance' in pair:
+            if (not _text(pair['provenance']) or quote is not None or
+                pair['provenance']!=(targets[key].get('answer') or {}).get('provenance')):
+                return False
+            continue
+        if not _text(quote) or len(quote.strip())<2 or len(quote)>320:return False
+        if not any(quote in text for obj in (targets[key],course.get('deepReading',{}).get(key))
+                   for text in _readable(obj)):
+            return False
+    return len(covered)==len(points)
+
 def _check_source_read(source_read, packet):
     if not isinstance(source_read, dict):
         raise ValueError('sourceRead must record the source-first reading before comparison')
@@ -287,7 +336,7 @@ def review_packet(course, inventory, plan, phase='source', source_read=None, sam
     for sample in current['samples']:
         row = copy.deepcopy(sample)
         row['targets'] = [_clean(targets[tid]) for tid in sample['targetIds'] if tid in targets]
-        if (course.get('sourceIntegrity') or {}).get('profile') in ('3.2','3.3'):
+        if (course.get('sourceIntegrity') or {}).get('profile') in ('3.2','3.3','3.4'):
             guides=course.get('deepReading',{})
             row['teachingGuides']={tid:_clean({k:v for k,v in guides[tid].items() if k!='review'})
                                    for tid in sample['targetIds'] if tid in guides}
@@ -387,6 +436,16 @@ def audit_independent(course, inventory, required=False):
                            current['candidateCount'])
         source_digest = _check_source_read(source_read, source_packet)
         current_by_id = {sample['sampleId']: sample for sample in current['samples']}
+        strict=(course.get('sourceIntegrity') or {}).get('profile')=='3.4'
+        if strict:
+            observations={row['sampleId']:row for row in source_read['observations']}
+            targets=_context(course,inventory)[3]
+            source_notes=Counter(_normal(x.get('evidence')) for x in observations.values())
+            # A duplicate historic record is not another sample.
+            notes={_normal(r.get('evidence')):set() for r in records}
+            for rec in records:
+                if rec.get('result')=='pass' and _text(rec.get('sampleId')):
+                    notes[_normal(rec.get('evidence'))].add(rec['sampleId'])
         evidence_by_id = {sample['sampleId']: [] for sample in current['samples']}
         for index, record in enumerate(records):
             label = 'independentReview.records[' + str(index) + ']'
@@ -432,6 +491,15 @@ def audit_independent(course, inventory, required=False):
                 errors.append(label + ': pending/failed review requires a specific issue')
                 evidence_by_id[sid].append('invalid')
                 continue
+            if strict and result=='pass':
+                obs=observations[sid]
+                note=record['evidence']
+                if (not _specific(obs['evidence']) or source_notes[_normal(obs['evidence'])]>1
+                        or not _specific(note) or _normal(note)==_normal(obs['evidence'])
+                        or len(notes[_normal(note)])>1 or not _paired(sample,record,obs,targets,course)):
+                    errors.append(label+': 需针对本样本记录原件观察、对照依据和可定位的成品摘录 comparisons')
+                    evidence_by_id[sid].append('invalid')
+                    continue
             evidence_by_id[sid].append({'pass': 'sampled-pass', 'pending': 'pending', 'fail': 'failed'}[result])
         for sample in samples:
             states = evidence_by_id[sample['sampleId']]

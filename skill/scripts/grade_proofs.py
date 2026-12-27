@@ -264,8 +264,9 @@ def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False,trace
 def grade_report(course, *, probes=False):
     report={'status':'not-configured','fields':0,'recomputed':0,'errors':[]}
     integrity=course.get('sourceIntegrity')
-    if not isinstance(integrity,dict) or integrity.get('profile') not in ('2.9','3.0','3.1','3.2','3.3'):return report
-    trace=integrity['profile']=='3.3'
+    if not isinstance(integrity,dict) or integrity.get('profile') not in ('2.9','3.0','3.1','3.2','3.3','3.4'):return report
+    current=integrity['profile']=='3.4'
+    trace=current or integrity['profile']=='3.3'
     full=trace or integrity['profile']=='3.2'
     enhanced=full or integrity['profile']=='3.1'
     strict=enhanced or integrity['profile']=='3.0'
@@ -276,7 +277,11 @@ def grade_report(course, *, probes=False):
         try:
             reviews=course.get('calculationReviews')
             structured=isinstance(reviews,dict) and any(isinstance(v,dict) for v in reviews.values())
-            (steps33 if trace or structured else steps32).inspect_course(course,report)
+            if current:
+                import steps34
+                steps33.inspect_course(course,report,extension=steps34)
+            else:
+                (steps33 if trace or structured else steps32).inspect_course(course,report)
         except (KeyError,TypeError,AttributeError,ValueError,ArithmeticError,RecursionError) as exc:
             errors.append(f'复核教材算式失败 · {exc}')
     proofs=course.get('gradeProofs',{})

@@ -53,7 +53,7 @@ def symbolic_reviews(requests, index, candidate):
     qid, sid = candidate['questions'][0]['id'], candidate['sections'][0]['id']
     ids = {BOOK['questions'][index]['id']:qid, section['id']:sid}
     original = load_pipeline(ROOT/'skill').grade_report(BOOK)
-    assert (original['checkedSteps'],original['reviewedSteps']) == (30,39)
+    assert (original['checkedSteps'],original['reviewedSteps']) == (30,42)
     positions = {}
     for row in original['stepReview']:
         if row['targetId'] not in ids:
@@ -74,7 +74,7 @@ def symbolic_reviews(requests, index, candidate):
         3: {(1,1): '由 Y=C+I、C=45+0.8Y 得 0.2Y=45+I，所以乘数为 5。',
             (2,1): '投资从 35 降到 23 亿元，变动 −12 亿元，乘以 5 后产出变动 −60 亿元。代回得 45+272+23=340。'}
     }.get(index, {})
-    assert len(requests) == len(positions) == (17,0,0,18,4)[index]
+    assert len(requests) == len(positions) == (18,0,0,20,4)[index]
     rows = []
     for i, req in enumerate(requests, 1):
         assert req['id'] == i and req['reason'].strip() and req['status']=='pending'
@@ -301,7 +301,7 @@ class SubjectsModel(FixtureModel):
 def run(dst):
     dst.mkdir(exist_ok=False, parents=True)
     lock=read(ROOT/'skill-lock.json')
-    assert lock['version']==BOOK['version']=='3.3.0'
+    assert lock['version']==BOOK['version']=='3.4.0'
     data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
             'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
             'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}
@@ -350,7 +350,8 @@ def run(dst):
             assert len(course['deepReading'])==5
             assert all(t['bridge'] for t in course['deepReading'].values())
             steps = [item for guide in course['deepReading'].values() for item in guide['whySteps']]
-            assert len(steps)==11 and sum('match' in item for item in steps)==3
+            assert len(steps)==11 and sum('match' in item for item in steps)==4
+            assert sum('feedback' in item for item in steps)==4
             assert course['transferKinds']=={q['id']:BOOK['transferKinds'][source['id']]
                 for q,source in zip(course['questions'],BOOK['questions'])}
             assert course['validation']['disciplineChecks']['status'] == 'pass'

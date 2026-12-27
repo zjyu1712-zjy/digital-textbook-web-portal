@@ -120,6 +120,46 @@ def _why_match(sid,m,questions):
         return False
 
 
+def _feedback(course, guide, step, questions):
+    """Only a known-wrong objective input can open advice for its own part."""
+    m = _obj(step.get('match'))
+    feedback = _obj(step.get('feedback'))
+    required = {'partId','reason','check'}
+    if not required <= set(feedback) <= required | {'exampleTitle'}:
+        return False
+    if not all(_text(t) for t in feedback.values()):
+        return False
+    if ('exampleTitle' in feedback and
+            _obj(guide.get('explore')).get('kind') not in ('linked','missingMean')):
+        return False
+    if (feedback['reason'].strip() == feedback['check'].strip() or
+            any(len(re.sub(r'[\W_]', '', feedback[k])) < 5 for k in ('reason','check'))):
+        return False
+    qid = m.get('questionId')
+    if not _text(qid):
+        return False
+    q = questions.get(qid, {})
+    parts = [p for p in _rows(q.get('parts')) if any(
+        _obj(f).get('id') == m.get('fieldId') for f in _rows(_obj(p).get('fields')))]
+    pid = feedback['partId']
+    if len(parts) != 1 or parts[0].get('id') != pid:
+        return False
+    answer = _obj(q.get('answer'))
+    sol = _obj(_obj(_obj(course.get('partSolutions')).get(qid)).get(pid))
+    ref = _obj(sol.get('conclusion'))
+    i = ref.get('block')
+    blocks = _rows(answer.get('blocks'))
+    if (answer.get('status') != 'ready' or sol.get('status') != 'ready'
+            or type(i) is not int or i not in _rows(sol.get('blocks')) or not 0 <= i < len(blocks)):
+        return False
+    block = _obj(blocks[i])
+    if 'quote' not in ref:
+        return block.get('type') == 'math' and _text(block.get('tex'))
+    text = block.get('text') or ''.join(str(_obj(v).get('tex') or _obj(v).get('text') or '')
+                                        for v in _rows(block.get('runs')))
+    return _text(ref['quote']) and _text(text) and ref['quote'] in text
+
+
 def validate(course):
     if 'deepReading' not in course:
         return []
@@ -196,8 +236,9 @@ def validate(course):
             for raw_step in rows:
                 step=_obj(raw_step)
                 required={'question','reason','check'}
-                if (not required<=set(step) or set(step)-required-{'match','tex'}
-                    or not all(_text(step[k]) for k in set(step)-{'match'})
+                if (not required<=set(step) or set(step)-required-{'match','tex','feedback'}
+                    or not all(_text(step[k]) for k in set(step)-{'match','feedback'})
+                    or ('feedback' in step and not _feedback(course,g,step,questions))
                     or len({step[k].strip() for k in required})!=3
                     or ('match' in step and not _why_match(sid,_obj(step['match']),questions))):
                     errors.append(path+': invalid whySteps explanation or answer link')

@@ -1,20 +1,19 @@
 {
   "name": "digital-textbook-html",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "contentSchemaVersion": 2,
   "backupFormatVersion": 1,
   "personalPreferencesVersion": 5,
   "privateCourseMaterialsIncluded": false,
   "changes": [
-    "逐段复核短句排除，按上下页、父子问和题末命令核对要求。",
-    "追踪跨句取数及单位，复核记录保留来源、方法、结果和疑问。",
-    "核对图中相交、平行、位移、数据顺序和单位。",
-    "逐次记录解析展示，在已有讲解内保存预测、订正与局部练习。"
+    "复查重复页首的教学条件与跨页设问，逐项定位父问、子问、题尾要求和有效数字。",
+    "复核取数、比较关系、推导及结果，跟踪审阅变更，核对图形斜率和表中各对象的读数。",
+    "区分旧草稿与实际查看的解析版本，按出错小问先核对原题再切换例子。"
   ],
   "supportedContentSchemaVersions": [
     1,
     2
   ],
-  "publishedVersion": "3.3.0",
-  "packageFile": "digital-textbook-html-3.3.0.zip"
+  "publishedVersion": "3.4.0",
+  "packageFile": "digital-textbook-html-3.4.0.zip"
 }

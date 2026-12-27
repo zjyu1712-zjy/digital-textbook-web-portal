@@ -156,14 +156,18 @@ class FixtureModel:
             sample = data['packet']['samples'][0]
             return {'observation':{'sampleId':sample['sampleId'],'sourceId':sample['sourceId'],'locator':sample['locator'],
                 'expectedPoints':['测试替身：按原节选核对字段、缺失与冲突；仅用于编排测试'],
-                'evidence':'测试替身：来自本次原始文字，不是实际模型审读'}}
+                'evidence':'测试替身：本次原页 '+sample['locator']+' 的样本 '+sample['sampleId']+'，不代表实际模型审读'}}
         if stage.startswith('independent-compare:'):
             sample = data['packet']['samples'][0]
             checks = dict.fromkeys(['sourceFidelity','explanation','summary','emphasis'], 'pass')
             if sample['reviewMode'] == 'reference':
                 checks.update(summary='not-applicable', emphasis='not-applicable')
-            return {'record':{'sampleId':sample['sampleId'],'result':'pass','checks':checks,
-                'evidence':'测试替身：核对当前样本的定位及用途；仅用于流程验证','issues':[]}}
+            # Test double only. Quote a real target from the comparison request.
+            targets = [t for t in sample['targets'] if len(t.get('title',''))>=2]
+            comparisons = ([dict(point=0,targetId=targets[0]['id'],quote=targets[0]['title'][:120])]
+                           if targets else [])
+            return {'record':{'sampleId':sample['sampleId'],'result':'pass','checks':checks,'comparisons':comparisons,
+                'evidence':'测试替身：核对 '+sample['sampleId']+' 目标的标题及定位，仅用于流程验证','issues':[]}}
         if stage == 'visual-review':
             return {'pass':True,'scope':'测试替身，不代表实际视觉核查','evidence':'单元测试依赖注入','issues':[]}
         raise AssertionError(stage)
@@ -241,7 +245,7 @@ class ConversionTests(unittest.TestCase):
                 if stage.startswith('review:'):
                     seen['requests'] = data['stepRequests']
                     if stage.endswith(':1'):
-                        result['stepReviews'] = [synthetic_step(data['stepRequests'][0], '代号、日期与观察者三项分别计数，该式的 n 表示单件必要字段数。')]
+                        result['stepReviews'] = [synthetic_step(data['stepRequests'][0], '代号、日期与观察者三项分别计数，单件必要字段数 n=3。')]
                 return result
         result = self.run_conversion(Steps)
         self.assertEqual(result['status'],'ready',result)
@@ -303,9 +307,27 @@ class ConversionTests(unittest.TestCase):
         bare=dict(one,evidence=one['evidence']['result'])
         self.assertTrue(_review_steps(expected,dict(stepReviews=[bare,two]),checks))
 
+    def test_v9_incorrect_step_result_is_returned_for_repair(self):
+        class Repair(FixtureModel):
+            def ask(self, stage, instructions, data, images=()):
+                r=super().ask(stage,instructions,data,images)
+                if stage.startswith('unit:'):
+                    r['sections'][0]['blocks'].append(dict(type='paragraph',text='最少字段数 n=3。'))
+                if stage.startswith('review:'):
+                    note='核对代号、日期和观察者三项必要字段，每一项各计一次，故 n='
+                    r['stepReviews']=[synthetic_step(data['stepRequests'][0],note+('4。' if stage.endswith(':0') else '3。'))]
+                return r
+        result=self.run_conversion(Repair)
+        self.assertEqual(result['status'],'ready',result)
+        first=json.loads((self.root/'checks/u01-attempt-1.json').read_text())
+        self.assertIn('逐式复核',str(first['errors']))
+        record,=json.loads((self.root/'course.json').read_text())['calculationReviews'].values()
+        self.assertIn('n=3',record['result'])
+        self.assertTrue(record['targetId'].startswith('section_'))
+
     def test_steps_from_body_and_recall_are_rebound_after_id_changes_and_kept_private(self):
-        notes = {'body':'正文核对字段总数，对应样本代号、日期和观察者三个字段。',
-                 'recall':'回忆核对实物与登记表的两个不同编号，不能据此认定同一件实物。'}
+        notes = {'body':'正文核对字段总数，样本代号、日期和观察者每项计一次，故 n=3。',
+                 'recall':'回忆核对实物与登记表的两个不同编号，故 m=2，不能据此认定同一件实物。'}
 
         class MixedSteps(FixtureModel):
             def ask(self, stage, instructions, data, images=()):
@@ -334,6 +356,7 @@ class ConversionTests(unittest.TestCase):
                           for row in report['stepReview']},notes)
         for row in report['stepReview']:
             evidence = course['calculationReviews'][row['key']]
+            self.assertEqual(evidence['targetId'],row['targetId'])
             self.assertEqual(evidence['expression'],row['expression'])
             self.assertIn({k:evidence[k] for k in ('locator','sourceId')}, row['sources'])
         recall = next(row for row in report['stepReview'] if row['scope']=='recall')

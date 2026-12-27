@@ -30,13 +30,13 @@ from test_teaching import TeachingModel
 def verify_part_conclusions(course, count, mapped, excluded, requirements):
     # Inspect the downloaded payload independently of the generator's reported count.
     integrity = course['validation']['sourceIntegrity']
-    assert course['sourceIntegrity'] == {'required': True, 'profile': '3.3'}
-    assert integrity['profile'] == '3.3' and integrity['parts'] == integrity['verifiedParts'] == count
+    assert course['sourceIntegrity'] == {'required': True, 'profile': '3.4'}
+    assert integrity['profile'] == '3.4' and integrity['parts'] == integrity['verifiedParts'] == count
     assert integrity['paragraphs'] == mapped + excluded
     assert integrity['mappedParagraphs'] == mapped and integrity['excludedParagraphs'] == excluded
     assert integrity['requirements'] == requirements
     assert 'pageEvidence' not in course['sourceInventory']
-    assert 'gradeProofs' not in course and 'calculationReviews' not in course
+    assert 'independentReview' not in course and 'gradeProofs' not in course and 'calculationReviews' not in course
     assert integrity['highRiskExclusions'] == integrity['reviewedExclusions'] == excluded
     assert integrity['sourceLeaves'] == integrity['mappedLeaves']
     if mapped != 2:
@@ -47,7 +47,7 @@ def verify_part_conclusions(course, count, mapped, excluded, requirements):
         q_math, _, _, q_models, _ = course['questions']
         reviewed = grade['stepReview']
         assert Counter(r['scope'] for r in reviewed) == {
-            'answer': 6, 'body': 13, 'deepReading': 14, 'activeQuestion': 4, 'activeSection': 1, 'recall': 1}
+            'answer': 6, 'body': 14, 'deepReading': 14, 'activeQuestion': 4, 'activeSection': 3, 'recall': 1}
         assert [(x['questionId'], x['path'], x['ordinal']) for x in reviewed if x['scope']=='answer'] == [
             (q_math['id'], [1], 1), (q_math['id'], [2], 1),
             (q_math['id'], [2], 2), (q_math['id'], [3], 1),
@@ -64,7 +64,7 @@ def verify_part_conclusions(course, count, mapped, excluded, requirements):
             if x['scope']=='recall':
                 assert x['path'][0] in {r['id'] for r in course['recallItems'] if r['sectionId']==x['targetId']}
         assert grade==dict(status='pass',fields=10,recomputed=10,errors=[],simulatedInputs=20,
-                           checkedSteps=30,uncheckedSteps=39,reviewedSteps=39,pendingSteps=0,
+                           checkedSteps=30,uncheckedSteps=42,reviewedSteps=42,pendingSteps=0,
                            failedSteps=0,stepReview=reviewed)
     else:
         assert grade==dict(status='not-applicable',fields=0,recomputed=0,errors=[],
@@ -192,7 +192,7 @@ def main():
                     return response.read()
             try:
                 lock = json.loads((ROOT / "skill-lock.json").read_text(encoding="utf-8"))
-                assert lock['version'] == '3.3.0'
+                assert lock['version'] == '3.4.0'
                 assert json.loads(request("/api/config"))["skillVersion"] == lock["version"]
                 for payload in (textbook, exam, review):
                     payload.update(title="合成流程检查", mode="auto", scope="", learner="零基础",

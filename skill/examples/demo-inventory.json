@@ -94,7 +94,7 @@
   ],
   "pageEvidence": [
     {
-      "scanVersion": 8,
+      "scanVersion": 9,
       "fragments": [],
       "sourceId": "s1",
       "sha256": "2dc18a77faebcf6d12a873a478c7e9d1ee42359f10370baab3f576403cb6075d",
@@ -206,10 +206,10 @@
             "header"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "原文件限定本例为自编测试节选，已在来源和学习范围交代。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "a15b2bae2167f54286a9f166603475b5717d7537013c6ed46ad9599e73ff43be"
+          "exclusionReview": "原文件限定本例为自编测试节选，已在来源和学习范围交代。",
+          "exclusionDigest": "4996e8b9bb81257cf49cbc57942f8e91fe7b96c5b2b45b80fcea358ec1a1242a",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -232,10 +232,10 @@
             "number"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "题名和页号属于来源定位，页面题名随专题合并显示。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "b41cf4512a2cfe0f1450510bf2921e0c7369b4bdae814765d7d8a9e0a5ae50b1"
+          "exclusionReview": "题名和页号属于来源定位，页面题名随专题合并显示。",
+          "exclusionDigest": "2f4125ecf771b5ed92f5b312fbb4275a958482f12675bfe9b6620ee7815c60a2",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -254,10 +254,10 @@
             "short-text"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "第一章名称已在章节导航保存，下一行开始小节。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "b929c00ee79e8c93f7d3d6c5a741dad8a6e80eed8132b228f974555211aa996d"
+          "exclusionReview": "第一章名称已在章节导航保存，下一行开始小节。",
+          "exclusionDigest": "a28187b366a4c95f76f43dfdc8db0d0b4fe811fed8794aae22d674bd7bbddb68",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -284,10 +284,10 @@
             "number"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "标签小节标题与第一章目录对应，下行逐句收录标签字段。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "f2c31df3b0a6d14c5c220bf231abe195b2e1f74405ab096ec8e4df05197fea5f"
+          "exclusionReview": "标签小节标题与第一章目录对应，下行逐句收录标签字段。",
+          "exclusionDigest": "e2951c61cd04ab0e92e4324055a1285ecb9c0d46a0775d9d072959e82331b542",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -351,11 +351,10 @@
             "condition",
             "math",
             "negative",
-            "prose"
+            "prose",
+            "teaching-claim"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "i1",
-          "targetId": "k1",
           "passages": [
             {
               "refs": [
@@ -411,7 +410,9 @@
           "blocks": [
             0
           ],
-          "binding": "c6ca01cb7baf39a3b64fcb0362a7e7aeaa3a8139f1fd998c2195a545b605e459"
+          "targetId": "k1",
+          "binding": "c6ca01cb7baf39a3b64fcb0362a7e7aeaa3a8139f1fd998c2195a545b605e459",
+          "sourceItemId": "i1"
         },
         {
           "page": 1,
@@ -453,8 +454,6 @@
             "question"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "i2",
-          "targetId": "ex1",
           "passages": [
             {
               "refs": [
@@ -486,7 +485,9 @@
           "blocks": [
             0
           ],
-          "binding": "50ed5e32e63b7b98e601d843dc1a334d4d86ff2581e575bf8dfb40a721f957f7"
+          "targetId": "ex1",
+          "binding": "50ed5e32e63b7b98e601d843dc1a334d4d86ff2581e575bf8dfb40a721f957f7",
+          "sourceItemId": "i2"
         },
         {
           "page": 1,
@@ -522,11 +523,10 @@
             "math",
             "negative",
             "prose",
-            "teaching"
+            "teaching",
+            "teaching-claim"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "i2",
-          "targetId": "ex1",
           "passages": [
             {
               "refs": [
@@ -554,7 +554,9 @@
           "blocks": [
             1
           ],
-          "binding": "138a23e83eb50db60facd3d31de96e915dca21568b181ed6fbd17a90f3775ecf"
+          "targetId": "ex1",
+          "binding": "138a23e83eb50db60facd3d31de96e915dca21568b181ed6fbd17a90f3775ecf",
+          "sourceItemId": "i2"
         },
         {
           "page": 1,
@@ -607,8 +609,6 @@
             "teaching"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "i3",
-          "targetId": "q1",
           "passages": [
             {
               "refs": [
@@ -649,7 +649,9 @@
           "blocks": [
             0
           ],
-          "binding": "02bc67cbfd65194a28b0640f26a1a640f739a30a02f0cb126db83de5725785b7"
+          "targetId": "q1",
+          "binding": "02bc67cbfd65194a28b0640f26a1a640f739a30a02f0cb126db83de5725785b7",
+          "sourceItemId": "i3"
         },
         {
           "page": 1,
@@ -673,10 +675,10 @@
             "teaching"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "这是未配答案的声明，练习按非官方 AI 参考答案单列。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "90a0e10d4c744de1fbd28ba85dc78021e3a949b9b472ff339176b991583b1c23"
+          "exclusionReview": "这是未配答案的声明，练习按非官方 AI 参考答案单列。",
+          "exclusionDigest": "909475b7f9e875166bd24ed06ef0fed3ceba86ed088019cb96e836041c9895ed",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -712,17 +714,17 @@
             "footer"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "只说明节选结束的位置，没有另列题干或正文。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "de97d583d483b386d691f024bc1f1fce09cf714e49acc853e69eb317fb5986d5"
+          "exclusionReview": "只说明节选结束的位置，没有另列题干或正文。",
+          "exclusionDigest": "c146ff4c474ed033ded9f633cdded5119881f4b07eede1ba367ff5cce9b52f3e",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         }
       ],
       "boundaries": [],
-      "scanDigest": "4f607b491c645d23edb1fef2cd545cb778d03550bee551e00a7c87825cfe7157"
+      "scanDigest": "081fc72030133b36ce16db49dec90d7cab28d4f7d79de2cecdddf9397661c948"
     },
     {
-      "scanVersion": 8,
+      "scanVersion": 9,
       "fragments": [],
       "sourceId": "s2",
       "sha256": "6509128a3e003e76a6c84f2abc5938a13ccb188ed528edff054eb980b3b02fc1",
@@ -802,6 +804,7 @@
             "negative",
             "number",
             "prose",
+            "teaching-claim",
             "unit"
           ],
           "edge": [
@@ -809,8 +812,6 @@
             "footer"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "i4",
-          "targetId": "k1",
           "passages": [
             {
               "refs": [
@@ -864,14 +865,16 @@
           "blocks": [
             1
           ],
-          "binding": "8bbbf8d4385c4662358f09be8222ed64f367b9efed9f75d55076bcf636641e2a"
+          "targetId": "k1",
+          "binding": "8bbbf8d4385c4662358f09be8222ed64f367b9efed9f75d55076bcf636641e2a",
+          "sourceItemId": "i4"
         }
       ],
       "boundaries": [],
-      "scanDigest": "d40e90bd5f6bf93b3d0217dfdbfe9075d6a45b4d2e1a7550517a1f9560a398d1"
+      "scanDigest": "b8f97e8fd50803a633708432fd02350ee818f39e34d5079d95186755ceec2f21"
     },
     {
-      "scanVersion": 8,
+      "scanVersion": 9,
       "fragments": [],
       "sourceId": "s3",
       "sha256": "2cc4bea9689b44ff05eefafc52b482fd2063093ae745d49d3e4bf7ef5babc6fd",
@@ -939,15 +942,14 @@
             "math",
             "negative",
             "prose",
-            "teaching"
+            "teaching",
+            "teaching-claim"
           ],
           "edge": [
             "header",
             "footer"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "i5",
-          "targetId": "k-ref",
           "passages": [
             {
               "refs": [
@@ -983,14 +985,16 @@
           "blocks": [
             0
           ],
-          "binding": "cb47ac13616134c24fe271aa27af612227bbe9c40e89cd5a8bf260d27a9de94e"
+          "targetId": "k-ref",
+          "binding": "cb47ac13616134c24fe271aa27af612227bbe9c40e89cd5a8bf260d27a9de94e",
+          "sourceItemId": "i5"
         }
       ],
       "boundaries": [],
-      "scanDigest": "5512aa39d8e1201519dc2ea65c797cdbc22a7eea478d9eec35f52ddf413f22bb"
+      "scanDigest": "585c3d090aa21c1922572cbc7c0d654465b25f8ae3a91f491dbf548a3f35c911"
     },
     {
-      "scanVersion": 8,
+      "scanVersion": 9,
       "fragments": [],
       "sourceId": "s4",
       "sha256": "53cd0d8cf05a52fabd928bdf5f90f524175445159a5d95f512fb526cf764ed77",
@@ -1093,10 +1097,10 @@
             "header"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "页首为自编教材的标题，正文从核对观测口径开始。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "7c799df0e92d06b6ab3775319095cce3b6885b2c6a612f5dbe36bedf1f4ab91f"
+          "exclusionReview": "页首为自编教材的标题，正文从核对观测口径开始。",
+          "exclusionDigest": "30642090c5478a1119e9e2553e709c1553150d56370d43760f485a03f03aea9a",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -1130,10 +1134,10 @@
             "teaching"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "范围行只统计原文练习四题，另外编写的补练单列。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "4503e245e451cf7f67e2d79208b73fcc9f4db89ea27d3599478ef6f5a469e93b"
+          "exclusionReview": "范围行只统计原文练习四题，另外编写的补练单列。",
+          "exclusionDigest": "ce7967008191f4daadd44f5419f3237968a816deaff974e293e602917dec472b",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -1152,10 +1156,10 @@
             "short-text"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "第二章测量记录的标题已经对应章节入口。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "671952160640391ba25af66547d2a3163ab4c5b247437f7f226ff73ad179d2ce"
+          "exclusionReview": "第二章测量记录的标题已经对应章节入口。",
+          "exclusionDigest": "98b90776e0bd9f49e2bd651d4bad9e4b6580cc7a2ce238e82530d79e591a84fc",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -1183,10 +1187,10 @@
             "number"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "核对记录的小节名与第二章首节标题一致。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "3619c018b489de06a7707423a5759332640b24f657bb0a7fa6e0fabbfceaa812"
+          "exclusionReview": "核对记录的小节名与第二章首节标题一致。",
+          "exclusionDigest": "fcb2cb72db363ecebf049503209ef394218bfa407b01ddc232f81df44adb1fcc",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -1251,11 +1255,10 @@
             "math",
             "negative",
             "number",
-            "prose"
+            "prose",
+            "teaching-claim"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "i6",
-          "targetId": "k-mean",
           "passages": [
             {
               "refs": [
@@ -1336,7 +1339,9 @@
             1,
             2
           ],
-          "binding": "468ef84ca7716572ef7a9ec84a19f1178053d80023e9cd8f5f9bfa5fd0e554f6"
+          "targetId": "k-mean",
+          "binding": "468ef84ca7716572ef7a9ec84a19f1178053d80023e9cd8f5f9bfa5fd0e554f6",
+          "sourceItemId": "i6"
         },
         {
           "page": 1,
@@ -1387,8 +1392,6 @@
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "i6",
-          "targetId": "k-mean",
           "passages": [
             {
               "refs": [
@@ -1441,7 +1444,9 @@
             3,
             4
           ],
-          "binding": "efc8470f481f823f825762938e54dd371d4246e6775b75cc27d8d91ee69f9dc8"
+          "targetId": "k-mean",
+          "binding": "efc8470f481f823f825762938e54dd371d4246e6775b75cc27d8d91ee69f9dc8",
+          "sourceItemId": "i6"
         },
         {
           "page": 1,
@@ -1468,10 +1473,10 @@
             "number"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "本节总结的导航标题已保留，下一行总结内容另有映射。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "3b7a3230fee394d86a909bcf7838da1093852ba8bc5522a43db73961b2a749f8"
+          "exclusionReview": "本节总结的导航标题已保留，下一行总结内容另有映射。",
+          "exclusionDigest": "2183835311779be4c509c5deb6de386bbd6f5002e5979f2cf755b5a9ae567283",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -1522,8 +1527,6 @@
             "prose"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "i7",
-          "targetId": "k-mean-recap",
           "passages": [
             {
               "refs": [
@@ -1605,7 +1608,9 @@
           "blocks": [
             0
           ],
-          "binding": "e49530a9b510016b843f46f7fa905a5f78fb1a43d5d455c606cbf1ae68180351"
+          "targetId": "k-mean-recap",
+          "binding": "e49530a9b510016b843f46f7fa905a5f78fb1a43d5d455c606cbf1ae68180351",
+          "sourceItemId": "i7"
         },
         {
           "page": 1,
@@ -1691,8 +1696,6 @@
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "i8",
-          "targetId": "q-mean",
           "passages": [
             {
               "refs": [
@@ -1757,7 +1760,9 @@
             0,
             1
           ],
-          "binding": "5d8eb98fca4e5bff2621da3cd5fb0b3ab46792351b1880cf29a3fa2a0338c8f1"
+          "targetId": "q-mean",
+          "binding": "5d8eb98fca4e5bff2621da3cd5fb0b3ab46792351b1880cf29a3fa2a0338c8f1",
+          "sourceItemId": "i8"
         },
         {
           "page": 1,
@@ -1827,8 +1832,6 @@
             "teaching"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "i9",
-          "targetId": "q-count",
           "passages": [
             {
               "refs": [
@@ -1920,7 +1923,9 @@
             0,
             1
           ],
-          "binding": "08d130852337590325f2fc71dcaacad8a2abf895343c25c0b15a1c43ae388e42"
+          "targetId": "q-count",
+          "binding": "08d130852337590325f2fc71dcaacad8a2abf895343c25c0b15a1c43ae388e42",
+          "sourceItemId": "i9"
         },
         {
           "page": 1,
@@ -1988,8 +1993,6 @@
             "teaching"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "i10",
-          "targetId": "q-formula",
           "passages": [
             {
               "refs": [
@@ -2046,7 +2049,9 @@
             0,
             1
           ],
-          "binding": "9271af1cf4b26348a2d26ff7a209bb3b3da76cdccd5f42421158c345d8858ea0"
+          "targetId": "q-formula",
+          "binding": "9271af1cf4b26348a2d26ff7a209bb3b3da76cdccd5f42421158c345d8858ea0",
+          "sourceItemId": "i10"
         },
         {
           "page": 1,
@@ -2125,8 +2130,6 @@
             "footer"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "i11",
-          "targetId": "q-table",
           "passages": [
             {
               "refs": [
@@ -2184,11 +2187,13 @@
             0,
             1
           ],
-          "binding": "38359dcdc40b7993fe1553d4290188cd7aa9cc19baeb0a8413f9657521b954a8"
+          "targetId": "q-table",
+          "binding": "38359dcdc40b7993fe1553d4290188cd7aa9cc19baeb0a8413f9657521b954a8",
+          "sourceItemId": "i11"
         }
       ],
       "boundaries": [],
-      "scanDigest": "f8457844a5412a8c54e40a8320bee4e5a37b7731f047a0def82ded32dce14708"
+      "scanDigest": "90c6a708f0994e758e1acedb7d698301d0206847fa7ef88a2c5f2b3ab8581246"
     }
   ]
 }

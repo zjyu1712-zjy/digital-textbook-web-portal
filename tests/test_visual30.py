@@ -59,7 +59,7 @@ class PageVisualTests(unittest.TestCase):
 
     def test_preexisting_table_needs_independent_receipt_and_correct_id(self):
         self.attach()
-        self.assertEqual(self.observation['scanVersion'],8)
+        self.assertEqual(self.observation['scanVersion'],9)
         self.assertFalse(self.review_unit())
         self.assertTrue(audit.has_private_evidence(self.unit))
         self.unit['paragraphBindings'] = [dict(sourceItemId='i',line=1,column=1,
@@ -81,6 +81,16 @@ class PageVisualTests(unittest.TestCase):
         self.table['rows'].reverse()
         self.review['visualReviews'].clear()
         self.assertIn('缺项',str(self.review_unit()))
+
+    def test_v9_separate_readings_and_scaled_units(self):
+        self.page['text']='表1 甲的读数为5米，乙的读数为600厘米，丙的读数为7米。'
+        self.table.update(columns=['测点','读数（米）'],rows=[['甲','5'],['乙','6'],['丙','7']])
+        self.decision['source']=copy.deepcopy(self.table)
+        self.attach()
+        self.assertEqual(len(self.fragments[0]['hint']['readings34']),3)
+        self.assertFalse(self.review_unit())
+        self.table['caption']='甲的读数为5米，乙的读数为7米，丙的读数为6米。'
+        self.assertIn('读数',str(self.review_unit()))
 
     def test_receipt_cannot_replace_source_or_skip_position(self):
         self.attach()
@@ -187,7 +197,7 @@ class PageVisualTests(unittest.TestCase):
         self.assertFalse(self.review_unit())
         self.table['rows'].reverse()
         self.fragments[0]['visual']['source']['rows'].reverse()
-        self.assertIn('有序数据',str(self.review_unit()))
+        self.assertIn('原表对象、顺序、读数或单位换算不一致',str(self.review_unit()))
 
     def test_ambiguous_shift_requires_separate_observation_and_never_masks_reversal(self):
         self.page['text']='图1 需求曲线向右平移。'

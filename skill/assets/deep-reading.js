@@ -42,7 +42,7 @@ window.DTHDeepReading=(()=>{
  }
  function suggested(q,answers,esc,math){
   if(!answers||!book?.deepReading)return '';
-  const parts=DTHGrading.parts(q,answers);
+  const parts=DTHGrading.parts(q,answers),rows=new Map();
   for(const sid of q.knowledgeIds||[]){
    for(const step of book.deepReading[sid]?.whySteps||[]){
     const m=step.match;
@@ -56,10 +56,43 @@ window.DTHDeepReading=(()=>{
     if(spec.kind==='numeric'){
      if(!DTHGrading.matchesValue(input,rule,m.value))continue;
     }else if(spec.kind!=='choice'||input!==m.value)continue;
-    return '<div class="why-guide" role="note"><small>可先核对这一步 · AI 辅助</small>'+stepDetails(step,0,esc,math,false)+'</div>';
+    // One cue per field, then sort by the actual question order. The lesson
+    // formula might be for a different worked example, so never replay it as
+    // this question's result. Read the conclusion from this exact solution.
+    const part=q.parts[idx],reply=step.feedback;
+    if(rows.has(m.fieldId))continue;
+    const label=esc(part.label||'第 '+(idx+1)+' 问');
+    const title=label+' · '+esc(step.question);
+    const chapter=sections.get(sid)?.c.id;
+    const link=(text,demo)=>chapter?'<a class="feedback-example" data-knowledge="'+esc(q.id)+'" '+
+     (demo?'data-feedback-demo ':'')+'href="#focus/'+esc(chapter)+'/'+esc(sid)+'">'+esc(text)+' →</a>':'';
+    const source=book.partSolutions?.[q.id]?.[part.id];
+    const end=source?.conclusion,block=q.answer.blocks[end?.block];
+    const exact=source?.status==='ready'&&source.blocks.includes(end?.block)&&
+     (end?.quote?'<p>'+esc(end.quote)+'</p>':block?.type==='math'?'<div class="deep-math">'+math(block.tex,true)+'</div>':'');
+    const local=reply?.partId===part.id&&exact;
+    const body=local?exact+'<p>'+esc(reply.reason)+'</p><p class="why-check"><b>试着验证</b> '+
+     esc(reply.check)+'</p>'+(reply.exampleTitle?link(reply.exampleTitle,true):''):
+     (exact||'')+'<p class="why-check">参照本问的原始解析核对，再对照课内例子。两处的条件可能不同。</p>'+
+     link('回到课内讲解',false);
+    rows.set(m.fieldId,{idx,title,part:part.id,body});
    }
   }
-  return '';
+  if(!rows.size)return '';
+  const cues=[...rows.values()].sort((a,b)=>a.idx-b.idx);
+  return '<div class="why-guide" role="note"><small>可先核对这一步 · AI 辅助</small>'+
+    cues.map(({part,title,body},i)=>'<details class="why-step" data-feedback-part="'+esc(part)+'"'+
+      (!i&&cues.length>1?' open':'')+'><summary>'+title+'</summary><div>'+body+'</div></details>').join('')+'</div>';
+ }
+ function focusExample(root,sid){
+  const box=[...root.querySelectorAll('.deep-guide')].find(node=>node.dataset.deepId===sid);
+  if(!box)return;
+  const widget=box.closest('.lesson')?.querySelector('.experiment,.lab-root');
+  const control=widget?.querySelector('input[type=range],button.xp-control')||box.querySelector('[data-deep-option]');
+  if(!control)return;
+  if(box.contains(control))box.open=true;
+  control.focus({preventScroll:true});
+  control.scrollIntoView({block:'center',behavior:'instant'});
  }
  function changeCase(c,esc,assist){
   if(!c)return '';
@@ -372,5 +405,5 @@ window.DTHDeepReading=(()=>{
   }
   syncMarks(marks);
  }
- return {setup,render,mount,syncMarks,suggested};
+ return {setup,render,mount,syncMarks,suggested,focusExample};
 })();

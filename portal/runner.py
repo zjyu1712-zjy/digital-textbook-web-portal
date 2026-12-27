@@ -70,6 +70,7 @@ def load_pipeline(skill_dir):
     pipeline.deep_reading = load('deep_reading')
     pipeline.visual30 = load('visual30')
     pipeline.visual33 = load('visual33')
+    pipeline.visual34 = load('visual34')
     pipeline.steps33 = load('steps33')
     return pipeline
 
@@ -193,7 +194,7 @@ def _bind_calculations(pipeline, course, receipts, aliases):
     for row in final['stepReview']:
         note = pending.pop(identity(row, False), None)
         _require(note and row['key'] not in notes, '合并后的算式缺少对应位置的独立复核。')
-        notes[row['key']] = note
+        notes[row['key']] = dict(note,targetId=row['targetId'])
     _require(not pending, '已复核的算式在合并后缺失或发生变化。')
     if notes:
         course['calculationReviews'] = notes
@@ -570,7 +571,7 @@ class Converter:
             emit('inventory', f'正在核对来源清单：{index+1}/{len(pages)} 页或文字段。', completed=index, total=len(pages))
             source = next(s for s in sources if s['id'] == page['sourceId'])
             instructions = common + '''
-你负责独立盘点原资料，不编写学习成品。逐项列出实质讲授内容、全部例题/习题/小问、条件、推导、图表、注释和原答案。
+你负责独立盘点原资料，不编写学习成品。含 teaching-claim 的重复页首和页尾要核对教学定义、条件及例外，不得按排版舍弃。只有明确在约定范围外时才按 out-of-scope 记录单独依据。逐项列出实质讲授内容、全部例题/习题/小问、条件、推导、图表、注释和原答案。
 附图首张为当前原页，若提供前页，在其后按页序附上。文字是提取辅助。图文冲突以原页为核查依据，不猜模糊符号。
 结合 columnBreaks 中行列位置与原件核查分栏和表格，不能自行拼接不同栏的内容。layoutWarnings 非空时，在顶层 layoutReview 写明对原件实际核对的分栏顺序、表头、字形、符号和条件。无法确认写 issues。
 逐条检查 boundaryCandidates 的 from、to 所指页行列，返回顶层 boundaryReviews:[{id,review}]，沿用原 id。
@@ -585,7 +586,7 @@ expectedParts 按最末级小问依次列出，两级编号可用 a、b1、b2、
 相应条目中写 visualSources:[{kind:"图|表|图表",line,column,locator,source}]。按 fragmentCandidates 逐项抄录匹配的行列，
 无标题、未扫描到的原图表省略 line 和 column。locator 写明原件区域。source 逐格抄录 {type:"table",columns,rows}，矩阵只写 type:"matrix" 和 rows。
 线图用 {type:"diagram",labels:[原标签文字],directions:[方向]}，按横轴向右记录 up、down、horizontal、vertical 或 compound，
-所有线按 640×360 画布记录 points 中的全部折点，向右、向下为正。按 labels 顺序逐个给 labelPositions 的 [x,y] 和 labelLines 所属线序号（从零起，独立注释和坐标轴标题用 null）。
+所有线按 640×360 画布记录 points 中的全部折点，向右、向下为正。对线性直角坐标系交点按原图给 axes:{origin:[x,y],step:[dx,dy]}，横轴向右、纵轴向上，每单位步长均为正，禁止按结论反推。按 labels 顺序逐个给 labelPositions 的 [x,y] 和 labelLines 所属线序号（从零起，独立注释和坐标轴标题用 null）。
 直接标线须靠近所属线，交点处注意标签归属。有明确移动方向时记录 moves，例如 [["D0","右","D1"]]。复杂图若直接引用该页原图用 {type:"image",path:page.image}。无法辨认写 issues。
 教材目录只能用于规划，不能从目录编正文。不能遗漏题目然后宣称教学页无内容。缺页/模糊/冲突写 issues。
 只为当前页建立条目，邻页用于辨认跨页。每道原例题或习题单独一条，kind 为 example 或 exercise，单问也须有一个 expectedParts ID。
@@ -746,6 +747,7 @@ studyDays和minutesPerDay是学习时间预算，不是转换运行时间，不�
         grade_rules += '\n' + self.rules(['grade30.md']).split('配套回归可在')[0]
         grade_rules += '\n' + self.rules(['grade31.md']).split('## 逐问操作',1)[1].split('## 学科复核与验收')[0]
         grade_rules += '\n' + self.rules(['grade33.md']).split('## 工作区')[0]
+        grade_rules += '\n' + self.rules(['grade34.md']).split('## 逐项')[0].split('专项回归')[0]
         calculation = self.rules(['grade32.md'])
         grade_rules += '\n' + calculation.split('## 逐项留痕')[0] + calculation.split('## 单位与判分')[1].split('打包以真实')[0]
         reviewed_units = []
@@ -808,7 +810,7 @@ targetId 必须属于该条目覆盖目标，题首段指向原题。小节按�
 在单元顶层返回 partSolutions，按题目 ID 再按小问 ID 提供 {status:"ready",blocks:[整数],provenance,sourceRefs:[],conclusion:{block:整数,quote:string},requirements:{result:{block,quote}}}。
 先读题意确定每问全部作答要素。requirements.result 与 conclusion 完全相同。按实际要求补 reason 理由、proof 证明、cases 分类、calculation 计算、
 comparison 比较、diagram 作图、condition 条件、interpretation 解释、material 材料、entry 分录、unit 单位、method 方法、check 代回、example 举例、counterexample 反例、precision 精度，各项均按结论格式定位。
-核对题首 sourceRequirements 中的原页附加要求。分组、父问或嵌套指令按出现次序绑定到每个要求作答的小问。要求给出过程的须列出实际推理或算式。按 decimalPlaces 分别保留小数位，有效数字另核。无编号时核实共同要求。不得漏掉未能自动识别的要求，不能把引用前问误当新问题。
+核对题首 sourceRequirements 中的原页附加要求。分组、父问或嵌套指令按出现次序绑定到每个要求作答的小问。要求给出过程的须列出实际推理或算式。按 decimalPlaces 分别保留小数位，按 significantFigures 分别保留有效数字，必要时用科学记数法明确位数。父问另求总数时保留独立作答目标，题末限定绑定到指定组和子问。无编号时核实共同要求。不得漏掉未能自动识别的要求，不能把引用前问误当新问题。
 举反例需说明为何能推翻命题，两种方法还要求比较时逐项给出取舍依据。指定小数位必须保留尾零。不要填写 calculationReviews、stepRequests 或任何复核记录。
 理由和证明要单独引用具体推理片段，图须指向真实图形。不能只重复结论。生成和修复均不得填写 reviewNote、reviewedDigest，独立核查后由程序绑定。
 conclusion.block 必须是该问 blocks 已绑定的解答块下标（从零开始）。段落必须逐字引用本问实质结论 quote，在块内唯一、连续，不能只写序号。
@@ -824,7 +826,8 @@ blocks 是本题 answer.blocks 的零基索引，逐问核查解答内容，允�
 同题不同问答案来源混合时，整题标 unconfirmed，各问照实标注。缺解、歧义不得编造，在 issues 中具体说明。
 难点可在 deepReading 的对应小节加 whySteps 数组，每项写不同的 {question,reason,check}，以具体步骤引出解释和能亲手验证的操作，公式可加 tex。
 仅对有依据的常见错答加 match:{questionId,fieldId,value}，均为字符串，必须对应本节实际关联的客观题、具体字段及错误的单选值或无单位数值。
-主观、混合判分或需单位换算的题不加 match。不能泄漏练习答案、代替正文或预设错因。
+仅匹配可验证的客观字段。混合判分只对具体可核对的小问设置，主观字段不加 match。
+同一步加 feedback:{partId,reason,check}，指向本题小问。用该问原始条件与数据说明关键一步，再给出可操作自检。只有本节有可交互演示时才在 feedback 加 exampleTitle，说明另例条件怎么变。不能泄漏练习答案、代替正文或预设错因。
 按需在单元顶层写 deepReading，键为当前单元的小节 ID，关系只指向同单元有真实依据的另一小节。已有实验可配置 linked。
 难点可在同一 deepReading 条目中加 bridge:{question,intuition,reason,contrast,check}。由具体问题引入直观理解，补出关键推理，
 改变一项条件说明结论的界限，最后引导读者代回或自行核实。五项均为不同纯文本，不能重复分层内容或替代正文、原解。
@@ -918,7 +921,7 @@ page.text中的userAnswer为历史作答或草稿，空值表示未作答，不�
 逐条对照 pageFragments 与原页，检查正文、证明、注释、图表有无遗漏，尤其是否用同图冒充多图或无依据声称共享。
 每个带 visualId 的片段必须在顶层 visualReviews 按 visualId 作键，值为 {targetId,path:[整数],evidence:具体核查依据}。
 从对应 targetId 的正文块或题干拼接答案块按零基位置选取图表，嵌套 details 内第 2 块可用 [3,1] 表示第 4 块内第 2 块。
-图注、图例和替代文字须与原件和图形相符。逐一核实读数对应的对象、行列和单位。注意交点、平行、垂直以及移动与平移的区别。对有歧义的线图关系，查清后在对应 visualReviews 中另写 relationReview，至少十二个实字，须包含具体观察并区别于 evidence。无法确定时写 issues。核对标签位置及归属线，交叉点不应混淆两线，图文移动方向必须一致。仅在复盘原题的折线图快照缺少 labelLines 时，另在相应 visualReviews 中提供 labelLines，按标签顺序给出从零起的线序号，轴标题与独立注释填 null。
+图注、图例和替代文字须与原件和图形相符。逐一核实读数对应的对象、行列和单位。注意交点、平行、垂直以及移动与平移的区别。检查斜率与标定交点、不同量纲和单位换算、各对象极值与单独描述的读数。对多列同名读数或有歧义的线图关系，查清后在对应 visualReviews 中另写 relationReview，至少十二个实字，须包含具体观察并区别于 evidence。无法确定时写 issues。核对标签位置及归属线，交叉点不应混淆两线，图文移动方向必须一致。仅在复盘原题的折线图快照缺少 labelLines 时，另在相应 visualReviews 中提供 labelLines，按标签顺序给出从零起的线序号，轴标题与独立注释填 null。
 逐个对照原图及 visual.source 的单位、表头、数值、次序、坐标、方向、折点与图文结论，覆盖无标题图和续表。漏图或登记错误写 issues，不得根据候选内容反推原件。
 按 pageParagraphs 行列逐段复核 paragraphBindings 的去向、原意和完整性。小节从正文、题目从 prompt 拼接 answer.blocks 后按零基索引核查，不能用其他段落占位。
 对照每个原段的 sentences 核查原句、条件、限制、单位和数值。只对 passageRequests 指定的非逐字或歧义句子，按 id 返回顶层
@@ -930,11 +933,11 @@ aiNotice 答案声明或 options:字段ID 选项。每段必须有实质块定�
 说明至少八个有效字符。不得提交摘要、签名或 audited 字段。缺失内容或找不到等价依据应报告问题，不可强行通过。
 逐个核实 stepRequests。scope 指出 answer 解答、body 正文、teaching 讲解、deepReading 深读、activeQuestion 练题、activeSection 主动学习、recall 回忆。
 按 targetId、path（数组下标从零起，回忆以回忆 ID 开头）与从 1 起的 ordinal 定位 expression。对照完整原段、题设及适用条件重新推导、代回并检查单位和舍入。
-逐项按原 id 返回顶层 stepReviews:[{id:整数,evidence:{status:"verified",expression,sourceId,locator,method,result,issues:[]}}]。
+逐个核对比较链、不等式、负数变号、分母限制和每个分支。每个复核结论须与原式数值及单位相符。逐项按原 id 返回顶层 stepReviews:[{id:整数,evidence:{status:"verified",expression,sourceId,locator,method,result,issues:[]}}]。
 expression 逐字使用本项算式，从本项 sources 选择相符的一对 sourceId 和 locator 原样返回。method 用至少四个实字写明独立核算方法，result 用至少八个实字给出该处的具体取数、代回、结论与单位或等价推导。不可复制同一结论、套话或原算式。涉及小问时也在所属小问 partReviews 说明关键依据。
 逐式核对原数、重复观测、分母与跨句小计，核实符号方向、量纲和取整次序。若有错误、缺少定位或无法确认，报告到顶层 issues，不得伪造通过记录。
 如有 support，对照 step 指定的原推理，重新核实 concept、example、pitfall 和局部任务 task 与 solution 的条件、取数和结论，写入该节 deepReviews。
-复核 changeCase 的条件、推理起点、结论边界和练习关联，不得虚构原始数据或把补充假设当作原题。逐项复核 whySteps 中每一步的条件、公式、理由、自查与错答匹配是否有效，写入 deepReviews。避免泄露练习答案或误判主观题。
+复核 changeCase 的条件、推理起点、结论边界和练习关联，不得虚构原始数据或把补充假设当作原题。逐项复核 whySteps 中每一步的条件、公式、理由、自查与错答匹配是否有效，写入 deepReviews。核实 feedback 与本题该字段和原始结论相符，演示可操作且另例有标注。避免泄露练习答案或误判主观题。
 先独立读题列出有效取数位置和排除理由，再复算并逐项对照 gradeProofs 的 inputs 与 compute、单位、舍入、代回、正确选项和反例，不能仅比较末尾结果。
 核对 demoValue 是否只改变假设中的变量。逐问检查公共题干、题后要求、父问要求的适用范围和例外，嵌套题逐项核到末级小问。
 检查快速复习引用的定义、结论、公式与适用条件是否对应，回忆问题不得泄露题目答案，仅对照资料不能充当重点。
@@ -964,7 +967,20 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
                 if any(i.get('sourceProblem') for i in review['issues']):
                     raise QualityProblem('原资料存在不能自动修复的缺项：' + '; '.join(str(i.get('message')) for i in review['issues']))
                 errors = [str(i.get('message')) for i in review['issues']]
-                errors.extend(_review_steps(step_requests, review, self.pipeline.steps33))
+                problems = _review_steps(step_requests, review, self.pipeline.steps33)
+                errors.extend(problems)
+                if step_requests and not problems:
+                    # Check the actual relation and full context now, while the unit can be repaired.
+                    answers = {r['id']:r['evidence'] for r in review['stepReviews']}
+                    receipts = {row['key']:dict(answers[row['id']],targetId=row['targetId'])
+                                for row in step_requests}
+                    candidate = dict(unit_result,id=course['id'],version=course['version'],sources=course['sources'],
+                                     chapters=[dict(sections=unit_result['sections'])],calculationReviews=receipts,
+                                     sourceIntegrity={'required':True,'profile':'3.4'})
+                    checked = self.pipeline.grade_report(candidate)
+                    errors.extend(checked['errors'])
+                    errors.extend('逐式复核 '+row['expression']+' '+row.get('reviewIssue','缺少依据')
+                                  for row in checked['stepReview'] if row['status']!='reviewed')
                 if set(review.get('reviewedItemIds', [])) != {i['id'] for i in items}:
                     errors.append('独立核查未覆盖全部来源条目')
                 if review.get('pass') is not True or not _nonempty(review.get('evidence')):
@@ -1045,7 +1061,7 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
             raise QualityProblem('正文或来源清单夹带了私有核查字段。')
         aliases = stabilize_ids(course)
         save_json(root / 'stable-id-map.json', aliases)
-        course['sourceIntegrity'] = {'required':True,'profile':'3.3'}
+        course['sourceIntegrity'] = {'required':True,'profile':'3.4'}
         try:
             source_checks.bind_candidates(scans,course)
             source_checks.bind_reviewed(self.pipeline,scans,course,reviewed_units,aliases)
@@ -1054,7 +1070,7 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
         save_json(root/'source-inventory.json',selected_inv)
         integrity = self.pipeline.report_integrity(course,selected_inv)
         save_json(root/'checks/source-integrity.json',integrity)
-        _require(integrity['status']=='pass' and integrity.get('profile')=='3.3','原页与小问解析核查失败。' + '；'.join(integrity['errors'][:8]))
+        _require(integrity['status']=='pass' and integrity.get('profile')=='3.4','原页与小问解析核查失败。' + '；'.join(integrity['errors'][:8]))
         passed('原页与逐问解析核查', f"核对 {integrity['pages']} 页或文字段、{integrity['fragments']} 个原页片段、{integrity['verifiedVisuals']}/{integrity['visuals']} 个原图表和 {integrity['candidates']} 个候选题号，已映射 {integrity['mappedParagraphs']} 个原段、{integrity['locatedSentences']}/{integrity['sentences']} 句，排除 {integrity['excludedParagraphs']} 段，复核 {integrity['reviewedExclusions']}/{integrity['highRiskExclusions']} 处高风险排除，已映射 {integrity['mappedLeaves']}/{integrity['sourceLeaves']} 个原页编号小问，已绑定 {integrity['verifiedParts']}/{integrity['parts']} 个小问及 {integrity['requirements']} 个回答要素。")
         for q in course['questions']:
             q['version'] = hashlib.sha256(self.pipeline.stable({k:v for k,v in q.items() if k not in ('version','answer')}).encode()).hexdigest()[:16]
@@ -1089,11 +1105,12 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
                 'selectionSummary': extracted['selection']['selectionSummary']}
         # IDs and derived question/answer versions are finalized before binding.
         # Only reviews returned by the actual independent stage above reach here.
-        for record in course['semanticReviews']:
-            record['binding'] = {'version': 1, 'fingerprint': self.pipeline.review_fingerprint(course, selected_inv, record['targetIds'])}
         course['version'] = 'v-' + hashlib.sha256(self.pipeline.stable(course).encode()).hexdigest()[:16]
         # The calculation key includes the final course version. Keep private evidence outside that digest.
         _bind_calculations(self.pipeline, course, reviewed_units, aliases)
+        # The 3.4 review fingerprint covers the verified calculation receipts.
+        for record in course['semanticReviews']:
+            record['binding'] = {'version': 1, 'fingerprint': self.pipeline.review_fingerprint(course, selected_inv, record['targetIds'])}
         self._estimate(completed=['global-review'], phase='全局核查后')
         # A source-first sample review starts only after public IDs and content are fixed.
         # No generated conclusions or prior review results are supplied to its requests.
@@ -1124,14 +1141,14 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
         self._estimate(completed=['independent-source', 'independent-compare'], phase='独立抽检后')
         passed('独立抽样对读', f'{independent["reviewedCount"]}/{independent["selectedCount"]} 个样本完成原页先读及独立对照；同一模型的独立请求，不代表全文或人工认证。')
         emit('validating', '正在执行原 Skill 的结构、公式、覆盖映射与资源内嵌检查。')
-        errors = self.pipeline.validate(course, selected_inv, strict_integrity=True, require_profile='3.3')
+        errors = self.pipeline.validate(course, selected_inv, strict_integrity=True, require_profile='3.4')
         _require(not errors, '最终结构检查未通过：' + '; '.join(errors[:12]))
         passed('结构与数量核对', f"{len(course['chapters'])} 章、{len(course['questions'])} 道题；数量只验证结构，不证明学术正确。")
         course['acceptance'] = [{'type': 'paragraph', 'text': '本成品使用转换组件 ' + self.skill_info['version'] + '。来源与范围见首页；AI 答案逐题标记。当前正在进行浏览器与视觉检查。'}]
         save_json(root / 'course.json', course)
         output = root / 'output' / '学习教材.html'
         resource_report = root / 'checks/resources-preliminary.json'
-        built = self.pipeline.build(course, selected_inv, output, root, strict_integrity=True, require_profile='3.3', size_report=resource_report)
+        built = self.pipeline.build(course, selected_inv, output, root, strict_integrity=True, require_profile='3.4', size_report=resource_report)
         _require_ready_chapters(built, course)
         save_json(root / 'checks/reading.json', built['reading'])
         grade = built['gradeChecks']
@@ -1185,7 +1202,7 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
                 {'type': 'list', 'items': [str(c.get('name', c)) + '：' + str(c.get('status', '')) for c in browser.get('checks', [])]}]},
             {'type': 'paragraph', 'text': '学习记录保存在当前浏览器，不会自动写回 HTML。换设备、清理浏览器或更换文件入口前，请导出完整备份。网站上的资料会按保留期删除，请及时下载成品。'}]
         save_json(root / 'course.json', course)
-        final_validation = self.pipeline.build(course, selected_inv, output, root, strict_integrity=True, require_profile='3.3', size_report=root / 'checks/resources-final.json')
+        final_validation = self.pipeline.build(course, selected_inv, output, root, strict_integrity=True, require_profile='3.4', size_report=root / 'checks/resources-final.json')
         _require_ready_chapters(final_validation, course)
         # Check the exact final bytes after embedding the acceptance record.
         final = self.browser_check(output, root / 'checks/browser-final', self.config.browser_timeout)
@@ -1283,7 +1300,7 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
             errors.extend(source_checks.check_answers(self.pipeline,result,base['sources'],items))
             errors.extend(source_checks.check_paragraphs(self.pipeline,result,page_paragraphs))
             if not errors:
-                proposed = dict(result,id=base['id'],version=base['version'],sources=base['sources'],chapters=[dict(sections=result['sections'])],sourceIntegrity={'required':True,'profile':'3.3'})
+                proposed = dict(result,id=base['id'],version=base['version'],sources=base['sources'],chapters=[dict(sections=result['sections'])],sourceIntegrity={'required':True,'profile':'3.4'})
                 grades = self.pipeline.grade_report(proposed,probes=True)
                 errors.extend(grades['errors'])
                 if step_requests is not None:
@@ -1308,6 +1325,7 @@ sourceProblem=true 表示缺页、不可辨认、歧义或来源冲突，不能�
                 errors.extend(self.pipeline.deep_reading.validate_transfer(result))
             if 'deepReading' in result:
                 temp['deepReading'] = result['deepReading']
+                temp['partSolutions'] = result.get('partSolutions', {})
                 errors.extend(e for e in self.pipeline.deep_reading.validate(temp)
                               if not e.endswith(': missing or stale review'))
                 if any('review' in entry for entry in result['deepReading'].values()):

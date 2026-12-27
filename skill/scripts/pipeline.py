@@ -179,7 +179,7 @@ def validate(d,inv,*,strict_integrity=False,require_profile=None):
  e.extend(integrity['errors'])
  grades=grade_report(d)
  e.extend(grades['errors'])
- if integrity.get('profile') in ('3.2','3.3') and grades.get('pendingSteps'):
+ if integrity.get('profile') in ('3.2','3.3','3.4') and grades.get('pendingSteps'):
   e.append('逐步复核尚有 '+str(grades['pendingSteps'])+' 处未完成，请查看 gradeChecks.stepReview 并回查原资料')
  if require_profile is not None and integrity.get('profile')!=require_profile:
   e.append('sourceIntegrity: 新教材须使用核查规则 '+str(require_profile))
@@ -203,6 +203,10 @@ def checkpoint(d):
  for c in d['chapters']:
   qs=[q for q in d.get('questions',[])if c['id']in q['chapterIds']]
   payload={'shared':shared,'active':active_learning.for_chapter(d,c),'chapter':c,'questions':qs}
+  if (d.get('sourceIntegrity') or {}).get('profile')=='3.4':
+   from incremental import local_inputs
+   targets={t['id'] for t in qs+c.get('sections',[])}
+   payload['reviewInputs']=local_inputs(d,targets)
   if 'pointLocations' in d:payload['pointLocations']=point_locations.for_chapter(d,c)
   for key in ('studyPoints','deepReading','partSolutions'):
    if key!='studyPoints' and key not in d:continue
@@ -278,9 +282,9 @@ def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warn
   gr['simulatedInputs']=json.loads(trial.stdout)['checks']
   if gr.get('unitChecks',0)!=json.loads(trial.stdout).get('unitChecks',0):raise ValueError('单位判分探针数目不完整')
   if gr['simulatedInputs']!=2*gr['fields']:raise ValueError('判分探针数目不完整')
- if (require_profile in ('3.2','3.3') or (d.get('sourceIntegrity') or {}).get('profile')=='3.3') and gr.get('pendingSteps'):
+ if (require_profile in ('3.2','3.3','3.4') or (d.get('sourceIntegrity') or {}).get('profile') in ('3.3','3.4')) and gr.get('pendingSteps'):
   raise ValueError('严格交付仍有计算步骤待核')
- if (d.get('sourceIntegrity') or {}).get('profile') in ('3.2','3.3'):
+ if (d.get('sourceIntegrity') or {}).get('profile') in ('3.2','3.3','3.4'):
   gr['stepReview']=[{k:v for k,v in row.items() if k in ('targetId','questionId','scope','path','ordinal','status')} for row in gr.get('stepReview',[])]
  d['validation']['gradeChecks']=gr
  # Incorrect sample inputs and proof notes belong only to the build workspace.
@@ -324,6 +328,7 @@ def build(data,inventory,dest,asset_root,allow_incomplete=False,node=None,*,warn
    b['imageRef']=index
  d.pop('gradeProofs',None)
  d.pop('calculationReviews',None)
+ d.pop('independentReview',None)  # Keep source-first notes in the review workspace.
  d.pop('reflectionVersions',None)
  if d.get('deepReading'):
   d['reflectionVersions']={sid:hashlib.sha256(json.dumps([g.get(k) for k in ('changeCase','support','whySteps')],sort_keys=True,ensure_ascii=False).encode()).hexdigest() for sid,g in d['deepReading'].items() if g.get('support')}
@@ -369,7 +374,7 @@ def main():
   if cmd=='chapter-binding':a.add_argument('--chapter',required=True)
  for cmd in ('validate','build'):
   a=sp.add_parser(cmd);a.add_argument('course');a.add_argument('--inventory',required=True);a.add_argument('--out',required=True)
-  a.add_argument('--require-profile',choices=['2.7','2.8','2.9','3.0','3.1','3.2','3.3'],help='Enforce the current strict page scan and per-part conclusion contract')
+  a.add_argument('--require-profile',choices=['2.7','2.8','2.9','3.0','3.1','3.2','3.3','3.4'],help='Enforce the current strict page scan and per-part conclusion contract')
   a.add_argument('--strict-integrity',action='store_true',help='Require source-page reverse checks and answers for every part, including incomplete builds')
   if cmd=='build':
    a.add_argument('--assets',default='.');a.add_argument('--allow-incomplete',action='store_true');a.add_argument('--node')

@@ -72,11 +72,11 @@ class Exclusions(unittest.TestCase):
         self.assertNotIn('exclusionReview',b['paragraphs'][0])
         self.assertNotIn('exclusionDigest',b['paragraphs'][0])
 
-    def test_default_cli_v8(self):
+    def test_explicit_cli_v8(self):
         with tempfile.TemporaryDirectory() as td:
             dest=Path(td)/'out.json'
             subprocess.run([sys.executable,'-B',str(ROOT/'scripts/source_integrity.py'),'--source-id','s',
-                            '--text',str(ROOT/'tests/fixtures/general-source.txt'),'--count','1','--out',str(dest)],check=True,capture_output=True)
+                            '--text',str(ROOT/'tests/fixtures/general-source.txt'),'--count','1','--scan-version','8','--out',str(dest)],check=True,capture_output=True)
             self.assertEqual(json.loads(dest.read_text(encoding='utf8'))['scanVersion'],8)
 
 

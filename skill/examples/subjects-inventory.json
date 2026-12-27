@@ -91,7 +91,7 @@
   ],
   "pageEvidence": [
     {
-      "scanVersion": 8,
+      "scanVersion": 9,
       "fragments": [],
       "sourceId": "src",
       "sha256": "d90d6d54bce41c62609053c3638c9fc88f8f0a5cf2d482342d091c9a64f14b65",
@@ -402,10 +402,10 @@
             "header"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "自编示例总标题保留在封面，各实验独立成章。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "350c364ea6e447fde1cfe87b9e681b4ab053c03e1aeec975570d453234c72808"
+          "exclusionReview": "自编示例总标题保留在封面，各实验独立成章。",
+          "exclusionDigest": "36ffbdaee822724fd61d45e250cb2c480ed23ae9fb15420a577998e48e3cd1d5",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -428,10 +428,10 @@
             "number"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "线性代数章名与第一实验对应，矩阵数据从下一行开始。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "92f0d6717c2461e673388dbc4bf4ddd3d1a2da5a24f34ef76c7224ce13f78cc0"
+          "exclusionReview": "线性代数章名与第一实验对应，矩阵数据从下一行开始。",
+          "exclusionDigest": "d3325f99fe0bfad921262582400f6d2d08de639beba3080c57647f7a31da8223",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -545,11 +545,10 @@
             "math",
             "negative",
             "number",
-            "prose"
+            "prose",
+            "teaching-claim"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "item-s-math",
-          "targetId": "s-math",
           "passages": [
             {
               "refs": [
@@ -723,7 +722,9 @@
             9,
             10
           ],
-          "binding": "c9ea2984ca70bf295ebfcbd19e760a2c63ed85706809e3a3b806fdffbce29409"
+          "targetId": "s-math",
+          "binding": "c9ea2984ca70bf295ebfcbd19e760a2c63ed85706809e3a3b806fdffbce29409",
+          "sourceItemId": "item-s-math"
         },
         {
           "page": 1,
@@ -794,11 +795,10 @@
             "number",
             "prose",
             "question",
-            "teaching"
+            "teaching",
+            "teaching-claim"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "item-q-math",
-          "targetId": "q-math",
           "passages": [
             {
               "refs": [
@@ -891,7 +891,9 @@
             0,
             1
           ],
-          "binding": "3a62b017829d78567b68b294eee97e261f386c05dc9e290944cb87f2183ab191"
+          "targetId": "q-math",
+          "binding": "3a62b017829d78567b68b294eee97e261f386c05dc9e290944cb87f2183ab191",
+          "sourceItemId": "item-q-math"
         },
         {
           "page": 1,
@@ -948,11 +950,10 @@
             "number",
             "prose",
             "teaching",
+            "teaching-claim",
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "item-q-math",
-          "targetId": "q-math",
           "passages": [
             {
               "refs": [
@@ -1033,7 +1034,9 @@
             4,
             5
           ],
-          "binding": "98123afc15c782357590858ea00b813781c9d34ef745d45cdf6c8afb06bb5e86"
+          "targetId": "q-math",
+          "binding": "98123afc15c782357590858ea00b813781c9d34ef745d45cdf6c8afb06bb5e86",
+          "sourceItemId": "item-q-math"
         },
         {
           "page": 1,
@@ -1057,10 +1060,10 @@
             "teaching"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "会计章名已列入第二章入口，借贷示例另行核对。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "3ef4fc05f1286700385ba13d76362d65a603d0eebe62b9d42e472088161bea2a"
+          "exclusionReview": "会计章名已列入第二章入口，借贷示例另行核对。",
+          "exclusionDigest": "36b2dea1acd070ce7ebc9cd3f9b4f0a5675b2c0a9b152ff1eac77539a41aa5f1",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -1178,11 +1181,10 @@
             "number",
             "prose",
             "teaching",
+            "teaching-claim",
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "item-s-accounting",
-          "targetId": "s-accounting",
           "passages": [
             {
               "refs": [
@@ -1345,7 +1347,9 @@
             6,
             7
           ],
-          "binding": "fcbc7305e8290ef07a3499ecca9ed5c359ce9540a3e3cdcb5e2647c539b4825e"
+          "targetId": "s-accounting",
+          "binding": "fcbc7305e8290ef07a3499ecca9ed5c359ce9540a3e3cdcb5e2647c539b4825e",
+          "sourceItemId": "item-s-accounting"
         },
         {
           "page": 1,
@@ -1423,8 +1427,6 @@
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "item-q-accounting",
-          "targetId": "q-accounting",
           "passages": [
             {
               "refs": [
@@ -1504,7 +1506,9 @@
             0,
             1
           ],
-          "binding": "f5eba94434d302e5e4c34fdfb2ce9cba74c0b717cb4dafbc453b541aad5b950f"
+          "targetId": "q-accounting",
+          "binding": "f5eba94434d302e5e4c34fdfb2ce9cba74c0b717cb4dafbc453b541aad5b950f",
+          "sourceItemId": "item-q-accounting"
         },
         {
           "page": 1,
@@ -1574,8 +1578,6 @@
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "item-q-accounting",
-          "targetId": "q-accounting",
           "passages": [
             {
               "refs": [
@@ -1641,7 +1643,9 @@
             4,
             5
           ],
-          "binding": "2ec6bfee7304ecb66752b05a6c00affb12f9ba42b96f4b6c4451ce466e5f637f"
+          "targetId": "q-accounting",
+          "binding": "2ec6bfee7304ecb66752b05a6c00affb12f9ba42b96f4b6c4451ce466e5f637f",
+          "sourceItemId": "item-q-accounting"
         },
         {
           "page": 1,
@@ -1664,10 +1668,10 @@
             "number"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "原理章名对应第三章，座位核查材料从下行开始。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "e07984ec148e4df041cdb69d6838b8f7fd1b5558a1b987fa56e391b571a89721"
+          "exclusionReview": "原理章名对应第三章，座位核查材料从下行开始。",
+          "exclusionDigest": "daf1c484897adaa5fb461e98288ba5a1bf781df89e3e0d9724e42b5021df73a3",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -1778,11 +1782,10 @@
             "negative",
             "number",
             "prose",
+            "teaching-claim",
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "item-s-theory",
-          "targetId": "s-theory",
           "passages": [
             {
               "refs": [
@@ -1974,7 +1977,9 @@
             5,
             6
           ],
-          "binding": "e900dacbc2313628543baa167b14aa09322f77f303e12322f3ca248e224d7292"
+          "targetId": "s-theory",
+          "binding": "e900dacbc2313628543baa167b14aa09322f77f303e12322f3ca248e224d7292",
+          "sourceItemId": "item-s-theory"
         },
         {
           "page": 1,
@@ -2031,8 +2036,6 @@
             "teaching"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "item-q-theory",
-          "targetId": "q-theory",
           "passages": [
             {
               "refs": [
@@ -2122,7 +2125,9 @@
             0,
             1
           ],
-          "binding": "91f1bde3db4fd39297147c933349de5c83f8cc5d2629226003a832b5a9f84e74"
+          "targetId": "q-theory",
+          "binding": "91f1bde3db4fd39297147c933349de5c83f8cc5d2629226003a832b5a9f84e74",
+          "sourceItemId": "item-q-theory"
         },
         {
           "page": 1,
@@ -2181,11 +2186,10 @@
             "instruction",
             "negative",
             "prose",
-            "teaching"
+            "teaching",
+            "teaching-claim"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "item-q-theory",
-          "targetId": "q-theory",
           "passages": [
             {
               "refs": [
@@ -2294,7 +2298,9 @@
             3,
             4
           ],
-          "binding": "aefcf376ab6a2168b685f099cbe041193ce6adc4c9622b3c28b6a5440ab27dc3"
+          "targetId": "q-theory",
+          "binding": "aefcf376ab6a2168b685f099cbe041193ce6adc4c9622b3c28b6a5440ab27dc3",
+          "sourceItemId": "item-q-theory"
         },
         {
           "page": 1,
@@ -2317,10 +2323,10 @@
             "number"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "宏观模型标题位于第四章，假设及乘数公式另行定位。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "e58828c20a41476f933b1173ea73f355b82561c1fbc7660d660abbc0b46d4781"
+          "exclusionReview": "宏观模型标题位于第四章，假设及乘数公式另行定位。",
+          "exclusionDigest": "d344c3abda9ce546992bad5948b8ebeaf08a0977d454fed94963990f3512fa5e",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -2459,8 +2465,6 @@
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "item-s-models",
-          "targetId": "s-models",
           "passages": [
             {
               "refs": [
@@ -2661,7 +2665,9 @@
             11,
             12
           ],
-          "binding": "77e84ffafbdd48d8427b7b21690c7883ba0982d04710f8b9f75f772bee5ddf84"
+          "targetId": "s-models",
+          "binding": "77e84ffafbdd48d8427b7b21690c7883ba0982d04710f8b9f75f772bee5ddf84",
+          "sourceItemId": "item-s-models"
         },
         {
           "page": 1,
@@ -2727,8 +2733,6 @@
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "item-q-models",
-          "targetId": "q-models",
           "passages": [
             {
               "refs": [
@@ -2803,7 +2807,9 @@
             0,
             1
           ],
-          "binding": "75245b7f9b5b4babac53fccd8fd794bdfd233bd02557cd4c5896affa62054fcc"
+          "targetId": "q-models",
+          "binding": "75245b7f9b5b4babac53fccd8fd794bdfd233bd02557cd4c5896affa62054fcc",
+          "sourceItemId": "item-q-models"
         },
         {
           "page": 1,
@@ -2885,8 +2891,6 @@
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "item-q-models",
-          "targetId": "q-models",
           "passages": [
             {
               "refs": [
@@ -2963,7 +2967,9 @@
             5,
             6
           ],
-          "binding": "ee500b739d70c7ce2b3bede1a40b4d7bab8e503401b2cafc40be369179d97e62"
+          "targetId": "q-models",
+          "binding": "ee500b739d70c7ce2b3bede1a40b4d7bab8e503401b2cafc40be369179d97e62",
+          "sourceItemId": "item-q-models"
         },
         {
           "page": 1,
@@ -2986,10 +2992,10 @@
             "number"
           ],
           "edgeRepeat": [],
-          "exclusionReview": "统计学标题已在第五章列出，样本读数另行收录。",
           "classification": "metadata",
-          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
-          "exclusionDigest": "55fc620c195bb17c8caf3d59d477148c58f06d04ef51ef9053f071ed683cb2a5"
+          "exclusionReview": "统计学标题已在第五章列出，样本读数另行收录。",
+          "exclusionDigest": "9095c686124b4aa4b5e30186a09a5484ae456ebd069fa867f7887c69963e027c",
+          "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。"
         },
         {
           "page": 1,
@@ -3102,8 +3108,6 @@
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "item-s-statistics",
-          "targetId": "s-statistics",
           "passages": [
             {
               "refs": [
@@ -3296,7 +3300,9 @@
             8,
             9
           ],
-          "binding": "884f7e743a2206392d53ce1636a5fe32bd081caff3f48868c5b9afa927df5cc0"
+          "targetId": "s-statistics",
+          "binding": "884f7e743a2206392d53ce1636a5fe32bd081caff3f48868c5b9afa927df5cc0",
+          "sourceItemId": "item-s-statistics"
         },
         {
           "page": 1,
@@ -3360,8 +3366,6 @@
             "unit"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "item-q-statistics",
-          "targetId": "q-statistics",
           "passages": [
             {
               "refs": [
@@ -3435,7 +3439,9 @@
           "blocks": [
             0
           ],
-          "binding": "43181b0d053f6ff2239b6c00137611beb7e7026253e373b3ac3ad738b3332c34"
+          "targetId": "q-statistics",
+          "binding": "43181b0d053f6ff2239b6c00137611beb7e7026253e373b3ac3ad738b3332c34",
+          "sourceItemId": "item-q-statistics"
         },
         {
           "page": 1,
@@ -3518,8 +3524,6 @@
             "footer"
           ],
           "edgeRepeat": [],
-          "sourceItemId": "item-q-statistics",
-          "targetId": "q-statistics",
           "passages": [
             {
               "refs": [
@@ -3587,11 +3591,13 @@
             2,
             3
           ],
-          "binding": "071751cb3646f668df763be1edc13d4a5624dda3a265b8ad5e45df8dfaaa6723"
+          "targetId": "q-statistics",
+          "binding": "071751cb3646f668df763be1edc13d4a5624dda3a265b8ad5e45df8dfaaa6723",
+          "sourceItemId": "item-q-statistics"
         }
       ],
       "boundaries": [],
-      "scanDigest": "3919d1931b11fac033c981b8352a7788c7ae23c8826c571ef853267705151c07"
+      "scanDigest": "a0747b5ef1735be90f12be6cd80465021edc67dcb342abf5e84be715c161bbdd"
     }
   ]
 }

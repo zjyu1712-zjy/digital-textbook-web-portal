@@ -79,7 +79,7 @@ def continuations(lines,c,number,rows):
         seam['followups']=[list(x[:3]) for x in relevant if list(x[:3])!=seam['to']]
 
 
-def observe(text,parts,ordinals,marker_number,number,selectors):
+def observe(text,parts,ordinals,marker_number,number,selectors,*,parent_task=None):
     """Preserve printed marker style and ancestry; a repeated style closes deeper levels."""
     text=sources32.mask_references(text)
     text=re.sub(r'(?:参考|沿用|参见|据|从)\s*'+sources32._REF_MARK,lambda m:' '*len(m[0]),text)
@@ -139,7 +139,7 @@ def observe(text,parts,ordinals,marker_number,number,selectors):
             # Keep a parent's own independent instruction. A shared stem or
             # directions for "the following" are inherited by its children.
             action=_ACTION.search(raw)
-            parent['own']=bool(action and not re.search(r'(?:下列|以下|如下|各小?问|各项|分别|上述各|每小?问)',raw[:action.end()+8]))
+            parent['own']=parent_task(raw,action) if parent_task else bool(action and not re.search(r'(?:下列|以下|如下|各小?问|各项|分别|上述各|每小?问)',raw[:action.end()+8]))
         nodes.append(node)
         stack.append(node)
     result=[]

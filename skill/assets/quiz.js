@@ -338,13 +338,15 @@ window.DTHQuiz=(()=>{
    if(!Number.isFinite(Date.parse(at))||at>=before)return;
    observations.push({id,at,point,owner,aid:true,order:-1});
   }
+  // A draft belongs to a question revision. The first view and subsequent
+  // views may involve different answer revisions, including on an old draft.
+  const firstVersion=d=>d.viewedAnswerVersion??d.answerVersion;
   for(const d of drafts){
    const q=current.get(d.questionId);
-   if(!d.submittedAt&&d.viewedAnswer&&q&&d.courseId===course.id&&d.questionVersion===q.version&&d.answerVersion===q.answer.version)
-   {
-    liveDrafts.set(d.id,d);
-    aid(q.id,d.viewedAt);
-   }
+   if(!d.viewedAnswer||!q||d.courseId!==course.id||d.questionVersion!==q.version||
+      !Number.isFinite(Date.parse(d.viewedAt))||d.startedAt>d.viewedAt)continue;
+   liveDrafts.set(d.id,d);
+   if(!d.submittedAt&&firstVersion(d)===q.answer.version)aid(q.id,d.viewedAt);
   }
   for(const e of [...events].sort((a,b)=>String(a.at).localeCompare(String(b.at)))){
    if(e.courseId&&e.courseId!==course.id||!inScope(e,before))continue;
@@ -382,7 +384,13 @@ window.DTHQuiz=(()=>{
    const stamp=JSON.stringify([q.id,a.submittedAt]);
    submissionCounts.set(stamp,(submissionCounts.get(stamp)||0)+1);
    const assistance=help.get(a.id);
-   if(a.viewedAnswerBeforeSubmission&&a.viewedAt<=a.submittedAt)aid(q.id,a.viewedAt);
+   // Old submitted records can recover the original view version from
+   // the retained source draft. Never relabel an old view on a new hand-in.
+   const sourceDraft=liveDrafts.get(a.id);
+   const firstAnswer=a.viewedAnswerVersion??(sourceDraft?.questionId===q.id&&sourceDraft.viewedAt===a.viewedAt?
+    firstVersion(sourceDraft):undefined)??a.referenceAnswerVersion;
+   if(a.viewedAnswerBeforeSubmission&&firstAnswer===q.answer.version&&a.viewedAt<=a.submittedAt&&
+      !(a.startedAt>a.viewedAt))aid(q.id,a.viewedAt);
    const parts=scoreParts(q,verified,a.judgment,a.userAnswer);
    const tracked=a.trainingTracking===1&&a.viewedAnswerBeforeSubmission===false&&a.judgment?.kind===verified.kind&&
     a.judgment.status===verified.status&&!parts.some(r=>r.status==='uncertain');
@@ -410,8 +418,9 @@ window.DTHQuiz=(()=>{
     aid(q.id,e.at,null,'run:'+e.run);
    }else{
     const a=snapshots.get(e.draftId),d=a||liveDrafts.get(e.draftId);
-    if(!d||d.questionId!==q.id||e.at<d.startedAt||e.at<d.viewedAt)continue;
-    if(a&&(!a.viewedAnswerBeforeSubmission||a.submittedAt<e.at))continue;
+    if(!d||d.questionId!==q.id||!Number.isFinite(Date.parse(d.startedAt))||
+       !Number.isFinite(Date.parse(d.viewedAt))||e.at<d.startedAt||e.at<d.viewedAt)continue;
+    if(a?(!a.viewedAnswerBeforeSubmission||a.submittedAt<e.at):d.submittedAt)continue;
     aid(q.id,e.at);
    }
   }

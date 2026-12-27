@@ -178,22 +178,22 @@ def check_expansions(prefix,op,readings):
             raise ValueError('取数总和与均值分母不匹配')
 
 
-def _fields(value,path=()):
+def _fields(value,path=(),relation=_RELATION):
     """Only teaching content, not review metadata, digests or internal keys."""
     if isinstance(value,str):
-        if _RELATION.search(value) or '＝' in value:
+        if relation.search(value) or '＝' in value:
             yield path,value
     elif isinstance(value,list):
         for i,v in enumerate(value):
-            yield from _fields(v,(*path,i))
+            yield from _fields(v,(*path,i),relation)
     elif isinstance(value,dict):
         for k,v in value.items():
             if k not in {'review','sourceRefs','id','version','questionId','pointId',
                          'partId','origin','kind','type','expected','prompt','options'}:
-                yield from _fields(v,(*path,k))
+                yield from _fields(v,(*path,k),relation)
 
 
-def _locations(course):
+def _locations(course,relation=_RELATION):
     for q in course.get('questions',[]):
         for path,body in _pieces(q.get('answer',{}).get('blocks',[])):
             yield 'answer',q['id'],path,body,q.get('prompt',[])
@@ -202,21 +202,21 @@ def _locations(course):
             sid=section['id']
             for path,body in _pieces(section.get('blocks',[])):
                 yield 'body',sid,path,body,None
-            for path,body in _fields(section.get('teaching')):
+            for path,body in _fields(section.get('teaching'),relation=relation):
                 yield 'teaching',sid,path,body,None
     for sid,data in course.get('deepReading',{}).items():
-        for path,body in _fields(data):
+        for path,body in _fields(data,relation=relation):
             yield 'deepReading',sid,path,body,None
     for category,scope in [('questions','activeQuestion'),('sections','activeSection')]:
         for tid,data in course.get('active',{}).get(category,{}).items():
-            for path,body in _fields(data):
+            for path,body in _fields(data,relation=relation):
                 yield scope,tid,path,body,None
     for i,item in enumerate(course.get('recallItems',[])):
-        for path,body in _fields(item):
+        for path,body in _fields(item,relation=relation):
             yield 'recall',item.get('sectionId',''),(item.get('id',i),*path),body,item.get('prompt')
 
 
-def _adjacent(body):
+def _adjacent(body,**grammar):
     # Each complete inline formula or side of an implication is independent.
     # Do not turn text inside a summation subscript into a free equation.
     body=re.sub(r'\$([^$\n]*[=＝≈][^$\n]*)\$',r'，\1，',body)
@@ -225,7 +225,7 @@ def _adjacent(body):
     body=re.sub(r'_(\{[a-zA-Z])\s*=\s*(\d+\})',r'_\1≔\2',body)
     body=re.sub(r'\([+-]?[a-zA-Z]\s*,\s*[+-]?[a-zA-Z]\)',lambda m:m[0].replace(',','‧'),body)
     body=re.sub(r'(?<=[0-9a-zA-Z])\s*(?:与|及|和)\s*(?=[a-zA-Z]\s*=)','，',body)
-    for left,op,right,reason in _segments(body,preserve_units=True):
+    for left,op,right,reason in _segments(body,preserve_units=True,**grammar):
         left=re.sub(r'^[一-鿿\s]*(?:计算|再算|得出|减少|增加|增长|降低|带来|包含|等于|约占)了?\s*(?=\d)','',left)
         right=re.sub(r'(?<=\d)\s*的(?:消费|投资|支出|增长|减少|增加|变化|增量)$','',right)
         yield left.replace('≔','=').replace('‧',','),op,right.replace('≔','=').replace('‧',','),reason

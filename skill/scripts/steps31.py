@@ -148,7 +148,7 @@ def _pieces(blocks,parents=()):
                     yield (*path,j,k),str(cell)
 
 
-def _segments(body,*,preserve_units=False):
+def _segments(body,*,preserve_units=False,relation=_RELATION,caution=_QUESTIONABLE):
     # "2+3=5 分和 4+6=10 分" is two propositions, unlike "a=b=c".
     body=re.sub(r'\\[,!; ]',' ',body.translate(_NORMALIZE))
     # Keep line breaks within chains. New lines starting complete formulas
@@ -156,13 +156,13 @@ def _segments(body,*,preserve_units=False):
     body=re.sub(r'(?<==)[ \t]*\n|\n[ \t]*(?==)',' ',body)
     body=re.sub(r'(?<=[0-9%])\s*([\u4e00-\u9fff]{0,5})\s*(和|及|且|与)\s*(?=[0-9(])',r'\1，',body)
     for sentence in re.split(r'[。！？；;\n]',body):
-        questionable=bool(_QUESTIONABLE.search(sentence))
+        questionable=bool(caution.search(sentence))
         for clause in _SEPARATORS.split(sentence):
-            if _RELATION.search(clause):
-                yield from _chain(clause,questionable,preserve_units)
+            if relation.search(clause):
+                yield from _chain(clause,questionable,preserve_units,relation)
 
 
-def _chain(clause,questionable,preserve_units=False):
+def _chain(clause,questionable,preserve_units=False,relation=_RELATION):
     reason=None
     if len(clause)>_LIMIT:
         reason='长算式需逐步核对'
@@ -171,7 +171,7 @@ def _chain(clause,questionable,preserve_units=False):
     # A colon between numeric terms can denote a ratio or a clock.
     # Strip only an introductory prose label.
     clause=re.sub(r'^[\u4e00-\u9fff \t]+[：:]','',clause)
-    items=re.split('('+_RELATION.pattern+')',clause)
+    items=re.split('('+relation.pattern+')',clause)
     for n in range(1,len(items),2):
         left=items[n-1].strip()
         right=items[n+1].strip()

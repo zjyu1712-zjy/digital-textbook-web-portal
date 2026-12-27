@@ -247,11 +247,10 @@ def renderer_fingerprint():
     """Bind verification to the actual local builder and packaged UI bytes."""
     root = Path(__file__).resolve().parents[1]
     paths = list((root / 'assets').rglob('*'))
-    paths += [root / 'scripts' / name for name in
-              ('pipeline.py', 'active_learning.py', 'chapter_status.py', 'independent_audit.py',
-               'grading.py', 'grade_proofs.py', 'coverage29.py', 'visual30.py', 'incremental.py', 'check_grading.cjs', 'review_audit.py', 'task_contract.py', 'resource_budget.py',
-               'discipline_checks.py', 'point_locations.py', 'preparation.py', 'reading.py', 'story.py', 'labs.py',
-               'steps31.py', 'steps32.py', 'boundary31.py', 'sources32.py', 'experiments.py', 'quant.py', 'contexts.py', 'deep_reading.py', 'source_integrity.py')]
+    # Track new verification rules automatically, including comparison and scan helpers.
+    # Build-only packaging and host diagnostics have no bearing on the rendered book.
+    paths.extend(p for p in (root / 'scripts').iterdir()
+                 if p.suffix in ('.py', '.cjs') and p.name not in ('package_skill.py','doctor.py'))
     return _digest({p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                     for p in sorted(paths) if p.is_file()})
 

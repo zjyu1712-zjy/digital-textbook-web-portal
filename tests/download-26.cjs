@@ -76,6 +76,9 @@ async function learningEvidence(p,c){
  assert.match(await suggestion.locator('summary').innerText(),/行列式可以是负数/);
  await suggestion.locator('summary').click();
  assert.ok(await suggestion.locator('.why-check').isVisible());
+ assert.match(await suggestion.innerText(),/2 × \(−1\) − 3 = −5/);
+ assert.doesNotMatch(await suggestion.innerText(),/3t/);
+ assert.ok(await suggestion.locator('[data-feedback-demo]').isVisible());
  await checkSize(p);
  await at('03');await p.click('#retry');await ready(p);
  await p.click('#show-answer');await p.waitForSelector('.answer-content');
@@ -116,9 +119,9 @@ async function runOne(b,html,name,width){
   if(name==='subjects')await p.clock.setFixedTime(new Date('2026-04-01T03:00:00Z'));
   await p.goto(pathToFileURL(html).href);await ready(p);
   const c=await p.evaluate(()=>DTH.course);
-  assert.equal(c.generator.skillVersion,'3.3.0');
+  assert.equal(c.generator.skillVersion,'3.4.0');
   assert.equal(c.generator.name,'digital-textbook-web-portal');
-  assert.equal(c.validation.sourceIntegrity.profile,'3.3');
+  assert.equal(c.validation.sourceIntegrity.profile,'3.4');
   assert.equal(c.sourceIntegrity.required,true);
   const n=name==='subjects'?12:3;
   const integrity=c.validation.sourceIntegrity,review=name==='targeted-review',subjects=name==='subjects';
@@ -132,7 +135,7 @@ async function runOne(b,html,name,width){
   assert.equal(grade.simulatedInputs??0,2*grade.fields);
   assert.equal(c.calculationReviews,undefined);
   assert.equal(grade.checkedSteps,subjects?30:0);
-  assert.equal(grade.uncheckedSteps,subjects?39:0);
+  assert.equal(grade.uncheckedSteps,subjects?42:0);
   assert.equal(grade.reviewedSteps,grade.uncheckedSteps);
   assert.equal(grade.pendingSteps,0);assert.equal(grade.failedSteps,0);
   assert.equal(grade.stepReview.length,grade.uncheckedSteps);
@@ -257,7 +260,8 @@ async function runOne(b,html,name,width){
      }
      if(step.match){
       assert.ok(c.questions.some(q=>q.id===step.match.questionId&&q.knowledgeIds.includes(s.id)&&
-       q.parts.some(part=>part.fields.some(field=>field.id===step.match.fieldId))));
+       q.parts.some(part=>part.id===step.feedback.partId&&part.fields.some(field=>field.id===step.match.fieldId))));
+      assert.ok(step.feedback.reason&&step.feedback.check);
       whyMatches++;
      }
      await toggle.click();whySteps++;
@@ -286,7 +290,7 @@ async function runOne(b,html,name,width){
    }
   }
   assert.equal(deep,name==='subjects'?5:1);assert.equal(coaches,deep);assert.equal(changeCases,deep);assert.equal(supports,deep);
-  assert.equal(whySteps,subjects?11:2);assert.equal(whyMatches,subjects?3:0);
+  assert.equal(whySteps,subjects?11:2);assert.equal(whyMatches,subjects?4:0);
   if(name==='subjects')await subjectNavigation(p,c,width);
   for(const q of c.questions){
    await go(p,'question/'+q.id);
