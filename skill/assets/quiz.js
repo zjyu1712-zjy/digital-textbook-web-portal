@@ -15,6 +15,16 @@ window.DTHQuiz=(()=>{
  const eid=(run,rev)=>'quiz1:'+run+'/'+rev;
  const fieldKinds=['choice','multiple','fill','text','number','matrix','table','journal','formula'];
  const same=(q,old)=>!!q&&q.version===old.version&&q.answer.version===old.answer.version&&stable(q)===stable(old);
+ // A review is a separate event, never a new edit or a change to a grade.
+ // Check its source against the exact saved draft or quiz revision on replay.
+ function validView(e,courseId){
+  const version=v=>typeof v==='string'?!!v.trim():Number.isFinite(v);
+  if(!obj(e)||e.type!=='answer-view-v1'||e.courseId!==courseId||!isId(e.id)||!safe(e.questionId)||
+     !version(e.questionVersion)||!version(e.answerVersion)||typeof e.at!=='string'||
+     !Number.isFinite(Date.parse(e.at))||new Date(e.at).toISOString()!==e.at)return false;
+  if(e.source==='draft')return typeof e.draftId==='string'&&!!e.draftId&&!('index' in e||'run' in e||'reveal' in e);
+  return e.source==='quiz'&&!('draftId' in e)&&isId(e.run)&&isId(e.reveal)&&Number.isSafeInteger(e.index)&&e.index>=0;
+ }
  function validate(r,courseId){
   valid(obj(r)&&r.type===type&&safe(r.courseId)&&r.courseId===courseId&&isId(r.run)&&isId(r.token)&&
    Number.isSafeInteger(r.rev)&&r.rev>=0&&r.id===eid(r.run,r.rev)&&
@@ -106,7 +116,7 @@ window.DTHQuiz=(()=>{
   valid(r.rev===(s.last?.rev??-1)+1&&r.previous===(s.last?.token??null),'缺少前一版本或存在冲突');
   if(!s.finish&&s.last?.at>r.at)s.reversed=true;
   if(action==='start'){
-   s.start=r;s.drafts=[];s.clocks=[];s.checked=new Set();s.ratings=[];s.ratedAt=[];s.reasons=new Map();s.index=0;
+   s.start=r;s.drafts=[];s.clocks=[];s.checked=new Set();s.reveals=new Map();s.ratings=[];s.ratedAt=[];s.reasons=new Map();s.index=0;
   }else{
    valid(s.start&&(!s.finish||action==='rate'||action==='cause'),'交卷后不能改写原答');
    if(action==='finish'){
@@ -133,7 +143,7 @@ window.DTHQuiz=(()=>{
      s.drafts[index]=r;
     }else if(action==='check'){
      valid(s.start.mode==='practice'&&!s.checked.has(index),'核对时机无效');
-     s.checked.add(index);
+     s.checked.add(index);s.reveals.set(index,r.token);
     }else if(action==='cause'){
      valid(s.finish&&(r.part===-1?s.finish.results[index].status==='self':
        diagnose({},q,s.drafts[index]?.answers)[r.part]?.status==='incorrect'),'只能标记已交卷的错问或自评题');
@@ -214,7 +224,7 @@ window.DTHQuiz=(()=>{
    r.id=eid(r.run,r.rev);validate(r,ctx.course.id);
    // Check the state transition before writing. Commit the UI change only
    // after IndexedDB confirms the transaction including the previous revision.
-   const next={...s,clocks:s.clocks?.slice(),drafts:s.drafts?.slice(),ratings:s.ratings?.slice(),ratedAt:s.ratedAt?.slice(),checked:new Set(s.checked),reasons:new Map(s.reasons)};
+   const next={...s,clocks:s.clocks?.slice(),drafts:s.drafts?.slice(),ratings:s.ratings?.slice(),ratedAt:s.ratedAt?.slice(),checked:new Set(s.checked),reveals:new Map(s.reveals),reasons:new Map(s.reasons)};
    apply(next,r);
    const request=req=>new Promise((ok,no)=>{req.onsuccess=()=>ok(req.result);req.onerror=()=>no(req.error)});
    await ctx.D.db.transaction(['events'],async tx=>{
@@ -320,24 +330,30 @@ window.DTHQuiz=(()=>{
   // A hint or full solution may have been opened in another tab, even
   // without a submission there. Replay these times locally, never persist them.
   const aids=new Map(),snapshots=new Map(),checks=new Map(),viewed=[];
+  const releases=new Map(),opens=[],liveDrafts=new Map();
   // An old solution is evidence of help only for *another* ongoing attempt
   // with the same question and answer. The source grade is immutable.
   const submissionCounts=new Map();
-  function aid(id,at,point=null,after=false){
+  function aid(id,at,point=null,owner=null){
    if(!Number.isFinite(Date.parse(at))||at>=before)return;
-   observations.push({id,at,point,aid:true,order:after?1:-1});
+   observations.push({id,at,point,owner,aid:true,order:-1});
   }
   for(const d of drafts){
    const q=current.get(d.questionId);
    if(!d.submittedAt&&d.viewedAnswer&&q&&d.courseId===course.id&&d.questionVersion===q.version&&d.answerVersion===q.answer.version)
+   {
+    liveDrafts.set(d.id,d);
     aid(q.id,d.viewedAt);
+   }
   }
   for(const e of [...events].sort((a,b)=>String(a.at).localeCompare(String(b.at)))){
    if(e.courseId&&e.courseId!==course.id||!inScope(e,before))continue;
    if(e.type==='mistake-mark')manual.set(e.attemptId,e.marked);
    if(e.type==='view-answer-after-submit')viewed.push({attemptId:e.attemptId,id:e.questionId,at:e.at});
+   if(validView(e,course.id))opens.push(e);
    if(e.type==='quiz-v1'){
     if(e.action==='start')checks.set(e.run,e);
+    if(e.action==='check'||e.action==='finish')releases.set(e.token,e);
     continue;
    }
    if(e.type==='active-v1'&&(e.key.kind==='hint'&&e.action==='hint'||e.key.kind==='steps'&&['hint','submit','reveal'].includes(e.action))){
@@ -382,7 +398,22 @@ window.DTHQuiz=(()=>{
   }
   for(const e of viewed){
    const prior=snapshots.get(e.attemptId);
-   if(prior&&prior.questionId===e.id&&prior.submittedAt<=e.at)aid(e.id,e.at,e.point,prior.submittedAt===e.at);
+   if(prior&&prior.questionId===e.id&&prior.submittedAt<=e.at)aid(e.id,e.at,e.point,'submission:'+e.attemptId);
+  }
+  for(const e of opens){
+   const q=current.get(e.questionId);
+   if(!q||e.questionVersion!==q.version||e.answerVersion!==q.answer.version)continue;
+   if(e.source==='quiz'){
+    const start=checks.get(e.run),r=releases.get(e.reveal),saved=start?.questions[e.index];
+    if(!r||r.run!==e.run||!saved||saved.id!==q.id||!same(q,saved)||r.at<start.at||e.at<r.at)continue;
+    if(r.action==='check'&&(r.index!==e.index||start.mode!=='practice'))continue;
+    aid(q.id,e.at,null,'run:'+e.run);
+   }else{
+    const a=snapshots.get(e.draftId),d=a||liveDrafts.get(e.draftId);
+    if(!d||d.questionId!==q.id||e.at<d.startedAt||e.at<d.viewedAt)continue;
+    if(a&&(!a.viewedAnswerBeforeSubmission||a.submittedAt<e.at))continue;
+    aid(q.id,e.at);
+   }
   }
   // A practice answer can be visible even if that practice session has
   // not been handed in yet. Require the question snapshot from its start.
@@ -403,7 +434,12 @@ window.DTHQuiz=(()=>{
    if(o.aid){
     if(!aids.has(o.id))aids.set(o.id,new Map());
     const times=aids.get(o.id);
-    times.set(o.point,end);times.set('*',end);
+    // A result displayed at the same millisecond as its own submission
+    // can still help a different tab. Keep the latest two distinct sources.
+    for(const key of [o.point,'*']){
+     const recent=times.get(key)||[];
+     times.set(key,[{end,owner:o.owner},...recent.filter(v=>v.owner!==o.owner)].slice(0,2));
+    }
     continue;
    }
    const f=facts.get(o.id)||{answered:true,parts:new Map(),submissions:new Map(),tests:new Map()};
@@ -425,10 +461,12 @@ window.DTHQuiz=(()=>{
    const opened=Date.parse(o.start),start=Number.isFinite(opened)&&opened<=end?
     Math.min(opened,o.first??end):(o.first??end);
    if(times&&!o.practice){
-    if(times.get('*')>=start)o.help=true;
+    const owner=o.ordinary?'submission:'+o.attemptId:'run:'+o.run;
+    const overlaps=k=>times.get(k)?.some(t=>t.end>=start&&t.owner!==owner);
+    if(overlaps('*'))o.help=true;
     for(const row of o.parts){
      const point=course.active?.questions?.[o.id]?.parts?.[row.id];
-     if(times.get(null)>=start||times.get(point||'*')>=start)row.help=true;
+     if(overlaps(null)||overlaps(point||'*'))row.help=true;
     }
    }
    const tied=o.ordinary&&submissionCounts.get(o.stamp)>1;
@@ -828,7 +866,7 @@ window.DTHQuiz=(()=>{
  }
  function runPage(ctx,root,s,prior,submitted){
   const helped=facts=>new Set(s.start.questions.filter(q=>facts?.get(q.id)?.tests.get(s.start.run)?.mode==='assisted').map(q=>q.id));
-  let assisted=helped(submitted);
+  let assisted=helped(submitted),visibleReview=null;
   const {course,esc,link,blocks,field,source,canWrite,D}=ctx;
   const {questions,mode}=s.start,current=matches(s,course);
   const invalidClock=clockIssue(s,cutoff()),archive=(!current||invalidClock)&&!s.finish,deadline=limit(s);
@@ -920,6 +958,19 @@ window.DTHQuiz=(()=>{
     (working()?'<button id="qz-finish" class="'+(index+1<questions.length?'secondary':'')+'">交卷核对</button>':'')+
     (s.finish?link('quiz','另开一轮'):'')+'</div>'+
     '<div id="qz-confirm" hidden><p>交卷后本轮答案将锁定。未填或格式不正确的客观题不判错。</p><button id="qz-submit">确认交卷</button> <button class="secondary" id="qz-cancel">继续作答</button></div>';
+   // Re-entering a result or switching questions exposes the solution
+   // again. Redrawing the same open card to save a cause is not a new view.
+   const reveal=s.finish?.token||s.reveals.get(index),marker=reviewed?index+'/'+reveal:null;
+   if(marker&&marker!==visibleReview&&show.status==='ready'&&el('review')){
+    if(canWrite()){
+     D.pending++;
+     D.db.event('answer-view-v1',{source:'quiz',questionId:q.id,questionVersion:q.version,
+      answerVersion:show.version,run:s.start.run,index,reveal})
+      .catch(err=>ctx.notice('本次查看未记录，请核对同时进行的作答。'+err.message))
+      .finally(()=>{D.pending--});
+    }else status('本次查看未记录，请核对同时进行的作答。',true);
+   }
+   visibleReview=marker;
    if(scroll)root.scrollIntoView({block:'start'});
    const ids=draft?.attachments?.slice()||[];
    photos(ctx,el('photos'),ids).catch(e=>status(e.message,true));
@@ -1045,5 +1096,5 @@ window.DTHQuiz=(()=>{
   if(isCurrent(seq))selectPage(ctx,root,sessions,tags(course,attempts,events,null,undefined,drafts),weak,
     causeGroups(rows.filter(r=>r.id===r.sectionId).flatMap(r=>r.details),sessions,course));
  }
- return {editTimes,timing,validTiming,cutoff,inScope,render,summary,results,continuations,advance,reviewHours,nextCheck,readyLabel,tags,causeGroups,choose,diagnose,validate,checkMerge,flush,dirty:()=>pending>0||!!failed.size,unsaved:()=>[...failed.values()]};
+ return {editTimes,timing,validTiming,validView,cutoff,inScope,render,summary,results,continuations,advance,reviewHours,nextCheck,readyLabel,tags,causeGroups,choose,diagnose,validate,checkMerge,flush,dirty:()=>pending>0||!!failed.size,unsaved:()=>[...failed.values()]};
 })();

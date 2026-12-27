@@ -221,13 +221,13 @@ class Instructions32(unittest.TestCase):
         c=scan('习题1：（1）求甲。（2）求乙。第一问须代回原方程验证。第2问须举反例。')['candidates'][0]
         self.assertEqual([x['requirements'] for x in c['leaves']],[['check'],['counterexample']])
 
-    def test_cli_default_v7_and_explicit_v6_unchanged(self):
+    def test_cli_explicit_v7_unchanged(self):
         import subprocess,tempfile
         root=Path(__file__).resolve().parents[1]
         with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)/'scan.json'
             subprocess.run([sys.executable,'-B',str(root/'scripts/source_integrity.py'),'--source-id','s',
-                            '--text',str(root/'tests/fixtures/general-source.txt'),'--count','1','--out',str(path)],
+                            '--text',str(root/'tests/fixtures/general-source.txt'),'--count','1','--scan-version','7','--out',str(path)],
                            capture_output=True,check=True)
             self.assertEqual(json.loads(path.read_text(encoding='utf-8'))['scanVersion'],7)
 

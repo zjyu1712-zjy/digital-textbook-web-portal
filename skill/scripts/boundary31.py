@@ -99,3 +99,7 @@ def check(ev,result,issue):
         if (target.get('sourceItemId')!=c.get('sourceItemId') or target.get('targetId')!=c.get('questionId')
                 or target.get('excludedReason')):
             issue(label+'，续题原段未归入同一题',c.get('questionId'),sid)
+        for point in row.get('followups',[]):
+            p=paragraphs[tuple(point)]
+            if p.get('sourceItemId')!=c.get('sourceItemId') or p.get('targetId')!=c.get('questionId') or p.get('excludedReason'):
+                issue(label+f'，续题第{point[0]}页第{point[1]}行数据或设问未归入同一题',c.get('questionId'),sid)

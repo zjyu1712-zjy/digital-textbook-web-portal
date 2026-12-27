@@ -1,4 +1,4 @@
-# 3.2 原页反查与小问答案
+# 3.3 原页反查与小问答案
 
 ## 在整理清单之前
 
@@ -12,7 +12,7 @@ python3 scripts/source_integrity.py --source-id src1 --original textbook.pdf --t
 
 ## 3.0 原段与解答要素
 
-命令行默认扫描版本 7，先按[排除项与分问核查](sources32.md)逐项检查，按[逐次对读](sources31.md)和[图形位置](understanding31.md)记录接续、重排和图例，按[逐图表核对](sources30.md)和[图文一致性](understanding32.md)登记各页 visualCount 及原图表证据。每个非空提取行作为一个原段，补扫同行多题、方括号、思考题、部分无空格题号和制表符分栏。带 `--numbered` 时补查分栏裸编号。保留物理页和行列。提取前先按实际阅读顺序拆开双栏、页边注及正文中不同教学段，OCR 缺字、图像及版面顺序仍需看原件。版本 2、3、4 观察仅适用于旧核查。
+命令行默认扫描版本 8，先按[排除项与分问核查](sources33.md)逐项检查，按[逐次对读](sources31.md)和[图形位置](understanding31.md)记录接续、重排和图例，按[逐图表核对](sources30.md)和[图文一致性](understanding33.md)登记各页 visualCount 及原图表证据。每个非空提取行作为一个原段，补扫同行多题、方括号、思考题、部分无空格题号和制表符分栏。带 `--numbered` 时补查分栏裸编号。保留物理页和行列。提取前先按实际阅读顺序拆开双栏、页边注及正文中不同教学段，OCR 缺字、图像及版面顺序仍需看原件。版本 2、3、4 观察仅适用于旧核查。
 
 逐条对读 `pageEvidence[].paragraphs`。填同页 `sourceItemId`、清单覆盖的 `targetId` 和实质内容块索引数组 `blocks`。小节以正文为准，题目按 `prompt + answer.blocks` 合并后自零编号。题首段须指向对应原题。标题、页眉、页脚、来源说明、版式、约定外内容分别用 `classification` 取 heading、header、footer、metadata、layout、out-of-scope，另写实际 `excludedReason`，不与映射混用。完成下述逐句核对后由 scripts/source_integrity.py 中的 `p['binding']=paragraph_fingerprint(p,完整目标块数组)` 绑定，改动后逐段复核。原段观察只放在私有清单。
 
@@ -57,7 +57,7 @@ claim['audited'] = a.reviewed_stamp(src, claim)
 
 - 将各次 scan.json 对象放入独立清单顶层数组 `pageEvidence`。原件 SHA-256 必须对应课程来源，逐页补上 `pages[].itemIds`，列出该页出现的全部清单条目。封面、空白或纯目录等无实质内容页写明 `checkedReason`，不能用理由掩盖不清晰的教学内容。
 - 对每个 `candidates[]` 观察，核对实际题干和编号，填 `sourceItemId` 与 `questionId`。共同材料和各小问保留同一父题。跨页小问起止页均应列出该条目。扫描出现跳号时先检查是否漏页或漏题，确认无误再记录 `checkedReason`。确属非题目的误识别可填 `excludedReason` 并保留观察。扫描摘要仅检出变更，不能证明独立性或学科正确。
-- 新制教材在顶层设置 `"sourceIntegrity":{"required":true,"profile":"3.2"}`。新增 `partSolutions`，按题目 ID、小问 ID 对应到答案中的顶层内容块，以 0 起算。一个小问可以引用多块，多个小问可以共享同一推导。每个实质性块都应归属。映射与答案均需实际对读，不能只因存在某块就判定解析正确。
+- 新制教材在顶层设置 `"sourceIntegrity":{"required":true,"profile":"3.3"}`。新增 `partSolutions`，按题目 ID、小问 ID 对应到答案中的顶层内容块，以 0 起算。一个小问可以引用多块，多个小问可以共享同一推导。每个实质性块都应归属。映射与答案均需实际对读，不能只因存在某块就判定解析正确。
 
 ```json
 {
@@ -75,6 +75,6 @@ claim['audited'] = a.reviewed_stamp(src, claim)
 
 ## 验收
 
-新制成品运行 `pipeline.py validate` 和 `build` 时都加 `--strict-integrity --require-profile 3.2`。单独使用 `--strict-integrity` 可重新验证按 2.6 合同制作的教材，不能用它跳过新制核查。明确标为未完成的副本可以省略这两项参数并用 `--allow-incomplete`，缺口会留在报告。未提供新字段的历史输入继续兼容，状态为 `not-configured`。修改来源、逐问定位或内容后重新对读受影响目标，更新审校和复测证据。不要复制旧验收结论。原页观察留在私有工作区，HTML 内含汇总及逐问答案对应关系。
+新制成品运行 `pipeline.py validate` 和 `build` 时都加 `--strict-integrity --require-profile 3.3`。单独使用 `--strict-integrity` 可重新验证按 2.6 合同制作的教材，不能用它跳过新制核查。明确标为未完成的副本可以省略这两项参数并用 `--allow-incomplete`，缺口会留在报告。未提供新字段的历史输入继续兼容，状态为 `not-configured`。修改来源、逐问定位或内容后重新对读受影响目标，更新审校和复测证据。不要复制旧验收结论。原页观察留在私有工作区，HTML 内含汇总及逐问答案对应关系。
 
 在技能根目录执行 `python3 -B -m unittest discover -s tests -p "test*integrity*.py"` 可复现原页与成品同时漏题、删除小问解答、跨页、混合归属、扫描异常、旧数据与强制验收边界。

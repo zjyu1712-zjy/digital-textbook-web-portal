@@ -7,6 +7,7 @@ import re
 from grading import validate_grading
 from steps31 import inspect_answer
 import steps32
+import steps33
 from source_integrity import _answer_text, _number
 
 NUMBER=re.compile(r'(?<![0-9.])[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?(?:/[-+−]?\d+)?%?')
@@ -128,7 +129,7 @@ def _check_unit(prompt,field,rule,unit,after,full=False):
                     raise ValueError('同类单位换算比例不正确或量纲不符')
 
 
-def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False,full=False):
+def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False,full=False,trace=False):
     if not isinstance(ledger,dict):
         raise ValueError('缺少原题取数清单 inputs')
     tokens=list(NUMBER.finditer(prompt))
@@ -147,7 +148,7 @@ def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False,full=Fal
     unit=ledger.get('unit')
     _check_unit(prompt,field,rule,unit,body[end:],full)
     op=spec['op']
-    if full:
+    if full and not trace:
         steps32.check_expansions(body[:start],op,list(map(exact,spec['tokens'])))
     if op in ('mean','median','sum'):
         # Equal observations remain separate records. A stated count supplies
@@ -194,7 +195,7 @@ def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False,full=Fal
             raise ValueError('需明确小数位数，容差不能超过末位的一半')
 
 
-def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False):
+def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False,trace=False,neighbors=()):
     # Restrict verification to this part's actual conclusion.
     con=row['conclusion']
     block=q['answer']['blocks'][con['block']]
@@ -245,7 +246,11 @@ def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False):
     if 'compute' in proof:
         calc=calculate(proof['compute'],prompt)
         if strict:
-            _inputs(proof['compute'],proof.get('inputs'),prompt,field,rule,body,start,end,enhanced,full)
+            _inputs(proof['compute'],proof.get('inputs'),prompt,field,rule,body,start,end,enhanced,full,trace)
+            if trace:
+                spec=proof['compute']
+                steps33.check_trace(q['answer']['blocks'],row,body[:start],spec['op'],
+                                    list(map(exact,spec['tokens'])),calc,neighbors)
         if abs(calc-value)>exact(rule.get('tolerance',0)):
             raise ValueError('题设复算值 '+str(calc)+' 与解析不一致')
     elif not isinstance(proof.get('reference'),str) or len(proof['reference'].strip())<6:
@@ -259,8 +264,9 @@ def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False):
 def grade_report(course, *, probes=False):
     report={'status':'not-configured','fields':0,'recomputed':0,'errors':[]}
     integrity=course.get('sourceIntegrity')
-    if not isinstance(integrity,dict) or integrity.get('profile') not in ('2.9','3.0','3.1','3.2'):return report
-    full=integrity['profile']=='3.2'
+    if not isinstance(integrity,dict) or integrity.get('profile') not in ('2.9','3.0','3.1','3.2','3.3'):return report
+    trace=integrity['profile']=='3.3'
+    full=trace or integrity['profile']=='3.2'
     enhanced=full or integrity['profile']=='3.1'
     strict=enhanced or integrity['profile']=='3.0'
     if enhanced:
@@ -268,7 +274,9 @@ def grade_report(course, *, probes=False):
     errors=report['errors']
     if full:
         try:
-            steps32.inspect_course(course,report)
+            reviews=course.get('calculationReviews')
+            structured=isinstance(reviews,dict) and any(isinstance(v,dict) for v in reviews.values())
+            (steps33 if trace or structured else steps32).inspect_course(course,report)
         except (KeyError,TypeError,AttributeError,ValueError,ArithmeticError,RecursionError) as exc:
             errors.append(f'复核教材算式失败 · {exc}')
     proofs=course.get('gradeProofs',{})
@@ -300,7 +308,9 @@ def grade_report(course, *, probes=False):
                 try:
                     proof=proofs[qid][fid]
                     ref=course['partSolutions'][qid][p['id']]
-                    good[fid]=_one(q,p['id'],field,rr[fid],proof,ref,strict,enhanced,full)
+                    neighbors=[proofs[qid].get(other['id'],{}).get('quote') for other in p['fields']
+                               if other['id']!=fid] if trace else ()
+                    good[fid]=_one(q,p['id'],field,rr[fid],proof,ref,strict,enhanced,full,trace,neighbors)
                     report['fields']+=1
                     report['recomputed']+=int(field['kind'] in ('number','fill') and 'compute' in proof)
                     trial={'id':fid,'part':p['id'],'wrong':proof['wrong']}

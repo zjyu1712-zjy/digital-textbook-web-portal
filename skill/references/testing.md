@@ -123,7 +123,7 @@ node tests/upgrade26-ui.cjs 通用.html 结果/恢复
 
 ## 2.7 原页、定位与学习证据
 
-新教材与升级到新版核查的课程执行 `--strict-integrity --require-profile 3.2`。对照原页检查不同编号、夹在两页小问之间的材料、同页多图、共同推导、结论错位及答案来源。全套 Python 测试包含漏题、漏图、错位、推导与数字错误等反例。对应检查不能替代逐问对读。
+新教材与升级到新版核查的课程执行 `--strict-integrity --require-profile 3.3`。对照原页检查不同编号、夹在两页小问之间的材料、同页多图、共同推导、结论错位及答案来源。全套 Python 测试包含漏题、漏图、错位、推导与数字错误等反例。对应检查不能替代逐问对读。
 
 在原有全套回归基础上追加下列测试，分别使用随包数据生成的离线示例和独立空目录。浏览器直接打开本地文件，切勿使用含个人记录的环境。
 
@@ -153,7 +153,7 @@ node tests/coach28-ui.cjs 通用.html 五学科.html 备考.html 结果/讲解28
 
 ## 2.9 新增验收
 
-新制内容使用扫描版本 7 和 `--strict-integrity --require-profile 3.2`。保留旧版测试，另运行以下用例。检查上游和当前教材的真实题目，原页、语义审校、浏览器与视觉范围分别记录。三个自编示例不含整卷真题。
+新制内容使用扫描版本 8 和 `--strict-integrity --require-profile 3.3`。保留旧版测试，另运行以下用例。检查上游和当前教材的真实题目，原页、语义审校、浏览器与视觉范围分别记录。三个自编示例不含整卷真题。
 
 ```sh
 python3 -B -m unittest discover -s tests -p 'test_*.py'
@@ -201,3 +201,16 @@ node tests/learning32-ui.cjs demo-subjects.html checks/learning32
 ~~~
 
 按 [来源检查](sources32.md) 构造错排页眉的教学条件、句号后的续题、重复编号、引用第一问、共同精度指令等反例。图注改变语序、曲线标签对调、表列错序、算式结果正确但取数有误、错用量纲、讲解出现错误结论，都应触发复核或报错。逐一检查正文和折叠区。没有可比依据时标为待核。样本验证不代表新教材已通过。
+
+## 3.3 回归
+
+完整保留前述旧版用例，在独立输出目录额外执行以下检查。
+
+```sh
+python3 -B -m unittest discover -s tests -p 'test_*33.py'
+node tests/learning33.cjs
+node tests/reader33-ui.cjs demo-general.html demo-subjects.html demo-preparation.html checks/reader33
+node tests/learning33-ui.cjs demo-subjects.html checks/learning33
+```
+
+先用原件逐条核对排除短句、页末材料、父问、尾部共同要求、读数单位和计算来源。用错数值、错单位、重复说明、旧结论制作反例。检查单页和多页题、单标签及多标签作答。分别测试直接刷新、重新打开、同书备份导入、不同讲解版本、空间不足和旧记录恢复。在宽屏与窄屏复看讲解和原题。只能为真实执行过的项目填写验收结果。

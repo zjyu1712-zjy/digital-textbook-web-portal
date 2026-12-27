@@ -30,14 +30,14 @@ from test_teaching import TeachingModel
 def verify_part_conclusions(course, count, mapped, excluded, requirements):
     # Inspect the downloaded payload independently of the generator's reported count.
     integrity = course['validation']['sourceIntegrity']
-    assert course['sourceIntegrity'] == {'required': True, 'profile': '3.2'}
-    assert integrity['profile'] == '3.2' and integrity['parts'] == integrity['verifiedParts'] == count
+    assert course['sourceIntegrity'] == {'required': True, 'profile': '3.3'}
+    assert integrity['profile'] == '3.3' and integrity['parts'] == integrity['verifiedParts'] == count
     assert integrity['paragraphs'] == mapped + excluded
     assert integrity['mappedParagraphs'] == mapped and integrity['excludedParagraphs'] == excluded
     assert integrity['requirements'] == requirements
     assert 'pageEvidence' not in course['sourceInventory']
     assert 'gradeProofs' not in course and 'calculationReviews' not in course
-    assert integrity['highRiskExclusions'] == integrity['reviewedExclusions'] == (5 if excluded else 0)
+    assert integrity['highRiskExclusions'] == integrity['reviewedExclusions'] == excluded
     assert integrity['sourceLeaves'] == integrity['mappedLeaves']
     if mapped != 2:
         assert integrity['sourceLeaves'] == (12 if mapped == 15 else 2)
@@ -113,6 +113,7 @@ class GuidedModel(TeachingModel):
                     dict(kind='check',text='缺失日期不能从相邻标本推断，应保留未知状态并查证。')])}
             guide = json.loads((ROOT / 'skill/examples/demo-course.json').read_text(encoding='utf-8'))['deepReading']['k1']
             result['deepReading'][sid]['whySteps'] = guide['whySteps']
+            result['deepReading'][sid]['support'] = guide['support']
             coach = guide['coach']
             coach['practiceId'] = next(q['id'] for q in result['questions'] if q['number'] == '练习1')
             result['deepReading'][sid]['coach'] = coach
@@ -130,6 +131,7 @@ class GuidedModel(TeachingModel):
         if stage.startswith('review:'):
             sid = data['candidate']['sections'][0]['id']
             assert len(data['candidate']['deepReading'][sid]['whySteps']) == 2
+            assert data['candidate']['deepReading'][sid]['support']['step'] == 0
             assert not data.get('stepRequests')
             assert data['candidate']['active']['sections'][sid]['recall']['hints']
             coach = data['candidate']['deepReading'][sid]['coach']
@@ -190,7 +192,7 @@ def main():
                     return response.read()
             try:
                 lock = json.loads((ROOT / "skill-lock.json").read_text(encoding="utf-8"))
-                assert lock['version'] == '3.2.0'
+                assert lock['version'] == '3.3.0'
                 assert json.loads(request("/api/config"))["skillVersion"] == lock["version"]
                 for payload in (textbook, exam, review):
                     payload.update(title="合成流程检查", mode="auto", scope="", learner="零基础",
@@ -230,6 +232,7 @@ def main():
                         (ROOT/'skill/examples/demo-course.json').read_text(encoding='utf-8'))['deepReading']['k1']['whySteps']
                     assert guide['coach']['practiceId'] == next(q['id'] for q in course['questions'] if q['number']=='练习1')
                     source_guide = json.loads((ROOT/'skill/examples/demo-course.json').read_text(encoding='utf-8'))['deepReading']['k1']
+                    assert guide['support'] == source_guide['support']
                     assert guide['changeCase'] == dict(source_guide['changeCase'],practiceId=guide['coach']['practiceId'])
                     assert course['validation']['active']['recall'] > 0
                     assert course['validation']['active']['recallItems'] == 2

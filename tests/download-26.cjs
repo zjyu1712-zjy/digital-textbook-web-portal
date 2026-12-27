@@ -116,9 +116,9 @@ async function runOne(b,html,name,width){
   if(name==='subjects')await p.clock.setFixedTime(new Date('2026-04-01T03:00:00Z'));
   await p.goto(pathToFileURL(html).href);await ready(p);
   const c=await p.evaluate(()=>DTH.course);
-  assert.equal(c.generator.skillVersion,'3.2.0');
+  assert.equal(c.generator.skillVersion,'3.3.0');
   assert.equal(c.generator.name,'digital-textbook-web-portal');
-  assert.equal(c.validation.sourceIntegrity.profile,'3.2');
+  assert.equal(c.validation.sourceIntegrity.profile,'3.3');
   assert.equal(c.sourceIntegrity.required,true);
   const n=name==='subjects'?12:3;
   const integrity=c.validation.sourceIntegrity,review=name==='targeted-review',subjects=name==='subjects';
@@ -139,7 +139,7 @@ async function runOne(b,html,name,width){
   assert.equal(grade.stepReview.filter(r=>r.scope==='answer').length,subjects?6:0);
   for(const step of grade.stepReview){
    assert.equal(step.status,'reviewed');
-   for(const key of ['reason','expression','key','evidence'])assert.equal(step[key],undefined);
+   for(const key of ['reason','expression','key','evidence','sources','method','result','issues'])assert.equal(step[key],undefined);
    if(step.scope==='answer'){
     assert.ok(c.questions.some(q=>q.id===step.questionId&&q.answer.blocks[step.path[0]]));
    }else if(step.scope==='activeQuestion'){
@@ -148,7 +148,7 @@ async function runOne(b,html,name,width){
     assert.ok(c.chapters.some(ch=>ch.sections.some(s=>s.id===step.targetId)));
    }
   }
-  assert.equal(integrity.highRiskExclusions,review?0:5);
+  assert.equal(integrity.highRiskExclusions,excluded);
   assert.equal(integrity.reviewedExclusions,integrity.highRiskExclusions);
   assert.equal(integrity.sourceLeaves,integrity.mappedLeaves);
   if(!review)assert.equal(integrity.sourceLeaves,subjects?12:2);
@@ -185,7 +185,7 @@ async function runOne(b,html,name,width){
   assert.ok((await sources.innerText()).includes('原段共 '+(mapped+excluded)+' 处 · 已关联 '+mapped+
    ' 处 · 说明排除理由 '+excluded+' 处 · 已核对回答要素 '+requirements+' 项'));
   await checkSize(p);
-  let deep=0,parts=0,multis=0,jumps=0,coaches=0,whySteps=0,whyMatches=0,changeCases=0;
+  let deep=0,parts=0,multis=0,jumps=0,coaches=0,whySteps=0,whyMatches=0,changeCases=0,supports=0;
   for(const ch of c.chapters){
    await go(p,'chapter/'+ch.id);
    for(const s of ch.sections){
@@ -200,6 +200,11 @@ async function runOne(b,html,name,width){
     assert.equal(await compared.count(),1);
     assert.ok((await compared.innerText()).includes('换个条件 · AI 辅助'));
     assert.equal(await compared.locator('dl').isVisible(),false);
+    assert.match(c.reflectionVersions[s.id],/^[a-f0-9]{64}$/);
+    const predict=panel.locator('[data-reflect=prediction]');
+    const correction=panel.locator('[data-reflect=correction]');
+    assert.equal(await correction.isVisible(),false);
+    await predict.fill('请先核对条件 '+s.id);
     await compared.locator('summary').click();
     assert.ok(await compared.locator('dl').isVisible());
     assert.deepEqual(await compared.locator('[data-change]').allTextContents(),
@@ -210,7 +215,28 @@ async function runOne(b,html,name,width){
     assert.equal(g.changeCase.practiceId,g.coach.practiceId);
     assert.equal(await compared.locator('.case-try').getAttribute('href'),'#question/'+g.changeCase.practiceId);
     await checkSize(p);
+    await p.waitForFunction(key=>document.querySelector('.deep-guide[data-deep-id="'+key+'"] [data-reflect=prediction]').readOnly,s.id);
+    await correction.fill('订正 '+s.id);
     await compared.locator('summary').click();changeCases++;
+    const help=panel.locator('.study-support'),solve=help.locator('.support-solution');
+    assert.equal(await solve.isVisible(),false);
+    await help.locator(':scope > summary').click();
+    assert.deepEqual(await help.locator('[data-support]').allTextContents(),
+     ['concept','example','pitfall','task','solution'].map(k=>g.support[k]));
+    assert.equal(await help.locator('[data-support=solution]').isVisible(),false);
+    await help.locator('[data-reflect=drill]').fill('只答这一步 '+s.id);
+    await solve.locator('summary').click();
+    assert.ok(await help.locator('[data-support=solution]').isVisible());
+    assert.equal(await help.locator('.support-try').getAttribute('href'),'#question/'+g.changeCase.practiceId);
+    await p.waitForFunction(key=>document.querySelector('.deep-guide[data-deep-id="'+key+'"] [data-reflect=drill]').readOnly,s.id);
+    await p.evaluate(()=>DTHReflection.flush());
+    assert.ok(await p.evaluate(async key=>(await DTH.db.list('events')).some(r=>r.type==='reflection-v1'&&
+     r.sectionId===key&&r.viewed&&r.checked&&r.prediction==='请先核对条件 '+key&&r.correction==='订正 '+key&&r.drill==='只答这一步 '+key),s.id));
+    await checkSize(p);
+    await help.locator('.support-step').click();
+    assert.ok(await panel.locator('.why-step').nth(g.support.step).evaluate(el=>el.open));
+    await panel.locator('.why-step').nth(g.support.step).locator('summary').click();
+    await help.locator(':scope > summary').click();supports++;
     const steps=panel.locator('.why-step');
     assert.equal(await steps.count(),g.whySteps.length);
     assert.equal(await panel.locator('.why-step[open]').count(),0);
@@ -259,7 +285,7 @@ async function runOne(b,html,name,width){
     assert.equal(await p.innerText('#answer-slot'),'');coaches++;
    }
   }
-  assert.equal(deep,name==='subjects'?5:1);assert.equal(coaches,deep);assert.equal(changeCases,deep);
+  assert.equal(deep,name==='subjects'?5:1);assert.equal(coaches,deep);assert.equal(changeCases,deep);assert.equal(supports,deep);
   assert.equal(whySteps,subjects?11:2);assert.equal(whyMatches,subjects?3:0);
   if(name==='subjects')await subjectNavigation(p,c,width);
   for(const q of c.questions){
@@ -313,7 +339,7 @@ async function runOne(b,html,name,width){
   assert.equal(await p.evaluate(async()=>(await DTH.db.list('attempts')).length),0);
   assert.equal(jumps,name==='subjects'?12:2);
   if(name==='subjects')await learningEvidence(p,c);
-  report.checks.push({name,width,deep,parts,multis,jumps,dates,mapped,excluded,requirements,coaches,whySteps,whyMatches,changeCases,
+  report.checks.push({name,width,deep,parts,multis,jumps,dates,mapped,excluded,requirements,coaches,whySteps,whyMatches,changeCases,supports,
    ...(name==='subjects'?{pointNavigation:true,assistedThenIndependent:true,mathMinusPreserved:true,postSubmitSuggestion:true}:{}),status:'pass'});
  }finally{await ctx.close()}
 }

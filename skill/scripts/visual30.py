@@ -62,16 +62,24 @@ def _order(block,hints):
                 raise ValueError('原表或图注的有序数据未在同一行或列逐项对应')
 
 
-def _relation_review(v,hints,block):
+def _relation_review(v,hints,block,extended=False):
     more=[_relations(block.get(k,'')) for k in ('caption','alt')]
-    if any(c.get('ambiguousMotion') for c in [hints,*more]):
+    if extended:
+        for k,c in zip(('caption','alt'),more):
+            _claims33(block.get(k,''),c)
+    if any(c.get('ambiguousMotion') or c.get('ambiguousGeometry') for c in [hints,*more]):
         obs=v.get('relationReview')
         if not explanation(obs) or obs==v['evidence'] or len(re.sub(r'[\W_]','',obs))<12:
             raise ValueError('图文位移没有明确起点、方向或终点，须另记原图对读依据')
     return more
 
 
-def hint(line, *, spatial=False, semantic=False):
+def _claims33(line,hints):
+    import visual33
+    visual33.claims(line,hints)
+
+
+def hint(line, *, spatial=False, semantic=False, extended=False):
     """A small set of explicit caption claims, never a guess from a subject name."""
     hints={}
     series=_SEQUENCE.search(line)
@@ -88,6 +96,8 @@ def hint(line, *, spatial=False, semantic=False):
                  if '依次' in m[0] or '分别' in m[0]]
         if ordered:
             hints['ordered']=ordered
+    if extended:
+        _claims33(line,hints)
     return hints
 
 
@@ -170,7 +180,7 @@ def _distance(pos,line):
     return min(distance(a,b) for a,b in zip(line,line[1:]))
 
 
-def _shift(a,b,direction):
+def _shift(a,b,direction,translation=False):
     """Piecewise linear order on the common domain. A crossing violates a shift."""
     axis=1 if direction in '左右' else 0
     def series(line):
@@ -194,7 +204,13 @@ def _shift(a,b,direction):
         raise ValueError('曲线相交、重合、缺少可比区间或位移方向与图文不符')
 
 
-def _spatial(spec,block,hints,semantic=False,extra=()):
+    if translation:
+        gaps=[coord(right,t)-coord(left,t) for t in {x for x,_ in left+right if lo<=x<=hi}]
+        if max(gaps)-min(gaps)>1e-7:
+            raise ValueError('平移须在可比区间保持位移量一致')
+
+
+def _spatial(spec,block,hints,semantic=False,extra=(),extended=False):
     lines=[row['points'] for row in block['lines']]
     positions=[[r['x'],r['y']] for r in block['labels']]
     if (not lines or spec.get('points')!=lines or any(len(line)<2 or
@@ -231,6 +247,12 @@ def _spatial(spec,block,hints,semantic=False,extra=()):
         more=[m for claim in extra for m in claim.get('moves',[])]
     else:
         more=_moves(block.get('caption','')+' '+block.get('alt',''))
+    if extended:
+        import visual33
+        for claim in [hints,*extra]:
+            visual33.geometry(lines,index,claim)
+            for old,direction,new in claim.get('translations',[]):
+                _shift(lines[index(old)],lines[index(new)],direction,translation=True)
     for move in hints.get('moves',[])+moves+more:
         if not isinstance(move,list) or len(move)!=3 or move[1] not in ('左','右','上','下'):
             raise ValueError('位移说明不完整')
@@ -238,7 +260,7 @@ def _spatial(spec,block,hints,semantic=False,extra=()):
         _shift(lines[index(old)],lines[index(new)],direction)
 
 
-def _verify(ev,frag,by_page,targets,content,seen,spatial=False,semantic=False):
+def _verify(ev,frag,by_page,targets,content,seen,spatial=False,semantic=False,extended=False):
     iid=frag.get('sourceItemId')
     if iid not in by_page.get(frag['page'],set()):
         raise ValueError('图表缺少同页来源条目')
@@ -267,14 +289,18 @@ def _verify(ev,frag,by_page,targets,content,seen,spatial=False,semantic=False):
         _grid(spec,block,hints)
         if semantic:
             _order(block,hints)
+        if extended:
+            import visual33
+            for claim in [hints, hint(block.get('caption',''),semantic=True,extended=True)]:
+                visual33.table(block,claim)
     elif kind=='diagram':
         _diagram(spec,block,hints)
         if spatial:
-            extra=_relation_review(v,hints,block) if semantic else ()
+            extra=_relation_review(v,hints,block,extended) if semantic else ()
             if semantic and any(set(hint(block.get(k,'')).get('directions',[]))-set(spec['directions'])
                                 for k in ('caption','alt')):
                 raise ValueError('成品图注或替代文字与图形方向不符')
-            _spatial(spec,block,hints,semantic,extra)
+            _spatial(spec,block,hints,semantic,extra,extended)
     elif kind=='image':
         if (not re.fullmatch('[a-f0-9]{64}',spec['sha256']) or spec['sha256']!=block.get('sha256')
                 or not block.get('path') or not block.get('alt')):
@@ -307,7 +333,7 @@ def check(ev,by_page,targets,content,seen,result,issue):
         found[f['page']]+=1
         result['visuals']+=1
         try:
-            manual=_verify(ev,f,by_page,targets,content,seen,result.get("profile") in ("3.1","3.2"),result.get("profile")=="3.2")
+            manual=_verify(ev,f,by_page,targets,content,seen,result.get("profile") in ("3.1","3.2","3.3"),result.get("profile") in ("3.2","3.3"),result.get("profile")=="3.3")
         except ValueError as e:
             issue(label+str(e),source=sid)
         except (TypeError,KeyError,AttributeError,IndexError):

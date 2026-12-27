@@ -1,0 +1,14 @@
+.reflection,.reflect-input{margin-block:1em;overflow-wrap:anywhere}
+.reflection .study-support{border-inline-start:3px solid var(--accent,#337869);padding-inline:1em;background:var(--soft,transparent);border-radius:0 .6em .6em 0}
+.deep-guide .reflect-input{display:block;text-align:left;font-size:.95em;font-weight:500}
+.deep-guide .reflect-input textarea{display:block;min-width:0;width:100%;margin-top:.45em;padding:.7em .85em;box-sizing:border-box;resize:vertical;line-height:1.6;font:inherit}
+.deep-guide .reflect-input textarea[readonly]{background:transparent;color:inherit;border-style:dashed}
+.deep-guide .reflection summary{padding-block:.74em;line-height:1.6}
+.reflection .support-solution{padding:.25em 0 .6em}
+.reflection .support-step,.reflection .reflect-bar button{white-space:normal;overflow-wrap:anywhere;min-height:36px;font-size:.92em}
+.reflect-bar{display:flex;gap:.5em;align-items:center;flex-wrap:wrap;margin:.5em 0}
+.reflect-bar small{flex:1 1 12em;line-height:1.6}
+.reflect-log article{padding:1em;border-inline-start:2px solid currentColor;white-space:pre-wrap;line-height:1.75}
+.reflect-log article+article{margin-top:1em}
+.study-support,.case-compare,.why-step{scroll-margin-top:clamp(100px,18vh,200px)}
+.reflection [hidden]{display:none!important}

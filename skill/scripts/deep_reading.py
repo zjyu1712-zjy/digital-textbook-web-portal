@@ -137,7 +137,7 @@ def validate(course):
         if not s:
             errors.append(path+': unknown section')
             continue
-        if set(g)-{'origin','title','sourceRefs','layers','links','explore','review','coach','bridge','whySteps','changeCase'} or (
+        if set(g)-{'origin','title','sourceRefs','layers','links','explore','review','coach','bridge','whySteps','changeCase','support'} or (
                 g.get('origin') not in ('adapted','ai') or not _text(g.get('title'))):
             errors.append(path+': invalid fields or origin')
         refs = _rows(g.get('sourceRefs'))
@@ -163,6 +163,16 @@ def validate(course):
                     or any(t.strip() in {_obj(layer).get('text','') for layer in _rows(g.get('layers')) if _text(_obj(layer).get('text'))}
                            for t in bridge.values())):
                 errors.append(path+': bridge needs a distinct question, intuition, reasoning, contrast and check')
+        if 'support' in g:
+            support=_obj(g['support'])
+            texts={'concept','example','pitfall','task','solution'}
+            step=support.get('step')
+            if (set(support)!=texts|{'step'} or type(step)!=int or
+                not 0<=step<len(_rows(g.get('whySteps'))) or
+                any(not _text(support[k]) or len(support[k].strip())<6 or
+                    re.match(r'^(待补|略|同上|暂无|参见上文)',support[k].strip()) for k in texts) or
+                len({support[k].strip() for k in texts})!=len(texts)):
+                errors.append(path+': support requires a valid step, concept, example, pitfall, task and distinct solution')
         if 'changeCase' in g:
             case=_obj(g['changeCase'])
             required={'prompt','fixed','change','reason','boundary'}

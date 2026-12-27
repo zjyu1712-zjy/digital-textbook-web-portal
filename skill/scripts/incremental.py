@@ -3,7 +3,7 @@ import hashlib,json
 from collections import defaultdict
 
 def current(d):
-    return isinstance(d.get('sourceIntegrity'),dict) and d['sourceIntegrity'].get('profile') in ('2.9','3.0','3.1','3.2')
+    return isinstance(d.get('sourceIntegrity'),dict) and d['sourceIntegrity'].get('profile') in ('2.9','3.0','3.1','3.2','3.3')
 
 def digest(x):
     return hashlib.sha256(json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
@@ -105,7 +105,7 @@ def review_delta(a,b):
 
 def scope_inputs(d,inv):
     """Local scheduling only. The authoritative full review still binds the original bytes."""
-    if d.get('sourceIntegrity',{}).get('profile') not in ('3.0','3.1','3.2'):
+    if d.get('sourceIntegrity',{}).get('profile') not in ('3.0','3.1','3.2','3.3'):
         return d,inv
     # Do not use aggregate file/page digests to assign unrelated academic work.
     # Reconciliation and the full audit below separately retain those digests.
@@ -115,7 +115,7 @@ def scope_inputs(d,inv):
     local['deepReading']={sid:drop(g,'review') for sid,g in d.get('deepReading',{}).items()}
     scans=[]
     for ev in inv.get('pageEvidence',[]):
-        if ev.get('scanVersion') not in (5,6,7):
+        if ev.get('scanVersion') not in (5,6,7,8):
             scans.append(ev)
             continue
         # Only mapped textual content can be scoped to individual targets.
@@ -128,7 +128,7 @@ def scope_inputs(d,inv):
 
 def changes_by_source(d,inv):
     out={'pageDigests':{},'sourceDigests':{},'sourceParts':{}}
-    if d.get('sourceIntegrity',{}).get('profile') not in ('3.0','3.1','3.2'):return out
+    if d.get('sourceIntegrity',{}).get('profile') not in ('3.0','3.1','3.2','3.3'):return out
     for row in d.get('sources',[]):
         out['sourceDigests'][row['id']]=row.get('sha256')
     for ev in inv.get('pageEvidence',[]):

@@ -35,7 +35,7 @@ function context(seq,type,id,target){
  return {course,D,store,main,route,field,previewFormula,source,answerDisplay,esc,blocks,math,notice,link,go,canWrite,type,id,target,seq,isCurrent:s=>s===sequence,
     q:entry?.q,entry,ensureDraft};
 }
-function trainingDirty(){return window.DTHQuiz?.dirty()||window.DTHPlan?.dirty()||DTHPractice.dirty()||DTHRecall.dirty()||store.dirty()}
+function trainingDirty(){return window.DTHReflection?.dirty()||window.DTHQuiz?.dirty()||window.DTHPlan?.dirty()||DTHPractice.dirty()||DTHRecall.dirty()||store.dirty()}
 async function trainingFlush(){await Promise.all([DTHPractice.flush(),DTHRecall.flush(),window.DTHQuiz?.flush(),window.DTHPlan?.flush()]);await store.flush()}
 let active=null,sequence=0,returnTo=null,route='',memoryDrafts=new Map(),unsavedDraftIds=new Set(),positionTimer=null,notebookUpdate=false,mistakeFilters={chapter:'all',state:'review'};
 function notice(t){const n=document.getElementById('notice');n.hidden=false;n.textContent=t;clearTimeout(n.timer);n.timer=setTimeout(()=>n.hidden=true,9000)}
@@ -61,7 +61,7 @@ function head(k,t,sub=''){return '<div class="eyebrow">'+esc(k)+'</div><h1>'+esc
 function link(r,t,attr=''){return '<a href="#'+esc(r)+'" '+attr+'>'+esc(t)+'</a>'}
 function makeNav(){document.getElementById('book-title').textContent=course.title;document.getElementById('nav').innerHTML=link('home','学习首页')+course.chapters.map((c,i)=>'<a href="#chapter/'+esc(c.id)+'">'+esc(`${String(i+1).padStart(2,'0')}  ${c.title}`)+' · '+esc(window.DTHQuality?.navStatus(course,c.id)||'待核对')+'</a>').join('')+link('exercises','例题与习题')+link('exams','试卷与样卷')+link('mistakes','错题本')+link('library','我的知识库')+link('history','学习历史')+link('backup','备份与恢复')+link('sources','来源与覆盖')}
 async function flushDraft(){if(active?.chain)await active.chain;if(active?.error)throw active.error}
-async function flush(){await trainingFlush();await flushDraft();if(preparation)await preparation.flush();await DTHLibrary.flush();await DTHStudy.flush();await DTHPreferences.flush()}
+async function flush(){await window.DTHReflection?.flush();await trainingFlush();await flushDraft();if(preparation)await preparation.flush();await DTHLibrary.flush();await DTHStudy.flush();await DTHPreferences.flush()}
 function status(text,error=false){const el=document.getElementById('question-status');if(el){el.textContent=text;el.classList.toggle('warning',error)}}
 const canWrite=()=>!!D.db&&D.db.writable;
 const readLesson=s=>DTHReader.lesson(s,esc,math,blocks);
@@ -164,7 +164,29 @@ async function retry(){
   }
  }
 }
-async function showAnswer(){const e=active,seq=sequence;if(!e)return;if(canWrite()){if(!e.submitted){e.viewedAt??=e.draft.viewedAt||new Date().toISOString();e.draft.viewedAnswer=true;await save()}else await D.db.event('view-answer-after-submit',{attemptId:e.draft.id,questionId:e.q.id})}if(active!==e||seq!==sequence)return;document.getElementById('answer-slot').innerHTML='<section class="answer-content"><h2>答案与解析</h2><p class="badge">'+esc(DTHParts.label(e.q)||labels[e.q.answer.provenance])+'</p>'+DTHParts.render(e.q)+blocks(e.q.answer.blocks)+(e.submitted&&e.q.answer.status==='ready'?DTHDeepReading.suggested(e.q,e.draft.answers,esc,math):'')+(e.q.answer.status!=='ready'?'<p class="warning">答案待核对，不能据此自动判定。</p>':'')+source(e.q.answer.sourceRefs)+'</section>';DTHLibrary.mount()}
+async function showAnswer(){
+ const e=active,seq=sequence;if(!e)return;
+ const draft=!e.submitted;
+ if(canWrite()){
+  if(draft){
+   // Keep the first time for old backups. Record each new display separately.
+   e.viewedAt??=e.draft.viewedAt||new Date().toISOString();
+   e.draft.viewedAnswer=true;
+   await save();
+  }else await D.db.event('view-answer-after-submit',{attemptId:e.draft.id,questionId:e.q.id});
+ }
+ if(active!==e||seq!==sequence)return;
+ document.getElementById('answer-slot').innerHTML='<section class="answer-content"><h2>答案与解析</h2><p class="badge">'+esc(DTHParts.label(e.q)||labels[e.q.answer.provenance])+'</p>'+DTHParts.render(e.q)+blocks(e.q.answer.blocks)+(e.submitted&&e.q.answer.status==='ready'?DTHDeepReading.suggested(e.q,e.draft.answers,esc,math):'')+(e.q.answer.status!=='ready'?'<p class="warning">答案待核对，不能据此自动判定。</p>':'')+source(e.q.answer.sourceRefs)+'</section>';
+ DTHLibrary.mount();
+ if(draft&&canWrite()&&e.q.answer.status==='ready'){
+  D.pending++;
+  try{
+   await D.db.event('answer-view-v1',{source:'draft',questionId:e.q.id,questionVersion:e.q.version,
+    answerVersion:e.q.answer.version,draftId:e.draft.id});
+  }catch(err){notice('本次查看未记录，请核对同时进行的作答。'+err.message)}
+  finally{D.pending--}
+ }
+}
 function renderHome(){main.innerHTML=head('学习首页',course.title,course.scope.description)+'<p class="badge">'+({complete:'本次约定范围完整',excerpt:'明确节选范围',incomplete:'存在缺项，请查看覆盖说明'}[course.scope.completeness])+'</p>'+(window.DTHQuality?.progress(course)||'')+'<div class="chapter-grid">'+course.chapters.map((c,i)=>'<a class="chapter-card" href="#chapter/'+esc(c.id)+'"><span>'+String(i+1).padStart(2,'0')+'</span>'+(window.DTHExperiments?.badge(c.sections.find(s=>s.teaching?.experiment)?.teaching.experiment)||'')+'<h2>'+esc(c.title)+'</h2>'+DTHReader.teaser(c,esc,course,math)+'<p>'+c.sections.length+' 个学习小节 · '+course.questions.filter(q=>q.chapterIds.includes(c.id)).length+' 个题目条目</p>'+(window.DTHQuality?.summary(course,c.id)||'')+'</a>').join('')+'</div><section class="help"><h2>学习与记录</h2><p>每次提交单独保存。解析默认折叠；主观题、数学等价表达和分录采用参考对照或自评。记录保存在当前浏览器，不会写回本 HTML。</p><p>请定期导出完整备份。清理浏览器数据、换浏览器、换设备或改变文件使用入口后，不保证自动恢复；可使用备份导入。存储不可用时页面会明确提示。</p>'+link('backup','打开备份与恢复')+'</section>'}
 function renderChapter(id){
  const c=course.chapters.find(x=>x.id===id);if(!c)throw Error('章节不存在');
@@ -258,9 +280,9 @@ async function mistakes(seq){
  await bindHistory(data.events,seq);
 }
 function download(data,name){const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),10000)}
-function backupView(){main.innerHTML=head('BACKUP & RESTORE','备份与恢复','换设备、更换文件或清理浏览器前，先导出完整备份。学习记录保存在本机浏览器，不会自动写回教材。')+'<details class="backup-guide"><summary>包含哪些记录？遇到冲突怎么办？</summary><p>同一本书的草稿、每次作答与附件、答案快照、个人标记、笔记、划线、阅读设置、计划、检测及主动训练一起导出。请在本机妥善保管。</p><p>重复记录会跳过，本机的阅读设置与位置优先。发生冲突时停止导入，先保存两端备份。可分开的笔记可预览后另存副本，其他冲突请单独核对。</p></details><div class="actions"><button id="export">导出完整备份</button><button id="emergency" class="secondary">导出未保存草稿</button></div><div id="backup-status"></div><label>选择完整备份<input type="file" id="import-file" accept="application/json,.json"></label><div id="import-result" role="status"></div><button id="confirm-import" disabled>确认导入</button>';
- document.getElementById('export').onclick=async()=>{try{await active?.chain?.catch(()=>{});await trainingFlush().catch(()=>{});await DTHLibrary.flush();await DTHStudy.flush();await DTHPreferences.flush();if(!D.db)throw Error('存储不可用，不能声称完整备份；请导出未保存草稿');download(await D.db.exportBackup({id:course.id,version:course.version}),'学习记录-'+course.id+'.json');DTHBackups.status(course,document.getElementById('backup-status'),true);if(unsavedDraftIds.size||trainingDirty())notice('已导出浏览器中保存的记录；当前未保存输入请另点“导出未保存草稿”。')}catch(e){notice(e.message)}};
- document.getElementById('emergency').onclick=()=>download({format:'digital-textbook-unsaved-drafts',courseId:course.id,at:new Date().toISOString(),warning:'仅内存草稿；不是完整备份，供人工恢复',drafts:[...memoryDrafts.values()],training:store.unsaved(),practice:DTHPractice.unsaved?.()||[],quiz:window.DTHQuiz?.unsaved()||[]},'未保存草稿-'+course.id+'.json');
+function backupView(){main.innerHTML=head('BACKUP & RESTORE','备份与恢复','换设备、更换文件或清理浏览器前，先导出完整备份。学习记录保存在本机浏览器，不会自动写回教材。')+'<details class="backup-guide"><summary>包含哪些记录？遇到冲突怎么办？</summary><p>同一本书的草稿、每次作答与附件、答案快照、个人标记、笔记、划线、阅读设置、计划、检测、主动训练、预测和订正一起导出。请在本机妥善保管。</p><p>重复记录会跳过，本机的阅读设置与位置优先。发生冲突时停止导入，先保存两端备份。可分开的笔记可预览后另存副本，其他冲突请单独核对。</p></details><div class="actions"><button id="export">导出完整备份</button><button id="emergency" class="secondary">导出未保存草稿</button></div><div id="backup-status"></div><label>选择完整备份<input type="file" id="import-file" accept="application/json,.json"></label><div id="import-result" role="status"></div><button id="confirm-import" disabled>确认导入</button>';
+ document.getElementById('export').onclick=async()=>{try{await window.DTHReflection?.flush();await active?.chain?.catch(()=>{});await trainingFlush().catch(()=>{});await DTHLibrary.flush();await DTHStudy.flush();await DTHPreferences.flush();if(!D.db)throw Error('存储不可用，不能声称完整备份；请导出未保存草稿');download(await D.db.exportBackup({id:course.id,version:course.version}),'学习记录-'+course.id+'.json');DTHBackups.status(course,document.getElementById('backup-status'),true);if(unsavedDraftIds.size||trainingDirty())notice('已导出浏览器中保存的记录；当前未保存输入请另点“导出未保存草稿”。')}catch(e){notice(e.message)}};
+ document.getElementById('emergency').onclick=()=>download({format:'digital-textbook-unsaved-drafts',courseId:course.id,at:new Date().toISOString(),warning:'仅内存草稿；不是完整备份，供人工恢复',drafts:[...memoryDrafts.values()],training:store.unsaved(),reflections:window.DTHReflection?.unsaved()||[],practice:DTHPractice.unsaved?.()||[],quiz:window.DTHQuiz?.unsaved()||[]},'未保存草稿-'+course.id+'.json');
  DTHBackups.mount({course,db:D.db,canWrite,reload:async()=>{await DTHStudy.reload();await DTHLibrary.reload();await DTHPreferences.boot()}});storageMode();
 }
 function contractView(){

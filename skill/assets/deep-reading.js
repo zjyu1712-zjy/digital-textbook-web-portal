@@ -1,4 +1,4 @@
-/* Read-only supplements. No event is a grade. The existing widget is the single input. */
+/* Supplemental study. Reflection entries never supply grades. */
 window.DTHDeepReading=(()=>{
  'use strict';
  const layerLabels={intuition:'直观理解',motivation:'为什么需要',definition:'准确表述',condition:'适用条件',
@@ -61,14 +61,14 @@ window.DTHDeepReading=(()=>{
   }
   return '';
  }
- function changeCase(c,esc){
+ function changeCase(c,esc,assist){
   if(!c)return '';
   const text=k=>'<span data-change="'+k+'">'+esc(c[k])+'</span>';
   return '<div class="case-compare"><small>换个条件 · AI 辅助</small><p>'+text('prompt')+'</p>'+
-   '<details><summary>先想一想，再核对推理</summary><dl>'+
+   (assist?DTHReflection.input('prediction'):'')+'<details><summary>先想一想，再核对推理</summary><dl>'+
    [['fixed','保持不变'],['change','只改这一处'],['reason','从这里重想'],['boundary','结论的边界']].map(
     ([k,title])=>'<div><dt>'+title+'</dt><dd>'+text(k)+'</dd></div>').join('')+
-   '</dl>'+(c.practiceId?'<a class="case-try" href="#question/'+esc(c.practiceId)+'">回到本节练习 →</a>':'')+'</details></div>';
+   '</dl>'+(assist?DTHReflection.input('correction'):'')+(c.practiceId?'<a class="case-try" href="#question/'+esc(c.practiceId)+'">回到本节练习 →</a>':'')+'</details></div>';
  }
  function why(g,esc,math){
   return g.whySteps?.length?'<div class="why-guide"><small>这一步为什么成立？ · AI 辅助</small>'+
@@ -135,7 +135,7 @@ window.DTHDeepReading=(()=>{
     '<a href="#recall/'+esc(c.id)+'/'+esc(sid)+'/!new">不看讲解，自己回想 →</a>';
   const sources=g.sourceRefs.map(r=>esc(r.locator)).join('、');
   return '<details class="deep-guide" data-deep-id="'+esc(sid)+'"><summary><b>'+badgeText+
-   '</b>'+esc(g.title)+'</summary><div class="deep-content">'+bridge(g,section,esc)+why(g,esc,math)+changeCase(g.changeCase,esc)+detail+DTHCoach.panel(g.coach,esc,!!kind)+'<div class="deep-layers">'+steps+
+   '</b>'+esc(g.title)+'</summary><div class="deep-content">'+bridge(g,section,esc)+why(g,esc,math)+changeCase(g.changeCase,esc,g.support)+DTHReflection.panel(g,esc)+detail+DTHCoach.panel(g.coach,esc,!!kind)+'<div class="deep-layers">'+steps+
    '</div><div class="deep-route"><div class="deep-here">当前小节 · '+esc(section.title)+badge(sid)+'</div>'+
    routes+'<div class="deep-test">'+review+'</div></div><small class="deep-foot">'+
    (g.origin==='ai'?'AI 辅助讲解':'据本节资料改编')+' · '+sources+'</small></div></details>';
@@ -250,6 +250,7 @@ window.DTHDeepReading=(()=>{
    seen.add(box);
    DTHCoach.mount(box,book.deepReading[box.dataset.deepId].coach);
    const sid=box.dataset.deepId,g=book.deepReading[sid],source=sections.get(sid).s;
+   if(g.support)DTHReflection.mount(box,book,sid,g,returning?.sid===sid?returning:null);
    const scope=box.closest('.lesson'),widget=scope?.querySelector('.experiment,.lab-root');
    const slider=widget?.querySelector('input[type=range]');
    const choices=widget?[...widget.querySelectorAll('button.xp-control')]:[];
@@ -319,6 +320,7 @@ window.DTHDeepReading=(()=>{
      if(help)help.hidden=hide;
      const variation=box.querySelector('.case-compare');
      if(variation)variation.hidden=hide;
+     const support=box.querySelector('.reflection');if(support)support.hidden=hide;
      if(widget)widget.hidden=hide;
     };
     const verify=(jump)=>{
@@ -360,9 +362,10 @@ window.DTHDeepReading=(()=>{
    refresh();
    // The trail is local to this tab and never supplies a mastery event.
    box.addEventListener('click',ev=>{
-    const link=ev.target.closest('a[data-deep-sid],a.coach-try,a.case-try,.point-practice a');
+    const link=ev.target.closest('a[data-deep-sid],a.coach-try,a.case-try,a.support-try,.point-practice a');
     if(!link)return;
     trail.push({from:here,to:link.hash.slice(1),anchor:DTHStudy.capture(),sid,selected:selected(),
+      support:!!box.querySelector('.study-support[open]'),solution:!!box.querySelector('.support-solution[open]'),
       change:!!box.querySelector('.case-compare details[open]'),steps:Array.from(box.querySelectorAll('.why-step'),el=>el.open),open:!!path?.open,insight:!!insight?.open,mpc:propensity?.value,answer:trial.findIndex(b=>b.getAttribute('aria-pressed')==='true')});
     if(trail.length>24)trail.shift();
    });

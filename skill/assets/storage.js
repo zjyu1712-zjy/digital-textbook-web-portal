@@ -6,6 +6,8 @@
   if(!object(v)||typeof v.id!=='string'||!v.id)throw Error('备份记录格式无效');
   if(v.courseId&&v.courseId!==courseId)throw Error('记录属于其他教材');
   if((v.id.startsWith('plan1:')&&v.type!=='plan-v1')||(v.id.startsWith('quiz1:')&&v.type!=='quiz-v1'))throw Error('计划或检测编号与类型不匹配。');
+  if(v.type==='answer-view-v1'&&(table!=='events'||!window.DTHQuiz?.validView(v,courseId)))throw Error('查看解析记录无效');
+  if(v.type==='reflection-v1'&&(table!=='events'||!window.DTHReflection?.valid(v,courseId)))throw Error('预测或订正记录无效');
   if(v.type==='study-time-v1'&&(table!=='events'||!window.DTHPlan?.validTime(v,courseId)))throw Error('学习用时记录无效');
   if(v.type==='plan-v1'||v.type==='quiz-v1'){
    if(table!=='events')throw Error('复习或检测记录位置无效');

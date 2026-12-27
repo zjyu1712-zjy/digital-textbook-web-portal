@@ -44,6 +44,14 @@ def synthetic_parts(questions):
     return rows
 
 
+def synthetic_step(request, result):
+    """Test-only reviewer. Use the source and exact relation of the current request."""
+    location = request['sources'][0]
+    return dict(id=request['id'], evidence=dict(status='verified', expression=request['expression'],
+                sourceId=location['sourceId'], locator=location['locator'],
+                method='对照标本原标签与各项登记内容，分别计数', result=result, issues=[]))
+
+
 def synthetic_evidence(unit):
     notes = {('例1-1', 'a'): '代号不符时保留两份记录并回查笔记。',
              ('练习1', 'a'): '逐项核对代号、日期和观察者。',
@@ -233,7 +241,7 @@ class ConversionTests(unittest.TestCase):
                 if stage.startswith('review:'):
                     seen['requests'] = data['stepRequests']
                     if stage.endswith(':1'):
-                        result['stepReviews'] = [dict(id=1,evidence='代号、日期与观察者三项分别计数，该式的 n 表示单件必要字段数。')]
+                        result['stepReviews'] = [synthetic_step(data['stepRequests'][0], '代号、日期与观察者三项分别计数，该式的 n 表示单件必要字段数。')]
                 return result
         result = self.run_conversion(Steps)
         self.assertEqual(result['status'],'ready',result)
@@ -267,13 +275,33 @@ class ConversionTests(unittest.TestCase):
 
     def test_step_evidence_rejects_short_duplicate_unknown_and_boolean_ids(self):
         from portal.runner import _review_steps, _training_scope
-        explain=load_pipeline(ROOT/'skill').source_integrity.coverage29.explanation
-        expected=[dict(id=1),dict(id=2)]
-        valid=[dict(id=n,evidence='相应字段核对实物标本和原始记录表。') for n in (1,2)]
-        self.assertFalse(_review_steps(expected,dict(stepReviews=valid),explain))
+        checks=load_pipeline(ROOT/'skill').steps33
+        expected=[dict(id=i,expression=expression,sources=[dict(sourceId='s1',locator='第1页')])
+                  for i,expression in enumerate(('n=3','m=2'),1)]
+        valid=[synthetic_step(req,note) for req,note in zip(expected,(
+               '样本标签实际要求的代号、采集日期、观察者共三项。','实物标签与登记表各有一个编号，故共两处。'))]
+        self.assertFalse(_review_steps(expected,dict(stepReviews=valid),checks))
         for row in (valid[1],dict(valid[0],id=3),dict(valid[0],id=True),dict(valid[0],evidence='通过')):
-            self.assertTrue(_review_steps(expected,dict(stepReviews=[row,valid[1]]),explain))
+            self.assertTrue(_review_steps(expected,dict(stepReviews=[row,valid[1]]),checks))
         self.assertEqual(_training_scope(dict(deepReading={'s':{'whySteps':[{},{}]}}))['whySteps'],2)
+
+    def test_step_reviews_reject_mismatches_disputes_and_reused_comments(self):
+        from portal.runner import _review_steps
+        checks=load_pipeline(ROOT/'skill').steps33
+        expected=[dict(id=i,expression=expression,sources=[dict(sourceId='s1',locator='第1页/标签')])
+                  for i,expression in enumerate(('n=3','m=2'),1)]
+        one=synthetic_step(expected[0],'标签要求代号、日期和观察者，故需登记三项。')
+        two=synthetic_step(expected[1],'实物与登记表各有一处编号，两个位置均已逐一比对。')
+        self.assertFalse(_review_steps(expected,dict(stepReviews=[two,one]),checks))
+        for wrong in (dict(expression='n=4'),dict(sourceId='s2'),dict(locator='第2页'),
+                      dict(result='此步骤推导有误，需要检查。'),dict(result=two['evidence']['result']),
+                      dict(result='每个字段数一次，故 1+1+1=4。'),dict(issues=['待核查']),
+                      dict(method='略'),dict(status='failed')):
+            with self.subTest(wrong=wrong):
+                invalid=dict(one,evidence=dict(one['evidence'],**wrong))
+                self.assertTrue(_review_steps(expected,dict(stepReviews=[invalid,two]),checks))
+        bare=dict(one,evidence=one['evidence']['result'])
+        self.assertTrue(_review_steps(expected,dict(stepReviews=[bare,two]),checks))
 
     def test_steps_from_body_and_recall_are_rebound_after_id_changes_and_kept_private(self):
         notes = {'body':'正文核对字段总数，对应样本代号、日期和观察者三个字段。',
@@ -290,7 +318,7 @@ class ConversionTests(unittest.TestCase):
                         reason='编号记录个数 m=2。')]
                 if stage.startswith('review:'):
                     result['activeReviews'] = {'@u01_pair':'实物和登记表各有一条样本标记，回查二者。'}
-                    result['stepReviews'] = [dict(id=req['id'],evidence=notes[req['scope']])
+                    result['stepReviews'] = [synthetic_step(req,notes[req['scope']])
                                              for req in reversed(data['stepRequests'])]
                 if stage.startswith('independent-'):
                     assert 'calculationReviews' not in json.dumps(data)
@@ -302,7 +330,12 @@ class ConversionTests(unittest.TestCase):
         pipeline = load_pipeline(ROOT/'skill')
         report = pipeline.grade_report(course)
         self.assertEqual((report['reviewedSteps'],report['pendingSteps'],report['failedSteps']),(2,0,0))
-        self.assertEqual({row['scope']:course['calculationReviews'][row['key']] for row in report['stepReview']},notes)
+        self.assertEqual({row['scope']:course['calculationReviews'][row['key']]['result']
+                          for row in report['stepReview']},notes)
+        for row in report['stepReview']:
+            evidence = course['calculationReviews'][row['key']]
+            self.assertEqual(evidence['expression'],row['expression'])
+            self.assertIn({k:evidence[k] for k in ('locator','sourceId')}, row['sources'])
         recall = next(row for row in report['stepReview'] if row['scope']=='recall')
         self.assertEqual(recall['path'][0],course['recallItems'][0]['id'])
         self.assertNotEqual(recall['path'][0],'u01_pair')
@@ -376,6 +409,42 @@ class ConversionTests(unittest.TestCase):
         Guide.remove = True
         result = self.run_conversion(Guide)
         self.assertEqual(result['status'],'needs_attention',result)
+        self.assertIn('不得删除',result['message'])
+
+    def test_support_is_reviewed_and_cannot_be_dropped_as_repair(self):
+        expected=json.loads((ROOT/'skill/examples/demo-course.json').read_text())['deepReading']['k1']
+        reviewed=[]
+        class Help(FixtureModel):
+            invalidate=False
+            def ask(self,stage,instructions,data,images=()):
+                result=super().ask(stage,instructions,data,images)
+                if stage.startswith('unit:'):
+                    assert 'support' in instructions
+                    section=result['sections'][0]
+                    guide=dict(origin='ai',title='如何核对一张样本标签？',sourceRefs=section['sourceRefs'],
+                               layers=[dict(kind='condition',text='同一个编号可能出现在两个批次。')],
+                               whySteps=copy.deepcopy(expected['whySteps']),support=copy.deepcopy(expected['support']))
+                    if self.invalidate:
+                        if stage.endswith(':0'):
+                            guide['support']['step']=len(guide['whySteps'])
+                        else:
+                            del guide['support']
+                    result['deepReading']={section['id']:guide}
+                if stage.startswith('review:'):
+                    assert 'support' in instructions
+                    result['deepReviews']={'u01_k1':'先对照编号的批次和标签，再按原始采集单核对两件样本。'}
+                if stage.startswith('independent-compare:'):
+                    assert 'support' in instructions
+                    reviewed.extend(data['packet']['samples'][0].get('teachingGuides',{}).values())
+                return result
+        result=self.run_conversion(Help)
+        self.assertEqual(result['status'],'ready',result)
+        self.assertTrue(reviewed)
+        self.assertTrue(all(g['support']==expected['support'] for g in reviewed))
+        Help.invalidate=True
+        result=self.run_conversion(Help)
+        self.assertEqual(result['status'],'needs_attention',result)
+        self.assertNotIn('artifact',result)
         self.assertIn('不得删除',result['message'])
 
     def test_stable_question_ids_do_not_depend_on_processing_unit_name(self):

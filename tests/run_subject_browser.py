@@ -83,9 +83,15 @@ def symbolic_reviews(requests, index, candidate):
         if req['scope']=='answer':
             assert req['questionId']==qid
             block, = req['path']
-            evidence = explanations.pop((block, req['ordinal']))
+            note = explanations.pop((block, req['ordinal']))
         else:
-            evidence = BOOK['calculationReviews'][ref['key']]
+            note = BOOK['calculationReviews'][ref['key']]['result']
+        original_review = BOOK['calculationReviews'][ref['key']]
+        assert original_review['expression'] == req['expression']
+        location = candidate['questions' if req['scope'] in ('answer','activeQuestion') else 'sections'][0]['sourceRefs'][0]
+        assert location in req['sources']
+        evidence = dict(status='verified', expression=req['expression'], sourceId=location['sourceId'],
+                        locator=location['locator'], method=original_review['method'], result=note, issues=[])
         rows.append(dict(id=i, evidence=evidence))
     assert not explanations and not positions
     return rows
@@ -142,7 +148,7 @@ class SubjectsModel(FixtureModel):
                     'issues':[],'items':rows,'excludedParagraphs':excluded}
         if stage.startswith('exclusion-review:'):
             positions = {(p['line'],p['column']):p for p in PARAGRAPHS if 'excludedReason' in p and p['risks']}
-            assert len(data['exclusions']) == len(positions) == 5
+            assert len(data['exclusions']) == len(positions) == 6
             reviews = []
             for row in data['exclusions']:
                 assert row['group']=='paragraphs'
@@ -277,6 +283,7 @@ class SubjectsModel(FixtureModel):
             expected_parts = BOOK['partSolutions'][BOOK['questions'][n]['id']]
             guide, = data['candidate']['deepReading'].values()
             assert guide['changeCase']['practiceId'] == guide['coach']['practiceId'] == qid
+            assert guide['support']==BOOK['deepReading'][BOOK['chapters'][n]['sections'][0]['id']]['support']
             assert guide['whySteps'] == why_steps(n, qid)
             return dict(stepReviews=symbolic_reviews(data.get('stepRequests', []), n, data['candidate']),
                         passageReviews=reviewed_passages(data),partReviews={qid:{pid:row['reviewNote'] for pid,row in expected_parts.items()}},
@@ -294,7 +301,7 @@ class SubjectsModel(FixtureModel):
 def run(dst):
     dst.mkdir(exist_ok=False, parents=True)
     lock=read(ROOT/'skill-lock.json')
-    assert lock['version']==BOOK['version']=='3.2.0'
+    assert lock['version']==BOOK['version']=='3.3.0'
     data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
             'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
             'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}
@@ -396,6 +403,7 @@ def run(dst):
                     assert part['reviewedDigest'] != expected[pid]['reviewedDigest']
                     assert part == dict(expected[pid], reviewedDigest=part['reviewedDigest'])
                 guide = course['deepReading'][chapter['sections'][0]['id']]
+                assert guide['support']==BOOK['deepReading'][BOOK['chapters'][n]['sections'][0]['id']]['support']
                 assert guide['whySteps'] == why_steps(n, q['id'])
                 expected_case = BOOK['deepReading'][BOOK['chapters'][n]['sections'][0]['id']]['changeCase']
                 assert guide['changeCase'] == dict(expected_case,practiceId=q['id'])
