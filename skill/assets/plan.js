@@ -240,7 +240,7 @@
    const a=current.get(q.id),bad=wrong.has(q.id)&&!facts.get(q.id)?.retained,used=a&&help.has(a.id),unclear=readings.get(q.id)==='unclear';
    const submissions=original.get(q.id)||[];
    const history=(tests.get(q.id)||[]).filter(r=>['correct','incorrect'].includes(r.status)||r.status==='self'&&(r.rating||r.partialError!==undefined))
-    .map(r=>({at:r.at,original:r.status==='self'&&!r.rating,
+    .map(r=>({at:r.evidenceAt??r.at,original:r.status==='self'&&!r.rating,
       hints:r.partialError===true||facts.get(q.id)?.tests.get(r.run)?.mode==='assisted',rating:r.status==='correct'||r.status==='self'&&!r.partialError&&(!r.rating||r.rating==='掌握')?'完整想起':'没想起来'}));
    const schedule=spacing([...submissions,...history]);
    const grades=history.filter(r=>!a||r.at>=a.submittedAt).sort(order);

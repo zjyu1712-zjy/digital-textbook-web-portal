@@ -137,6 +137,32 @@
    return {...mark,id,label,basis};
   });
  }
+ // Read-only diagnostics. Never replace the saved whole-paper or part verdict.
+ // Only a complete, validated set of independent scalar/choice rules may be
+ // projected to individual fields. A multiple selection is a single answer.
+ function diagnostics(q,answers){
+  const marks=parts(q,answers),g=q.grading,independent=new Set(['fieldId','expected','tolerance','units','allowPercent','allowFraction']);
+  return marks.map((mark,i)=>{
+   if(!['numeric','choice'].includes(mark.kind))return {...mark,fields:[]};
+   const part=q.parts[i],spec=g.kind==='mixed'?g.parts.find(r=>r.partId===part.id):g;
+   const rules=new Map(spec.rules.map(rule=>[rule.fieldId,rule]));
+   const fields=part.fields.map(field=>{
+    const id=field.id,input=answers?.[id],rule=rules.get(id);
+    const blank=input==null||typeof input==='string'&&!input.trim()||Array.isArray(input)&&!input.length;
+    let status='uncertain';
+    if(blank)status='blank';
+    else if(Object.keys(rule).every(k=>independent.has(k))){
+     const single={...q,parts:[{...part,fields:[field]}],
+      grading:{kind:mark.kind,rationale:g.rationale,rules:[rule]}};
+     const result=grade(single,answers);
+     if(['incorrect','correct'].includes(result.status))status=result.status;
+    }
+    return {id,label:field.label||id,status};
+   });
+   const partial=mark.status==='invalid-input'&&fields.some(f=>f.status==='incorrect');
+   return {...mark,fields,partial,status:partial?'incorrect':mark.status};
+  });
+ }
  function grade(q,answers){
   const basis=q?.answer?.provenance==='ai'?'非官方参考判定':'按来源所列规则判定';
   const invalid=validate(q);if(invalid.length)return {kind:'self',status:'unavailable',result:'判分规则待修复，未作正确性判定',basis,errors:invalid};
@@ -171,5 +197,5 @@
   const parsed=parseField(input,rule),known=parseNumeric(value);
   return parsed.ok&&known.ok&&equivalent(parsed.value,known.value,0);
  }
- const api={validate,parseNumeric,grade,parts,legacyGrade,matchesValue};if(typeof module==='object'&&module.exports)module.exports=api;else root.DTHGrading=api;
+ const api={validate,parseNumeric,grade,parts,diagnostics,legacyGrade,matchesValue};if(typeof module==='object'&&module.exports)module.exports=api;else root.DTHGrading=api;
 })(typeof window==='object'?window:globalThis);

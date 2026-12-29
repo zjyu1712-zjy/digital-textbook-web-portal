@@ -3,7 +3,7 @@
   "id": "dth-subjects-guide",
   "title": "五门课，五个小实验",
   "edition": "AI 自编教学示例",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "scope": {
     "description": "动手改变一个条件，观察结果，再用一道新题检验理解。五个独立片段与五道练习均为 AI 自编。",
     "completeness": "excerpt",
@@ -2227,7 +2227,7 @@
   },
   "sourceIntegrity": {
     "required": true,
-    "profile": "3.5"
+    "profile": "3.6"
   },
   "deepReading": {
     "s-math": {
@@ -2259,9 +2259,9 @@
         }
       ],
       "review": {
-        "reviewer": "3.5 讲解及原题小问对读（AI）",
-        "evidence": "对照原题计算及已知误答。这里用的是本题的矩阵 B。主对角线相乘得负二，再减去副对角线的三。行列式要保留方向，求几何面积才取绝对值。 两列共线时，行列式的两项相消。要让两倍的参数减三得到零，两倍的参数应为正三。",
-        "fingerprint": "65009bb7d5b69409b14c2ad50830036cae774b18ac40b62f15cc92c179ec9ee2"
+        "reviewer": "3.6 讲解及原题小问对读（AI）",
+        "evidence": "对照原题计算及已知误答。这里用的是本题的矩阵 B。主对角线相乘得负二，再减去副对角线的三。行列式要保留方向，求几何面积才取绝对值。 两列共线时，行列式的两项相消。要让两倍的参数减三得到零，两倍的参数应为正三。 负五是本题的有向面积。几何面积描述图形占多大，负号只用来区分方向。",
+        "fingerprint": "db4831e209e60d2e91b42379d46f72278eaee15ca484b76a73d8ac0f4ee768e0"
       },
       "explore": {
         "kind": "linked"
@@ -2312,7 +2312,8 @@
             "partId": "b",
             "reason": "这里用的是本题的矩阵 B。主对角线相乘得负二，再减去副对角线的三。行列式要保留方向，求几何面积才取绝对值。",
             "check": "先交换两列再算一次。新的行列式是正五，面积仍是五平方单位。",
-            "exampleTitle": "换个矩阵验证，第一列改为 (3, 0)"
+            "exampleTitle": "换个矩阵验证，第一列改为 (3, 0)",
+            "selfCheck": "先代入题设的参数，再按主对角线乘积减副对角线乘积，保留符号。"
           }
         },
         {
@@ -2327,7 +2328,24 @@
           "feedback": {
             "partId": "a",
             "reason": "两列共线时，行列式的两项相消。要让两倍的参数减三得到零，两倍的参数应为正三。",
-            "check": "把所得参数代回第二列，检查它是不是第一列的一点五倍。"
+            "check": "把所得参数代回第二列，检查它是不是第一列的一点五倍。",
+            "selfCheck": "把参数代回矩阵，看看第二列上下两项是不是第一列对应项的同一个倍数。"
+          }
+        },
+        {
+          "question": "交换两列，平行四边形的面积会变吗？",
+          "reason": "交换两列后，围成的平行四边形不变。若改用另一条边作底，底和高可能变化，乘积仍相同。行列式变号，几何面积不变。",
+          "check": "互换两列再计算，比较两次结果的绝对值。",
+          "match": {
+            "questionId": "q-math",
+            "fieldId": "area",
+            "value": "-5"
+          },
+          "feedback": {
+            "partId": "c",
+            "reason": "负五是本题的有向面积。几何面积描述图形占多大，负号只用来区分方向。",
+            "check": "把两个向量的顺序反过来画一次，看看围出的图形有没有变。",
+            "selfCheck": "先区分有向面积与几何面积，再核对后者能否小于零。"
           }
         }
       ],
@@ -2378,7 +2396,7 @@
       "review": {
         "reviewer": "3.3 教学样本核查（AI）",
         "evidence": "已对照原例与局部练习。借记应付账款 200 元，冲减对供应商的负债。付款时没有新的材料入库。",
-        "fingerprint": "57e544e43170eb63e6b0d36bdd156fc55f3b622de5e7388720272594816f9f7a"
+        "fingerprint": "5d924001a078db555edbbbd59778be8a97fd71dc7f278d0cf7219b8d08c384a2"
       },
       "explore": {
         "kind": "linked"
@@ -2426,7 +2444,7 @@
         },
         {
           "question": "为什么付款时不能再借记原材料？",
-          "reason": "这笔采购在上月已经入账。再记一次会多出一批并未收到的存货，还会让付清的货款继续挂在应付账款上。",
+          "reason": "这笔采购在上月已经入账。再借记原材料会多出一批并未收到的存货，已经偿还的 650 元也会继续挂在应付账款上。",
           "check": "对照入库单和付款单的日期，分别说出每张单据引起的科目变化。"
         }
       ],
@@ -2477,7 +2495,7 @@
       "review": {
         "reviewer": "3.3 教学样本核查（AI）",
         "evidence": "已对照原例与局部练习。一种可能是候补者接到通知后未到场。把释放时间、候补接受时间和签到记录逐一关联，再判断这一解释是否成立。",
-        "fingerprint": "ec5bcbb5a91a4c27ed7f05c535a039af6316f68df720d17553986f9966295223"
+        "fingerprint": "c1e1512b30b68ce17889f48330c16c2b92ada0cb9c920fa1c8a60ed6fed69419"
       },
       "links": [
         {
@@ -2532,8 +2550,8 @@
           "check": "任选一个解释，写出需要补查的证据，再说清什么结果会让你放弃这个解释。"
         },
         {
-          "question": "点餐更快，为什么还不能说整个食堂效率提高了？",
-          "reason": "点餐和取餐共用一条时间线。前段省下的时间可能转移到后段。原判断谈的是从进门到取餐，检验时也要看全程。",
+          "question": "点餐队伍短了，为什么还不能说全程更快？",
+          "reason": "队伍变短不能直接证明点餐用时缩短。取餐队伍变长，进门到拿饭的平均时间未变。判断整体是否提速，还要比较全程用时。",
           "check": "先写出材料中的一条支持证据，再写出一条限制结论的证据。"
         }
       ],
@@ -2583,9 +2601,9 @@
         }
       ],
       "review": {
-        "reviewer": "3.5 讲解及原题小问对读（AI）",
-        "evidence": "对照原题计算及已知误答。计划投资从 35 亿元降到 23 亿元。先取新值减原值，减少的 12 亿元乘以正乘数 5，产出也减少。 负六十亿元说明产出减少了多少。起点为四百亿元，从这里往下走六十亿元，才到新的均衡。",
-        "fingerprint": "4da90603e9ea291894fb43b726b70f804a2b9a262549c66912f0a7b6d9ab00a7"
+        "reviewer": "3.6 讲解及原题小问对读（AI）",
+        "evidence": "对照原题计算及已知误答。计划投资从 35 亿元降到 23 亿元。先取新值减原值，减少的 12 亿元乘以正乘数 5，产出也减少。 负六十亿元说明产出减少了多少。起点为四百亿元，从这里往下走六十亿元，才到新的均衡。 零点八是下一轮消费占新增收入的比例。把它当成总乘数，连第一笔投资带来的产出都没有算全。",
+        "fingerprint": "0b74fb151d5dcf802bde89926720746fe2a30c07f3d34eb6333ebf036275f61f"
       },
       "explore": {
         "kind": "linked"
@@ -2648,7 +2666,8 @@
             "partId": "b",
             "reason": "计划投资从 35 亿元降到 23 亿元。先取新值减原值，减少的 12 亿元乘以正乘数 5，产出也减少。",
             "check": "新均衡产出 340 亿元低于原来的 400 亿元。检查你填的是带符号的变化量还是下降幅度。",
-            "exampleTitle": "换用本节模型，调整投资并观察方向"
+            "exampleTitle": "换用本节模型，调整投资并观察方向",
+            "selfCheck": "把新投资减去原投资，先判断变化方向，再乘以乘数。"
           }
         },
         {
@@ -2663,7 +2682,24 @@
           "feedback": {
             "partId": "c",
             "reason": "负六十亿元说明产出减少了多少。起点为四百亿元，从这里往下走六十亿元，才到新的均衡。",
-            "check": "把三百四十代入消费函数，加上二十三亿元投资，看看计划支出是否等于产出。"
+            "check": "把三百四十代入消费函数，加上二十三亿元投资，看看计划支出是否等于产出。",
+            "selfCheck": "把你求得的产出代回消费函数，加上新的投资，核对两边能否相等。"
+          }
+        },
+        {
+          "question": "每轮花出去的比例和最后增加的总量有何不同？",
+          "reason": "每一轮新增收入中只有一部分会成为下一轮支出。乘数要把最初的一笔和后续各轮加在一起。",
+          "check": "从一元投资开始，列出前三轮的支出，看合计是否已经大于一元。",
+          "match": {
+            "questionId": "q-models",
+            "fieldId": "multiplier",
+            "value": "0.8"
+          },
+          "feedback": {
+            "partId": "a",
+            "reason": "零点八是下一轮消费占新增收入的比例。把它当成总乘数，连第一笔投资带来的产出都没有算全。",
+            "check": "想想每轮收入中有几成退出消费循环，乘数乘这个比例应等于一。",
+            "selfCheck": "从每一元收入中扣去新增消费，求余下部分占比，再取倒数。"
           }
         }
       ],
@@ -2713,9 +2749,9 @@
         }
       ],
       "review": {
-        "reviewer": "3.5 讲解及原题小问对读（AI）",
-        "evidence": "对照原题计算及已知误答。9 分钟使用了更正前的中间两项 6 和 12。把最后一项从 18 改成 8 后，8 应放在 12 前面。 十分钟是原来的均值。十八改成八，总等候时间减少十分钟，四个人平均少等两分半。",
-        "fingerprint": "574f44eb5d2410ec5bb9dadd113232539918950ca2d66a66df372cba59c20a60"
+        "reviewer": "3.6 讲解及原题小问对读（AI）",
+        "evidence": "对照原题计算及已知误答。9 分钟使用了更正前的中间两项 6 和 12。把最后一项从 18 改成 8 后，8 应放在 12 前面。 十分钟是原来的均值。十八改成八，总等候时间减少十分钟，四个人平均少等两分半。 九分钟恰好是原来中间两项的平均。若每人都等九分钟，四人合计只等三十六分钟，比原来少四分钟。 十分钟是四人平分总时间的结果。求中位数只需要考虑排在第二、第三的两位顾客。",
+        "fingerprint": "bab2de70acb2bdd30a4febc6023f2c17ec0d9b5f094e78d225f8eabb43b61949"
       },
       "explore": {
         "kind": "linked"
@@ -2770,7 +2806,8 @@
             "partId": "b",
             "reason": "9 分钟使用了更正前的中间两项 6 和 12。把最后一项从 18 改成 8 后，8 应放在 12 前面。",
             "check": "先遮住两端的 4 和 12，只给余下两项求平均。",
-            "exampleTitle": "换成五条记录，移动一个观测值"
+            "exampleTitle": "换成五条记录，移动一个观测值",
+            "selfCheck": "把更正后的四个数重新排序，再找中间两项求平均。"
           }
         },
         {
@@ -2785,7 +2822,40 @@
           "feedback": {
             "partId": "b",
             "reason": "十分钟是原来的均值。十八改成八，总等候时间减少十分钟，四个人平均少等两分半。",
-            "check": "用更正后的四个时间重新相加，看看总数是三十分钟还是四十分钟。"
+            "check": "用更正后的四个时间重新相加，看看总数是三十分钟还是四十分钟。",
+            "selfCheck": "四位顾客的人数没有变。把旧记录中的十八替换为八，再算一遍四个人的总时间。"
+          }
+        },
+        {
+          "question": "均值一定是排在中间的数吗？",
+          "reason": "均值来自总量平分。中位数只看排序后的中间位置，极端值会让它们分开。",
+          "check": "把最大的记录增加四分钟，比较两个统计量的变化。",
+          "match": {
+            "questionId": "q-statistics",
+            "fieldId": "before_mean",
+            "value": "9"
+          },
+          "feedback": {
+            "partId": "a",
+            "reason": "九分钟恰好是原来中间两项的平均。若每人都等九分钟，四人合计只等三十六分钟，比原来少四分钟。",
+            "check": "用你算出的均值乘回四，检查能否还原原始总时间。",
+            "selfCheck": "用更正前的四个时间求和，再按原来的人数平分。"
+          }
+        },
+        {
+          "question": "偶数条记录要看哪两个位置？",
+          "reason": "把四个数排好，划去最小和最大各一个，剩下的两个位置才是中间。",
+          "check": "移动最长的等待时间，只要它仍然最长，观察中间两个位置是否改变。",
+          "match": {
+            "questionId": "q-statistics",
+            "fieldId": "before_median",
+            "value": "10"
+          },
+          "feedback": {
+            "partId": "a",
+            "reason": "十分钟是四人平分总时间的结果。求中位数只需要考虑排在第二、第三的两位顾客。",
+            "check": "画出四个位置，标出六分钟和十二分钟的中点。",
+            "selfCheck": "只排更正前的四个数，取中间两个数求平均。"
           }
         }
       ],
@@ -3172,7 +3242,7 @@
       "evidence": "第 1 节中 (−c,a)·(b,d)=ad−bc，首列为零时面积为零，交换列仅改变有向面积的符号。t 取 2、0、−2 时，行列式依次为 6、0、−6，面积为 6、0、6，仅 t=0 时不可逆。练习 1 由 2t−3=0 得 t=1.5，代入 t=−1 得行列式 −5，面积 5 平方单位。第2、3问在同一段，分别指向−5与正面积5，首问指向方程求根。 对比推理核对。核算单位法向投影、零向量分支及 3t 的符号。 对照本项及关联内容。 取 t 为 2 和 −2。两次底长都是 3，垂直距离都是 2。几何面积同为 6。行列式还记下方向，分别为 6 和 −6。 增补逐步讲解。把第一列看成有方向的底。第二列在这条底的哪一侧，决定了有向高的正负。求行列式时要保留这个方向，求几何面积时再取绝对值。 已核对变动范围。若两列共线，交换前后行列式都为零，这时没有非零的有向面积可比较。",
       "binding": {
         "version": 1,
-        "fingerprint": "3fcefce2ef2ad010b6702bca992717744679645f022785f98007af2f4bb39210"
+        "fingerprint": "6463c8505d608bc757d1bfb334c6e19566ba70d2b70397b5928d314e11fa55f5"
       }
     },
     {
@@ -3185,7 +3255,7 @@
       "evidence": "第 1 节中 (−c,a)·(b,d)=ad−bc，首列为零时面积为零，交换列仅改变有向面积的符号。t 取 2、0、−2 时，行列式依次为 6、0、−6，面积为 6、0、6，仅 t=0 时不可逆。练习 1 由 2t−3=0 得 t=1.5，代入 t=−1 得行列式 −5，面积 5 平方单位。第2、3问在同一段，分别指向−5与正面积5，首问指向方程求根。 对比推理核对。核算单位法向投影、零向量分支及 3t 的符号。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "91c04a9d8cb60602af0df0f1970cc797c5b21fa8f74d50aafd9a040ecaa5759d"
+        "fingerprint": "bacf89416d27bf8eba13fb638eea266ed3a557701fe54c84a8243194212a4834"
       }
     },
     {
@@ -3198,7 +3268,7 @@
       "evidence": "第 2 节按实际成本、不计税费，独立核算两种购入。均借记原材料 1,200 元，现购贷记银行存款，存款余 3,800 元，赊购贷记应付账款，存款仍为 5,000 元，资产和负债各增 1,200 元。练习 2 材料上月已入账，付款借应付账款、贷银行存款各 650 元。月末银行存款借余 6,350 元，应付账款贷余 1,150 元。清偿往来款分录与余额分开定位，不将购料重复入账。 对比推理核对。核对入库与付款时点、负债方向和两种存款余额。 对照本项及关联内容。 材料已入库，借记原材料 1200 元。若货款下月付，本月增加的是对供应商的负债，贷记应付账款，存款仍为 5000 元。 增补逐步讲解。先找到验收入库的证据，再查结算凭证。现购已经减少银行存款，赊购暂时欠供应商一笔款。材料增加相同，结算方式决定需要记录的另一项变化。 已核对变动范围。核对两个月的入库单和银行回单。重复借记原材料虽然也能使借贷平衡，却高估了存货和未清偿的债务。",
       "binding": {
         "version": 1,
-        "fingerprint": "96030234e0d2a97126e6507376feede0b5f271a85586d314f17363d1c96ec6f5"
+        "fingerprint": "c7e3b601d8e531fd81dbc720e33ed6f351bfcc1af9641c26e0291966f8725c63"
       }
     },
     {
@@ -3211,7 +3281,7 @@
       "evidence": "第 2 节按实际成本、不计税费，独立核算两种购入。均借记原材料 1,200 元，现购贷记银行存款，存款余 3,800 元，赊购贷记应付账款，存款仍为 5,000 元，资产和负债各增 1,200 元。练习 2 材料上月已入账，付款借应付账款、贷银行存款各 650 元。月末银行存款借余 6,350 元，应付账款贷余 1,150 元。清偿往来款分录与余额分开定位，不将购料重复入账。 对比推理核对。核对入库与付款时点、负债方向和两种存款余额。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "9839eab09418ae9389604991636ec564424d5473417180df4e0cf64504ca37c5"
+        "fingerprint": "1460835cbac65f3ae350063b8cf3f6ab4d61c7ae0660f2100467fcc74fbf966a"
       }
     },
     {
@@ -3224,7 +3294,7 @@
       "evidence": "第 3 节三段材料区分预约与到场。现场核查提供认识依据，一楼试行检验判断但未排除人流变化，二楼入座率未升也不足以断定无人候补。练习 3 点餐队缩短、取餐队变长且全程平均用时不变，仅支持局部改善。后续保持菜单公布方式，在相近客流、餐品及时段下比较一个和两个取餐口的分段等候与全程用时，若取餐等候缩短且全程平均用时下降，则为增开取餐口提供支持。从点餐局部改善转向取餐比较，条件与检验指标分列两问。 对比推理核对。区分两层楼的观察、实践检验与尚待验证的通知假设。 对照本项及关联内容。 现场核查揭示预约与到场的差别。试行把判断变成行动，实际入座率提供检验依据。不同楼层的结果又提出了新问题。 增补逐步讲解。预约记录反映登记行为，现场核查反映实际到场。两种观察回答的问题不同。到现场一一核对，才能检验原来的判断，并找到需要改进的环节。 已核对变动范围。实践结果能检验判断，结论受具体条件限制。若客流相近时没有改善，需要重新检查候补流程，不能直接推广到所有楼层。",
       "binding": {
         "version": 1,
-        "fingerprint": "7f6c0af717074c3cc2a71f33eb7e6bdfa0de5dd3a513e28a5ec2a45450ff8f43"
+        "fingerprint": "6cbe4062537c3120d35c6ddecde716ea795c0a6c2e4f953849cd8c28f358c716"
       }
     },
     {
@@ -3237,7 +3307,7 @@
       "evidence": "第 3 节三段材料区分预约与到场。现场核查提供认识依据，一楼试行检验判断但未排除人流变化，二楼入座率未升也不足以断定无人候补。练习 3 点餐队缩短、取餐队变长且全程平均用时不变，仅支持局部改善。后续保持菜单公布方式，在相近客流、餐品及时段下比较一个和两个取餐口的分段等候与全程用时，若取餐等候缩短且全程平均用时下降，则为增开取餐口提供支持。从点餐局部改善转向取餐比较，条件与检验指标分列两问。 对比推理核对。区分两层楼的观察、实践检验与尚待验证的通知假设。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "c5ed6dfa950bf20e62b5521c5e3f13f567ee67a1bc3f2530894b54a72d9a4d95"
+        "fingerprint": "5d88a9ec1a73a1cbefd4444d31a34e94d397eacbe3edd0677c069c48830c6925"
       }
     },
     {
@@ -3250,7 +3320,7 @@
       "evidence": "第 4 节在两部门、价格固定、产能有余和投资外生条件下，E=Y 给出 0.25Y=40+I。支出线截距从 100 升至 120，乘数为 4，均衡产出由 400 增至 480，消费增加 60 亿元。练习 4 乘数为 1÷(1−0.8)=5，产出变动 5×(23−35)=−60 亿元，新均衡 340 亿元，代回 45+0.8×340+23=340。逐问指向乘数、带符号的变动、代回均衡，各问的单位与原题一致。 对比推理核对。核对两条支出线、意外存货变动方向和新旧均衡。 对照本项及关联内容。 边际消费倾向为 0.75。首轮新增收入 20 亿元，带来下一轮 15 亿元，再下一轮 11.25 亿元。把各轮相加，扣掉总量的四分之三，恰好剩下首轮的 20 亿元，所以总量为 80 亿元。 增补逐步讲解。两部门模型中，均衡要求产出等于计划支出。把收入带来的消费放到左边，就能看出每多生产 1 元，有多少需要自主支出来支撑。 已核对变动范围。乘数为四依赖固定价格和产出能够跟随需求调整。若供给受限，还要知道库存、供给能力与价格反应，不能直接沿用 80 亿元的结论。",
       "binding": {
         "version": 1,
-        "fingerprint": "623262636bb05eb218869f6af4c7c664f2b6808be6d0592c1d6078dd6f6fb4b4"
+        "fingerprint": "4bb82d24b9a0353c17cd0ac009596c797c52e649416288be12afa40edebdd962"
       }
     },
     {
@@ -3263,7 +3333,7 @@
       "evidence": "第 4 节在两部门、价格固定、产能有余和投资外生条件下，E=Y 给出 0.25Y=40+I。支出线截距从 100 升至 120，乘数为 4，均衡产出由 400 增至 480，消费增加 60 亿元。练习 4 乘数为 1÷(1−0.8)=5，产出变动 5×(23−35)=−60 亿元，新均衡 340 亿元，代回 45+0.8×340+23=340。逐问指向乘数、带符号的变动、代回均衡，各问的单位与原题一致。 对比推理核对。核对两条支出线、意外存货变动方向和新旧均衡。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "a05e16ce3141dcd4df064433fda605d7fb5b61cb1772806d0850b5c9821f78c7"
+        "fingerprint": "3328f575430c3a6fc87d774db9526a3bc8896e63baa834f2d5d718c629904ff5"
       }
     },
     {
@@ -3276,7 +3346,7 @@
       "evidence": "第 5 节保留两次 5 分钟和有效零值。末项为 x 时均值为 (20+x)÷5，x 取 0、10、30 时分别为 4、6、10 分钟，0 至 30 范围内排序第三项始终为 5。练习 5 更正前均值 40÷4=10，中位数 (6+12)÷2=9。更正后重排为 4、6、8、12，均值 30÷4=7.5，中位数 (6+8)÷2=7，均以分钟计。两次分别排序，4、6、8、12的中间两项为6和8，7.5和7的含义明确。 对比推理核对。复算原样本、替换最大值及更换中间值的反例，结论限于样本。 对照本项及关联内容。 最长的一项从 10 增至 30，多出的 20 分钟由五个人分摊，均值增加 4 分钟。第三位仍等了 5 分钟。 增补逐步讲解。时间相同的两位顾客各贡献了一次观测。删去其中一人会同时改变总和、人数和中间位置。只要两条记录代表不同的人，就应该都保留。 已核对变动范围。重复数值可以来自不同的人。只有确认重复登记同一观察时才去重，不能因为数字相同就删掉一条。",
       "binding": {
         "version": 1,
-        "fingerprint": "1a6ee95b510c8f29045144a54e4aa36eb256f072fe8c0f5c15286682034b11be"
+        "fingerprint": "ce63ecc173d79cc34f3e7d9fbeedbe240a98fd4155918dcc7c16cedb30462ab1"
       }
     },
     {
@@ -3289,7 +3359,7 @@
       "evidence": "第 5 节保留两次 5 分钟和有效零值。末项为 x 时均值为 (20+x)÷5，x 取 0、10、30 时分别为 4、6、10 分钟，0 至 30 范围内排序第三项始终为 5。练习 5 更正前均值 40÷4=10，中位数 (6+12)÷2=9。更正后重排为 4、6、8、12，均值 30÷4=7.5，中位数 (6+8)÷2=7，均以分钟计。两次分别排序，4、6、8、12的中间两项为6和8，7.5和7的含义明确。 对比推理核对。复算原样本、替换最大值及更换中间值的反例，结论限于样本。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "1160c5568c3ed70e5fa6096574d6c21eef08664faccd8b1f1c9b12e4caa142be"
+        "fingerprint": "f298a3f76d0a235db4d3fff086a43315dbb1c001709f907ff799d9cb8a2ba5d1"
       }
     }
   ],
@@ -3312,7 +3382,7 @@
     }
   },
   "calculationReviews": {
-    "28bd53a2d21ff1adb3e8181ff6a3745edfe59e4d9cf2a2394d57dbc7e57e159b": {
+    "0c0a90936eaceb5b5f1b48d255620fd73e188b223847a55d22b8f7a559547d19": {
       "status": "verified",
       "expression": "\\det B=2t-3",
       "sourceId": "src",
@@ -3322,7 +3392,7 @@
       "issues": [],
       "targetId": "q-math"
     },
-    "5c885a642d475646174e10840ba678e860af37753a724d97e53f4358251c5530": {
+    "ba9fe3cd93121d9d1ed06217285589eaba028ea35ef051193c18ec2705331eee": {
       "status": "verified",
       "expression": "2t-3=0",
       "sourceId": "src",
@@ -3332,7 +3402,7 @@
       "issues": [],
       "targetId": "q-math"
     },
-    "59412466c4359b23cd601baeb86b142b21f6bdda0a1bfa4c5ab7859194566417": {
+    "e02237fffd6923adc484aeb5feee6d3c5790a325f02356dda0585a65e0b8110f": {
       "status": "verified",
       "expression": "t=1.5",
       "sourceId": "src",
@@ -3342,7 +3412,7 @@
       "issues": [],
       "targetId": "q-math"
     },
-    "ed7069ef23fbf81206a9b57ce5d13e41f1f3f6722fb464b9e638d01164185c93": {
+    "39579cc8b704e61dedd12aa899dfed717b15a544eb79a5af131935e1905b97d7": {
       "status": "verified",
       "expression": "改取 t=-1",
       "sourceId": "src",
@@ -3352,7 +3422,7 @@
       "issues": [],
       "targetId": "q-math"
     },
-    "498ff364c6f19a0ec71291e550d038164f966128eb3243cf74765dfb98f03eef": {
+    "66215f396ac06f0f6bc3714db3b823e621e7de6048efc178c499b1bebb51ed9c": {
       "status": "verified",
       "expression": "k=\\frac{1}{1-0.8}",
       "sourceId": "src",
@@ -3362,7 +3432,7 @@
       "issues": [],
       "targetId": "q-models"
     },
-    "a74b929cb67d43db8433ffb60cb3f906228b53a40c2e362ec18fbbdcdc59eaf2": {
+    "c465049390748ca0c3c2562910ba03db3989dbc70e8fc9c6f3d4d33e922999d4": {
       "status": "verified",
       "expression": "\\Delta Y=5(23-35)",
       "sourceId": "src",
@@ -3372,7 +3442,7 @@
       "issues": [],
       "targetId": "q-models"
     },
-    "a2549cadc2d48eda9f0451f5b920f8793d9fdfa6a6bb9180688756df4aea44b3": {
+    "7526440148552b04da0f3c4196693f365f8d58f9cecbc650a091aaf15a3c9ede": {
       "status": "verified",
       "expression": "A=\\begin{pmatrix}3&1\\\\0&t\\end{pmatrix}",
       "sourceId": "src",
@@ -3382,7 +3452,7 @@
       "issues": [],
       "targetId": "s-math"
     },
-    "c7cb832baac77c56fc6296b3d2ab896628d4c27e776c0f0b7fa6f76c18e3609c": {
+    "b872d5db7457b2ff195429cfaebceaa81cc88afd72d7eee4baeab2ba99fb9e2d": {
       "status": "verified",
       "expression": "\\det A=3t-1\\cdot0",
       "sourceId": "src",
@@ -3392,7 +3462,7 @@
       "issues": [],
       "targetId": "s-math"
     },
-    "0bfe13ca2cf6797ac66d71d26cc6f050d14f74baa800ed33620ab3b54e5bca11": {
+    "4059d2e17260f25be35a7db96b2b4c52ce725b0b8cba89e4edb98d55626690f0": {
       "status": "verified",
       "expression": "3t-1\\cdot0=3t",
       "sourceId": "src",
@@ -3402,7 +3472,7 @@
       "issues": [],
       "targetId": "s-math"
     },
-    "039bd7271e47ddc5df1b832e5b716c8e8999b0784e0a650cce3d243647649111": {
+    "72e7a5917a837164926ba58adc7225c9a5ac287c3f158419c3e2a17a48585d6c": {
       "status": "verified",
       "expression": "当 t=0 时",
       "sourceId": "src",
@@ -3412,7 +3482,7 @@
       "issues": [],
       "targetId": "s-math"
     },
-    "ff806281083f59374775b8ec171e2149cf2f06cfa6196970bea885e43b7a2960": {
+    "a1ff9a17fbb5d9d5de465ed8ce826d17e59f8d2cbaf99e43f742347e85410948": {
       "status": "verified",
       "expression": "只要 t≠0",
       "sourceId": "src",
@@ -3422,7 +3492,7 @@
       "issues": [],
       "targetId": "s-math"
     },
-    "e04cddc7d1d2a974a1df6c08e403b335641acd70539754e444ea6e5d80e82809": {
+    "607e41d6927bdde03db61444ad7aad35c38694a5d6a58e1c813e6c8a08f0b4cb": {
       "status": "verified",
       "expression": "\\det\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}=ad-bc",
       "sourceId": "src",
@@ -3432,7 +3502,7 @@
       "issues": [],
       "targetId": "s-math"
     },
-    "664ba61e3eb7200a21d01555f958beb2f01f7a071bc51438a13866b17f87ae8d": {
+    "96acd639e0c388ceb21e977b129591b5250fa51033fd0d03e6ae0ed425ccfb88": {
       "status": "verified",
       "expression": "E=C+I",
       "sourceId": "src",
@@ -3442,7 +3512,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "676f526bd4ff3bb4a41ea0b1ea337f8d10b0c3cb6b5385455bbf7358ccd9e040": {
+    "eb9dc7e0b9814b263a8bd60c0f8b37200f41e3fdd34066b0a9ddb3378f337d8d": {
       "status": "verified",
       "expression": "C+I=40+0.75Y+I",
       "sourceId": "src",
@@ -3452,7 +3522,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "d94f6cb1e593443a1b75007a5c5b9f835d7236a446ebcd990bb91fec4f225904": {
+    "3199cd2546e35d22217d680075b4ca29692ddaeb7df2ef1d8faec3c08782698a": {
       "status": "verified",
       "expression": "45° 线上的每一点都满足 E=Y",
       "sourceId": "src",
@@ -3462,7 +3532,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "ba2e66c29911002d5071517ebbd279237a5f4c9d2ab9fd19857673af7d2dbbed": {
+    "7211b241448b0663b7bfabb53eac28da456fc8a8ff3c8db68fc71e14a66cb62b": {
       "status": "verified",
       "expression": "(1-0.75)Y=40+I",
       "sourceId": "src",
@@ -3472,7 +3542,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "4ebe47d61843e54272794dfbb729dd36ff40b7fe6981b46f5159b01a053e2456": {
+    "ee936c6b5c8427bdbd4a2158d55cb63d97fb9afc8f8979c3c3ce1cbd96b3516f": {
       "status": "verified",
       "expression": "k=\\frac{1}{1-0.75}",
       "sourceId": "src",
@@ -3482,7 +3552,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "4c7b54a30bb4ce459713c86b3eaa7fb5deb379a3f9fe8118f4abe9fd075ba4b8": {
+    "cf8a1f866c04dadd9e6b62f76e8043cf3dd22404b52e83cddac93abf301d55fb": {
       "status": "verified",
       "expression": "\\Delta Y=4\\Delta I",
       "sourceId": "src",
@@ -3492,7 +3562,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "eaa8208c4c356860bb00079aed6aba70f988fc895d5c316ae308571a7e6e9217": {
+    "1f45ebccee25cfdd4c3cec7d147b7c30f0b2affed1cf44a748ee408fa647dd36": {
       "status": "verified",
       "expression": "\\bar x=\\frac{30}{5}",
       "sourceId": "src",
@@ -3502,7 +3572,7 @@
       "issues": [],
       "targetId": "s-statistics"
     },
-    "cb67f602c6dbe6754368d03c6d1b7098064010f46d3ea97472ac5a97b6f0ff4c": {
+    "c73a63dfd9765c8c35b800f7f09e1d3a7bd11cb371a03499b8d6d928e63a6c22": {
       "status": "verified",
       "expression": "\\bar x'=\\frac{50}{5}",
       "sourceId": "src",
@@ -3512,7 +3582,7 @@
       "issues": [],
       "targetId": "s-statistics"
     },
-    "81047a1ea1a196ee7a2aeb042dbb57c90166c508a109129a9dd3287d487942fa": {
+    "6c3594aa3ec030d2e1daa55e926f80f7a621fd18d3f833dd327b4437ed916caf": {
       "status": "verified",
       "expression": "(-c,a)\\cdot(b,d)=ad-bc",
       "sourceId": "src",
@@ -3522,7 +3592,7 @@
       "issues": [],
       "targetId": "s-math"
     },
-    "a23594cbd3858748acbfa65f13151a6d87883e71715a55e64c35cfdee6563819": {
+    "0516173da9297f328892826b33a5add9d2ed71db2d63c717484a374d739b1494": {
       "status": "verified",
       "expression": "\\det\\begin{pmatrix}3&1\\\\0&t\\end{pmatrix}=3t",
       "sourceId": "src",
@@ -3532,7 +3602,7 @@
       "issues": [],
       "targetId": "s-math"
     },
-    "acb6b93a68a1ad728605d797a67b2dec5d56d10ff239838ac51e82a383612f9d": {
+    "955b21c8ccb28e77e5a0e2027e3bf2e25350ad6ea670068b0ec120c17cfb0589": {
       "status": "verified",
       "expression": "S=|3t|",
       "sourceId": "src",
@@ -3542,7 +3612,7 @@
       "issues": [],
       "targetId": "s-math"
     },
-    "7552715e0416975ec5557809a8877942e0ae27c0d0fe15c8b49331baad8a269c": {
+    "2494a800f14c0273632546df1170d4bf832fe9f060adefa9d01c1d5936e37c50": {
       "status": "verified",
       "expression": "(1-c)\\Delta Y=\\Delta I",
       "sourceId": "src",
@@ -3552,7 +3622,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "4caea8e90bf5661a3620cf44b8019bed294bbf867abe16e3d0319a28592d8550": {
+    "2bdb7a90ed33f88e6172930da1404d5d7515ec16ea57e26184d6a8003eac3856": {
       "status": "verified",
       "expression": "比较 E=100 + 0.75Y",
       "sourceId": "src",
@@ -3562,7 +3632,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "28360bc8f2024ab9eb66d701d32f343d417c8c2187fb24127959a1130e72a109": {
+    "0773564c1fec566f854167b29099580543e5012fa7a4010aa5f0a64b203a552e": {
       "status": "verified",
       "expression": "E=120 + 0.75Y",
       "sourceId": "src",
@@ -3572,7 +3642,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "8fa12ef4b176d00cdffd3072ea6707b17c9300726031584b9aed275a0497a051": {
+    "128b9b4fa7ca274a5f9faac49ff01e1a404a1edee1ffec1d22a0c1c6c047efc7": {
       "status": "verified",
       "expression": "原均衡 Y=400 时",
       "sourceId": "src",
@@ -3582,7 +3652,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "16ed87a902d01b764610c83df213be729213922f878ac8a2a74bca2a0e42d1e8": {
+    "c960f8ed19b88dbaa3dcee2e09df416fdea51957501b6d1dcfd3c744dbc9a530": {
       "status": "verified",
       "expression": "Y=C_0+cY+I",
       "sourceId": "src",
@@ -3592,7 +3662,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "f53a8c7c5535ee6adedc843ef272237384edf0c08306e11747f3513ae4fca275": {
+    "0819996afb82f898dff43b986e191c55694e9351f79746507aedfff39edf27c3": {
       "status": "verified",
       "expression": "(1-c)Y=C_0+I",
       "sourceId": "src",
@@ -3602,7 +3672,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "8233ea0dffaf8bab8d895cd7aa224ac6996b914d07707584383858a712850bb7": {
+    "04a37535878cb7a2c23c1690da0b2d8a845848895fbdda8cedc80effe8992f16": {
       "status": "verified",
       "expression": "\\Delta Y=\\frac{\\Delta I}{1-c}",
       "sourceId": "src",
@@ -3612,7 +3682,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "46dec89489548a9cbcc5d10788d890296c2ad2e45ec9600de6db6f9e7a780b36": {
+    "371833dec49e68c351ffd6ea3810c123e98e42dbd7dba985aa9ffd66c70a42df": {
       "status": "verified",
       "expression": "\\frac{\\Delta I}{1-c}=\\frac{20}{1-0.75}",
       "sourceId": "src",
@@ -3622,7 +3692,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "466a92c8c6a87cc34d8bf9ef5b61889b43a4e7e2cd7e2b932175db031ea90c30": {
+    "d272576136e29085f05a06886f9d0f1fc1860895202079059e580fd733be46bb": {
       "status": "verified",
       "expression": "\\Delta I=I_{1}-I_{0}",
       "sourceId": "src",
@@ -3632,7 +3702,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "7e68545e449bef8c4d11e6f3fc43660e13c0fdc1ecb0f6f1a0647a2f493a4c71": {
+    "7035c20087d81df4996a5928c3478fd8c4fcbca73871b5d5b0e83e707e921638": {
       "status": "verified",
       "expression": "\\Delta \\bar x=\\frac{\\Delta x_5}{5}",
       "sourceId": "src",
@@ -3642,7 +3712,7 @@
       "issues": [],
       "targetId": "s-statistics"
     },
-    "3a1c60afab7bf29dfa12bd73d375491c9e73760596d128e9f57da2f872b70043": {
+    "c3adc1c66b2bb3dd69c0c4f9c30fda5c53e735c131ec26fa1a8314f3b5dde5e6": {
       "status": "verified",
       "expression": "M=\\frac{x_{(2)}+x_{(3)}}{2}",
       "sourceId": "src",
@@ -3652,7 +3722,7 @@
       "issues": [],
       "targetId": "s-statistics"
     },
-    "3b44e22866d5aa246747ee99729c9d034380213a6cf395f0574f041fd5d88ee4": {
+    "9cf4557c32729fa0a3d95165b5e8dcefaab27568edfdc620924cc68b846770fb": {
       "status": "verified",
       "expression": "2t-3=0",
       "sourceId": "src",
@@ -3662,7 +3732,7 @@
       "issues": [],
       "targetId": "q-math"
     },
-    "69b112c27bd668c663558014a99eaad5e1aab08a4ebdebb12dc61498c0f454ee": {
+    "0d4b933ac00505a14af8720ddd4aaa1620a6c0086aafa06535988f968697f30f": {
       "status": "verified",
       "expression": "t=1.5",
       "sourceId": "src",
@@ -3672,7 +3742,7 @@
       "issues": [],
       "targetId": "q-math"
     },
-    "58638e2c2f2b182533208e95e0e6afcaea00540e12aeb962a36d2d0be9288598": {
+    "8b57d2b8df5c06899a933f6a68da63fc42c42b06c6967858ac86d3f47c61f39c": {
       "status": "verified",
       "expression": "2t-3=9",
       "sourceId": "src",
@@ -3682,7 +3752,7 @@
       "issues": [],
       "targetId": "q-math"
     },
-    "8c9f7dbfce9956b51eca750a7e7f9d5c2e77445410e2006c136607356d97a6db": {
+    "5cb707b200a84e130811cac08e7233480e9748b3e287bf2f045bae4c71087609": {
       "status": "verified",
       "expression": "t=6",
       "sourceId": "src",
@@ -3692,7 +3762,7 @@
       "issues": [],
       "targetId": "q-math"
     },
-    "6a8da7796f4f283bf9773a779b850ad4bdc2e41f84157a426be0426f016ed976": {
+    "2d4a0bbfc577310f4f8a0f29bf5792a8ab5c6254fc62252cb740684e5946b1a8": {
       "status": "verified",
       "expression": "0≤c",
       "sourceId": "src",
@@ -3702,7 +3772,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "a5eb6afb920086790272747223f8efabc86ca2f53cb977bbbad178ab3b76ce4d": {
+    "b5616b4653bf45be24a111a1930efecd1ef2e1f9a59d4b4caa54cf09e9c40cbe": {
       "status": "verified",
       "expression": "c<1",
       "sourceId": "src",
@@ -3712,7 +3782,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "99c4a6f58640344e6cc44af7c9131465d6eb5db5ed8b5ee3f9e69b7565ea844c": {
+    "3a7ba71205ad4a0277bbef0b6451a6ec172d6d863ba0f7f0e58316d8f33ba4b6": {
       "status": "verified",
       "expression": "ΔY=ΔI / (1 - c)",
       "sourceId": "src",
@@ -3722,7 +3792,7 @@
       "issues": [],
       "targetId": "s-models"
     },
-    "de7676cedfb9364da7c309987aa1dbbfa966bec3ed7ad1e32e702e57b1ef405a": {
+    "439ca8ae06760805df203231af2d71e4700921182fa418075fc9ff7e47018812": {
       "status": "verified",
       "expression": "-ac+ca=0",
       "sourceId": "src",
@@ -3738,7 +3808,7 @@
     "plan": {
       "version": 1,
       "algorithm": "chapter-source-kind-v1",
-      "producerId": "author35",
+      "producerId": "author36",
       "minimumPerGroup": 1,
       "extraItemIds": [
         "item-q-accounting",
@@ -3753,7 +3823,7 @@
         "item-s-theory"
       ],
       "candidateCount": 10,
-      "universeFingerprint": "cb95efbd9f5e5a86c20bda4957bdd528621e4d5319d90fdcee5203129590c05a",
+      "universeFingerprint": "80c92ca3d68c0944758d75d1618f98a6606436707e3b7ea2a1f7c3f8551f8534",
       "samples": [
         {
           "sampleId": "item-q-accounting",
@@ -3771,7 +3841,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "18c3ce43bf93cd32730705eed7ebec676f2d02bd2aedc54f156fe0ff10b0d422"
+          "sampleFingerprint": "0c8676a4982fafc04d579de93a355f62c64b3c0768e4d201e49af0094be7cc02"
         },
         {
           "sampleId": "item-q-math",
@@ -3789,7 +3859,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "dc78564e480ad35b2841a814b97824aebc8ff5459aa06e9539c16c6928f032a0"
+          "sampleFingerprint": "469079590d1343332f5855055cd3dbfb9b97360a058ea9c77531d9b1150bf7d8"
         },
         {
           "sampleId": "item-q-models",
@@ -3807,7 +3877,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "441d0ff9af71a2a7fa8e230c04a22e0185a96521f882d4d3e8c31075cfcc5fd9"
+          "sampleFingerprint": "002eb62e899f09c76e91f82873da3886adb35877cd7984de35030c20206a3f8d"
         },
         {
           "sampleId": "item-q-statistics",
@@ -3825,7 +3895,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "12843a61be6c89693a736d7bef08942b811b6a76e670408397c180feec46bf38"
+          "sampleFingerprint": "6c61bf187c6ad0d786c0bc8e2aee9b7c7ec4de07528719ab16fca476b590b54e"
         },
         {
           "sampleId": "item-q-theory",
@@ -3843,7 +3913,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "365aef45b941f6d514a65274e9fedb39292b63a8a62e4e9ecbbfd3e7f3f89d8c"
+          "sampleFingerprint": "8fa20aa27a281599f2d94401ce417c9437d418b8c539de5b8607576e55b5a22a"
         },
         {
           "sampleId": "item-s-accounting",
@@ -3861,7 +3931,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "56a476ef18762146d47b3662b4a4f9f02d2cc8b10b59c937637dffbd314c89df"
+          "sampleFingerprint": "2a0f02e1b5392cb3881b41e5c824abb366a7c4d55ca284b303a0582178562ed4"
         },
         {
           "sampleId": "item-s-math",
@@ -3879,7 +3949,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "1bac57dd6cce5ef84cc76fed77ab42ae161792091de52f193ddb366454d5e184"
+          "sampleFingerprint": "725f8968d5d509181dfe43dad0d8ce8eead72e7237c7e7afd549f8c8bf8ca5fe"
         },
         {
           "sampleId": "item-s-models",
@@ -3897,7 +3967,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "863890806ae1f1858638b178d5e6ca557d2a343e2331c6ee238fc97ff71399fa"
+          "sampleFingerprint": "4d82afccfdf4094d8b5515910a0b531994560348668fb4ff9f1367a7e305833e"
         },
         {
           "sampleId": "item-s-statistics",
@@ -3915,7 +3985,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "a0f7ebec28ab11d3f94042d9d1b38087a664c5a10986db8c11bdd15e93b2ec06"
+          "sampleFingerprint": "153c4acd566c9ce1101ac6bde101e59b8b4676bd055e2aeed94af1d2b4154b4b"
         },
         {
           "sampleId": "item-s-theory",
@@ -3933,15 +4003,15 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "fad239d2960f006d65a8a75064acfdf4c3fcd68ad5983b712271017b63866a2d"
+          "sampleFingerprint": "ebe9cc17ede75ffcd68b47af8644592019723def344171553840b098efbab054"
         }
       ],
-      "planFingerprint": "df21b05d38019dc94e85849822315f50a9cc88b7a58f8e0858ef5e91af9958d5"
+      "planFingerprint": "044659e8581357a5b63b86ee6b25f3de68fed14a8644b583b3a8061c147be320"
     },
     "sourceRead": {
-      "reviewerId": "audit35",
+      "reviewerId": "audit36",
       "contextMode": "fresh-source-first",
-      "packetFingerprint": "2ca43c283702e4636727ae1faa7e89d106e6d47cd47396e506fe3d8113b044ff",
+      "packetFingerprint": "172d3cbb86cf6a9c7da06f1c99deb91566330c0a53f4afc09b1358b57b79a99b",
       "observations": [
         {
           "sampleId": "item-q-accounting",
@@ -4055,12 +4125,12 @@
     "records": [
       {
         "sampleId": "item-q-accounting",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "df21b05d38019dc94e85849822315f50a9cc88b7a58f8e0858ef5e91af9958d5",
-        "sampleFingerprint": "18c3ce43bf93cd32730705eed7ebec676f2d02bd2aedc54f156fe0ff10b0d422",
-        "sourceReadFingerprint": "2c1f230b5177864a94e7150a17bb203568143006e5489335db7ac2b9dccb502c",
+        "planFingerprint": "044659e8581357a5b63b86ee6b25f3de68fed14a8644b583b3a8061c147be320",
+        "sampleFingerprint": "0c8676a4982fafc04d579de93a355f62c64b3c0768e4d201e49af0094be7cc02",
+        "sourceReadFingerprint": "7306007204e65aa06b56c0d600bfa88bf01eec4904694c00c8cd84e469fd6ce7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -4107,12 +4177,12 @@
       },
       {
         "sampleId": "item-q-math",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "df21b05d38019dc94e85849822315f50a9cc88b7a58f8e0858ef5e91af9958d5",
-        "sampleFingerprint": "dc78564e480ad35b2841a814b97824aebc8ff5459aa06e9539c16c6928f032a0",
-        "sourceReadFingerprint": "2c1f230b5177864a94e7150a17bb203568143006e5489335db7ac2b9dccb502c",
+        "planFingerprint": "044659e8581357a5b63b86ee6b25f3de68fed14a8644b583b3a8061c147be320",
+        "sampleFingerprint": "469079590d1343332f5855055cd3dbfb9b97360a058ea9c77531d9b1150bf7d8",
+        "sourceReadFingerprint": "7306007204e65aa06b56c0d600bfa88bf01eec4904694c00c8cd84e469fd6ce7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -4152,7 +4222,7 @@
             "quote": "改取 t = −1，行列式为 2 × (−1) − 3 = −5。",
             "sourceKey": "行列式",
             "quoteKey": "2 × (−1)",
-            "why": "行列式代入后从2 × (−1)再减3，符号和数值均为负五。",
+            "why": "行列式代入后从2 × (−1)再减3，得到−5。",
             "partId": "b"
           },
           {
@@ -4175,12 +4245,12 @@
       },
       {
         "sampleId": "item-q-models",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "df21b05d38019dc94e85849822315f50a9cc88b7a58f8e0858ef5e91af9958d5",
-        "sampleFingerprint": "441d0ff9af71a2a7fa8e230c04a22e0185a96521f882d4d3e8c31075cfcc5fd9",
-        "sourceReadFingerprint": "2c1f230b5177864a94e7150a17bb203568143006e5489335db7ac2b9dccb502c",
+        "planFingerprint": "044659e8581357a5b63b86ee6b25f3de68fed14a8644b583b3a8061c147be320",
+        "sampleFingerprint": "002eb62e899f09c76e91f82873da3886adb35877cd7984de35030c20206a3f8d",
+        "sourceReadFingerprint": "7306007204e65aa06b56c0d600bfa88bf01eec4904694c00c8cd84e469fd6ce7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -4243,12 +4313,12 @@
       },
       {
         "sampleId": "item-q-statistics",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "df21b05d38019dc94e85849822315f50a9cc88b7a58f8e0858ef5e91af9958d5",
-        "sampleFingerprint": "12843a61be6c89693a736d7bef08942b811b6a76e670408397c180feec46bf38",
-        "sourceReadFingerprint": "2c1f230b5177864a94e7150a17bb203568143006e5489335db7ac2b9dccb502c",
+        "planFingerprint": "044659e8581357a5b63b86ee6b25f3de68fed14a8644b583b3a8061c147be320",
+        "sampleFingerprint": "6c61bf187c6ad0d786c0bc8e2aee9b7c7ec4de07528719ab16fca476b590b54e",
+        "sourceReadFingerprint": "7306007204e65aa06b56c0d600bfa88bf01eec4904694c00c8cd84e469fd6ce7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -4295,12 +4365,12 @@
       },
       {
         "sampleId": "item-q-theory",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "df21b05d38019dc94e85849822315f50a9cc88b7a58f8e0858ef5e91af9958d5",
-        "sampleFingerprint": "365aef45b941f6d514a65274e9fedb39292b63a8a62e4e9ecbbfd3e7f3f89d8c",
-        "sourceReadFingerprint": "2c1f230b5177864a94e7150a17bb203568143006e5489335db7ac2b9dccb502c",
+        "planFingerprint": "044659e8581357a5b63b86ee6b25f3de68fed14a8644b583b3a8061c147be320",
+        "sampleFingerprint": "8fa20aa27a281599f2d94401ce417c9437d418b8c539de5b8607576e55b5a22a",
+        "sourceReadFingerprint": "7306007204e65aa06b56c0d600bfa88bf01eec4904694c00c8cd84e469fd6ce7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -4324,7 +4394,7 @@
             "quote": "点餐队缩短支持了局部改善，取餐队变长、全程平均时间不变",
             "sourceKey": "全程平均时间",
             "quoteKey": "局部改善",
-            "why": "全程平均时间未变，只能支持点餐环节的局部改善，解释了为何要依据运行结果调整。",
+            "why": "点餐队缩短支持局部改善，全程平均时间未变，不能据此断言整体提速。",
             "partId": "a"
           },
           {
@@ -4347,12 +4417,12 @@
       },
       {
         "sampleId": "item-s-accounting",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "df21b05d38019dc94e85849822315f50a9cc88b7a58f8e0858ef5e91af9958d5",
-        "sampleFingerprint": "56a476ef18762146d47b3662b4a4f9f02d2cc8b10b59c937637dffbd314c89df",
-        "sourceReadFingerprint": "2c1f230b5177864a94e7150a17bb203568143006e5489335db7ac2b9dccb502c",
+        "planFingerprint": "044659e8581357a5b63b86ee6b25f3de68fed14a8644b583b3a8061c147be320",
+        "sampleFingerprint": "2a0f02e1b5392cb3881b41e5c824abb366a7c4d55ca284b303a0582178562ed4",
+        "sourceReadFingerprint": "7306007204e65aa06b56c0d600bfa88bf01eec4904694c00c8cd84e469fd6ce7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -4409,12 +4479,12 @@
       },
       {
         "sampleId": "item-s-math",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "df21b05d38019dc94e85849822315f50a9cc88b7a58f8e0858ef5e91af9958d5",
-        "sampleFingerprint": "1bac57dd6cce5ef84cc76fed77ab42ae161792091de52f193ddb366454d5e184",
-        "sourceReadFingerprint": "2c1f230b5177864a94e7150a17bb203568143006e5489335db7ac2b9dccb502c",
+        "planFingerprint": "044659e8581357a5b63b86ee6b25f3de68fed14a8644b583b3a8061c147be320",
+        "sampleFingerprint": "725f8968d5d509181dfe43dad0d8ce8eead72e7237c7e7afd549f8c8bf8ca5fe",
+        "sourceReadFingerprint": "7306007204e65aa06b56c0d600bfa88bf01eec4904694c00c8cd84e469fd6ce7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -4470,12 +4540,12 @@
       },
       {
         "sampleId": "item-s-models",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "df21b05d38019dc94e85849822315f50a9cc88b7a58f8e0858ef5e91af9958d5",
-        "sampleFingerprint": "863890806ae1f1858638b178d5e6ca557d2a343e2331c6ee238fc97ff71399fa",
-        "sourceReadFingerprint": "2c1f230b5177864a94e7150a17bb203568143006e5489335db7ac2b9dccb502c",
+        "planFingerprint": "044659e8581357a5b63b86ee6b25f3de68fed14a8644b583b3a8061c147be320",
+        "sampleFingerprint": "4d82afccfdf4094d8b5515910a0b531994560348668fb4ff9f1367a7e305833e",
+        "sourceReadFingerprint": "7306007204e65aa06b56c0d600bfa88bf01eec4904694c00c8cd84e469fd6ce7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -4532,12 +4602,12 @@
       },
       {
         "sampleId": "item-s-statistics",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "df21b05d38019dc94e85849822315f50a9cc88b7a58f8e0858ef5e91af9958d5",
-        "sampleFingerprint": "a0f7ebec28ab11d3f94042d9d1b38087a664c5a10986db8c11bdd15e93b2ec06",
-        "sourceReadFingerprint": "2c1f230b5177864a94e7150a17bb203568143006e5489335db7ac2b9dccb502c",
+        "planFingerprint": "044659e8581357a5b63b86ee6b25f3de68fed14a8644b583b3a8061c147be320",
+        "sampleFingerprint": "153c4acd566c9ce1101ac6bde101e59b8b4676bd055e2aeed94af1d2b4154b4b",
+        "sourceReadFingerprint": "7306007204e65aa06b56c0d600bfa88bf01eec4904694c00c8cd84e469fd6ce7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -4592,12 +4662,12 @@
       },
       {
         "sampleId": "item-s-theory",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "df21b05d38019dc94e85849822315f50a9cc88b7a58f8e0858ef5e91af9958d5",
-        "sampleFingerprint": "fad239d2960f006d65a8a75064acfdf4c3fcd68ad5983b712271017b63866a2d",
-        "sourceReadFingerprint": "2c1f230b5177864a94e7150a17bb203568143006e5489335db7ac2b9dccb502c",
+        "planFingerprint": "044659e8581357a5b63b86ee6b25f3de68fed14a8644b583b3a8061c147be320",
+        "sampleFingerprint": "ebe9cc17ede75ffcd68b47af8644592019723def344171553840b098efbab054",
+        "sourceReadFingerprint": "7306007204e65aa06b56c0d600bfa88bf01eec4904694c00c8cd84e469fd6ce7",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -4660,8 +4730,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "3.5.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-28T02:44:32+08:00",
+      "evidence": "3.6.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-30T00:36:37+08:00",
       "targetIds": [
         "s-math",
         "q-math"
@@ -4672,11 +4742,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "27222a8ef5f01f74af682a2b117bb7e289c5057a452fade98f0eb29ad8a90604",
+      "artifactSHA256": "988300853dc032aa6bd7e4044f20fad3b7694b73554ac4d36b48bdffc9f5f030",
       "binding": {
         "version": 1,
-        "fingerprint": "2ed2fc31dd775e3ee0eb0ee834b334b0c8a99b09d69ec0629987a33d585eb719",
-        "rendererFingerprint": "6ca300c28cf342ae4eb091c375741695fc17bd930ae060bb20c68dc15a8d8934"
+        "fingerprint": "e26828ce8af691aeff5592480b951f99f7fbc6e294468027aa34bf68894ef002",
+        "rendererFingerprint": "7e71308f3b937baf921e15c07e94f927981af7557ad644836284dd49364d7c55"
       }
     },
     {
@@ -4685,8 +4755,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "3.5.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-28T02:44:32+08:00",
+      "evidence": "3.6.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-30T00:36:37+08:00",
       "targetIds": [
         "s-math",
         "q-math"
@@ -4696,11 +4766,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "27222a8ef5f01f74af682a2b117bb7e289c5057a452fade98f0eb29ad8a90604",
+      "artifactSHA256": "988300853dc032aa6bd7e4044f20fad3b7694b73554ac4d36b48bdffc9f5f030",
       "binding": {
         "version": 1,
-        "fingerprint": "2ed2fc31dd775e3ee0eb0ee834b334b0c8a99b09d69ec0629987a33d585eb719",
-        "rendererFingerprint": "6ca300c28cf342ae4eb091c375741695fc17bd930ae060bb20c68dc15a8d8934"
+        "fingerprint": "e26828ce8af691aeff5592480b951f99f7fbc6e294468027aa34bf68894ef002",
+        "rendererFingerprint": "7e71308f3b937baf921e15c07e94f927981af7557ad644836284dd49364d7c55"
       }
     },
     {
@@ -4709,8 +4779,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "3.5.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-28T02:44:32+08:00",
+      "evidence": "3.6.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-30T00:36:37+08:00",
       "targetIds": [
         "s-accounting",
         "q-accounting"
@@ -4721,11 +4791,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "27222a8ef5f01f74af682a2b117bb7e289c5057a452fade98f0eb29ad8a90604",
+      "artifactSHA256": "988300853dc032aa6bd7e4044f20fad3b7694b73554ac4d36b48bdffc9f5f030",
       "binding": {
         "version": 1,
-        "fingerprint": "5204bd29ef755eaa6a80d8850c69515d1ac63bae083219af87c10853df0cd2e0",
-        "rendererFingerprint": "6ca300c28cf342ae4eb091c375741695fc17bd930ae060bb20c68dc15a8d8934"
+        "fingerprint": "dd49cd9a3a68570ae5eb065dbb635de1f7fec6792f1fa158fb74b602ae003012",
+        "rendererFingerprint": "7e71308f3b937baf921e15c07e94f927981af7557ad644836284dd49364d7c55"
       }
     },
     {
@@ -4734,8 +4804,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "3.5.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-28T02:44:32+08:00",
+      "evidence": "3.6.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-30T00:36:37+08:00",
       "targetIds": [
         "s-accounting",
         "q-accounting"
@@ -4745,11 +4815,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "27222a8ef5f01f74af682a2b117bb7e289c5057a452fade98f0eb29ad8a90604",
+      "artifactSHA256": "988300853dc032aa6bd7e4044f20fad3b7694b73554ac4d36b48bdffc9f5f030",
       "binding": {
         "version": 1,
-        "fingerprint": "5204bd29ef755eaa6a80d8850c69515d1ac63bae083219af87c10853df0cd2e0",
-        "rendererFingerprint": "6ca300c28cf342ae4eb091c375741695fc17bd930ae060bb20c68dc15a8d8934"
+        "fingerprint": "dd49cd9a3a68570ae5eb065dbb635de1f7fec6792f1fa158fb74b602ae003012",
+        "rendererFingerprint": "7e71308f3b937baf921e15c07e94f927981af7557ad644836284dd49364d7c55"
       }
     },
     {
@@ -4758,8 +4828,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "3.5.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-28T02:44:32+08:00",
+      "evidence": "3.6.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-30T00:36:37+08:00",
       "targetIds": [
         "s-theory",
         "q-theory"
@@ -4770,11 +4840,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "27222a8ef5f01f74af682a2b117bb7e289c5057a452fade98f0eb29ad8a90604",
+      "artifactSHA256": "988300853dc032aa6bd7e4044f20fad3b7694b73554ac4d36b48bdffc9f5f030",
       "binding": {
         "version": 1,
-        "fingerprint": "79e72c4f753c3f683e5a2b1883a2aaaf0d60b0071ee683efb56dd919022098b6",
-        "rendererFingerprint": "6ca300c28cf342ae4eb091c375741695fc17bd930ae060bb20c68dc15a8d8934"
+        "fingerprint": "8ea414abb0f17851ec503e1a7f7910985e8f10ebe9c09f72f9afdf3789a6bfed",
+        "rendererFingerprint": "7e71308f3b937baf921e15c07e94f927981af7557ad644836284dd49364d7c55"
       }
     },
     {
@@ -4783,8 +4853,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "3.5.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-28T02:44:32+08:00",
+      "evidence": "3.6.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-30T00:36:37+08:00",
       "targetIds": [
         "s-theory",
         "q-theory"
@@ -4794,11 +4864,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "27222a8ef5f01f74af682a2b117bb7e289c5057a452fade98f0eb29ad8a90604",
+      "artifactSHA256": "988300853dc032aa6bd7e4044f20fad3b7694b73554ac4d36b48bdffc9f5f030",
       "binding": {
         "version": 1,
-        "fingerprint": "79e72c4f753c3f683e5a2b1883a2aaaf0d60b0071ee683efb56dd919022098b6",
-        "rendererFingerprint": "6ca300c28cf342ae4eb091c375741695fc17bd930ae060bb20c68dc15a8d8934"
+        "fingerprint": "8ea414abb0f17851ec503e1a7f7910985e8f10ebe9c09f72f9afdf3789a6bfed",
+        "rendererFingerprint": "7e71308f3b937baf921e15c07e94f927981af7557ad644836284dd49364d7c55"
       }
     },
     {
@@ -4807,8 +4877,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "3.5.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-28T02:44:32+08:00",
+      "evidence": "3.6.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-30T00:36:37+08:00",
       "targetIds": [
         "s-models",
         "q-models"
@@ -4819,11 +4889,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "27222a8ef5f01f74af682a2b117bb7e289c5057a452fade98f0eb29ad8a90604",
+      "artifactSHA256": "988300853dc032aa6bd7e4044f20fad3b7694b73554ac4d36b48bdffc9f5f030",
       "binding": {
         "version": 1,
-        "fingerprint": "7c2976515b26d0a5aacf25e9fa8b5f5b0db5c42198e4ec335e4811cb6e97f0e2",
-        "rendererFingerprint": "6ca300c28cf342ae4eb091c375741695fc17bd930ae060bb20c68dc15a8d8934"
+        "fingerprint": "847a19cb7c842fed759115401d7cb97f5e92ec09d2449192b11c5e1016ea1c34",
+        "rendererFingerprint": "7e71308f3b937baf921e15c07e94f927981af7557ad644836284dd49364d7c55"
       }
     },
     {
@@ -4832,8 +4902,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "3.5.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-28T02:44:32+08:00",
+      "evidence": "3.6.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-30T00:36:38+08:00",
       "targetIds": [
         "s-models",
         "q-models"
@@ -4843,11 +4913,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "27222a8ef5f01f74af682a2b117bb7e289c5057a452fade98f0eb29ad8a90604",
+      "artifactSHA256": "988300853dc032aa6bd7e4044f20fad3b7694b73554ac4d36b48bdffc9f5f030",
       "binding": {
         "version": 1,
-        "fingerprint": "7c2976515b26d0a5aacf25e9fa8b5f5b0db5c42198e4ec335e4811cb6e97f0e2",
-        "rendererFingerprint": "6ca300c28cf342ae4eb091c375741695fc17bd930ae060bb20c68dc15a8d8934"
+        "fingerprint": "847a19cb7c842fed759115401d7cb97f5e92ec09d2449192b11c5e1016ea1c34",
+        "rendererFingerprint": "7e71308f3b937baf921e15c07e94f927981af7557ad644836284dd49364d7c55"
       }
     },
     {
@@ -4856,8 +4926,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "3.5.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-28T02:44:32+08:00",
+      "evidence": "3.6.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-30T00:36:38+08:00",
       "targetIds": [
         "s-statistics",
         "q-statistics"
@@ -4868,11 +4938,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "27222a8ef5f01f74af682a2b117bb7e289c5057a452fade98f0eb29ad8a90604",
+      "artifactSHA256": "988300853dc032aa6bd7e4044f20fad3b7694b73554ac4d36b48bdffc9f5f030",
       "binding": {
         "version": 1,
-        "fingerprint": "680ab3e544bb54a27feed0190d62fb37b4cd538f488d69fd965d64ffd9bb6708",
-        "rendererFingerprint": "6ca300c28cf342ae4eb091c375741695fc17bd930ae060bb20c68dc15a8d8934"
+        "fingerprint": "d1878d41eb757b37a14848900b963c6877c817a812d0d52020808d8abbd27ddb",
+        "rendererFingerprint": "7e71308f3b937baf921e15c07e94f927981af7557ad644836284dd49364d7c55"
       }
     },
     {
@@ -4881,8 +4951,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "3.5.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-28T02:44:32+08:00",
+      "evidence": "3.6.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-30T00:36:38+08:00",
       "targetIds": [
         "s-statistics",
         "q-statistics"
@@ -4892,11 +4962,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "27222a8ef5f01f74af682a2b117bb7e289c5057a452fade98f0eb29ad8a90604",
+      "artifactSHA256": "988300853dc032aa6bd7e4044f20fad3b7694b73554ac4d36b48bdffc9f5f030",
       "binding": {
         "version": 1,
-        "fingerprint": "680ab3e544bb54a27feed0190d62fb37b4cd538f488d69fd965d64ffd9bb6708",
-        "rendererFingerprint": "6ca300c28cf342ae4eb091c375741695fc17bd930ae060bb20c68dc15a8d8934"
+        "fingerprint": "d1878d41eb757b37a14848900b963c6877c817a812d0d52020808d8abbd27ddb",
+        "rendererFingerprint": "7e71308f3b937baf921e15c07e94f927981af7557ad644836284dd49364d7c55"
       }
     }
   ]

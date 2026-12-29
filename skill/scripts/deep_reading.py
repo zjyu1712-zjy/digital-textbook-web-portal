@@ -125,7 +125,7 @@ def _feedback(course, guide, step, questions):
     m = _obj(step.get('match'))
     feedback = _obj(step.get('feedback'))
     required = {'partId','reason','check'}
-    if not required <= set(feedback) <= required | {'exampleTitle'}:
+    if not required <= set(feedback) <= required | {'exampleTitle','selfCheck'}:
         return False
     if not all(_text(t) for t in feedback.values()):
         return False
@@ -135,6 +135,10 @@ def _feedback(course, guide, step, questions):
     if (feedback['reason'].strip() == feedback['check'].strip() or
             any(len(re.sub(r'[\W_]', '', feedback[k])) < 5 for k in ('reason','check'))):
         return False
+    if 'selfCheck' in feedback:
+        cue = feedback['selfCheck'].strip()
+        if len(re.sub(r'[\W_]', '', cue)) < 5 or cue in (feedback['reason'].strip(), feedback['check'].strip()):
+            return False
     qid = m.get('questionId')
     if not _text(qid):
         return False
@@ -171,6 +175,8 @@ def validate(course):
     errors = []
     questions = {q['id']: q for q in _rows(course.get('questions')) if _text(_obj(q).get('id'))}
     dependencies = TopologicalSorter()
+    precise = _obj(course.get('sourceIntegrity')).get('profile') == '3.6'
+    triggers, field_checks = set(), {}
     for sid, raw in guides.items():
         path = 'deepReading.'+str(sid)
         s, g = sections.get(sid), _obj(raw)
@@ -242,6 +248,17 @@ def validate(course):
                     or len({step[k].strip() for k in required})!=3
                     or ('match' in step and not _why_match(sid,_obj(step['match']),questions))):
                     errors.append(path+': invalid whySteps explanation or answer link')
+                elif precise and 'match' in step:
+                    m = step['match']
+                    key = (m['questionId'],m['fieldId'])
+                    field = next(f for part in questions[key[0]]['parts'] for f in part['fields'] if f['id']==key[1])
+                    token = Decimal(m['value']) if field['kind']=='number' else m['value']
+                    if (key,token) in triggers:
+                        errors.append(path+': whySteps duplicate trigger for this field')
+                    triggers.add((key,token))
+                    hint = step.get('feedback',{}).get('selfCheck')
+                    if hint and field_checks.setdefault(key,hint)!=hint:
+                        errors.append(path+': whySteps conflicting selfCheck for this field')
         if 'links' in g and not _rows(g['links']):
             errors.append(path+': expected a nonempty links array')
         seen = set()

@@ -26,15 +26,21 @@ def _selector(match):
     return ['unknown',0]
 
 
-def claims(text,h):
+def claims(text,h,*,compound=False):
     # Use offsets in a working copy. A clause marker applies until the next
     # one or the sentence boundary. Keep entity names next to their nouns.
     selectors=[]
     fragments=[]
     pos=offset=0
-    for match in _SELECTOR.finditer(text):
-        prefix=text[pos:match.start()]
-        after=text[match.end():match.end()+12]
+    if compound:
+        import visual36
+    ranges=visual36.ranges(text) if compound else (
+        (m.start(),m.end(),[_selector(m)]) for m in _SELECTOR.finditer(text))
+    for begin,end,scopes in ranges:
+        prefix=text[pos:begin]
+        after=text[end:end+12]
+        if compound:
+            prefix=prefix.removesuffix('在')
         inserted='：'
         if after.startswith(('的','中的')):
             prefix=prefix.removesuffix('在').removesuffix('的')
@@ -48,10 +54,10 @@ def claims(text,h):
                 prefix=prefix.removesuffix('的')
         fragments.append(prefix+inserted)
         offset+=len(prefix)
-        selectors.append((offset,_selector(match)))
+        selectors.extend((offset,scope) for scope in scopes)
         offset+=len(inserted)
-        pos=match.end()+int(after.startswith('中的'))
-    if not selectors:return
+        pos=end+int(after.startswith('中的'))
+    if not selectors and not compound:return
     masked=''.join(fragments)+text[pos:]
     # Insert an omitted possessive before matching. Map each selector to the
     # edited working copy, so repeated measurements retain the same scope.
@@ -63,12 +69,24 @@ def claims(text,h):
         masked='的'.join(masked[a:b] for a,b in zip([0,*offsets],[*offsets,len(masked)]))
     extra={}
     earlier.claims(masked,extra)
+    if compound:
+        timeline=visual36.locations(masked,selectors)
+    if compound and visual36.incomplete(masked,extra):
+        h['uncertainTableScope']=True
     for kind,key,regex in _FIELDS:
         rows=extra.get(key,[])
         if len(rows)<len(h.get(key,[])):
             h['uncertainTableScope']=True
             continue
         if not rows:continue
+        if compound:
+            scopes=timeline.get(kind,[])
+            if len(rows)!=len(scopes):
+                h['uncertainTableScope']=True
+            else:
+                h[key]=rows
+                h.setdefault('locations36',{})[kind]=scopes
+            continue
         scopes=[]
         cursor=0
         recent=None
@@ -117,7 +135,9 @@ def _binding_index(bindings):
     return out
 
 
-def table(block,claims_by_origin,bindings):
+def table(block,claims_by_origin,bindings,*,compound=False):
+    if compound:
+        import visual36
     refs=_binding_index(bindings)
     groups=list(_groups(block))
     for origin,h in claims_by_origin:
@@ -125,7 +145,7 @@ def table(block,claims_by_origin,bindings):
             raise ValueError('无法识别测次或年份列的归属，请分列核对')
         for kind,key,_ in _FIELDS:
             rows=h.get(key,[])
-            qualifiers=h.get('locations35',{}).get(kind,[None]*len(rows))
+            qualifiers=h.get('locations36' if compound else 'locations35',{}).get(kind,[None]*len(rows))
             if len(qualifiers)!=len(rows):
                 raise ValueError('图注测次与读数数量不符')
             for i,(claim,qualifier) in enumerate(zip(rows,qualifiers)):
@@ -134,7 +154,10 @@ def table(block,claims_by_origin,bindings):
                 for axis,pos,header,names,cells in groups:
                     if ref and (axis,pos,header)!=(ref['axis'],ref['position'],ref['header']):
                         continue
-                    if qualifier is not None:
+                    if compound:
+                        if not visual36.compatible(header,qualifier,ref):
+                            continue
+                    elif qualifier is not None:
                         ids=[_selector(m) for m in _SELECTOR.finditer(header)]
                         if qualifier[0]=='unknown' or (not ids and not ref):
                             continue

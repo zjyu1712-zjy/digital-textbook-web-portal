@@ -59,7 +59,7 @@ class PageVisualTests(unittest.TestCase):
 
     def test_preexisting_table_needs_independent_receipt_and_correct_id(self):
         self.attach()
-        self.assertEqual(self.observation['scanVersion'], 10)
+        self.assertEqual(self.observation['scanVersion'], 11)
         self.assertFalse(self.review_unit())
         self.assertTrue(audit.has_private_evidence(self.unit))
         self.unit['paragraphBindings'] = [dict(sourceItemId='i',line=1,column=1,
@@ -91,6 +91,22 @@ class PageVisualTests(unittest.TestCase):
         self.assertFalse(self.review_unit())
         self.table['caption']='甲的读数为5米，乙的读数为7米，丙的读数为6米。'
         self.assertIn('读数',str(self.review_unit()))
+
+    def test_v11_combined_header_and_caption_synonym(self):
+        self.page['text']='表1 2024年第一次测量，甲的测量结果为5米。'
+        self.table.update(columns=['测点','2024年第一次测量值（米）','2025年第一次测量值（米）'],
+                          rows=[['甲','5','9'],['乙','6','4'],['丙','7','1']])
+        self.decision['source']=copy.deepcopy(self.table)
+        self.attach()
+        rec=self.review['visualReviews']['i.v1']
+        item=dict(origin='source',kind='reading',index=0,axis='column',position=1,header=self.table['columns'][1])
+        rec['tableBindings']=[dict(item,position=2,header=self.table['columns'][2])]
+        self.assertIn('行列',str(self.review_unit()))
+        rec['tableBindings']=[item]
+        self.table['caption']='2024年第一次测量，甲的实测值为9米。'
+        self.assertIn('读数',str(self.review_unit()))
+        self.table['caption']='2024年第一次测量，甲的实测值为500厘米。'
+        self.assertFalse(self.review_unit())
 
     def test_v10_explicit_measurement_reaches_stable_table(self):
         self.page['text']='表1 甲的读数为5米。'

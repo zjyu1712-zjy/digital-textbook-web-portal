@@ -333,14 +333,14 @@ def review_packet(course, inventory, plan, phase='source', source_read=None, sam
         return _slice_packet(source, sample_id)
     if phase != 'compare':
         raise ValueError('review packet phase must be source or compare')
-    source_digest = _check_source_read(source_read, source, (course.get('sourceIntegrity') or {}).get('profile')=='3.5')
+    source_digest = _check_source_read(source_read, source, (course.get('sourceIntegrity') or {}).get('profile') in ('3.5','3.6'))
     _, _, _, targets, _ = _context(course, inventory)
     mapping = {row['sourceItemId']: row for row in course.get('learningMap', [])}
     samples = []
     for sample in current['samples']:
         row = copy.deepcopy(sample)
         row['targets'] = [_clean(targets[tid]) for tid in sample['targetIds'] if tid in targets]
-        if (course.get('sourceIntegrity') or {}).get('profile') in ('3.2','3.3','3.4','3.5'):
+        if (course.get('sourceIntegrity') or {}).get('profile') in ('3.2','3.3','3.4','3.5','3.6'):
             guides=course.get('deepReading',{})
             row['teachingGuides']={tid:_clean({k:v for k,v in guides[tid].items() if k!='review'})
                                    for tid in sample['targetIds'] if tid in guides}
@@ -438,10 +438,10 @@ def audit_independent(course, inventory, required=False):
             return _report(course, samples, 'not-reviewed',
                            ['independent review has not been performed'] if required else [], required,
                            current['candidateCount'])
-        source_digest = _check_source_read(source_read, source_packet, (course.get('sourceIntegrity') or {}).get('profile')=='3.5')
+        source_digest = _check_source_read(source_read, source_packet, (course.get('sourceIntegrity') or {}).get('profile') in ('3.5','3.6'))
         current_by_id = {sample['sampleId']: sample for sample in current['samples']}
-        scoped=(course.get('sourceIntegrity') or {}).get('profile')=='3.5'
-        strict=(course.get('sourceIntegrity') or {}).get('profile') in ('3.4','3.5')
+        scoped=(course.get('sourceIntegrity') or {}).get('profile') in ('3.5','3.6')
+        strict=(course.get('sourceIntegrity') or {}).get('profile') in ('3.4','3.5','3.6')
         if strict:
             observations={row['sampleId']:row for row in source_read['observations']}
             targets=_context(course,inventory)[3]
@@ -500,7 +500,10 @@ def audit_independent(course, inventory, required=False):
                 obs=observations[sid]
                 note=record['evidence']
                 if scoped:
-                    from review35 import problem
+                    if course['sourceIntegrity']['profile']=='3.6':
+                        from review36 import problem
+                    else:
+                        from review35 import problem
                     reason=problem(sample,record,obs,targets,course)
                     if reason:
                         errors.append(label+' '+sid+' comparisons '+reason)

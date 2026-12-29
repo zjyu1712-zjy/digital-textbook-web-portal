@@ -156,7 +156,7 @@ class Directed(unittest.TestCase):
             subprocess.run([sys.executable,'-B',str(old.ROOT/'scripts/source_integrity.py'),'--source-id','s',
                             '--text',str(old.ROOT/'tests/fixtures/general-source.txt'),'--count','1',
                             '--out',str(dest)],check=True,capture_output=True)
-            self.assertEqual(json.loads(dest.read_bytes())['scanVersion'],10)
+            self.assertEqual(json.loads(dest.read_bytes())['scanVersion'],11)
 
     def test_shared_precision_cannot_quote_error_only(self):
         b,i,e=synth(STEM+'两问均保留两位小数。',2)

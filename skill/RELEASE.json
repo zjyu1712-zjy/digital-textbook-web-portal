@@ -1,19 +1,19 @@
 {
   "name": "digital-textbook-html",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "contentSchemaVersion": 2,
   "backupFormatVersion": 1,
   "personalPreferencesVersion": 5,
   "privateCourseMaterialsIncluded": false,
   "changes": [
-    "逐条定位抽检要点与实际引文，复核多次测量、同值异源和指定列。",
-    "第 10 版扫描追踪误排条件、带单位的续页、并列要求与豁免，多值精度另核。",
-    "修复未填小问掩盖已判错答和超时后查阅问题，交卷后可对照本题提示。"
+    "第 11 版扫描核对重复条件、复合单位续题、指代和逐项精度。",
+    "复核权重、复合表头、引文的逐问归属及复核结论中的矛盾。",
+    "同一问内区分独立错值与留空，按可信锁卷时刻重放检测，原解析内提供逐项自查。"
   ],
   "supportedContentSchemaVersions": [
     1,
     2
   ],
-  "publishedVersion": "3.5.0",
-  "packageFile": "digital-textbook-html-3.5.0.zip"
+  "publishedVersion": "3.6.0",
+  "packageFile": "digital-textbook-html-3.6.0.zip"
 }

@@ -218,10 +218,13 @@ window.DTHQuiz=(()=>{
    // an answer ends at the timer. A post-deadline edit cannot prove mastery.
    const deadline=limit(s),settled=Date.parse(s.finish.at);
    const assistanceThrough=Math.min(deadline,settled),clockConflict=deadlineConflict(s);
+   // Ordering and spacing use the lock time. Availability is still checked
+   // against the actual finish record. Keep edit offsets relative to that record.
+   const evidenceAt=s.finish.timedOut&&!clockConflict&&!s.reversed?new Date(deadline).toISOString():s.finish.at;
    s.start.questions.forEach((q,i)=>{
     if(!same(current.get(q.id),q)||stable(papers(course,new Set([q.id])))!==stable(s.start.papers.filter(e=>e.questionIds.includes(q.id))))return;
     const judgment=s.finish.results[i];
-    out.push({id:q.id,status:judgment.status,start:s.start.at,at:s.finish.at,assistanceThrough,
+    out.push({id:q.id,status:judgment.status,start:s.start.at,at:s.finish.at,evidenceAt,assistanceThrough,
      clockConflict,reversed:s.reversed===true,responseTiming:timing(s.clocks[i]||q.parts.map(()=>null),s.finish.at),
      mode:s.start.mode,rating:s.ratedAt[i]<cutoff()?s.ratings[i]:'',run:s.start.run,
      partialError:judgment.parts?.some(p=>p.status==='incorrect'),judgment,answers:s.drafts[i]?.answers});
@@ -450,17 +453,20 @@ window.DTHQuiz=(()=>{
    const q=current.get(e.id);
    if(!q)continue;
    const verified=DTHGrading.grade(q,e.answers||{});
-   // A blank sibling can leave the whole grade uncertain. Replay only
-   // complete, objectively wrong parts. Never upgrade old ungraded answers.
+   // A blank can hide a verified error even in the same part. Replay only
+   // wrong answers, without turning an incomplete paper into positive evidence.
+   const at=e.evidenceAt??e.at;
    if(e.status==='uncertain'){
-    if(verified.status!=='invalid-input'||q.parts.length<2||
+    if(verified.status!=='invalid-input'||
        stable(grade(q,{answers:e.answers}))!==stable(e.judgment))continue;
     const parts=diagnose(course,q,e.answers).filter(p=>p.status==='incorrect');
-    if(parts.length)observations.push({id:e.id,at:e.at,parts,wrong:true,mistake:true,partial:true,
+    // A mixed paper has no automatic whole-question verdict. Its objective
+    // parts govern recovery, otherwise the self-assessed parent can never clear.
+    if(parts.length)observations.push({id:e.id,at,parts,wrong:q.grading.kind!=='mixed',mistake:true,partial:true,
      practice:e.mode==='practice',start:e.start,run:e.run,assistanceThrough:e.assistanceThrough});
     continue;
    }
-   observations.push({id:e.id,at:e.at,assistanceThrough:e.assistanceThrough,timing:e.responseTiming,start:e.start,run:e.run,wrong:e.status==='incorrect',mistake:e.status==='incorrect',
+   observations.push({id:e.id,at,recordedAt:e.at,assistanceThrough:e.assistanceThrough,timing:e.responseTiming,start:e.start,run:e.run,wrong:e.status==='incorrect',mistake:e.status==='incorrect',
     parts:scoreParts(q,verified,e.judgment,e.answers),correct:e.status==='correct'&&verified.status==='correct',independent:e.mode==='test',practice:e.mode==='practice',
     selfResolved:e.status==='self'&&e.rating==='掌握',selfWeak:e.status==='self'&&!!e.rating&&e.rating!=='掌握'});
   }
@@ -482,7 +488,7 @@ window.DTHQuiz=(()=>{
     const valid=validTiming(o.timing,current.get(o.id));
     const times=o.parts.map((p,i)=>{
      const c=valid&&o.timing.parts[i];
-     p.first=c?end-c.firstBeforeMs:null;
+     p.first=c?Date.parse(o.recordedAt??o.at)-c.firstBeforeMs:null;
      return p.first;
     });
     o.first=times.length&&times.every(Number.isFinite)?Math.min(...times):null;
@@ -691,26 +697,12 @@ window.DTHQuiz=(()=>{
   }
   return result();
  }
- // A failed or ambiguous field must not count as a wrong answer. Reuse the exact
- // original rule per complete part. No keyword or order-based diagnosis.
+ // The original grade remains authoritative. Per-field replay is diagnostic.
  function diagnose(course,q,answers){
-  const validRules=!DTHGrading.validate(q).length;
-  const mixed=q.grading?.kind==='mixed'&&validRules?DTHGrading.parts(q,answers||{}):null;
   const map=course.active?.questions?.[q.id]?.parts;
-  return q.parts.map(p=>{
-   const point=map&&Object.hasOwn(map,p.id)?map[p.id]:null;
-   let status='uncertain';
-   if(validRules){
-    if(mixed){
-     const result=mixed.find(r=>r.id===p.id);
-     if(['correct','incorrect','self'].includes(result?.status))status=result.status;
-    }else if(!q.grading||q.grading.kind==='self')status='self';
-    else{
-     const rules=q.grading.rules.filter(r=>p.fields.some(f=>f.id===r.fieldId));
-     const mark=DTHGrading.grade({...q,parts:[p],grading:{...q.grading,rules}},answers||{});
-     if(['correct','incorrect'].includes(mark.status))status=mark.status;
-    }
-   }
+  return DTHGrading.diagnostics(q,answers||{}).map((row,i)=>{
+   const p=q.parts[i],point=map&&Object.hasOwn(map,p.id)?map[p.id]:null;
+   const status=['correct','incorrect','self'].includes(row.status)?row.status:'uncertain';
    return {label:p.label||p.id,id:p.id,status,point};
   });
  }

@@ -317,6 +317,27 @@ class ConversionTests(unittest.TestCase):
         bare=dict(one,evidence=one['evidence']['result'])
         self.assertTrue(_review_steps(expected,dict(stepReviews=[bare,two]),checks))
 
+    def test_v11_wrong_weight_denominator_is_repaired_before_binding(self):
+        class Repair(FixtureModel):
+            def ask(self,stage,instructions,data,images=()):
+                reply=super().ask(stage,instructions,data,images)
+                if stage.startswith('unit:'):
+                    assert 'weightedMean' in instructions and 'feedback.selfCheck' in instructions
+                    divisor=2 if stage.endswith(':0') else 10
+                    reply['sections'][0]['blocks'].append(dict(type='math',tex=r'\bar{x}=(2*10+8*20)/'+str(divisor)))
+                if stage.startswith('review:'):
+                    req,=data['stepRequests']
+                    value=90 if stage.endswith(':0') else 18
+                    reply['stepReviews']=[synthetic_step(req,'加权等式中人数为二和八，平均值为'+str(value)+'。')]
+                return reply
+        result=self.run_conversion(Repair)
+        self.assertEqual(result['status'],'ready',result)
+        first=json.loads((self.root/'checks/u01-attempt-1.json').read_text())
+        self.assertIn('分母',str(first['errors']))
+        record,=json.loads((self.root/'course.json').read_text())['calculationReviews'].values()
+        self.assertIn('18',record['result'])
+        self.assertTrue(record['expression'].endswith('/10'))
+
     def test_v10_changed_readings_with_identical_mean_need_new_evidence(self):
         class Repair(FixtureModel):
             def ask(self, stage, instructions, data, images=()):

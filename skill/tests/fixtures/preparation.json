@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "synthetic-competition-preparation",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "title": "数据计算 · 备考单元示例",
   "edition": "2.0 自编演示版，非官方资料",
   "scope": {
@@ -1610,7 +1610,7 @@
   },
   "sourceIntegrity": {
     "required": true,
-    "profile": "3.5"
+    "profile": "3.6"
   },
   "deepReading": {
     "ratio": {
@@ -1642,9 +1642,9 @@
         }
       ],
       "review": {
-        "reviewer": "3.5 讲解及原题小问对读（AI）",
+        "reviewer": "3.6 讲解及原题小问对读（AI）",
         "evidence": "对照原题计算及已知误答。从 20% 到 25% 相差五个百分点。要算相对增长，还得用增加的这部分除以原来的 20%，所得是四分之一。 红色物品包含在一百二十件物品里，四百八十件已经超过总数。这里要从总数中取四分之一。 两个比例相减得到的小数是零点零五。换成百分数后相差五个百分点。",
-        "fingerprint": "50044044891181ebab1484392fe596f89982c5869be52e11e122f63207e61284"
+        "fingerprint": "73a86f612743734dea3be2988c8e92d2d3a190ae4a10f7724764ad90daf5efa7"
       },
       "explore": {
         "kind": "linked"
@@ -1694,7 +1694,8 @@
             "partId": "p",
             "reason": "从 20% 到 25% 相差五个百分点。要算相对增长，还得用增加的这部分除以原来的 20%，所得是四分之一。",
             "check": "把原值当作二十份，增加五份占原来的几分之几？",
-            "exampleTitle": "换成 30%，比较两种增幅"
+            "exampleTitle": "换成 30%，比较两种增幅",
+            "selfCheck": "想想增长率以哪个时点的水平为基数，再用增量除以原值。"
           }
         },
         {
@@ -1704,7 +1705,7 @@
         },
         {
           "question": "怎样用总量判断方向是否选反？",
-          "reason": "求总体中的一部分时，占比小于一，结果也应小于总量。反过来，已知部分量求总体才用除法。",
+          "reason": "本题占比是四分之一，部分量应小于总量。已知部分量和非零占比时，可用部分量除以占比还原总量。",
           "check": "先拿一半做心算，想想应该得到更多还是更少。",
           "match": {
             "questionId": "q1",
@@ -1714,7 +1715,8 @@
           "feedback": {
             "partId": "p",
             "reason": "红色物品包含在一百二十件物品里，四百八十件已经超过总数。这里要从总数中取四分之一。",
-            "check": "把三十件分成四份和把四份三十件合起来，哪种操作能还原题中的总数？"
+            "check": "把三十件分成四份和把四份三十件合起来，哪种操作能还原题中的总数？",
+            "selfCheck": "把一百二十件分成相等的四份，看看一份有多少件。"
           }
         },
         {
@@ -1729,7 +1731,8 @@
           "feedback": {
             "partId": "p",
             "reason": "两个比例相减得到的小数是零点零五。换成百分数后相差五个百分点。",
-            "check": "从百分之二十开始，每次加一个百分点，数几次能到百分之二十五。"
+            "check": "从百分之二十开始，每次加一个百分点，数几次能到百分之二十五。",
+            "selfCheck": "先把起点和终点都写成百分数，再对照题目问的是百分点还是增长率。"
           }
         }
       ],
@@ -1779,9 +1782,9 @@
         }
       ],
       "review": {
-        "reviewer": "3.5 讲解及原题小问对读（AI）",
-        "evidence": "对照原题计算及已知误答。15 分给两组分配了相同权重。先还原总分，甲组两人共 20 分，乙组八人共 160 分，再给十人平分，得到 18 分。 直接平均相当于让两人组与八人组各占一半。这里十个人中有八个来自第二组，它的均分对总平均影响更大。",
-        "fingerprint": "ae2a9ecd6e4fd8dc520739a9a7f64562dcb66c7f94a740b8e6f620da51560178"
+        "reviewer": "3.6 讲解及原题小问对读（AI）",
+        "evidence": "对照原题计算及已知误答。15 分给两组分配了相同权重。先还原总分，甲组两人共 20 分，乙组八人共 160 分，再给十人平分，得到 18 分。 直接平均相当于让两人组与八人组各占一半。这里十个人中有八个来自第二组，它的均分对总平均影响更大。 三十分高于两组中较高的均分。把两个均分直接相加，漏掉了两组人数各占一半这一条件。",
+        "fingerprint": "f98df6402196d44b00985fa06e5b5b90adaa3cb0a7c2e4c3cbe5ef68dadab728"
       },
       "links": [
         {
@@ -1838,7 +1841,8 @@
             "partId": "p",
             "reason": "15 分给两组分配了相同权重。先还原总分，甲组两人共 20 分，乙组八人共 160 分，再给十人平分，得到 18 分。",
             "check": "乙组人数更多。总平均应该更靠近 10 分还是 20 分？",
-            "exampleTitle": "换成一人和三人，观察人数的影响"
+            "exampleTitle": "换成一人和三人，观察人数的影响",
+            "selfCheck": "按两组各自的人数把均分还原成总分，再合并人数。"
           }
         },
         {
@@ -1858,7 +1862,24 @@
           "feedback": {
             "partId": "p",
             "reason": "直接平均相当于让两人组与八人组各占一半。这里十个人中有八个来自第二组，它的均分对总平均影响更大。",
-            "check": "分别还原两组总分，再合起来按十个人平均，和十五分对照。"
+            "check": "分别还原两组总分，再合起来按十个人平均，和十五分对照。",
+            "selfCheck": "算算两组各占总人数的几成，再看简单平均给了每组多大权重。"
+          }
+        },
+        {
+          "question": "两个组的均分相加，能得到全班均分吗？",
+          "reason": "合并后，每个同学只贡献一份成绩。等人数的两组各占总人数的一半。",
+          "check": "把两个组都复制一遍，看看均分会不会跟着翻倍。",
+          "match": {
+            "questionId": "q4",
+            "fieldId": "choice",
+            "value": "B"
+          },
+          "feedback": {
+            "partId": "p",
+            "reason": "三十分高于两组中较高的均分。把两个均分直接相加，漏掉了两组人数各占一半这一条件。",
+            "check": "用合并后的均分乘以二十，核对能否还原两组总分。",
+            "selfCheck": "先按每组十人算出两组总分，再除以合并后的人数。"
           }
         }
       ],
@@ -1959,7 +1980,7 @@
       "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。 比较比例本身，25% 减 20% 等于 5 个百分点。比较增幅，再把这 5 份除以原来合格的 20 份，得到 25%。 增补逐步讲解。从 20% 到 25%，相差 5 个百分点。相对增长问的是新增的这部分占起点的几分之几，所以把原有的 20 份当作一整份。 已核对变动范围。可以报告从零升至 5%，以及提高了 5 个百分点。不能把相对增幅写成 5% 或无穷大。",
       "binding": {
         "version": 1,
-        "fingerprint": "302998c3fee691334c44327b78af8111350c98179412e79c050e71a0109e510c"
+        "fingerprint": "1d59c4463653f5b8f58bb8afa1db5d1ef37f40c7dd6c80ff05cfd71a0819a694"
       }
     },
     {
@@ -1972,7 +1993,7 @@
       "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。 甲组 2 人均分 10，乙组 8 人均分 20。先还原总分 20 和 160，再除以总人数 10，得到 18 分。 增补逐步讲解。这样会给两组各一半的权重。甲组只有两人，乙组有八人。若每个人算一次，乙组的均分应当产生四倍于甲组的影响。 已核对变动范围。把甲组均分单独调低，就能看出错误权重的影响。人数不同且均分不同时，必须按人数加权。",
       "binding": {
         "version": 1,
-        "fingerprint": "a694eca9423a0fe44ce0d113663554c3ff9fcd0360f721fb31314b0452784eab"
+        "fingerprint": "a0f5184fc4491841a864ba04cda1cae0472406c3d1a21259e6352350b3af2f9e"
       }
     },
     {
@@ -1985,7 +2006,7 @@
       "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "e545212ab49a5212e1ad55f7240fca15bceeefbc94a816e8e7be414d04b278e6"
+        "fingerprint": "2327d14619899916430ff0aab586586435c685c96b409a8f1a7f166cc92a5c74"
       }
     },
     {
@@ -1998,7 +2019,7 @@
       "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "6802cb125b4627313f3e0a73c3dd6857e1ef7c72b6e0eb6c615f784479e8abbb"
+        "fingerprint": "b67bc59e7959c3f846b98f3feb8a724e3434f0bd52a78dce27cf789a7357c278"
       }
     },
     {
@@ -2011,7 +2032,7 @@
       "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "8dfa7d8122422f2dc659ac3783ee78b5d2440802ce0c042726f9930fb5ba68b1"
+        "fingerprint": "078e64f0463564a69bf7f64f898cf9a76ca6221722c9a494eba77a2e7c18063d"
       }
     },
     {
@@ -2024,7 +2045,7 @@
       "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "8c4fbca04bfe5073ce0543119095a5897203f1846d9809d159fb2f34fd4cc5fa"
+        "fingerprint": "a10e05bd4c704112b86af15cfa49c0a1443fcb00df07185a04dff2dfc49b34cb"
       }
     },
     {
@@ -2037,7 +2058,7 @@
       "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "299714517d8af9341a60f48fad4778b2f8e46fd5eee52b748010a20afc453881"
+        "fingerprint": "bda4b6b70963d8d4e4594fed6dee7b12dd33e32e36d684f4586b7846230b1653"
       }
     },
     {
@@ -2050,7 +2071,7 @@
       "evidence": "对读两个提纲与 6 题及解析。20% 到 30% 增加 10 个百分点、相对增长 50%，逆向降幅约 33.33%。1 人 10 分与 3 人均分 20，合计 70 分均分 17.5。题库答案依次为 30 件、5 个百分点、25%、15 分、18 分、不能，题后变式为 AI 补充。六道原题答案与所给选项逐一对应，百分点差与相对变化、等权与不等权均有区分。 对比推理核对。在假设的同规模批次上复算 10 个百分点、50% 及原值为零的限制。核对人数权重 1/4、3/4 以及等组权重的区别。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "742210260e2083e0be9f9b6a6cb8640180c9dd2bce9bdd0cc1e87fa5109f67c8"
+        "fingerprint": "d76768325b6eb6628e639ff135e730f4999314a2c996c6d3fcbb297136fafc07"
       }
     }
   ],
@@ -2060,7 +2081,7 @@
     }
   },
   "calculationReviews": {
-    "f39a61c786a9768b85a6a0158d1a7e4ed63eda9ecc328460d0a48448a8e094ce": {
+    "5374ed2d74f1b82f98b8344ce906ce1d717efedae7a1242c1578890ffade9e3e": {
       "status": "verified",
       "expression": "\\text{部分量}=\\text{总量}\\times\\text{比例}",
       "sourceId": "prep-source",
@@ -2070,7 +2091,7 @@
       "issues": [],
       "targetId": "ratio"
     },
-    "16491aeba96285862e8c340fa400ec19dfb6b19c07710b0f2f52b922fe587db5": {
+    "200a9cb8262372f02760197f7202845a54df0a74537bfa81311639679e57437a": {
       "status": "verified",
       "expression": "\\bar x=\\frac{n_1x_1+n_2x_2}{n_1+n_2}",
       "sourceId": "prep-source",
@@ -2080,7 +2101,7 @@
       "issues": [],
       "targetId": "weighted"
     },
-    "3fe18585fb66854f1cf38546d657290d2c206547e6c9755088aaafea3aa2f98d": {
+    "c5792cdaac7f859df44f431ed928ec879480b5dd4deb0ae4ae66737a060c0301": {
       "status": "verified",
       "expression": "\\frac{n_1x_1+n_2x_2}{n_1+n_2}=w_1x_1+w_2x_2",
       "sourceId": "prep-source",
@@ -2090,7 +2111,7 @@
       "issues": [],
       "targetId": "weighted"
     },
-    "7a0da6cf2290a506d6f37aec9b6108f65960ec769c4d3c01928da6e3d43e3aea": {
+    "9b9074a045aade06c6900621c4b3a0694f79786fc7d8e5d9172af97b747fda77": {
       "status": "verified",
       "expression": "r=\\frac{p_1-p_0}{p_0}",
       "sourceId": "prep-source",
@@ -2100,7 +2121,7 @@
       "issues": [],
       "targetId": "ratio"
     },
-    "5363363e2992fc4485d21218f254ccacc2fffaa20322bd14fe7e29161f382227": {
+    "c3940a3782034d78ecd33c1e70a6665e47246aa1af87f15f005b2c10a322cfdd": {
       "status": "verified",
       "expression": "w_i=\\frac{n_i}{n_1+n_2}",
       "sourceId": "prep-source",
@@ -2110,7 +2131,7 @@
       "issues": [],
       "targetId": "weighted"
     },
-    "80c908ea98f063a54de012e26249bd76fdcbd47f82c9e846dca461eddd0e80ed": {
+    "83a6c7dfe2c46dfeca12b9c7dd4b5ec43fdc4379a1d4a141fdb77a297d14fce6": {
       "status": "verified",
       "expression": "w_1+w_2=1",
       "sourceId": "prep-source",
@@ -2120,7 +2141,7 @@
       "issues": [],
       "targetId": "weighted"
     },
-    "2c07306752db1eab50770b28a620edfaaaeae58ab84897be98df81bb13830fa3": {
+    "20741dd411e8715efe0313dea5e6f2eda50578e49aa3066b052eeceaea1d0430": {
       "status": "verified",
       "expression": "\\bar x=\\frac{2}{10}\\bar x_A+\\frac{8}{10}\\bar x_B",
       "sourceId": "prep-source",
@@ -2130,7 +2151,7 @@
       "issues": [],
       "targetId": "weighted"
     },
-    "208ad52727713f7d517c8a9ca97322bb6fa38215a49465c417ce4d253e8ba1c9": {
+    "86fd29b7b1e9fb86df1f78c51d245c512b3af6b2771290e14d4a0ab931e66d30": {
       "status": "verified",
       "expression": "0.3x=24",
       "sourceId": "prep-source",
@@ -2146,7 +2167,7 @@
     "plan": {
       "version": 1,
       "algorithm": "chapter-source-kind-v1",
-      "producerId": "author35",
+      "producerId": "author36",
       "minimumPerGroup": 1,
       "extraItemIds": [
         "bank-1",
@@ -2159,7 +2180,7 @@
         "outline-b"
       ],
       "candidateCount": 8,
-      "universeFingerprint": "b3efc9b24473ae678abde03c7baf69ffc25d5dcee39fcb19cc677244bd1353c5",
+      "universeFingerprint": "70f32de8c2e86827848678f929d59a6adf51cd933963fdb2e529a31798f4c314",
       "samples": [
         {
           "sampleId": "bank-1",
@@ -2177,7 +2198,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "adaccc5dcbc1d65b732992207dec13e942632c8e17112ddac6e45eb938161a6c"
+          "sampleFingerprint": "f947ad1ede0040db74281e3c23f75a8916595ad7863501476994c8ba57a10c03"
         },
         {
           "sampleId": "bank-2",
@@ -2195,7 +2216,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "566dd3630d15e91c824da0443680035df79d2aa0b840eee8e569d680d2225c13"
+          "sampleFingerprint": "e72700377de1d7f1f9eebb2e0db9dda196fa489c9bcf0dfcf99a7cfd9a986ad3"
         },
         {
           "sampleId": "bank-3",
@@ -2213,7 +2234,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "6c5444916109ebdea5a96b4bde27cbfa29dedaff3079b53e73e063dacd8f1dd3"
+          "sampleFingerprint": "a9cfc70793da34c31444b65b2e2eb751af29e6f8acc1b14b48d32357ea0e29c6"
         },
         {
           "sampleId": "bank-4",
@@ -2231,7 +2252,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "a38beb833f80e7ffd12e647f45ffa55709dbbbb411875e4bc6e7ac85c9a922ab"
+          "sampleFingerprint": "c32efdef2f34c7bd38c4c5929ab44cbb37574e69bdaca8af3ecb3aee3a7e49b2"
         },
         {
           "sampleId": "bank-5",
@@ -2249,7 +2270,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "8cf6075e5b29c17eb71a123521b5b9167dbaf4327d8014a644b3b758c11cf2b6"
+          "sampleFingerprint": "a2d507e652841da5b05d8cef55139fd37bc9292bcb72f0b96cd4f3089bc89ccd"
         },
         {
           "sampleId": "bank-6",
@@ -2267,7 +2288,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "bbd6df03cda6f3045e3922f31f00f550e3d179b5dec150df754804d266c04c00"
+          "sampleFingerprint": "882ee7881bf57f2e94621a9d9c636536cb54ebac859607f17eb43f465771b322"
         },
         {
           "sampleId": "outline-a",
@@ -2285,7 +2306,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "a64fe1ee135f039b02ec80601cc74368dd93424c0f4e5b07dff423d6df5aac54"
+          "sampleFingerprint": "0bfb8353aad167984ad231c088a3e7e4812ae73ac4fe8b1327cbe4d721b73bec"
         },
         {
           "sampleId": "outline-b",
@@ -2303,15 +2324,15 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "d1a39cea9a4c2ee0b5965d8b54f1cdfbacd6245ffc85b6d81fc9542d21c91185"
+          "sampleFingerprint": "3a7a234d67226089db8814dd2a1392c84ea676324d1cc88403c0518d14fca11c"
         }
       ],
-      "planFingerprint": "7e9469661f37952644774145ba6e4cb8856d45f37bc04b059fb7710e8a5fc325"
+      "planFingerprint": "05375384943b20cac90a39175e44a3c1adf98c4f630bd60c22fe4a44aaa94fd5"
     },
     "sourceRead": {
-      "reviewerId": "audit35",
+      "reviewerId": "audit36",
       "contextMode": "fresh-source-first",
-      "packetFingerprint": "68f74f8d0e39ff025cb466d379eca213eb8b7152a61bdb19e4e90abc427fd18d",
+      "packetFingerprint": "c148e8a848f0fd7ca7df0375a67902a0d790206c9a22c4c3cf28418b20bb2e56",
       "observations": [
         {
           "sampleId": "bank-1",
@@ -2398,12 +2419,12 @@
     "records": [
       {
         "sampleId": "bank-1",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "7e9469661f37952644774145ba6e4cb8856d45f37bc04b059fb7710e8a5fc325",
-        "sampleFingerprint": "adaccc5dcbc1d65b732992207dec13e942632c8e17112ddac6e45eb938161a6c",
-        "sourceReadFingerprint": "06f2408cded7226ed7a9c041c030ac18aab3b7bd7370b920f5cfd9e7b4146e58",
+        "planFingerprint": "05375384943b20cac90a39175e44a3c1adf98c4f630bd60c22fe4a44aaa94fd5",
+        "sampleFingerprint": "f947ad1ede0040db74281e3c23f75a8916595ad7863501476994c8ba57a10c03",
+        "sourceReadFingerprint": "f967ad074415de7f679e5e15ddb4e6c68c3fbe472ec1c0497992fb1d722c8e0d",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2452,12 +2473,12 @@
       },
       {
         "sampleId": "bank-2",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "7e9469661f37952644774145ba6e4cb8856d45f37bc04b059fb7710e8a5fc325",
-        "sampleFingerprint": "566dd3630d15e91c824da0443680035df79d2aa0b840eee8e569d680d2225c13",
-        "sourceReadFingerprint": "06f2408cded7226ed7a9c041c030ac18aab3b7bd7370b920f5cfd9e7b4146e58",
+        "planFingerprint": "05375384943b20cac90a39175e44a3c1adf98c4f630bd60c22fe4a44aaa94fd5",
+        "sampleFingerprint": "e72700377de1d7f1f9eebb2e0db9dda196fa489c9bcf0dfcf99a7cfd9a986ad3",
+        "sourceReadFingerprint": "f967ad074415de7f679e5e15ddb4e6c68c3fbe472ec1c0497992fb1d722c8e0d",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2504,12 +2525,12 @@
       },
       {
         "sampleId": "bank-3",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "7e9469661f37952644774145ba6e4cb8856d45f37bc04b059fb7710e8a5fc325",
-        "sampleFingerprint": "6c5444916109ebdea5a96b4bde27cbfa29dedaff3079b53e73e063dacd8f1dd3",
-        "sourceReadFingerprint": "06f2408cded7226ed7a9c041c030ac18aab3b7bd7370b920f5cfd9e7b4146e58",
+        "planFingerprint": "05375384943b20cac90a39175e44a3c1adf98c4f630bd60c22fe4a44aaa94fd5",
+        "sampleFingerprint": "a9cfc70793da34c31444b65b2e2eb751af29e6f8acc1b14b48d32357ea0e29c6",
+        "sourceReadFingerprint": "f967ad074415de7f679e5e15ddb4e6c68c3fbe472ec1c0497992fb1d722c8e0d",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2556,12 +2577,12 @@
       },
       {
         "sampleId": "bank-4",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "7e9469661f37952644774145ba6e4cb8856d45f37bc04b059fb7710e8a5fc325",
-        "sampleFingerprint": "a38beb833f80e7ffd12e647f45ffa55709dbbbb411875e4bc6e7ac85c9a922ab",
-        "sourceReadFingerprint": "06f2408cded7226ed7a9c041c030ac18aab3b7bd7370b920f5cfd9e7b4146e58",
+        "planFingerprint": "05375384943b20cac90a39175e44a3c1adf98c4f630bd60c22fe4a44aaa94fd5",
+        "sampleFingerprint": "c32efdef2f34c7bd38c4c5929ab44cbb37574e69bdaca8af3ecb3aee3a7e49b2",
+        "sourceReadFingerprint": "f967ad074415de7f679e5e15ddb4e6c68c3fbe472ec1c0497992fb1d722c8e0d",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2606,12 +2627,12 @@
       },
       {
         "sampleId": "bank-5",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "7e9469661f37952644774145ba6e4cb8856d45f37bc04b059fb7710e8a5fc325",
-        "sampleFingerprint": "8cf6075e5b29c17eb71a123521b5b9167dbaf4327d8014a644b3b758c11cf2b6",
-        "sourceReadFingerprint": "06f2408cded7226ed7a9c041c030ac18aab3b7bd7370b920f5cfd9e7b4146e58",
+        "planFingerprint": "05375384943b20cac90a39175e44a3c1adf98c4f630bd60c22fe4a44aaa94fd5",
+        "sampleFingerprint": "a2d507e652841da5b05d8cef55139fd37bc9292bcb72f0b96cd4f3089bc89ccd",
+        "sourceReadFingerprint": "f967ad074415de7f679e5e15ddb4e6c68c3fbe472ec1c0497992fb1d722c8e0d",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2658,12 +2679,12 @@
       },
       {
         "sampleId": "bank-6",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "7e9469661f37952644774145ba6e4cb8856d45f37bc04b059fb7710e8a5fc325",
-        "sampleFingerprint": "bbd6df03cda6f3045e3922f31f00f550e3d179b5dec150df754804d266c04c00",
-        "sourceReadFingerprint": "06f2408cded7226ed7a9c041c030ac18aab3b7bd7370b920f5cfd9e7b4146e58",
+        "planFingerprint": "05375384943b20cac90a39175e44a3c1adf98c4f630bd60c22fe4a44aaa94fd5",
+        "sampleFingerprint": "882ee7881bf57f2e94621a9d9c636536cb54ebac859607f17eb43f465771b322",
+        "sourceReadFingerprint": "f967ad074415de7f679e5e15ddb4e6c68c3fbe472ec1c0497992fb1d722c8e0d",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2708,12 +2729,12 @@
       },
       {
         "sampleId": "outline-a",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "7e9469661f37952644774145ba6e4cb8856d45f37bc04b059fb7710e8a5fc325",
-        "sampleFingerprint": "a64fe1ee135f039b02ec80601cc74368dd93424c0f4e5b07dff423d6df5aac54",
-        "sourceReadFingerprint": "06f2408cded7226ed7a9c041c030ac18aab3b7bd7370b920f5cfd9e7b4146e58",
+        "planFingerprint": "05375384943b20cac90a39175e44a3c1adf98c4f630bd60c22fe4a44aaa94fd5",
+        "sampleFingerprint": "0bfb8353aad167984ad231c088a3e7e4812ae73ac4fe8b1327cbe4d721b73bec",
+        "sourceReadFingerprint": "f967ad074415de7f679e5e15ddb4e6c68c3fbe472ec1c0497992fb1d722c8e0d",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2755,12 +2776,12 @@
       },
       {
         "sampleId": "outline-b",
-        "reviewerId": "audit35",
+        "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "7e9469661f37952644774145ba6e4cb8856d45f37bc04b059fb7710e8a5fc325",
-        "sampleFingerprint": "d1a39cea9a4c2ee0b5965d8b54f1cdfbacd6245ffc85b6d81fc9542d21c91185",
-        "sourceReadFingerprint": "06f2408cded7226ed7a9c041c030ac18aab3b7bd7370b920f5cfd9e7b4146e58",
+        "planFingerprint": "05375384943b20cac90a39175e44a3c1adf98c4f630bd60c22fe4a44aaa94fd5",
+        "sampleFingerprint": "3a7a234d67226089db8814dd2a1392c84ea676324d1cc88403c0518d14fca11c",
+        "sourceReadFingerprint": "f967ad074415de7f679e5e15ddb4e6c68c3fbe472ec1c0497992fb1d722c8e0d",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2812,8 +2833,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "3.5.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-28T02:44:32+08:00",
+      "evidence": "3.6.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-30T00:36:37+08:00",
       "targetIds": [
         "ratio",
         "weighted",
@@ -2830,11 +2851,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "6583ccc69278d88e02bf7656a34d6de583ca0774b863dbb29c0692fd2c48206a",
+      "artifactSHA256": "81ad14f17d87314658864242511304ca3bad55466d9e753641e6fa866bd6fd06",
       "binding": {
         "version": 1,
-        "fingerprint": "65a86e3b5b291424f8b99bdec1c2080ea702e66a5c0eb767a0c211a158fa39bc",
-        "rendererFingerprint": "6ca300c28cf342ae4eb091c375741695fc17bd930ae060bb20c68dc15a8d8934"
+        "fingerprint": "2dc4b7657adf8ff32eadad44a68faf74d75fa76b24d13903fb7961f0912f90c0",
+        "rendererFingerprint": "7e71308f3b937baf921e15c07e94f927981af7557ad644836284dd49364d7c55"
       }
     },
     {
@@ -2843,8 +2864,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "3.5.0 自编示例，验收记录写入前的渲染结果。复查了备考图解、知识标记和各题宽窄屏布局。",
-      "checkedAt": "2026-12-28T02:44:32+08:00",
+      "evidence": "3.6.0 自编示例，验收记录写入前的渲染结果。复查了备考图解、知识标记和各题宽窄屏布局。",
+      "checkedAt": "2026-12-30T00:36:37+08:00",
       "targetIds": [
         "ratio",
         "weighted",
@@ -2860,11 +2881,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "6583ccc69278d88e02bf7656a34d6de583ca0774b863dbb29c0692fd2c48206a",
+      "artifactSHA256": "81ad14f17d87314658864242511304ca3bad55466d9e753641e6fa866bd6fd06",
       "binding": {
         "version": 1,
-        "fingerprint": "65a86e3b5b291424f8b99bdec1c2080ea702e66a5c0eb767a0c211a158fa39bc",
-        "rendererFingerprint": "6ca300c28cf342ae4eb091c375741695fc17bd930ae060bb20c68dc15a8d8934"
+        "fingerprint": "2dc4b7657adf8ff32eadad44a68faf74d75fa76b24d13903fb7961f0912f90c0",
+        "rendererFingerprint": "7e71308f3b937baf921e15c07e94f927981af7557ad644836284dd49364d7c55"
       }
     }
   ]

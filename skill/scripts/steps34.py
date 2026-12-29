@@ -209,7 +209,7 @@ def _cn(value):
     return sign*Fraction(str(n)+('.'+decimal if decimal else ''))
 
 
-def _assertions(text,name,op):
+def _assertions(text,name,op,grouped=False):
     """Extract affirmative scalar conclusions, excluding unrelated subtotals."""
     if name:
         for hit in _TARGET.finditer(text):
@@ -218,6 +218,8 @@ def _assertions(text,name,op):
     if op!='=':
         return
     for hit in _SUMMARY.finditer(text):
+        if grouped and text[max(0,hit.start()-1):hit.start()]=='组' and hit[0].startswith('均值'):
+            continue
         k=1 if hit[1] else 2
         yield hit[k],hit.end(k)
 
@@ -250,7 +252,7 @@ def _readings(right,text):
     return None
 
 
-def _check_result(text,left,op,right,body,readings=None):
+def _check_result(text,left,op,right,body,readings=None,grouped=False):
     if op not in _OPS:
         return None
     # Only compare a free scalar or mean explicitly defined by this relation.
@@ -277,11 +279,11 @@ def _check_result(text,left,op,right,body,readings=None):
             if rhs==expected and dim:
                 unit=dim
                 break
-    if mean:
+    if mean or grouped:
         error=readings(right,text,unit) if readings else _readings(right,text)
         if error:
             return error
-    claims=list(_assertions(text,var[1] if var else None,op))
+    claims=list(_assertions(text,var[1] if var else None,op,grouped))
     if not claims and op=='=':
         for hit in _RESULT.finditer(text):
             claims.append((hit[1],hit.end(1)))
@@ -305,7 +307,7 @@ def _check_result(text,left,op,right,body,readings=None):
     return None
 
 
-def review(note,row,sources,repeated,left,op,right,body,readings=None):
+def review(note,row,sources,repeated,left,op,right,body,readings=None,grouped=False):
     if isinstance(note,dict) and 'targetId' in note:
         if note['targetId']!=row['targetId']:
             return '复核记录关联的教材对象不符'
@@ -317,4 +319,4 @@ def review(note,row,sources,repeated,left,op,right,body,readings=None):
     for a,rel,b,reason in adjacent(text):
         if compare(a,rel,b,reason)[0]=='failed':
             return '复核说明中的比较或等式不成立'
-    return _check_result(text,left,op,right,body,readings)
+    return _check_result(text,left,op,right,body,readings,grouped)

@@ -45,6 +45,37 @@ class SourceGuardTests(unittest.TestCase):
                 self.assertEqual(result['status'],'needs_attention',result)
                 self.assertFalse((self.root/'output/学习教材.html').exists())
 
+    def test_v11_conflicting_comparison_blocks_public_output(self):
+        class Unresolved(FixtureModel):
+            def ask(self,stage,*args):
+                response=super().ask(stage,*args)
+                if stage.startswith('independent-compare:'):
+                    response['record']['evidence']+='本次记录仍有冲突。'
+                return response
+        job=self.convert(Unresolved)
+        self.assertEqual(job['status'],'needs_attention',job)
+        self.assertIn('待核事项',job['message'])
+        self.assertFalse((self.root/'output/学习教材.html').exists())
+
+    def test_v11_repeated_conditions_and_scaled_readings(self):
+        from portal.source_checks import scan_sources, review_exclusions, requirements
+        pipeline=load_pipeline(ROOT/'skill')
+        for condition in ('保持其他条件不变。','必要条件：样本独立。','抽样采用不放回方式。'):
+            texts=[condition,condition,'习题1 样本数据如下。','3.14 万人、4.50 万人、5.00 万人','（1）计算均值。（2）解释均值。']
+            raw='\f'.join(texts).encode()
+            (self.root/'input.txt').write_bytes(raw)
+            src=dict(id='s',path='input.txt',title='实验',role='textbook',sha256=hashlib.sha256(raw).hexdigest())
+            pages=[dict(id=str(i),sourceId='s',locator=str(i),text=line,image=None) for i,line in enumerate(texts)]
+            scan,=scan_sources(pipeline,self.root,dict(learningTask='textbook',files=[src]),[src],pages)
+            self.assertEqual(scan['scanVersion'],11)
+            q,=scan['candidates']
+            self.assertEqual((q['page'],q['lastPage'],len(requirements(q))),(3,5,2))
+            p=scan['paragraphs'][0]
+            self.assertIn('teaching-claim',p['risks'])
+            p.update(classification='header',excludedReason='跨页重复出现')
+            with self.assertRaisesRegex(ValueError,'含教学条件'):
+                review_exclusions(pipeline,[scan],pages,'全部',FixtureModel(None,self.root,lambda:False),self.root)
+
     def test_v10_private_comparisons_must_link_source_and_visible_text(self):
         for patch in ({'quote':'样本'}, {'path':['target','title']},
                       {'sourceKey':'不存在的要点'}, {'quoteKey':'虚构字段'}, {'why':'核对无误'}):
@@ -82,7 +113,7 @@ class SourceGuardTests(unittest.TestCase):
                 src=dict(id='s',path='input.txt',title='实验',role='textbook',sha256=hashlib.sha256(raw).hexdigest())
                 pages=[dict(id=str(i),sourceId='s',locator=str(i),text=line,image=None) for i in [1,2]]
                 scan,=scan_sources(pipeline,self.root,dict(learningTask='textbook',files=[src]),[src],pages)
-                self.assertEqual(scan['scanVersion'],10)
+                self.assertEqual(scan['scanVersion'],11)
                 p=scan['paragraphs'][0]
                 self.assertIn('teaching-claim',p['risks'])
                 p.update(classification='header',excludedReason='跨页重复出现')
@@ -157,7 +188,7 @@ class SourceGuardTests(unittest.TestCase):
         book = json.loads((self.root/'course.json').read_text())
         pipeline = load_pipeline(ROOT/'skill')
         audit = pipeline.report_integrity(book, inv)
-        self.assertEqual((audit['profile'], audit['sentences'], audit['locatedSentences']), ('3.5', 12, 12))
+        self.assertEqual((audit['profile'], audit['sentences'], audit['locatedSentences']), ('3.6', 12, 12))
         self.assertGreater(audit['reviewedParaphrases'], 0)
         html = (self.root/job['artifact']).read_text()
         for private in ('passageRequests','passageReviews','paragraphBindings','gradeProofs','pageEvidence'):
@@ -409,10 +440,10 @@ class SourceGuardTests(unittest.TestCase):
         result=self.convert(Bind)
         self.assertEqual(result['status'],'ready',result)
         book=json.loads((self.root/'course.json').read_text())
-        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='3.5'))
+        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='3.6'))
         inv=json.loads((self.root/'source-inventory.json').read_text())
         ev=inv['pageEvidence'][0]
-        self.assertEqual(ev['scanVersion'], 10)
+        self.assertEqual(ev['scanVersion'], 11)
         self.assertEqual([r['sourceItemId'] for r in ev['fragments']],[inv['items'][0]['id']]*2)
         self.assertEqual(len([item['conclusion'] for rows in book['partSolutions'].values() for item in rows.values()]),3)
         pipeline=load_pipeline(ROOT/'skill')
@@ -776,6 +807,30 @@ class PageAlignment31Tests(unittest.TestCase):
         del self.audits[1]['boundaryReviews']
         with self.assertRaisesRegex(ValueError,'跨页'):
             checks.attach_pages([self.scan()],self.pages,self.audits,self.plan)
+
+    def test_v11_nested_references_and_fronted_exceptions(self):
+        from portal.source_checks import requirements
+        stem='综合题1：（1）(a)求均值；(b)求方差。（2）(a)求均值；(b)求方差。'
+        for text,expected in [
+            ('第（1）问的(a)与(b)都要说明理由，后者另须注明单位。',[['reason'],['reason','unit'],[],[]]),
+            ('除第（1）问的(b)外，其余每一问都说明理由。',[['reason'],[],['reason'],['reason']])]:
+            ev=self.pipeline.source_integrity.scan_pages('src',(stem+text).encode(),version=11)
+            q,=ev['candidates']
+            self.assertEqual([r['requirements'] for r in requirements(q)],expected)
+
+    def test_v11_precision_quote_cannot_hide_a_second_final_value(self):
+        from portal import source_checks as checks
+        ref=dict(sourceItemId='0',line=1,column=1)
+        observed=[dict(ref,sourceRequirements=[dict(requirements=['precision'],decimalPlaces=2)],questionStart=True)]
+        block=dict(type='paragraph',text='x=1.2,y=2.30')
+        q=dict(id='q',parts=[dict(id='a')],prompt=[dict(type='paragraph',text='保留两位小数。')],
+               answer=dict(blocks=[block]))
+        sol=dict(conclusion=dict(block=0),requirements=dict(precision=dict(block=0,quote='2.30')))
+        unit=dict(sections=[],questions=[q],coverage=[dict(sourceItemId='0',status='covered',targets=['q'])],
+                  partSolutions=dict(q=dict(a=sol)),paragraphBindings=[dict(ref,targetId='q',blocks=[0])])
+        self.assertIn('精度',str(checks.check_paragraphs(self.pipeline,unit,observed)))
+        block['text']='x=1.20,y=2.30'
+        self.assertFalse(checks.check_paragraphs(self.pipeline,unit,observed))
 
     def test_v10_decimal_units_and_distributed_instructions(self):
         from portal.source_checks import requirements

@@ -162,9 +162,21 @@ class UpgradeTests(unittest.TestCase):
         self.manifest['files'].append({'id':'s2','name':'reference.txt','path':'reference.txt',
             'role':'teacher_slides','primary':False,'usage':'reference','purpose':'只存档对照，不作为学习重点',
             'sha256':hashlib.sha256(raw).hexdigest()})
+        test = self
         class ReferenceSlides(FixtureModel):
+            include_scope = False
+
             def ask(self, stage, instructions, data, images=()):
                 result = super().ask(stage, instructions, data, images)
+                if stage.startswith('exclusion-review:'):
+                    if data['page']['sourceId'] == 's2':
+                        test.assertEqual(data['userSourceUse'], {'sourceId':'s2', 'usage':'reference',
+                                                                  'purpose':'只存档对照，不作为学习重点'})
+                        test.assertTrue(data['exclusions'][0]['requiresScopeReview'])
+                        if self.include_scope:
+                            result['reviews'][0]['scopeReview'] = '对照课件第1段是旧模板，用户指定只存档对照，正文按主教材保留缺失标记要求。'
+                    else:
+                        test.assertNotIn('userSourceUse', data)
                 if stage.startswith('inventory:') and data['source']['id'] == 's2':
                     result['excludedParagraphs'] = []  # Reference-only pages are exempted by the portal.
                     result['items'] = [{'kind':'note','label':'旧模板','chapterHint':'第一章','summary':'旧模板仅存档，现行规则按教材','expectedParts':[]}]
@@ -176,6 +188,10 @@ class UpgradeTests(unittest.TestCase):
                     result['learningMap'].append({'sourceItemId':item['id'],'disposition':'reference-only','explanationTargets':['u01_reference'],
                         'summaryTargets':[],'emphasisTargets':[],'summaryNote':'明确仅对照','emphasisNote':'不加入重点','evidence':'按用户指定存档保留'})
                 return result
+        missing = self.run_course(ReferenceSlides)
+        self.assertEqual(missing['status'], 'needs_attention')
+        self.assertIn('scopeReview', missing['message'])
+        ReferenceSlides.include_scope = True
         result = self.run_course(ReferenceSlides)
         self.assertEqual(result['status'], 'ready', result)
         course = json.loads((self.root / 'course.json').read_text())

@@ -5,6 +5,7 @@ import re
 import unicodedata
 
 import sources35
+import sources36
 
 
 def _hash(s):
@@ -49,10 +50,14 @@ _KEYS35=re.compile(r'(?P<physical>(?<=\d)[ \t　]*'+sources35._PHYSICAL+sources3
                    r')|(?!秒表)(?:'+_KEYS.pattern+')',re.I)
 
 
-def _keys(s,strict=False,v10=False):
+_KEYS36=re.compile(r'(?P<scaled>(?<=\d)[ \t　]*'+sources36.SCALED+sources35._END_UNIT+
+                   r')|(?:'+_KEYS35.pattern+')',re.I)
+
+
+def _keys(s,strict=False,v10=False,v11=False):
     keys={}
-    for m in (_KEYS35 if v10 else _KEYS).finditer(unicodedata.normalize('NFC' if strict else 'NFKC',s).replace('−','-')):
-        kind='unit' if m.lastgroup=='physical' else m.lastgroup
+    for m in (_KEYS36 if v11 else _KEYS35 if v10 else _KEYS).finditer(unicodedata.normalize('NFC' if strict else 'NFKC',s).replace('−','-')):
+        kind='unit' if m.lastgroup in ('physical','scaled') else m.lastgroup
         keys.setdefault(kind,[]).append(_hash(m[0].strip().replace(',','')))
     if strict:
         tokens=[_hash(m[0]) for m in _MATH.finditer(s)]
@@ -61,15 +66,17 @@ def _keys(s,strict=False,v10=False):
     return keys
 
 
-def observe(line,strict=False,*,v10=False):
+def observe(line,strict=False,*,v10=False,v11=False):
     segments=sentences(line,strict)
     observations=[{'digest':_hash(_normal(x,strict)), 'features':_keys(x,strict),
              **({'precision':5} if strict else {})} for x in segments]
-    if v10:
+    if v10 or v11:
         for obs,x in zip(observations,segments):
-            features=_keys(x,strict,True)
+            features=_keys(x,strict,True,v11)
             if features!=obs['features']:
                 obs.update(features=features,measurementUnits=True)
+                if v11 and features!=_keys(x,strict,True):
+                    obs['scaledUnits']=True
     return observations
 
 
@@ -184,7 +191,7 @@ def propose(p,blocks):
 
 def differences(observation,text):
     strict=observation.get('precision')==5
-    target=_keys(text,strict,observation.get('measurementUnits',False))
+    target=_keys(text,strict,observation.get('measurementUnits',False),observation.get('scaledUnits',False))
     if strict:
         features=observation['features']
         return sorted(k for k in set(features)|set(target) if features.get(k)!=target.get(k))
@@ -201,8 +208,8 @@ class Verifier:
         self.extra=slots(course)
         self.claims={}
         profile=course.get('sourceIntegrity',{}).get('profile')
-        self.strict=profile in ('3.0','3.1','3.2','3.3','3.4','3.5')
-        self.contextual=profile in ('3.1','3.2','3.3','3.4','3.5')
+        self.strict=profile in ('3.0','3.1','3.2','3.3','3.4','3.5','3.6')
+        self.contextual=profile in ('3.1','3.2','3.3','3.4','3.5','3.6')
         self.order={}  # Reset on a new source, never compare order across books.
 
     def verify(self,p,blocks,result):

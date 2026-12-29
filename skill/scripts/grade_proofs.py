@@ -20,7 +20,7 @@ def exact(v):
         return Fraction(int(a),int(b))
     return Fraction(s.rstrip('%').replace(',',''))/(100 if s.endswith('%') else 1)
 
-def calculate(spec,prompt):
+def calculate(spec,prompt,*,weighted=False):
     # Index occurrences of full tokens. A repeated reading must never be silently deduplicated.
     raw=[m.group() for m in NUMBER.finditer(prompt)]
     op=spec['op']
@@ -32,6 +32,9 @@ def calculate(spec,prompt):
     if inputs!=spec['tokens']:
         raise ValueError('复算所用题设数据已变化')
     xs=list(map(exact,inputs))
+    if weighted and op=='weightedMean':
+        import steps36
+        return steps36.mean(xs)
     if op=='mean':return sum(xs)/len(xs)
     if op=='median':return median(xs)
     if op=='sum':return sum(xs)
@@ -195,7 +198,7 @@ def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False,full=Fal
             raise ValueError('需明确小数位数，容差不能超过末位的一半')
 
 
-def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False,trace=False,neighbors=(),tracked=False):
+def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False,trace=False,neighbors=(),tracked=False,weighted=False):
     # Restrict verification to this part's actual conclusion.
     con=row['conclusion']
     block=q['answer']['blocks'][con['block']]
@@ -244,13 +247,17 @@ def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False,trace
                    or re.search(r'[-−－+]\s*$',body[:start])):
         raise ValueError('结论片段截断了完整的有符号数值')
     if 'compute' in proof:
-        calc=calculate(proof['compute'],prompt)
+        calc=calculate(proof['compute'],prompt,weighted=weighted)
         if strict:
             _inputs(proof['compute'],proof.get('inputs'),prompt,field,rule,body,start,end,enhanced,full,trace)
             if trace:
                 spec=proof['compute']
                 steps33.check_trace(q['answer']['blocks'],row,body[:start],spec['op'],
                                     list(map(exact,spec['tokens'])),calc,neighbors)
+                if weighted and spec['op']=='weightedMean':
+                    import steps36
+                    steps36.trace(q['answer']['blocks'],row,body[:start],spec,proof['inputs'],
+                                  prompt,list(NUMBER.finditer(prompt)),list(map(exact,spec['tokens'])),neighbors)
                 if tracked and spec['op'] in ('sum','mean','median'):
                     import steps35
                     steps35.check_inputs(q['answer']['blocks'],row,list(map(exact,spec['tokens'])),proof['inputs']['unit'])
@@ -267,8 +274,9 @@ def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False,trace
 def grade_report(course, *, probes=False):
     report={'status':'not-configured','fields':0,'recomputed':0,'errors':[]}
     integrity=course.get('sourceIntegrity')
-    if not isinstance(integrity,dict) or integrity.get('profile') not in ('2.9','3.0','3.1','3.2','3.3','3.4','3.5'):return report
-    tracked=integrity['profile']=='3.5'
+    if not isinstance(integrity,dict) or integrity.get('profile') not in ('2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6'):return report
+    weighted=integrity['profile']=='3.6'
+    tracked=weighted or integrity['profile']=='3.5'
     current=tracked or integrity['profile']=='3.4'
     trace=current or integrity['profile']=='3.3'
     full=trace or integrity['profile']=='3.2'
@@ -282,8 +290,8 @@ def grade_report(course, *, probes=False):
             reviews=course.get('calculationReviews')
             structured=isinstance(reviews,dict) and any(isinstance(v,dict) for v in reviews.values())
             if current:
-                import steps34, steps35
-                steps33.inspect_course(course,report,extension=steps35 if tracked else steps34)
+                import steps34, steps35, steps36
+                steps33.inspect_course(course,report,extension=steps36 if weighted else steps35 if tracked else steps34)
             else:
                 (steps33 if trace or structured else steps32).inspect_course(course,report)
         except (KeyError,TypeError,AttributeError,ValueError,ArithmeticError,RecursionError) as exc:
@@ -319,7 +327,7 @@ def grade_report(course, *, probes=False):
                     ref=course['partSolutions'][qid][p['id']]
                     neighbors=[proofs[qid].get(other['id'],{}).get('quote') for other in p['fields']
                                if other['id']!=fid] if trace else ()
-                    good[fid]=_one(q,p['id'],field,rr[fid],proof,ref,strict,enhanced,full,trace,neighbors,tracked)
+                    good[fid]=_one(q,p['id'],field,rr[fid],proof,ref,strict,enhanced,full,trace,neighbors,tracked,weighted)
                     report['fields']+=1
                     report['recomputed']+=int(field['kind'] in ('number','fill') and 'compute' in proof)
                     trial={'id':fid,'part':p['id'],'wrong':proof['wrong']}

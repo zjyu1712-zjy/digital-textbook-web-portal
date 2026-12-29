@@ -57,6 +57,15 @@ let b;
    await go(p,'sources');
    await p.locator('.part-sources>summary').click();
    assert.match(await p.locator('.part-sources').innerText(),/高风险排除已复核/);
+   const audit=await p.locator('.part-sources').innerText();
+   for(const caption of ['各问结论已定位','原段共','已定位原句','逐步复算','候选题已收录'])assert.ok(audit.includes(caption),caption);
+   const future=await p.evaluate(()=>{
+    const d=structuredClone(DTH.course),r=d.validation.sourceIntegrity;
+    d.sourceIntegrity.profile=r.profile='3.10';
+    r.visuals=r.verifiedVisuals=r.manualVisuals=1;
+    return DTHParts.coverage(d);
+   });
+   for(const term of ['各问结论已定位','原段共','已定位原句','原图表核对 1 / 1','高风险排除已复核','逐步复算'])assert.ok(future.includes(term),term);
    const reportRows=await p.evaluate(()=>{
     const c=DTH.course,g=c.validation.gradeChecks;
     return {clean:!c.calculationReviews&&g.stepReview.every(x=>!x.expression&&!x.key&&x.status==='reviewed'),count:g.reviewedSteps,pending:g.pendingSteps};
