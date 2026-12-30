@@ -89,26 +89,32 @@ window.DTHDeepReading=(()=>{
     const end=source?.conclusion,block=q.answer.blocks[end?.block];
     const exact=source?.status==='ready'&&source.blocks.includes(end?.block)&&
      (end?.quote?'<p>'+esc(end.quote)+'</p>':block?.type==='math'?'<div class="deep-math">'+math(block.tex,true)+'</div>':'');
+    // One conclusion or display equation may contain every result in
+    // the part. Do not try to split it on punctuation or infer ownership.
+    const shared=part.fields.length>1||Object.entries(book.partSolutions?.[q.id]||{}).some(
+     ([id,r])=>id!==part.id&&r?.conclusion?.block===end?.block&&
+      (!end?.quote||!r.conclusion?.quote||end.quote.includes(r.conclusion.quote)));
+    const excerpt=!shared&&exact||'';
     const local=reply?.partId===part.id&&exact;
-    const body=local?exact+'<p>'+esc(reply.reason)+'</p><p class="why-check"><b>试着验证</b> '+
+    const body=local?excerpt+'<p>'+esc(reply.reason)+'</p><p class="why-check"><b>试着验证</b> '+
      esc(reply.check)+'</p>'+(reply.exampleTitle?link(reply.exampleTitle,true):''):
-     (exact||'')+'<p class="why-check">参照本问的原始解析核对，再对照课内例子。两处的条件可能不同。</p>'+
+     excerpt+'<p class="why-check">参照本问的原始解析核对，再对照课内例子。两处的条件可能不同。</p>'+
      link('回到课内讲解',false);
-    rows.set(m.fieldId,{idx,title,part:part.id,field:m.fieldId,body:body+prerequisite(sid)});
+    rows.set(m.fieldId,{idx,title,part:part.id,field:m.fieldId,shared,body:body+prerequisite(sid)});
    }
   }
   // Group self-checks in one disclosure. Do not infer a cause from an
   // unrecognized value or attach another field's worked error to it.
   const missing=[],incomplete=[],cues=[];
   for(const part of parts){
-   if(part.status!=='incorrect')continue;
+   if(!['incorrect','invalid-input'].includes(part.status))continue;
    for(const field of part.fields){
     const name=part.label+(part.fields.length>1?' · '+field.label:'');
     if(field.status==='incorrect'){
      if(rows.has(field.id))cues.push(rows.get(field.id));
      else missing.push({id:field.id,name,tip:checks.get(field.id)});
-    }else if(part.partial&&['blank','uncertain'].includes(field.status)){
-     incomplete.push(field.label+(field.status==='blank'?'未填':'格式待核对'));
+    }else if(['blank','uncertain'].includes(field.status)){
+     incomplete.push(part.label+' · '+field.label+(field.status==='blank'?'未填':'格式待核对'));
     }
    }
   }
@@ -120,8 +126,13 @@ window.DTHDeepReading=(()=>{
     esc(m.tip||'对照题设和原解，找到最早出现差异的一步。遮住答案再试一次。')+'</p>').join('')+review+'</details>':'';
   const notice=incomplete.length?'<small data-feedback-incomplete>'+esc(incomplete.join('、'))+'，仅核对能单独判断的输入。</small>':'';
   return '<div class="why-guide" role="note"><small>可先核对这一步 · AI 辅助</small>'+notice+
-    cues.map(({part,field,title,body},i)=>'<details class="why-step" data-feedback-part="'+esc(part)+'" data-feedback-field="'+esc(field)+'"'+
-      (!i&&cues.length>1?' open':'')+'><summary>'+title+'</summary><div>'+body+'</div></details>').join('')+check+'</div>';
+    cues.map(({part,field,title,body,shared},i)=>{
+     const tip=checks.get(field);
+     const hint=tip?'<p class="why-cue" data-first-check="'+esc(field)+'">'+esc(tip)+'</p>':'';
+     const open=!i&&cues.length>1&&!shared&&!incomplete.length;
+     return hint+'<details class="why-step" data-feedback-part="'+esc(part)+'" data-feedback-field="'+esc(field)+'"'+
+      (open?' open':'')+'><summary>'+title+'</summary><div>'+body+'</div></details>';
+    }).join('')+check+'</div>';
  }
  function focusExample(root,sid){
   const box=[...root.querySelectorAll('.deep-guide')].find(node=>node.dataset.deepId===sid);

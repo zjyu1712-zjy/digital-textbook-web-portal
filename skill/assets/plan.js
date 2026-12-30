@@ -191,7 +191,7 @@
    const prior=current.get(q.id);if(!prior||prior.submittedAt<a.submittedAt)current.set(q.id,a);
    if(evidence.mode==='assisted')help.set(a.id,true);
    if(!original.has(q.id))original.set(q.id,[]);
-   original.get(q.id).push({at:a.submittedAt,original:true,hints:help.has(a.id)||a.judgment?.status==='incorrect'});
+   original.get(q.id).push({at:a.submittedAt,original:true,hints:evidence.mode==='recent'||help.has(a.id)||a.judgment?.status==='incorrect'});
   }
   const unfinished=new Map();
   for(const d of drafts){
@@ -209,6 +209,7 @@
   }
   const recent=[...current.values()].map(a=>facts.get(a.questionId).submissions.get(a.id));
   const all=[],complete=new Map(),stats={read:0,unverified:0,wrong:wrong.size,attempted:current.size,
+    recent:recent.filter(r=>r.mode==='recent'&&r.correct).length,
     independent:recent.filter(r=>r.mode==='independent'&&r.correct).length,helped:recent.filter(r=>r.mode==='assisted').length,retained:0,reviewed:0,quiz:DTHQuiz.summary(course,events)};
   const noteLookup=new Map();
   for(const n of liveNotes){
@@ -241,7 +242,7 @@
    const submissions=original.get(q.id)||[];
    const history=(tests.get(q.id)||[]).filter(r=>['correct','incorrect'].includes(r.status)||r.status==='self'&&(r.rating||r.partialError!==undefined))
     .map(r=>({at:r.evidenceAt??r.at,original:r.status==='self'&&!r.rating,
-      hints:r.partialError===true||facts.get(q.id)?.tests.get(r.run)?.mode==='assisted',rating:r.status==='correct'||r.status==='self'&&!r.partialError&&(!r.rating||r.rating==='掌握')?'完整想起':'没想起来'}));
+      hints:r.partialError===true||['assisted','recent'].includes(facts.get(q.id)?.tests.get(r.run)?.mode),rating:r.status==='correct'||r.status==='self'&&!r.partialError&&(!r.rating||r.rating==='掌握')?'完整想起':'没想起来'}));
    const schedule=spacing([...submissions,...history]);
    const grades=history.filter(r=>!a||r.at>=a.submittedAt).sort(order);
    const s=grades.length?schedule:null;
@@ -259,7 +260,7 @@
    const pendingLabels=q.parts.filter(p=>fact?.parts.get(p.id)?.unconfirmed).map(p=>p.label||p.id);
    const focus=pendingLabels.length&&q.parts.length>1?' · 优先核对'+pendingLabels.slice(0,2).join('、')+
       (pendingLabels.length>2?'等 '+pendingLabels.length+' 问':''):'';
-   const cause=fact?.partialPending?'客观小问待独立验证':fact?.awaiting?'辅助后待独立验证':fact?.unconfirmed?'曾错题，待间隔复测':s?'上次独立检测'+(grades.at(-1).rating==='完整想起'?'已核对':'仍需巩固'):
+   const cause=fact?.recent?'刚看后答对，稍后独立复测':fact?.partialPending?'客观小问待独立验证':fact?.awaiting?'辅助后待独立验证':fact?.unconfirmed?'曾错题，待间隔复测':s?'上次独立检测'+(grades.at(-1).rating==='完整想起'?'已核对':'仍需巩固'):
      unclear?'你标记了仍不懂':bad?'错题本待复习':used?'上次使用过辅助':a?'隔日再独立试一次':'尚未作答';
    // Old submissions without tracking can motivate review but never prove independence.
    let due=s?s.due:bad||unclear?today:schedule?.due||today;
@@ -561,6 +562,7 @@
     '<button class="day-start"'+muted+'>保存并重新安排</button></form></details>'+plan+
     '<details class="day-panel" id="day-report"><summary>本书学习报告</summary><div class="day-stats">'+
     statsLine(stats.read+' / '+sections,'已标记阅读')+statsLine(stats.attempted,'当前题目已作答')+statsLine(stats.independent,'最近一次独立答对')+
+    (stats.recent?statsLine(stats.recent,'刚看后答对'):'')+
     statsLine(stats.helped,'最近一次用过辅助')+statsLine(stats.wrong,'错题本待复习')+statsLine(stats.reviewed,'已自评回忆')+
     statsLine(stats.retained,'跨日按期完整想起')+statsLine(stats.unverified,'尚待跨日确认')+
     statsLine(stats.quiz.completed,'完成的组练与检测')+statsLine(stats.quiz.unfinished,'未交检测与练习')+

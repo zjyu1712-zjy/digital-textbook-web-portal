@@ -69,7 +69,7 @@ def incomplete(text,extra):
     return sum(1 for _ in _ASSERTION.finditer(text))>seen
 
 
-def locations(text,selectors):
+def locations(text,selectors,*,dated=False):
     """One scope per measurement, with composable labels such as year + round."""
     scope={}
     cursor=last=0
@@ -84,6 +84,11 @@ def locations(text,selectors):
                 changed.clear()
             if kind=='year' and 'year' in scope and n!=scope[kind] and kind not in changed:
                 scope={}
+            if dated and kind not in changed:
+                from visual37 import _RANK
+                # A new month does not inherit the previous day/measurement.
+                scope={k:v for k,v in scope.items()
+                       if k in changed or _RANK.get(k,-1)<=_RANK.get(kind,-1)}
             if kind in changed and n!=scope[kind]:
                 scope['unknown']=0
             scope[kind]=n

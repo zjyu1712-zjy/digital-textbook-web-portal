@@ -7,6 +7,9 @@ window.DTHQuiz=(()=>{
  const origins={textbook_example:'教材例题',textbook_exercise:'教材习题',exam:'试卷题',teacher_exercise:'教师练习',auxiliary_exercise:'辅助资料题',ai_supplement:'AI 自编辅助题'};
  const provenance={original:'原资料答案',teacher:'教师提供答案',unconfirmed:'来源未确认参考答案',ai:'AI生成参考答案，非官方答案，请结合教材与课程要求核对。'};
  const filters={all:'全部题目',wrong:'曾经答错或标错',help:'用过提示、分步或解析',recovered:'曾错后答对',unconfirmed:'曾错待独立复测',retained:'曾错后跨日间隔复测通过',awaiting:'辅助后待独立验证',weak:'标为薄弱的知识点',unseen:'还没作答'};
+ // A short same-version lookback is a conservative display rule, not a
+ // prediction of memory. It never changes a recorded grade or the retest gap.
+ const recentMinutes=30;
  const ratings=['掌握','部分掌握','需重学'];
  const valid=(ok,detail)=>{if(!ok)throw Error('练习记录异常，'+detail+'。')};
  const obj=x=>!!x&&typeof x==='object'&&[Object.prototype,null].includes(Object.getPrototypeOf(x));
@@ -313,7 +316,23 @@ window.DTHQuiz=(()=>{
    f.excludedAt=o.at;
    return;
   }
+  // The historical “曾错后答对” filter includes corrections even when
+  // they do not qualify as independent or delayed evidence.
   if(o.correct&&f.wrong&&first>Date.parse(f.wrong))f.recovered=true;
+  // A successful replay after recent help is a real attempt on this
+  // calendar day. Keep an existing delayed anchor and due date unchanged.
+  if(independent&&o.recent){
+   f.help=true;f.recent=true;
+   f.interval??={days:0,dates:0};
+   if(!f.interval.days)f.awaiting=true;
+   else if(f.interval.lastDay!==new Date(first).toDateString()&&first>=f.interval.anchor){
+    f.interval.lastDay=new Date(first).toDateString();
+    f.interval.dates++;
+   }
+   f.last=o.at;
+   return;
+  }
+  if(!o.practice||o.wrong)f.recent=false;
   if(o.wrong){f.wrong=o.at;f.recovered=false}
   if(o.help)f.help=true;
   if(o.practice&&o.correct&&!o.wrong)return;
@@ -503,20 +522,28 @@ window.DTHQuiz=(()=>{
     Math.min(opened,o.first??end):(o.first??end);
    if(times&&!o.practice){
     const owner=o.ordinary?'submission:'+o.attemptId:'run:'+o.run;
-    const overlaps=k=>{
+    // Prefer overlapping help over a prior view. A source never helps itself.
+    function exposure(k){
      const rows=times.get(k)||[],through=o.assistanceThrough??end;
      let lo=0,hi=rows.length;
      while(lo<hi){
       const mid=Math.floor((lo+hi)/2);
       if(rows[mid].end<=through)lo=mid+1;else hi=mid;
      }
-     for(let i=lo-1;i>=0&&rows[i].end>=start;i--)if(rows[i].owner!==owner)return true;
-     return false;
-    };
-    if(overlaps('*'))o.help=true;
+     for(let i=lo-1;i>=0&&rows[i].end>start-recentMinutes*60000;i--){
+      if(rows[i].owner!==owner)return rows[i].end>=start?2:1;
+     }
+     return 0;
+    }
+    function applyExposure(entry,level){
+     if(level===2)entry.help=true;
+     else if(level===1)entry.recent=true;
+    }
+    const any=exposure('*'),whole=exposure(null);
+    applyExposure(o,any);
     for(const row of o.parts){
      const point=course.active?.questions?.[o.id]?.parts?.[row.id];
-     if(overlaps(null)||overlaps(point||'*'))row.help=true;
+     applyExposure(row,point?Math.max(whole,exposure(point)):any);
     }
    }
    const tied=o.ordinary&&submissionCounts.get(o.stamp)>1;
@@ -526,15 +553,21 @@ window.DTHQuiz=(()=>{
    }
    // Reuse this exact per-submission decision in the plan, history and library.
    // No new evidence is persisted or merged into a learner's raw grade.
-   const mode=tied?'unknown':o.help?'assisted':o.independent&&o.first!==null?'independent':'unknown';
+   function evidenceMode(entry,eligible){
+    if(tied)return 'unknown';
+    if(entry.help)return 'assisted';
+    if(!eligible)return 'unknown';
+    return entry.recent?'recent':'independent';
+   }
+   const mode=evidenceMode(o,o.independent&&o.first!==null);
    if(o.ordinary)f.submissions.set(o.attemptId,{mode,correct:o.correct,assistance:[...new Set(o.assistance?.values())]});
-   else if(!o.practice&&!o.partial)f.tests.set(o.run,{mode});
+   else if(!o.practice&&!o.partial)f.tests.set(o.run,{mode,correct:o.correct});
    observe(f,o,hours);
    for(const row of o.parts){
     if(row.status==='self')continue;
     const sub=f.parts.get(row.id)||{};
-    if(o.ordinary)sub.lastMode=tied?'unknown':row.help?'assisted':row.independent?'independent':'unknown';
-    observe(sub,{at:o.at,first:row.first===undefined?o.first:row.first,independent:row.independent??o.independent,help:row.help,practice:o.practice,
+    if(o.ordinary)sub.lastMode=evidenceMode(row,row.independent&&row.first!==null);
+    observe(sub,{at:o.at,first:row.first===undefined?o.first:row.first,independent:row.independent??o.independent,help:row.help,recent:row.recent,practice:o.practice,
       wrong:row.status==='incorrect',correct:row.status==='correct'},hours);
     f.parts.set(row.id,sub);
    }
@@ -548,6 +581,7 @@ window.DTHQuiz=(()=>{
    const parts=[...f.parts.values()],pending=parts.filter(p=>p.unconfirmed);
    f.partialPending=pending.length>0;
    f.awaiting=parts.some(p=>p.awaiting);
+   f.recent=parts.some(p=>p.recent);
    if(pending.length)f.readyAt=Math.min(...pending.map(p=>p.readyAt??nextCheck(Date.parse(p.last),0)));
   }
   return facts;
@@ -706,7 +740,7 @@ window.DTHQuiz=(()=>{
    return {label:p.label||p.id,id:p.id,status,point};
   });
  }
- function followups(ctx,s,prior,index,assisted){
+ function followups(ctx,s,prior,index,assisted,recent){
   const {course,esc,link}=ctx,lookup=topics(course),questions=s.start.questions;
   const batch=new Set(questions.map(q=>q.id)),isTest=s.start.mode==='test';
   const clockSafe=!clockIssue(s,cutoff());
@@ -729,7 +763,7 @@ window.DTHQuiz=(()=>{
    if(f?.mistakeCount&&(mark==='incorrect'||incomplete&&wrong.length))repeated.push(i+1);
    addTo(covered,titles.length?titles:sections);
    if(mark==='self'||incomplete)addTo(unverified,titles.length?titles:sections);
-   if(mark==='correct'&&clockSafe&&!assisted.has(q.id))addTo(good,titles.length?titles:sections);
+   if(mark==='correct'&&clockSafe&&!assisted.has(q.id)&&!recent.has(q.id))addTo(good,titles.length?titles:sections);
    if(wrong.length)addTo(tested,wrong.flatMap(topicsForPart));
    const order=wrong.length?0:review?1:incomplete?2:3;
    const target=wrong[0]||parts.find(p=>p.status==='uncertain')||parts[0];
@@ -751,6 +785,7 @@ window.DTHQuiz=(()=>{
   const summary='<details id="qz-report"><summary>本轮复盘'+(report.length?' · 建议先看 '+top.length+' 题':'')+'</summary>'+
     line(isTest?'独立检测符合规则的关联内容':'本轮符合规则的关联内容',labels(good))+
     line('本轮用过辅助，保留成绩并另行复测',assisted.size?'第 '+questions.flatMap((x,i)=>assisted.has(x.id)?[i+1]:[]).join('、')+' 题':'')+
+    line('开始前不久核对过，另行复测',recent.size?'第 '+questions.flatMap((x,i)=>recent.has(x.id)?[i+1]:[]).join('、')+' 题':'')+
     line('建议核对',labels(tested))+line('自评或尚未判定',labels(unverified))+
     line('答题历史中曾用辅助',helped.length?'第 '+helped.join('、')+' 题':'')+
     line('同题曾经答错',repeated.length?'第 '+repeated.join('、')+' 题':'')+
@@ -902,8 +937,8 @@ window.DTHQuiz=(()=>{
   }
  }
  function runPage(ctx,root,s,prior,submitted){
-  const helped=facts=>new Set(s.start.questions.filter(q=>facts?.get(q.id)?.tests.get(s.start.run)?.mode==='assisted').map(q=>q.id));
-  let assisted=helped(submitted),visibleReview=null;
+  const matching=(facts,mode)=>new Set(s.start.questions.filter(q=>facts?.get(q.id)?.tests.get(s.start.run)?.mode===mode).map(q=>q.id));
+  let assisted=matching(submitted,'assisted'),recent=matching(submitted,'recent'),visibleReview=null;
   const {course,esc,link,blocks,field,source,canWrite,D}=ctx;
   const {questions,mode}=s.start,current=matches(s,course);
   const invalidClock=clockIssue(s,cutoff()),archive=(!current||invalidClock)&&!s.finish,deadline=limit(s);
@@ -920,7 +955,13 @@ window.DTHQuiz=(()=>{
    const change={action:'edit',index,answers:gather(questions[index],el('fields')),attachments:attachments.slice()};
    status('保存中…');
    const job=write(ctx,s,change);
-   job.then(()=>{if(!pending)status('已保存 · 本轮草稿')},e=>status('保存失败。请保留页面并导出未保存草稿。'+e.message,true));
+   job.then(()=>{
+    if(!live()||s.finish||s.checked.has(change.index))return;
+    // Update only the committed counters. Keep focus, selection and input intact.
+    el('progress').textContent='已记录输入 '+s.drafts.filter(Boolean).length+' / '+questions.length;
+    el('nav').options[change.index].textContent=(change.index+1)+' 题 · 有记录';
+    if(!pending)status('已保存 · 本轮草稿');
+   },e=>status('保存失败。请保留页面并导出未保存草稿。'+e.message,true));
    return job;
   }
   async function run(task){
@@ -943,7 +984,8 @@ window.DTHQuiz=(()=>{
    let failedRead=false;
    if(mode==='test'&&current)try{
     const [{attempts,events},drafts]=await Promise.all([D.db.notebookData(),D.db.list('drafts')]);
-    assisted=helped(tags(course,attempts,events,null,undefined,drafts));
+    const replay=tags(course,attempts,events,null,undefined,drafts);
+    assisted=matching(replay,'assisted');recent=matching(replay,'recent');
    }catch{failedRead=true}
    index=0;draw(true);
    if(failedRead)status('已交卷。辅助情况暂时无法核对，请重新打开本轮结果。',true);
@@ -963,10 +1005,15 @@ window.DTHQuiz=(()=>{
    const q=questions[index],draft=s.drafts[index],reviewed=!!s.finish||s.checked.has(index);
    const show=q.answer,mark=reviewed&&(s.finish?.results[index]||grade(q,draft));
    const readOnly=blocked(),done=s.drafts.filter(Boolean).length;
-   const report=current&&s.finish?followups(ctx,s,prior,index,assisted):null;
+   const report=current&&s.finish?followups(ctx,s,prior,index,assisted,recent):null;
    const snap=s.start.partRecords?.[index]||null;
    const guidance=reviewed&&show.status==='ready'&&current?
     DTHDeepReading.suggested(q,draft?.answers,esc,ctx.math,snap):'';
+   // Reveal combined answers only on request. Keep sources together with
+   // their original blocks so jumps, math and historical snapshots still work.
+   const fold=reviewed&&show.status==='ready'&&(mark.status==='uncertain'||guidance&&q.parts.some(p=>p.fields.length>1));
+   const full=reviewed?((snap?window.DTHParts?.render(q,snap)||'':'')+blocks(show.blocks)+source(show.sourceRefs)):'';
+   const solution=fold?guidance+'<details data-full-solution><summary>查看完整解析与出处</summary>'+full+'</details>':full+guidance;
    const instructions=s.start.papers.filter(p=>p.questionIds.includes(q.id)).map(p=>'<p class="eyebrow">'+esc(p.title)+'</p>'+blocks(p.instructions)).join('');
    const choices=s.finish?'共 '+questions.length+' 题 · 符合规则 '+s.finish.results.filter(r=>r.status==='correct').length+' · 与规则不符 '+s.finish.results.filter(r=>r.status==='incorrect').length+' · 自评 '+s.finish.results.filter(r=>r.status==='self').length+' · 未判分 '+s.finish.results.filter(r=>r.status==='uncertain').length:
     '已记录输入 '+done+' / '+questions.length;
@@ -974,7 +1021,7 @@ window.DTHQuiz=(()=>{
     '<h1>'+name(s)+(s.finish?s.finish.timedOut?' · 到时交卷':' · 本轮结果':'')+'</h1>'+
     (invalidClock?'<p class="warning">记录时间异常，请核对设备日期。'+(archive?'已保留只读草稿，可另开一轮。':'')+'</p>':'')+
     (!current?'<p class="warning">题目、答案或试卷说明已更新。保留当时的快照'+(archive?'和草稿，本轮只读。请新建练习。':'与结果。')+'</p>':'')+
-    '<p class="qz-sub">'+choices+'</p>'+(report?.summary||'')+
+    '<p class="qz-sub" id="qz-progress">'+choices+'</p>'+(report?.summary||'')+
     '<div class="qz-row"><label>跳到第 <select id="qz-nav">'+questions.map((_,i)=>'<option value="'+i+'" '+(index===i?'selected':'')+'>'+(i+1)+' 题 · '+
      (s.finish?esc(s.finish.results[i].result):s.checked.has(i)?'已核对':s.drafts[i]?'有记录':'未填')+'</option>').join('')+'</select></label>'+
     '<span class="badge">'+esc(origins[q.origin])+'</span></div>'+
@@ -985,9 +1032,10 @@ window.DTHQuiz=(()=>{
     '</fieldset><div id="qz-photos" class="history-images"></div><p role="status" id="qz-status"></p>'+
     (reviewed?'<div id="qz-review"><h3>'+esc(mark.result)+'</h3>'+
      (assisted.has(q.id)?'<small>本轮作答时查看过同题解析或提示，成绩已保留，整题待独立复测。</small>':'')+
+     (recent.has(q.id)?'<small data-recent-view>开始前不到 '+recentMinutes+' 分钟核对过这道题。成绩已保留，答对只算练习。</small>':'')+
      (mark.parts||[]).map(p=>'<p class="qz-part-feedback">'+esc(p.label)+' · '+esc(p.result)+' · '+esc(p.basis)+'</p>').join('')+
      (mark.basis?'<p>'+esc(mark.basis)+'</p>':'')+'<p class="badge">'+esc((snap&&window.DTHParts?.label(q,snap))||provenance[show.provenance])+'</p>'+
-     (show.status==='ready'?'':'<p class="warning">参考答案待核对。</p>')+(snap?window.DTHParts?.render(q,snap)||'':'')+blocks(show.blocks)+guidance+source(show.sourceRefs)+(report?.detail||'')+
+     (show.status==='ready'?'':'<p class="warning">参考答案待核对。</p>')+solution+(report?.detail||'')+
      (mark.status==='self'&&!archive?'<label>对照后自评<select id="qz-rating" '+(canWrite()?'':'disabled')+'><option disabled '+(!s.ratings[index]?'selected':'')+'>请选择</option>'+
      ratings.map(r=>'<option '+(r===s.ratings[index]?'selected':'')+'>'+r+'</option>').join('')+'</select></label>':'')+
      '<small>题目版本 '+esc(q.version)+' · 答案版本 '+esc(show.version)+'</small></div>':
@@ -1000,14 +1048,22 @@ window.DTHQuiz=(()=>{
    // Re-entering a result or switching questions exposes the solution
    // again. Redrawing the same open card to save a cause is not a new view.
    const reveal=s.finish?.token||s.reveals.get(index),marker=reviewed?index+'/'+reveal:null;
-   if(marker&&marker!==visibleReview&&show.status==='ready'&&el('review')){
+   const reviewIndex=index;
+   function recordView(){
+    if(!live())return;
     if(canWrite()){
      D.pending++;
      D.db.event('answer-view-v1',{source:'quiz',questionId:q.id,questionVersion:q.version,
-      answerVersion:show.version,run:s.start.run,index,reveal})
+      answerVersion:show.version,run:s.start.run,index:reviewIndex,reveal})
       .catch(err=>ctx.notice('本次查看未记录，请核对同时进行的作答。'+err.message))
       .finally(()=>{D.pending--});
     }else status('本次查看未记录，请核对同时进行的作答。',true);
+   }
+   if(marker&&marker!==visibleReview&&show.status==='ready'&&el('review')&&(!fold||guidance))recordView();
+   if(fold){
+    for(const detail of el('review').querySelectorAll('[data-feedback-field],[data-feedback-check],[data-full-solution]')){
+     detail.ontoggle=()=>{if(detail.open&&detail.isConnected)recordView()};
+    }
    }
    visibleReview=marker;
    if(scroll)root.scrollIntoView({block:'start'});
@@ -1080,7 +1136,7 @@ window.DTHQuiz=(()=>{
      await write(ctx,s,{action:'rate',index,rating:e.target.value});status('已保存自评');
      if(report&&live()){
       const open=el('report').open;
-      el('report').outerHTML=followups(ctx,s,prior,index,assisted).summary;
+      el('report').outerHTML=followups(ctx,s,prior,index,assisted,recent).summary;
       el('report').open=open;bindReport();
      }
     }
@@ -1138,5 +1194,5 @@ window.DTHQuiz=(()=>{
   if(isCurrent(seq))selectPage(ctx,root,sessions,tags(course,attempts,events,null,undefined,drafts),weak,
     causeGroups(rows.filter(r=>r.id===r.sectionId).flatMap(r=>r.details),sessions,course));
  }
- return {editTimes,timing,validTiming,validView,cutoff,inScope,render,summary,results,continuations,advance,reviewHours,nextCheck,readyLabel,tags,causeGroups,choose,diagnose,validate,checkMerge,flush,dirty:()=>pending>0||!!failed.size,unsaved:()=>[...failed.values()]};
+ return {recentMinutes,editTimes,timing,validTiming,validView,cutoff,inScope,render,summary,results,continuations,advance,reviewHours,nextCheck,readyLabel,tags,causeGroups,choose,diagnose,validate,checkMerge,flush,dirty:()=>pending>0||!!failed.size,unsaved:()=>[...failed.values()]};
 })();

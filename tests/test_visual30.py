@@ -59,7 +59,7 @@ class PageVisualTests(unittest.TestCase):
 
     def test_preexisting_table_needs_independent_receipt_and_correct_id(self):
         self.attach()
-        self.assertEqual(self.observation['scanVersion'], 11)
+        self.assertEqual(self.observation['scanVersion'], 12)
         self.assertFalse(self.review_unit())
         self.assertTrue(audit.has_private_evidence(self.unit))
         self.unit['paragraphBindings'] = [dict(sourceItemId='i',line=1,column=1,
@@ -268,3 +268,20 @@ class PageVisualTests(unittest.TestCase):
         self.unit['paragraphBindings']=[dict(sourceItemId='i',line=1,column=1,targetId='s',blocks=[0],passages=[])]
         self.finalize()
         self.assertEqual(self.fragments[0]['visual']['relationReview'],row['relationReview'])
+
+    def test_v12_absent_month_cannot_be_overridden_by_matching_value(self):
+        self.page['text']='表1 2024年1月，甲的读数为5米。'
+        self.table.update(columns=['测点','2024年1月测量值（米）','2025年1月测量值（米）'],
+                          rows=[['甲','5','9'],['乙','6','4'],['丙','7','1']])
+        self.decision['source']=copy.deepcopy(self.table)
+        self.attach()
+        self.assertEqual(self.observation['scanVersion'],12)
+        rec=self.review['visualReviews']['i.v1']
+        self.table['caption']='2024年2月，甲的读数为5米。'
+        self.assertTrue(self.review_unit())
+        rec['tableBindings']=[dict(origin='caption',kind='reading',index=0,axis='column',position=1,
+                                   header=self.table['columns'][1])]
+        self.assertTrue(self.review_unit())
+        rec.pop('tableBindings')
+        self.table['caption']='2024年01月，甲的读数为500厘米。'
+        self.assertFalse(self.review_unit())

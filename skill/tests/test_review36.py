@@ -82,12 +82,12 @@ class Claims(unittest.TestCase):
             self.assertFalse(review36.contradiction(one,two))
 
     def test_strict_requires_valid_conclusion(self):
-        self.assertEqual(self.d['sourceIntegrity']['profile'],'3.6')
+        self.assertEqual(self.d['sourceIntegrity']['profile'],'3.7')
         self.assertTrue(ia.audit_independent(self.d,self.i)['complete'])
-        self.assertEqual(pipeline.validate(self.d,self.i,strict_integrity=True,require_profile='3.6'),[])
+        self.assertEqual(pipeline.validate(self.d,self.i,strict_integrity=True,require_profile='3.7'),[])
         self.b['why']='对应相邻样本的判断，相邻记录证明采集日期相同。'
         self.assertFalse(ia.audit_independent(self.d,self.i)['complete'])
-        self.assertIn('comparisons',str(pipeline.validate(self.d,self.i,strict_integrity=True,require_profile='3.6')))
+        self.assertIn('comparisons',str(pipeline.validate(self.d,self.i,strict_integrity=True,require_profile='3.7')))
 
     def test_field_advice_binding(self):
         guide=self.d['deepReading']['k-mean']

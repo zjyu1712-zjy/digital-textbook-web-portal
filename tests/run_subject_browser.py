@@ -301,7 +301,7 @@ class SubjectsModel(FixtureModel):
 def run(dst):
     dst.mkdir(exist_ok=False, parents=True)
     lock=read(ROOT/'skill-lock.json')
-    assert lock['version']==BOOK['version']=='3.6.0'
+    assert lock['version']==BOOK['version']=='3.7.0'
     data = {'learningTask':'textbook','title':BOOK['title'],'scope':'','mode':'auto','learner':'零基础',
             'consent':True,'consentProvider':'openai','files':[{'name':'subjects-source.txt','role':'textbook',
             'primary':True,'usage':'primary','data':base64.b64encode(RAW).decode('ascii')}]}

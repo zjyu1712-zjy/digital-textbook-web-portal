@@ -12,6 +12,7 @@ import sources33
 import sources34
 import sources35
 import sources36
+import sources37
 
 
 def _sha(raw):
@@ -136,29 +137,31 @@ def _scan_digest(ev):
     if 'scanVersion' in ev:
         data['scanVersion'] = ev['scanVersion']
         data['fragments'] = [[f[k] for k in ('page','line','kind')] for f in ev['fragments']]
-    if ev.get('scanVersion') in (3,4,5,6,7,8,9,10,11):
+    if ev.get('scanVersion') in (3,4,5,6,7,8,9,10,11,12):
         data['paragraphs']=[[p[k] for k in ('page','line','column','sha256')] for p in ev['paragraphs']]
         data['columns']=[c['column'] for c in ev['candidates']]
-    if ev.get('scanVersion') in (4,5,6,7,8,9,10,11):
+    if ev.get('scanVersion') in (4,5,6,7,8,9,10,11,12):
         data['sentences']=[p.get('sentences') for p in ev['paragraphs']]
-    if ev.get('scanVersion') in (5,6,7,8,9,10,11):
+    if ev.get('scanVersion') in (5,6,7,8,9,10,11,12):
         data['visualHints']=[[f['column'],f.get('hint')] for f in ev['fragments']]
-    if ev.get('scanVersion') in (6,7,8,9,10,11):
+    if ev.get('scanVersion') in (6,7,8,9,10,11,12):
         data['occurrences']=[p['occurrence'] for p in ev['paragraphs']]
         data['layoutWarnings']=[p['layoutWarnings'] for p in ev['pages']]
         data['boundaries']=[{k:v for k,v in row.items() if k not in ('review','separate')}
                             for row in ev['boundaries']]
         data['lastCertainPages']=[c['lastCertainPage'] for c in ev['candidates']]
-    if ev.get('scanVersion') in (8,9,10,11):
+    if ev.get('scanVersion') in (8,9,10,11,12):
         data['edges']=[[p.get(k) for k in ('edge','edgeRepeat','pageNumber')] for p in ev['paragraphs']]
         data['directives']=[[c.get('decimalPlaces'),c.get('instructionRisk')] for c in ev['candidates']]
     # Keep the historical v9 digest byte-compatible. v10 seals all three fields again.
-    if ev.get('scanVersion') in (7,8,10,11):
+    if ev.get('scanVersion') in (7,8,10,11,12):
         data['risks']=[p['risks'] for p in ev['paragraphs']]
         data['columnBreaks']=[p['columnBreaks'] for p in ev['pages']]
         data['paths']=[[c['leaves'],c['requirements']] for c in ev['candidates']]
-    if ev.get('scanVersion') in (9,10,11):
+    if ev.get('scanVersion') in (9,10,11,12):
         data['precision']=[c.get('significantFigures') for c in ev['candidates']]
+    if ev.get('scanVersion')==12:
+        data['tasks']=[[c.get('outputKeys'),c.get('chooseCount')] for c in ev['candidates']]
     return _digest(data)
 
 
@@ -172,9 +175,9 @@ def exclusion_fingerprint(ev,row):
     binding=[ev['sourceId'],ev['scanDigest'],row['page'],row['line'],row['column'],
                     row.get('sha256'),row.get('label'),row.get('kind'),row.get('classification'),
                     reason,row.get('exclusionReview')]
-    if ev.get('scanVersion') in (8,9,10,11):
+    if ev.get('scanVersion') in (8,9,10,11,12):
         binding.append(row.get('edgeReview'))
-    if ev.get('scanVersion') in (9,10,11):
+    if ev.get('scanVersion') in (9,10,11,12):
         binding.append(row.get('scopeReview'))
     return _digest(binding)
 
@@ -187,14 +190,14 @@ def _detach_number(text):
     return text
 
 
-def _leaf_positions(text,latest=False,modern=False,v10=False,v11=False):
+def _leaf_positions(text,latest=False,modern=False,v10=False,v11=False,v12=False):
     if modern:
-        return sources33.observe((sources36 if v11 else sources35 if v10 else sources34).split_targets(_detach_number(text))[0],_PART,_ORDINAL,_markers,_number,_TARGET31,
+        return sources33.observe((sources37 if v12 else sources36 if v11 else sources35 if v10 else sources34).split_targets(_detach_number(text))[0],_PART,_ORDINAL,_markers,_number,_TARGET31,
                                  parent_task=sources34.parent_task)
     return (sources33 if latest else sources32).observe(text,_PART,_ORDINAL,_markers,_number,_TARGET31)
 
 
-def _finish_candidate(c,latest=False,seams=None,number=None,modern=False,v10=False,v11=False):
+def _finish_candidate(c,latest=False,seams=None,number=None,modern=False,v10=False,v11=False,v12=False):
     if not c:
         return
     import bisect
@@ -209,7 +212,7 @@ def _finish_candidate(c,latest=False,seams=None,number=None,modern=False,v10=Fal
     for page,line,column,text in lines:
         positions.append(offset)
         offset+=len(text)+1
-    leaves=_leaf_positions(raw,latest,modern,v10,v11)
+    leaves=_leaf_positions(raw,latest,modern,v10,v11,v12)
     c['leaves']=[]
     c['requirements']=[]
     if leaves and leaves[-1]['group']>1:
@@ -234,9 +237,15 @@ def _finish_candidate(c,latest=False,seams=None,number=None,modern=False,v10=Fal
             c['lastPage']=max(c['lastPage'],page)
             c['lastCertainPage']=max(c['lastCertainPage'],page)
         try:
-            record['requirements']=sorted(part_obligations(q,q['parts'][i],i+1,latest=latest,modern=modern,v10=v10,v11=v11)-{'result'})
-            if latest and 'precision' in record['requirements']:
-                scope=_scope(raw,i+1,n,latest=True,modern=modern,v10=v10,v11=v11)
+            record['requirements']=sorted(part_obligations(q,q['parts'][i],i+1,latest=latest,modern=modern,v10=v10,v11=v11,v12=v12)-{'result'})
+            precision=latest and 'precision' in record['requirements']
+            if precision or v12:
+                scope=_scope(raw,i+1,n,latest=True,modern=modern,v10=v10,v11=v11,v12=v12)
+                if v12:
+                    keys=sources37.outputs(scope)
+                    if keys:
+                        record['outputKeys']=keys
+            if precision:
                 if modern:
                     record.update(sources34.precision(scope,_number))
                     continue
@@ -248,12 +257,14 @@ def _finish_candidate(c,latest=False,seams=None,number=None,modern=False,v10=Fal
                 c['instructionRisk']=True
             if '原题指令范围待逐问核查' not in c['warnings']:
                 c['warnings'].append('原题指令范围待逐问核查')
+    if v12:
+        sources37.selection(c,raw,_number)
 
 
 
 def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=False, version=5):
     """Read UTF-8 text with form-feed page separators, without access to course data."""
-    if version not in (2,3,4,5,6,7,8,9,10,11):
+    if version not in (2,3,4,5,6,7,8,9,10,11,12):
         raise ValueError('Unsupported scan version')
     if not _text(source_id) or first < 1 or (count is not None and count < 1):
         raise ValueError('positive first page and page count required')
@@ -279,7 +290,7 @@ def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=F
             if version>=3:
                 paragraphs.append({'page':page,'line':line_no,'column':column,'sha256':_sha(line.encode())})
                 if version>=4:
-                    paragraphs[-1]['sentences']=coverage29.observe(line,strict=version>=5,v10=version>=10,v11=version>=11)
+                    paragraphs[-1]['sentences']=coverage29.observe(line,strict=version>=5,v10=version>=10,v11=version>=11,v12=version>=12)
             # Keep circled part markers intact while normalizing the heading.
             heading = unicodedata.normalize('NFKC', line)
             hit = _HEAD.match(heading) or (numbered and _PLAIN.match(heading))
@@ -293,13 +304,13 @@ def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=F
             frag = _FRAGMENT.match(heading)
             stop=_STOP.match(line)
             if version>=9:
-                stop=(sources36 if version>=11 else sources35 if version>=10 else sources34).stop_heading(line,stop,current)
+                stop=(sources37 if version>=12 else sources36 if version>=11 else sources35 if version>=10 else sources34).stop_heading(line,stop,current)
             if version>=6:
                 paragraphs[-1]['occurrence']=len(paragraphs)
                 if version>=7:
                     paragraphs[-1]['risks']=sources32.risks(line,paragraphs[-1],hit or unnumbered,frag)
                 if version>=9:
-                    (sources36 if version>=11 else sources35 if version>=10 else sources34).observe_risk(paragraphs[-1],line)
+                    (sources37 if version>=12 else sources36 if version>=11 else sources35 if version>=10 else sources34).observe_risk(paragraphs[-1],line)
                 if version>=8:
                     sources33.mark_number(paragraphs[-1],heading)
                 if boundary31.page_number(heading):
@@ -307,7 +318,7 @@ def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=F
                 seams.line(page,line_no,column,line,hit or unnumbered,stop,
                            frag and frag[1],_CONT.match(heading),candidates,current)
             if version>=7 and (hit or unnumbered or stop):
-                _finish_candidate(current,version>=8,seams,len(candidates)-1,modern=version>=9,v10=version>=10,v11=version>=11)
+                _finish_candidate(current,version>=8,seams,len(candidates)-1,modern=version>=9,v10=version>=10,v11=version>=11,v12=version>=12)
             if hit or unnumbered:
                 stem, number = hit.groups() if hit else (unnumbered[1], '')
                 number = number or ''
@@ -337,7 +348,7 @@ def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=F
                     fragments[-1]['column']=column
                     if frag[1] in ('图','表','图表'):
                         import visual30
-                        fragments[-1]['hint']=(visual30.hint(line,spatial=True,semantic=True,extended=True,precise=True,bound=True,compound=version>=11) if version>=10 else
+                        fragments[-1]['hint']=(visual30.hint(line,spatial=True,semantic=True,extended=True,precise=True,bound=True,compound=version>=11,dated=version>=12) if version>=10 else
                                                visual30.hint(line,spatial=True,semantic=True,extended=True,precise=True) if version==9 else
                                                visual30.hint(line,spatial=True,semantic=True,extended=True) if version==8 else
                                                visual30.hint(line,spatial=True,semantic=True) if version==7 else
@@ -360,7 +371,7 @@ def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=F
                     if version>=6:
                         current['lastCertainPage']=page
     if version>=7:
-        _finish_candidate(current,version>=8,seams,len(candidates)-1,modern=version>=9,v10=version>=10,v11=version>=11)
+        _finish_candidate(current,version>=8,seams,len(candidates)-1,modern=version>=9,v10=version>=10,v11=version>=11,v12=version>=12)
     if version>=8:
         sources33.edges(pages,paragraphs)
         seams.rows.sort(key=lambda s:s['to'])
@@ -375,11 +386,11 @@ def scan_pages(source_id, raw, original=None, *, first=1, count=None, numbered=F
 
 
 def upgrade_scan(ev, raw, content, *, original=None, numbered=False):
-    """Propose next-version anchors only for unchanged v3–v10 input. Never copy approvals."""
+    """Propose next-version anchors only for unchanged v3–v11 input. Never copy approvals."""
     import copy
     old_version=ev.get('scanVersion')
-    if old_version not in (3,4,5,6,7,8,9,10) or _scan_digest(ev)!=ev['scanDigest']:
-        raise ValueError('requires a complete scan v3, v4, v5, v6, v7, v8, v9 or v10')
+    if old_version not in (3,4,5,6,7,8,9,10,11) or _scan_digest(ev)!=ev['scanDigest']:
+        raise ValueError('requires a complete scan v3, v4, v5, v6, v7, v8, v9, v10 or v11')
     params=dict(original=original,first=ev['first'],count=ev['count'],numbered=numbered)
     prior=scan_pages(ev['sourceId'],raw,version=old_version,**params)
     if prior['scanDigest']!=ev['scanDigest']:
@@ -425,7 +436,7 @@ def main():
     ap.add_argument('--first', type=int, default=1)
     ap.add_argument('--count', type=int, required=True, help='expected physical pages in the agreed scope')
     ap.add_argument('--numbered', action='store_true', help='also look for unprefixed numbered problems')
-    ap.add_argument('--scan-version', type=int, choices=[2,3,4,5,6,7,8,9,10,11],default=11)
+    ap.add_argument('--scan-version', type=int, choices=[2,3,4,5,6,7,8,9,10,11,12],default=12)
     ap.add_argument('--out', type=Path, required=True)
     args = ap.parse_args()
     if args.out.exists():
@@ -799,7 +810,7 @@ def _addresses30(match,total,previous):
     return selected
 
 
-def _scope(prompt,position,count=None,*,location=False,enhanced=True,current=True,latest=False,modern=False,v10=False,v11=False):
+def _scope(prompt,position,count=None,*,location=False,enhanced=True,current=True,latest=False,modern=False,v10=False,v11=False,v12=False):
     """Map a top-level ordinal or circled subpart to an explicit answer leaf."""
     current=current and enhanced
     if current:
@@ -807,13 +818,13 @@ def _scope(prompt,position,count=None,*,location=False,enhanced=True,current=Tru
         if modern and latest:
             if v10:
                 prompt=sources35.normalize_waivers(prompt)
-            prompt,extra=(sources36 if v11 else sources35 if v10 else sources34).split_targets(sources34.prompt_cues(_detach_number(prompt)))
+            prompt,extra=(sources37 if v12 else sources36 if v11 else sources35 if v10 else sources34).split_targets(sources34.prompt_cues(_detach_number(prompt)))
         prompt=sources32.mask_references(prompt)
         if latest:
             prompt=sources33.common(prompt,position,count,_number)
             masked,commands=_directed30(prompt)
-            paths=_leaf_positions(masked,True,modern,v10,v11)
-            directed=(sources36 if v11 else sources35 if v10 else sources34).directed(masked,paths,extra,_number,_markers) if extra else {}
+            paths=_leaf_positions(masked,True,modern,v10,v11,v12)
+            directed=(sources37 if v12 else sources36 if v11 else sources35 if v10 else sources34).directed(masked,paths,extra,_number,_markers) if extra else {}
             if v10 and extra and not any(len(p['path'])>1 for p in paths):
                 raise ValueError('指向的子问不存在')
             if paths and any(len(v['path'])>1 for v in paths):
@@ -949,7 +960,7 @@ def _answer_leaves(text,expected):
     return markers
 
 
-def part_obligations(q,part,position,*,scoped=True,strict=True,enhanced=True,current=True,latest=True,modern=True,v10=True,v11=True):
+def part_obligations(q,part,position,*,scoped=True,strict=True,enhanced=True,current=True,latest=True,modern=True,v10=True,v11=True,v12=True):
     """Use an ordinal scope where available; avoid copying a sibling's instructions."""
     current=current and enhanced and strict and scoped
     if scoped:
@@ -961,7 +972,7 @@ def part_obligations(q,part,position,*,scoped=True,strict=True,enhanced=True,cur
     else:
         prompt='\n'.join(_answer_text(b) for b in q['prompt'])
     if len(q['parts'])>1 and scoped:
-        prompt=_scope(prompt,position,len(q['parts']),enhanced=enhanced,current=current,latest=latest,modern=modern,v10=v10,v11=v11) if strict else _scope29(prompt,position)
+        prompt=_scope(prompt,position,len(q['parts']),enhanced=enhanced,current=current,latest=latest,modern=modern,v10=v10,v11=v11,v12=v12) if strict else _scope29(prompt,position)
     elif len(q['parts'])>1:
         markers=_old_spans(prompt)
         prompt=' '.join(prompt[left:(markers[i+1][0] if i+1<len(markers) else None)]
@@ -1016,15 +1027,15 @@ def part_obligations(q,part,position,*,scoped=True,strict=True,enhanced=True,cur
     return needed|{'result'}
 
 
-def _precision_issue(quote,spec,v10,row,blocks,v11=False):
+def _precision_issue(quote,spec,v10,row,blocks,v11=False,v12=False):
     if not v10:
         return sources34.format_issue(quote,spec)
     end=row['conclusion']
     conclusion=end.get('quote') or coverage29.flatten(blocks[end['block']])
-    return (sources36 if v11 else sources35).format_issue(quote,spec,conclusion)
+    return (sources37 if v12 else sources36 if v11 else sources35).format_issue(quote,spec,conclusion)
 
 
-def _requirements(q,part,position,row,blocks,scoped,strict=True,leaf=None,enhanced=True,current=True,latest=True,modern=False,v10=False,v11=False):
+def _requirements(q,part,position,row,blocks,scoped,strict=True,leaf=None,enhanced=True,current=True,latest=True,modern=False,v10=False,v11=False,v12=False):
     names=_NAMES35 if v10 else _NAMES
     errors=[]
     current=current and enhanced and strict and scoped
@@ -1034,9 +1045,30 @@ def _requirements(q,part,position,row,blocks,scoped,strict=True,leaf=None,enhanc
     if not isinstance(req,dict) or not req or set(req)-set(_NAMES):
         return errors+['缺少有效回答要素 requirements']
     try:
-        needed=part_obligations(q,part,position,scoped=scoped,strict=strict,enhanced=enhanced,current=current,latest=latest,modern=modern,v10=v10,v11=v11)
+        needed=part_obligations(q,part,position,scoped=scoped,strict=strict,enhanced=enhanced,current=current,latest=latest,modern=modern,v10=v10,v11=v11,v12=v12)
     except ValueError as e:
         return errors+[str(e)]
+    if v12:
+        text=_prompt30(q)
+        n=len(q['parts'])
+        # A single, unnumbered instruction may be fulfilled by several
+        # distinct UI parts. Its original-page keys are checked in _pages.
+        if n==1 or leaf or _numbered_spans(text) or len(part['fields'])>1:
+            scoped_text=_scope(text,position,n,latest=True,modern=True,v10=True,v11=True,v12=True)
+            keys=sources37.outputs(scoped_text)
+            keys=list(dict.fromkeys(keys+sources37.field_keys(part['fields'])))
+            if keys:
+                end=row['conclusion']
+                text=end.get('quote') or coverage29.flatten(blocks[end['block']])
+                msg=sources37.result_issue(keys,text,sources34.precision(scoped_text,_number),units='unit' in needed)
+                if msg:
+                    errors.append(msg)
+                if 'calculation' in needed and 'calculation' in req:
+                    calc=req['calculation']
+                    proof=calc.get('quote') or coverage29.flatten(blocks[calc['block']])
+                    problem=sources37.process_issue(keys,proof)
+                    if problem:
+                        errors.append(problem)
     for missing in sorted(needed-set(req)):
         errors.append('缺少题意要求的'+names[missing]+'证据')
     if req.get('result')!=row.get('conclusion'):
@@ -1062,10 +1094,10 @@ def _requirements(q,part,position,row,blocks,scoped,strict=True,leaf=None,enhanc
         if current and name in ('check','example','counterexample','precision'):
             prompt=_prompt30(q)
             if name=='precision' and len(q['parts'])>1:
-                prompt=_scope(prompt,position,len(q['parts']),latest=latest,modern=modern,v10=v10,v11=v11)
+                prompt=_scope(prompt,position,len(q['parts']),latest=latest,modern=modern,v10=v10,v11=v11,v12=v12)
             spec=sources34.precision(prompt,_number) if modern and name=='precision' else {}
             if spec:
-                message=_precision_issue(quote or coverage29.flatten(block),spec,v10,row,blocks,v11)
+                message=_precision_issue(quote or coverage29.flatten(block),spec,v10,row,blocks,v11,v12)
             else:
                 message=sources32.evidence(name,quote or coverage29.flatten(block),
                                            binding==row['conclusion'],prompt,_number)
@@ -1145,17 +1177,18 @@ def _parts(solution_map, questions, sources, result, issue, advanced):
                 issue(prefix + '答案出处不在本题来源中', qid)
                 continue
             leaf=None
-            v11=result['profile']=='3.6'
-            v10=result['profile'] in ('3.5','3.6')
-            modern=result['profile'] in ('3.4','3.5','3.6')
-            latest=result['profile'] in ('3.3','3.4','3.5','3.6')
-            current=result['profile'] in ('3.2','3.3','3.4','3.5','3.6')
-            enhanced=result['profile'] in ('3.1','3.2','3.3','3.4','3.5','3.6')
-            strict=result['profile'] in ('3.0','3.1','3.2','3.3','3.4','3.5','3.6')
-            scoped=result['profile'] in ('2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6')
+            v12=result['profile']=='3.7'
+            v11=result['profile'] in ('3.6','3.7')
+            v10=result['profile'] in ('3.5','3.6','3.7')
+            modern=result['profile'] in ('3.4','3.5','3.6','3.7')
+            latest=result['profile'] in ('3.3','3.4','3.5','3.6','3.7')
+            current=result['profile'] in ('3.2','3.3','3.4','3.5','3.6','3.7')
+            enhanced=result['profile'] in ('3.1','3.2','3.3','3.4','3.5','3.6','3.7')
+            strict=result['profile'] in ('3.0','3.1','3.2','3.3','3.4','3.5','3.6','3.7')
+            scoped=result['profile'] in ('2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6','3.7')
             if strict and len(expected)>1:
                 try:
-                    leaf=_scope(_prompt30(q),part_no,len(q['parts']),location=True,enhanced=enhanced,current=current,latest=latest,modern=modern,v10=v10,v11=v11)
+                    leaf=_scope(_prompt30(q),part_no,len(q['parts']),location=True,enhanced=enhanced,current=current,latest=latest,modern=modern,v10=v10,v11=v11,v12=v12)
                 except ValueError as exc:
                     issue(prefix+str(exc),qid)
                     continue
@@ -1164,7 +1197,7 @@ def _parts(solution_map, questions, sources, result, issue, advanced):
                 issue(prefix + problem,qid)
                 continue
             if scoped or result['profile']=='2.8':
-                problems=_requirements(q,part,part_no,row,blocks,scoped,strict=strict,leaf=leaf,enhanced=enhanced,current=current,latest=latest,modern=modern,v10=v10,v11=v11)
+                problems=_requirements(q,part,part_no,row,blocks,scoped,strict=strict,leaf=leaf,enhanced=enhanced,current=current,latest=latest,modern=modern,v10=v10,v11=v11,v12=v12)
                 if problems:
                     for msg in problems:
                         issue(prefix+msg,qid)
@@ -1201,10 +1234,10 @@ def _pages(course, inventory, questions, sources, scans, result, issue, advanced
     if not isinstance(scans, list) or not scans:
         issue('缺少原页独立观察 pageEvidence')
         return
-    audit=coverage29.Verifier(course) if result['profile'] in ('2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6') else None
-    strict=result['profile'] in ('3.0','3.1','3.2','3.3','3.4','3.5','3.6')
-    contextual=result['profile'] in ('3.1','3.2','3.3','3.4','3.5','3.6')
-    names=_NAMES35 if result['profile'] in ('3.5','3.6') else _NAMES
+    audit=coverage29.Verifier(course) if result['profile'] in ('2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6','3.7') else None
+    strict=result['profile'] in ('3.0','3.1','3.2','3.3','3.4','3.5','3.6','3.7')
+    contextual=result['profile'] in ('3.1','3.2','3.3','3.4','3.5','3.6','3.7')
+    names=_NAMES35 if result['profile'] in ('3.5','3.6','3.7') else _NAMES
     checked_visuals=set()
     for ev in scans:
         sid = ev['sourceId']
@@ -1215,7 +1248,10 @@ def _pages(course, inventory, questions, sources, scans, result, issue, advanced
         src = sources[sid]
         if ev['sha256'] != src.get('sha256') or not re.fullmatch('[0-9a-f]{64}', ev['sha256']):
             issue(sid + ' 原件摘要与来源不一致', source=sid)
-        if result['profile']=='3.6' and ev.get('scanVersion')!=11:
+        if result['profile']=='3.7' and ev.get('scanVersion')!=12:
+            issue(sid+' 3.7 需用版本 12 重新扫描条件、跨页、选做与逐项结果',source=sid)
+            continue
+        elif result['profile']=='3.6' and ev.get('scanVersion')!=11:
             issue(sid+' 3.6 需用版本 11 从原页重新扫描教学条件、量级、跨页与分问要求',source=sid)
             continue
         elif result['profile']=='3.5' and ev.get('scanVersion')!=10:
@@ -1239,7 +1275,7 @@ def _pages(course, inventory, questions, sources, scans, result, issue, advanced
             issue(sid+' 2.9 需从原件重新扫描每个原段和字句',source=sid)
         elif result['profile']=='2.8' and ev.get('scanVersion')!=3:
             issue(sid+' 2.8 需从原件重新扫描每个原段',source=sid)
-        elif (advanced or 'scanVersion' in ev) and ev.get('scanVersion') not in (2,3,4,5,6,7,8,9,10,11):
+        elif (advanced or 'scanVersion' in ev) and ev.get('scanVersion') not in (2,3,4,5,6,7,8,9,10,11,12):
             issue(sid+' 需从原页重新扫描以核查无编号段落和图表',source=sid)
         if _scan_digest(ev) != ev['scanDigest']:
             issue(sid + ' 原页观察或候选清单已改动，请从原页重新扫描', source=sid)
@@ -1263,17 +1299,17 @@ def _pages(course, inventory, questions, sources, scans, result, issue, advanced
                 issue(label + '提取不清晰，需回看原页', source=sid)
             by_page[p['page']] = set(ids)
             accounted.update(ids)
-        if result['profile'] in ('2.8','2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6'):
+        if result['profile'] in ('2.8','2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6','3.7'):
             if contextual:
                 import boundary31
                 audit.order.clear()
                 boundary31.check(ev,result,issue)
-            if result['profile'] in ('3.2','3.3','3.4','3.5','3.6'):
+            if result['profile'] in ('3.2','3.3','3.4','3.5','3.6','3.7'):
                 sources32.exclusion_check(ev,result,issue,exclusion_fingerprint)
-                if result['profile'] in ('3.3','3.4','3.5','3.6'):
+                if result['profile'] in ('3.3','3.4','3.5','3.6','3.7'):
                     for p in ev['paragraphs']:
                         if p.get('excludedReason'):
-                            reason=(sources34 if result['profile'] in ('3.4','3.5','3.6') else sources33).exclusion_issue(p)
+                            reason=(sources34 if result['profile'] in ('3.4','3.5','3.6','3.7') else sources33).exclusion_issue(p)
                             if reason:
                                 issue(f"{sid} 第{p['page']}页第{p['line']}行 排除疑问 "+reason,source=sid)
             _paragraphs(ev,content,target_ids,by_page,result,issue,audit)
@@ -1322,7 +1358,7 @@ def _pages(course, inventory, questions, sources, scans, result, issue, advanced
             if not iid and not qid and _text(candidate.get('excludedReason')):
                 result['excluded'] += 1
                 continue
-            if result['profile'] in ('3.2','3.3','3.4','3.5','3.6'):
+            if result['profile'] in ('3.2','3.3','3.4','3.5','3.6','3.7'):
                 result['sourceLeaves']+=len(candidate['leaves'])
             if candidate['warnings'] and not _text(candidate.get('checkedReason')):
                 issue(label + ' '.join(candidate['warnings']), source=sid)
@@ -1350,10 +1386,11 @@ def _pages(course, inventory, questions, sources, scans, result, issue, advanced
             expected = set(items[iid].get('expectedParts', []))
             if not actual or actual != expected or len(candidate['parts']) > len(expected):
                 issue(label + '原页小问与本题或条目不符', qid)
-            if result['profile'] in ('3.2','3.3','3.4','3.5','3.6'):
+            if result['profile'] in ('3.2','3.3','3.4','3.5','3.6','3.7'):
                 leaves=candidate['leaves']
-                if candidate.get('instructionRisk') and result['profile'] in ('3.3','3.4','3.5','3.6'):
-                    issue(label+'原题指令与小问对应不明确，须逐问核对题后要求',qid,sid)
+                if candidate.get('instructionRisk') and result['profile'] in ('3.3','3.4','3.5','3.6','3.7'):
+                    if not (result['profile']=='3.7' and sources37.checked_selection(candidate,_number,_prompt30(q))):
+                        issue(label+'原题指令与小问对应不明确，须逐问核对题后要求及选做数量',qid,sid)
                 ids=[p['id'] for p in q['parts']]
                 complex_path=any(m['group']>1 or 'child' in m for m in leaves)
                 if (complex_path or 'leafIds' in candidate) and (candidate.get('leafIds')!=ids
@@ -1364,12 +1401,40 @@ def _pages(course, inventory, questions, sources, scans, result, issue, advanced
                 else:
                     result['mappedLeaves']+=len(leaves)
                     result['mappedCandidates']+=1
+                    if result['profile']=='3.7' and not leaves and candidate.get('outputKeys'):
+                        # An unnumbered list of requested outputs may have been
+                        # authored as several UI parts, all of which are required.
+                        joined=[]
+                        calculations=[]
+                        for part_id in ids:
+                            binding=course['partSolutions'][qid][part_id].get('conclusion') or {}
+                            calc=course['partSolutions'][qid][part_id].get('requirements',{}).get('calculation',{})
+                            if 'block' in calc:
+                                calculations.append(calc.get('quote') or coverage29.flatten(q['answer']['blocks'][calc['block']]))
+                            if 'block' in binding:
+                                joined.append(binding.get('quote') or coverage29.flatten(q['answer']['blocks'][binding['block']]))
+                        msg=sources37.result_issue(candidate['outputKeys'],'。'.join(joined),candidate,
+                                                   units='unit' in candidate['requirements'])
+                        if not msg and 'calculation' in candidate['requirements']:
+                            msg=sources37.process_issue(candidate['outputKeys'],'。'.join(calculations))
+                        if msg:
+                            issue(label+' '+msg,qid,sid)
                     for part_id,leaf in zip(ids,leaves or [candidate]*len(ids)):
                         requirements=course['partSolutions'].get(qid,{}).get(part_id,{}).get('requirements',{})
-                        if result['profile'] in ('3.4','3.5','3.6') and 'precision' in requirements:
+                        if result['profile']=='3.7' and leaves and leaf.get('outputKeys') and 'result' in requirements:
+                            binding=requirements.get('result') or {}
+                            text=binding.get('quote') or coverage29.flatten(q['answer']['blocks'][binding['block']])
+                            msg=sources37.result_issue(leaf['outputKeys'],text,leaf,units='unit' in leaf['requirements'])
+                            if not msg and 'calculation' in leaf['requirements'] and 'calculation' in requirements:
+                                calc=requirements['calculation']
+                                evidence=calc.get('quote') or coverage29.flatten(q['answer']['blocks'][calc['block']])
+                                msg=sources37.process_issue(leaf['outputKeys'],evidence)
+                            if msg:
+                                issue(label+part_id+' '+msg,qid,sid)
+                        if result['profile'] in ('3.4','3.5','3.6','3.7') and 'precision' in requirements:
                             binding=requirements['precision']
                             quote=binding.get('quote') or coverage29.flatten(q['answer']['blocks'][binding['block']])
-                            msg=_precision_issue(quote,leaf,result['profile'] in ('3.5','3.6'),course['partSolutions'][qid][part_id],q['answer']['blocks'],result['profile']=='3.6')
+                            msg=_precision_issue(quote,leaf,result['profile'] in ('3.5','3.6','3.7'),course['partSolutions'][qid][part_id],q['answer']['blocks'],result['profile'] in ('3.6','3.7'),result['profile']=='3.7')
                             if msg:
                                 issue(label+part_id+' 原页精度要求'+msg,qid,sid)
                         elif result['profile']=='3.3' and 'decimalPlaces' in leaf and 'precision' in requirements:
@@ -1411,17 +1476,17 @@ def report_integrity(course, inventory):
         if not ('sourceIntegrity' in course or 'partSolutions' in course or 'pageEvidence' in inventory):
             return result
         setting = course.get('sourceIntegrity', {})
-        advanced = isinstance(setting,dict) and setting.get('profile') in ('2.7','2.8','2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6')
+        advanced = isinstance(setting,dict) and setting.get('profile') in ('2.7','2.8','2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6','3.7')
         result['profile'] = setting['profile'] if advanced else '2.6'
-        if result['profile'] in ('2.8','2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6'):
+        if result['profile'] in ('2.8','2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6','3.7'):
             result.update(paragraphs=0,mappedParagraphs=0,excludedParagraphs=0,requirements=0,
                           note='已核查段落去向和逐问回答要素的绑定。语义、图像与学科正确性仍须对读。')
-        if result['profile'] in ('2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6'):
+        if result['profile'] in ('2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6','3.7'):
             result.update(sentences=0,locatedSentences=0,reviewedParaphrases=0,
                           note='逐句定位与要素校验只检查可追溯依据。条件等价性、图表和学科结论仍须对读。')
-        if result['profile'] in ('3.0','3.1','3.2','3.3','3.4','3.5','3.6'):
+        if result['profile'] in ('3.0','3.1','3.2','3.3','3.4','3.5','3.6','3.7'):
             result.update(visuals=0,verifiedVisuals=0,manualVisuals=0)
-        if result['profile'] in ('3.2','3.3','3.4','3.5','3.6'):
+        if result['profile'] in ('3.2','3.3','3.4','3.5','3.6','3.7'):
             result.update(highRiskExclusions=0,reviewedExclusions=0,excludedSentences=0,
                           sourceLeaves=0,mappedLeaves=0,mappedCandidates=0)
         if not isinstance(setting, dict) or set(setting) != ({'required','profile'} if advanced else {'required'}) or setting['required'] is not True:

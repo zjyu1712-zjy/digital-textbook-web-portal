@@ -8,6 +8,7 @@ from grading import validate_grading
 from steps31 import inspect_answer
 import steps32
 import steps33
+import steps37
 from source_integrity import _answer_text, _number
 
 NUMBER=re.compile(r'(?<![0-9.])[-+−]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][-+]?\d+)?(?:/[-+−]?\d+)?%?')
@@ -32,6 +33,10 @@ def calculate(spec,prompt,*,weighted=False):
     if inputs!=spec['tokens']:
         raise ValueError('复算所用题设数据已变化')
     xs=list(map(exact,inputs))
+    return _calculate(op,xs,weighted)
+
+
+def _calculate(op,xs,weighted):
     if weighted and op=='weightedMean':
         import steps36
         return steps36.mean(xs)
@@ -96,14 +101,15 @@ def _unit_after(text,full=False):
     return hit[1] if hit else None
 
 
-def _check_unit(prompt,field,rule,unit,after,full=False):
+def _check_unit(prompt,field,rule,unit,after,full=False,scaled=False):
     if not isinstance(unit,str) or not re.fullmatch(r'1|[A-Za-z%μ°²³一-鿿/]{1,20}',unit):
         raise ValueError('须核对基准单位，无量纲明确写 1')
     # A quote is allowed to be shorter than the conclusion. Read the original
     # text following the selected number, not just the submitted quote.
-    pattern=steps32.UNIT_PATTERN if full else _UNIT
-    matches=steps32.same_unit if full else lambda a,b:a==b
-    local_unit=_unit_after(after,full)
+    registry=steps37 if scaled else steps32
+    pattern=registry.UNIT_PATTERN if full else _UNIT
+    matches=registry.same_unit if full else lambda a,b:a==b
+    local_unit=registry.unit_after(after) if full else _unit_after(after)
     in_field=re.search(r'[（(]\s*('+pattern+r')\s*[）)]',field.get('label',''))
     fixed=re.search(r'(?:单位(?:已)?固定为|单位为|以)\s*('+pattern+r')(?=为单位|[，。；、\s]|$)',prompt)
     # Fixed units in a different subquestion should not change this field.
@@ -117,7 +123,7 @@ def _check_unit(prompt,field,rule,unit,after,full=False):
     if local_unit and not matches(local_unit,unit):
         raise ValueError('结论单位与输入尺度不符')
     if full:
-        return steps32.check_scales(unit,rule)
+        return registry.check_scales(unit,rule)
     units=rule.get('units')
     if units:
         if units.get(unit)!=1:
@@ -132,7 +138,7 @@ def _check_unit(prompt,field,rule,unit,after,full=False):
                     raise ValueError('同类单位换算比例不正确或量纲不符')
 
 
-def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False,full=False,trace=False):
+def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False,full=False,trace=False,scaled=False):
     if not isinstance(ledger,dict):
         raise ValueError('缺少原题取数清单 inputs')
     tokens=list(NUMBER.finditer(prompt))
@@ -149,7 +155,7 @@ def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False,full=Fal
     if not isinstance(basis,str) or len(basis.strip())<8:
         raise ValueError('缺少方法、前提或取数依据')
     unit=ledger.get('unit')
-    _check_unit(prompt,field,rule,unit,body[end:],full)
+    _check_unit(prompt,field,rule,unit,body[end:],full,scaled)
     op=spec['op']
     if full and not trace:
         steps32.check_expansions(body[:start],op,list(map(exact,spec['tokens'])))
@@ -159,7 +165,7 @@ def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False,full=Fal
         counts={_number(m[1]) for m in _EFFECTIVE_COUNT.finditer(prompt)}
         if len(counts)==1 and len(positions)!=next(iter(counts)):
             raise ValueError('复算用量与题设有效观测次数不符')
-        for i in positions:
+        for i in (() if scaled else positions):
             observed=_unit_after(prompt[tokens[i].end():],full)
             if observed and not (steps32.same_unit(observed,unit) if full else observed==unit) and not (observed in ('%','％') and unit=='1' and rule.get('allowPercent')):
                 raise ValueError('统计量的原始数据与结果单位不一致，须先核实换算')
@@ -186,7 +192,7 @@ def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False,full=Fal
         raise ValueError('须核对两部门模型假设')
     if op=='multiplier' and unit!='1':
         raise ValueError('乘数应为无量纲量')
-    if op in ('income','outputChange'):
+    if not scaled and op in ('income','outputChange'):
         for i in positions[1:]:
             observed=_unit_after(prompt[tokens[i].end():],full)
             if observed and not (steps32.same_unit(observed,unit) if full else observed==unit):
@@ -198,7 +204,7 @@ def _inputs(spec,ledger,prompt,field,rule,body,start,end,enhanced=False,full=Fal
             raise ValueError('需明确小数位数，容差不能超过末位的一半')
 
 
-def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False,trace=False,neighbors=(),tracked=False,weighted=False):
+def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False,trace=False,neighbors=(),tracked=False,weighted=False,scaled=False):
     # Restrict verification to this part's actual conclusion.
     con=row['conclusion']
     block=q['answer']['blocks'][con['block']]
@@ -249,18 +255,22 @@ def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False,trace
     if 'compute' in proof:
         calc=calculate(proof['compute'],prompt,weighted=weighted)
         if strict:
-            _inputs(proof['compute'],proof.get('inputs'),prompt,field,rule,body,start,end,enhanced,full,trace)
+            _inputs(proof['compute'],proof.get('inputs'),prompt,field,rule,body,start,end,enhanced,full,trace,scaled)
             if trace:
                 spec=proof['compute']
+                values=list(map(exact,spec['tokens']))
+                if scaled:
+                    values=steps37.normalized(spec,proof['inputs'],prompt,list(NUMBER.finditer(prompt)),values)
+                    calc=_calculate(spec['op'],values,weighted)
                 steps33.check_trace(q['answer']['blocks'],row,body[:start],spec['op'],
-                                    list(map(exact,spec['tokens'])),calc,neighbors)
+                                    values,calc,neighbors)
                 if weighted and spec['op']=='weightedMean':
                     import steps36
                     steps36.trace(q['answer']['blocks'],row,body[:start],spec,proof['inputs'],
-                                  prompt,list(NUMBER.finditer(prompt)),list(map(exact,spec['tokens'])),neighbors)
+                                  prompt,list(NUMBER.finditer(prompt)),values,neighbors,scaled=scaled)
                 if tracked and spec['op'] in ('sum','mean','median'):
                     import steps35
-                    steps35.check_inputs(q['answer']['blocks'],row,list(map(exact,spec['tokens'])),proof['inputs']['unit'])
+                    steps35.check_inputs(q['answer']['blocks'],row,values,proof['inputs']['unit'])
         if abs(calc-value)>exact(rule.get('tolerance',0)):
             raise ValueError('题设复算值 '+str(calc)+' 与解析不一致')
     elif not isinstance(proof.get('reference'),str) or len(proof['reference'].strip())<6:
@@ -268,14 +278,15 @@ def _one(q,pid,field,rule,proof,row,strict=False,enhanced=False,full=False,trace
     elif strict:
         if 'inputs' in proof:
             raise ValueError('未复算的字段不能附加取数清单')
-        _check_unit(prompt,field,rule,proof.get('unit'),body[end:],full)
+        _check_unit(prompt,field,rule,proof.get('unit'),body[end:],full,scaled)
     return str(expected)
 
 def grade_report(course, *, probes=False):
     report={'status':'not-configured','fields':0,'recomputed':0,'errors':[]}
     integrity=course.get('sourceIntegrity')
-    if not isinstance(integrity,dict) or integrity.get('profile') not in ('2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6'):return report
-    weighted=integrity['profile']=='3.6'
+    if not isinstance(integrity,dict) or integrity.get('profile') not in ('2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6','3.7'):return report
+    scaled=integrity['profile']=='3.7'
+    weighted=scaled or integrity['profile']=='3.6'
     tracked=weighted or integrity['profile']=='3.5'
     current=tracked or integrity['profile']=='3.4'
     trace=current or integrity['profile']=='3.3'
@@ -291,7 +302,7 @@ def grade_report(course, *, probes=False):
             structured=isinstance(reviews,dict) and any(isinstance(v,dict) for v in reviews.values())
             if current:
                 import steps34, steps35, steps36
-                steps33.inspect_course(course,report,extension=steps36 if weighted else steps35 if tracked else steps34)
+                steps33.inspect_course(course,report,extension=steps37 if scaled else steps36 if weighted else steps35 if tracked else steps34)
             else:
                 (steps33 if trace or structured else steps32).inspect_course(course,report)
         except (KeyError,TypeError,AttributeError,ValueError,ArithmeticError,RecursionError) as exc:
@@ -327,13 +338,13 @@ def grade_report(course, *, probes=False):
                     ref=course['partSolutions'][qid][p['id']]
                     neighbors=[proofs[qid].get(other['id'],{}).get('quote') for other in p['fields']
                                if other['id']!=fid] if trace else ()
-                    good[fid]=_one(q,p['id'],field,rr[fid],proof,ref,strict,enhanced,full,trace,neighbors,tracked,weighted)
+                    good[fid]=_one(q,p['id'],field,rr[fid],proof,ref,strict,enhanced,full,trace,neighbors,tracked,weighted,scaled)
                     report['fields']+=1
                     report['recomputed']+=int(field['kind'] in ('number','fill') and 'compute' in proof)
                     trial={'id':fid,'part':p['id'],'wrong':proof['wrong']}
                     if full and probes and rr[fid].get('units'):
                         base=proof['inputs']['unit'] if 'compute' in proof else proof['unit']
-                        trial['unitProbes']=steps32.unit_probes(rr[fid],base,exact(rr[fid]['expected']))
+                        trial['unitProbes']=steps32.unit_probes(rr[fid],base,exact(rr[fid]['expected']),registry=steps37.UNITS if scaled else steps32.UNITS)
                         report['unitChecks']=report.get('unitChecks',0)+len(trial['unitProbes'])
                     checks.append(trial)
                 except (KeyError,IndexError,TypeError,AttributeError,ArithmeticError,ValueError) as exc:

@@ -72,7 +72,7 @@
   ],
   "pageEvidence": [
     {
-      "scanVersion": 11,
+      "scanVersion": 12,
       "fragments": [],
       "sourceId": "prep-source",
       "sha256": "2632105534554695b618c1a0e80f305a30f3192c912a8fca80315e4f5757d8ef",
@@ -110,8 +110,8 @@
           "lastCertainPage": 1,
           "leaves": [],
           "requirements": [],
-          "questionId": "q1",
-          "sourceItemId": "bank-1"
+          "sourceItemId": "bank-1",
+          "questionId": "q1"
         },
         {
           "label": "题库2",
@@ -124,8 +124,8 @@
           "lastCertainPage": 1,
           "leaves": [],
           "requirements": [],
-          "questionId": "q2",
-          "sourceItemId": "bank-2"
+          "sourceItemId": "bank-2",
+          "questionId": "q2"
         },
         {
           "label": "题库3",
@@ -138,8 +138,8 @@
           "lastCertainPage": 1,
           "leaves": [],
           "requirements": [],
-          "questionId": "q3",
-          "sourceItemId": "bank-3"
+          "sourceItemId": "bank-3",
+          "questionId": "q3"
         },
         {
           "label": "题库4",
@@ -152,8 +152,8 @@
           "lastCertainPage": 1,
           "leaves": [],
           "requirements": [],
-          "questionId": "q4",
-          "sourceItemId": "bank-4"
+          "sourceItemId": "bank-4",
+          "questionId": "q4"
         },
         {
           "label": "题库5",
@@ -166,8 +166,8 @@
           "lastCertainPage": 1,
           "leaves": [],
           "requirements": [],
-          "questionId": "q5",
-          "sourceItemId": "bank-5"
+          "sourceItemId": "bank-5",
+          "questionId": "q5"
         },
         {
           "label": "题库6",
@@ -180,8 +180,8 @@
           "lastCertainPage": 1,
           "leaves": [],
           "requirements": [],
-          "questionId": "q6",
-          "sourceItemId": "bank-6"
+          "sourceItemId": "bank-6",
+          "questionId": "q6"
         }
       ],
       "paragraphs": [
@@ -220,8 +220,8 @@
             "header"
           ],
           "edgeRepeat": [],
+          "exclusionDigest": "18ea8b98dac11c372a7dff54cd05927485c13329f856f18685e6e35080d819b5",
           "classification": "metadata",
-          "exclusionDigest": "2b06d9b9615919450e9e2051bb545e036f12e81dac4b0147dcb3bd6864a31ca8",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
           "exclusionReview": "本行仅声明题库为合成资料，首页标明非官方示例。"
         },
@@ -296,6 +296,17 @@
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "31a7582622eca392f3331bdc8deedc23080fcb72ffd4643aa39d6d69b56bf57a",
+          "blocks": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "sourceItemId": "outline-a",
+          "targetId": "ratio",
           "passages": [
             {
               "refs": [
@@ -370,18 +381,7 @@
               },
               "audited": "a2486ae474491962c5c9214525845b05b23730a5f4562368be25ee02f974ffd7"
             }
-          ],
-          "targetId": "ratio",
-          "sourceItemId": "outline-a",
-          "blocks": [
-            0,
-            2,
-            3,
-            4,
-            5,
-            6
-          ],
-          "binding": "31a7582622eca392f3331bdc8deedc23080fcb72ffd4643aa39d6d69b56bf57a"
+          ]
         },
         {
           "page": 1,
@@ -426,6 +426,17 @@
             "teaching-claim"
           ],
           "edgeRepeat": [],
+          "binding": "3796c79ae9b7fb7c5bc461da79d9e48c9fac12e7bc0d42b8493867125800d6dd",
+          "blocks": [
+            0,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "sourceItemId": "outline-b",
+          "targetId": "weighted",
           "passages": [
             {
               "refs": [
@@ -477,18 +488,7 @@
               },
               "audited": "d8c6a04c6f9c5f98a71ddcaf7a687d4bf6720e8c79356af0142661804a21d119"
             }
-          ],
-          "targetId": "weighted",
-          "sourceItemId": "outline-b",
-          "blocks": [
-            0,
-            2,
-            3,
-            4,
-            5,
-            6
-          ],
-          "binding": "3796c79ae9b7fb7c5bc461da79d9e48c9fac12e7bc0d42b8493867125800d6dd"
+          ]
         },
         {
           "page": 1,
@@ -540,6 +540,13 @@
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "757af87602989d12e6a98a28b783966b7b29ce49f6753433cbb1f2b72284514d",
+          "blocks": [
+            0,
+            1
+          ],
+          "sourceItemId": "bank-1",
+          "targetId": "q1",
           "passages": [
             {
               "refs": [
@@ -584,14 +591,7 @@
               "review": "第1题按原序核对全部选项，正确项A与题库一致，题号由页面另列。",
               "audited": "c0c667c3f10a362c1795f6db11e91a215ed9bd6af8c0b4d0e07de2f4ef9d2f19"
             }
-          ],
-          "targetId": "q1",
-          "sourceItemId": "bank-1",
-          "blocks": [
-            0,
-            1
-          ],
-          "binding": "757af87602989d12e6a98a28b783966b7b29ce49f6753433cbb1f2b72284514d"
+          ]
         },
         {
           "page": 1,
@@ -647,6 +647,13 @@
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "d6f36c81f14efc8bedd649fff02e4915d243da516815927ee3f5e47e593882b3",
+          "blocks": [
+            0,
+            1
+          ],
+          "sourceItemId": "bank-2",
+          "targetId": "q2",
           "passages": [
             {
               "refs": [
@@ -691,14 +698,7 @@
               "review": "第2题按原序核对全部选项，正确项A与题库一致，题号由页面另列。",
               "audited": "0e257e1d08ec7331fc027e3e38cc316504d9aa9fe963ef73be3cd7f94e40c15d"
             }
-          ],
-          "targetId": "q2",
-          "sourceItemId": "bank-2",
-          "blocks": [
-            0,
-            1
-          ],
-          "binding": "d6f36c81f14efc8bedd649fff02e4915d243da516815927ee3f5e47e593882b3"
+          ]
         },
         {
           "page": 1,
@@ -752,6 +752,13 @@
             "question"
           ],
           "edgeRepeat": [],
+          "binding": "51cc700562f773ea903d95da85786c015776f08bdb8621e14e8d0ed04dbeeebd",
+          "blocks": [
+            0,
+            1
+          ],
+          "sourceItemId": "bank-3",
+          "targetId": "q3",
           "passages": [
             {
               "refs": [
@@ -795,14 +802,7 @@
               "review": "第3题按原序核对全部选项，正确项B与题库一致，题号由页面另列。",
               "audited": "b60cba0bcc4101650db7238dd383e3f68d9d8c1861ec9e027a898feed5e30928"
             }
-          ],
-          "targetId": "q3",
-          "sourceItemId": "bank-3",
-          "blocks": [
-            0,
-            1
-          ],
-          "binding": "51cc700562f773ea903d95da85786c015776f08bdb8621e14e8d0ed04dbeeebd"
+          ]
         },
         {
           "page": 1,
@@ -853,6 +853,13 @@
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "09511b9929cbe85c56d683849f620d38d046988fab72c6d8f3955565a8354b64",
+          "blocks": [
+            0,
+            1
+          ],
+          "sourceItemId": "bank-4",
+          "targetId": "q4",
           "passages": [
             {
               "refs": [
@@ -897,14 +904,7 @@
               "review": "第4题按原序核对全部选项，正确项A与题库一致，题号由页面另列。",
               "audited": "26876c806eb02650b4e7f172a317d0716f668bca7ffb3086bde4baf957869282"
             }
-          ],
-          "targetId": "q4",
-          "sourceItemId": "bank-4",
-          "blocks": [
-            0,
-            1
-          ],
-          "binding": "09511b9929cbe85c56d683849f620d38d046988fab72c6d8f3955565a8354b64"
+          ]
         },
         {
           "page": 1,
@@ -957,6 +957,13 @@
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "110010d40571a179bb59e51972194f73cffb6713e795d9c3ea9fc42a7546915d",
+          "blocks": [
+            0,
+            1
+          ],
+          "sourceItemId": "bank-5",
+          "targetId": "q5",
           "passages": [
             {
               "refs": [
@@ -1001,14 +1008,7 @@
               "review": "第5题按原序核对全部选项，正确项B与题库一致，题号由页面另列。",
               "audited": "38885240e4830fec42fefe45b05ebdd478cfb843576713da28f7825215bab9d0"
             }
-          ],
-          "targetId": "q5",
-          "sourceItemId": "bank-5",
-          "blocks": [
-            0,
-            1
-          ],
-          "binding": "110010d40571a179bb59e51972194f73cffb6713e795d9c3ea9fc42a7546915d"
+          ]
         },
         {
           "page": 1,
@@ -1071,6 +1071,13 @@
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "4d0122c8d8d56db0a7aa75fa7ae6b978a77fa88c9421b4c408552b9f1a7a6dd0",
+          "blocks": [
+            0,
+            1
+          ],
+          "sourceItemId": "bank-6",
+          "targetId": "q6",
           "passages": [
             {
               "refs": [
@@ -1114,14 +1121,7 @@
               "review": "第6题按原序核对全部选项，正确项B与题库一致，题号由页面另列。",
               "audited": "c4bf1107c2eb2c91bdf3f2aecc100977a71a1af5fd539e78ffbc18034c11ac8f"
             }
-          ],
-          "targetId": "q6",
-          "sourceItemId": "bank-6",
-          "blocks": [
-            0,
-            1
-          ],
-          "binding": "4d0122c8d8d56db0a7aa75fa7ae6b978a77fa88c9421b4c408552b9f1a7a6dd0"
+          ]
         },
         {
           "page": 1,
@@ -1168,8 +1168,8 @@
             "teaching"
           ],
           "edgeRepeat": [],
+          "exclusionDigest": "f11bb3f8703de5261a5d3f7e4caadec77dd82783cb9894531f1c758224f330d1",
           "classification": "metadata",
-          "exclusionDigest": "f59291bebcf937f91d3aef20131fe1b9816c1b0248ac4e8e226c334c94938f54",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
           "exclusionReview": "版本说明区分自编解析和题库原答案，下面六组解答和变式均单独核对。"
         },
@@ -1227,6 +1227,12 @@
             "prose"
           ],
           "edgeRepeat": [],
+          "binding": "7b3646f867352018ebb6442d1d2223853fc64aab4790e1dbbf31e75d77670c42",
+          "blocks": [
+            3
+          ],
+          "sourceItemId": "bank-1",
+          "targetId": "q1",
           "passages": [
             {
               "refs": [
@@ -1263,13 +1269,7 @@
                 }
               ]
             }
-          ],
-          "targetId": "q1",
-          "sourceItemId": "bank-1",
-          "blocks": [
-            3
-          ],
-          "binding": "7b3646f867352018ebb6442d1d2223853fc64aab4790e1dbbf31e75d77670c42"
+          ]
         },
         {
           "page": 1,
@@ -1318,6 +1318,12 @@
             "teaching-claim"
           ],
           "edgeRepeat": [],
+          "binding": "5d803afa6762ce868b57271636fa6485a4698fc0200d7ae42c81bc3a96186bf0",
+          "blocks": [
+            4
+          ],
+          "sourceItemId": "bank-1",
+          "targetId": "q1",
           "passages": [
             {
               "refs": [
@@ -1344,13 +1350,7 @@
                 }
               ]
             }
-          ],
-          "targetId": "q1",
-          "sourceItemId": "bank-1",
-          "blocks": [
-            4
-          ],
-          "binding": "5d803afa6762ce868b57271636fa6485a4698fc0200d7ae42c81bc3a96186bf0"
+          ]
         },
         {
           "page": 1,
@@ -1404,6 +1404,12 @@
             "teaching-claim"
           ],
           "edgeRepeat": [],
+          "binding": "ab4bf864f32afcad03fd979ed1eea6e9da81c7e7334f659267b91a330b2b2595",
+          "blocks": [
+            3
+          ],
+          "sourceItemId": "bank-2",
+          "targetId": "q2",
           "passages": [
             {
               "refs": [
@@ -1440,13 +1446,7 @@
                 }
               ]
             }
-          ],
-          "targetId": "q2",
-          "sourceItemId": "bank-2",
-          "blocks": [
-            3
-          ],
-          "binding": "ab4bf864f32afcad03fd979ed1eea6e9da81c7e7334f659267b91a330b2b2595"
+          ]
         },
         {
           "page": 1,
@@ -1503,6 +1503,12 @@
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "588d5d71ed745083e37b4a20d1557717d633c05616332dc3e8224fc517b79dd0",
+          "blocks": [
+            4
+          ],
+          "sourceItemId": "bank-2",
+          "targetId": "q2",
           "passages": [
             {
               "refs": [
@@ -1529,13 +1535,7 @@
                 }
               ]
             }
-          ],
-          "targetId": "q2",
-          "sourceItemId": "bank-2",
-          "blocks": [
-            4
-          ],
-          "binding": "588d5d71ed745083e37b4a20d1557717d633c05616332dc3e8224fc517b79dd0"
+          ]
         },
         {
           "page": 1,
@@ -1598,6 +1598,12 @@
             "prose"
           ],
           "edgeRepeat": [],
+          "binding": "0237b9cc29ed0a84d7d9183c49c1caca950eb6d0c103844f07b102933ff75724",
+          "blocks": [
+            3
+          ],
+          "sourceItemId": "bank-3",
+          "targetId": "q3",
           "passages": [
             {
               "refs": [
@@ -1634,13 +1640,7 @@
                 }
               ]
             }
-          ],
-          "targetId": "q3",
-          "sourceItemId": "bank-3",
-          "blocks": [
-            3
-          ],
-          "binding": "0237b9cc29ed0a84d7d9183c49c1caca950eb6d0c103844f07b102933ff75724"
+          ]
         },
         {
           "page": 1,
@@ -1684,6 +1684,12 @@
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "6487478f67a783ad8f38a97d05f7b5dd0525df6b7faa03d0257036f2b5eeaaec",
+          "blocks": [
+            4
+          ],
+          "sourceItemId": "bank-3",
+          "targetId": "q3",
           "passages": [
             {
               "refs": [
@@ -1700,13 +1706,7 @@
               },
               "audited": "691e632af2b5d203b4b9c31bbe9d98214f613bbb1e7d32c50b53de3205ead86d"
             }
-          ],
-          "targetId": "q3",
-          "sourceItemId": "bank-3",
-          "blocks": [
-            4
-          ],
-          "binding": "6487478f67a783ad8f38a97d05f7b5dd0525df6b7faa03d0257036f2b5eeaaec"
+          ]
         },
         {
           "page": 1,
@@ -1770,6 +1770,12 @@
             "teaching-claim"
           ],
           "edgeRepeat": [],
+          "binding": "8e867ad8e1be9aef31dbbff9fd15c2c199b9e9052781f19be85157787c7b5e46",
+          "blocks": [
+            3
+          ],
+          "sourceItemId": "bank-4",
+          "targetId": "q4",
           "passages": [
             {
               "refs": [
@@ -1806,13 +1812,7 @@
                 }
               ]
             }
-          ],
-          "targetId": "q4",
-          "sourceItemId": "bank-4",
-          "blocks": [
-            3
-          ],
-          "binding": "8e867ad8e1be9aef31dbbff9fd15c2c199b9e9052781f19be85157787c7b5e46"
+          ]
         },
         {
           "page": 1,
@@ -1856,6 +1856,12 @@
             "teaching-claim"
           ],
           "edgeRepeat": [],
+          "binding": "da8141b2b632a785bf6927a18219cb8b793cd8c1be47041efd2d4ce8e0a57596",
+          "blocks": [
+            4
+          ],
+          "sourceItemId": "bank-4",
+          "targetId": "q4",
           "passages": [
             {
               "refs": [
@@ -1882,13 +1888,7 @@
                 }
               ]
             }
-          ],
-          "targetId": "q4",
-          "sourceItemId": "bank-4",
-          "blocks": [
-            4
-          ],
-          "binding": "da8141b2b632a785bf6927a18219cb8b793cd8c1be47041efd2d4ce8e0a57596"
+          ]
         },
         {
           "page": 1,
@@ -1958,6 +1958,12 @@
             "prose"
           ],
           "edgeRepeat": [],
+          "binding": "8c93cce1147d047db21bac1b2151a3a39d0c850fb8a0876f5b16af1a2748fe1d",
+          "blocks": [
+            3
+          ],
+          "sourceItemId": "bank-5",
+          "targetId": "q5",
           "passages": [
             {
               "refs": [
@@ -1994,13 +2000,7 @@
                 }
               ]
             }
-          ],
-          "targetId": "q5",
-          "sourceItemId": "bank-5",
-          "blocks": [
-            3
-          ],
-          "binding": "8c93cce1147d047db21bac1b2151a3a39d0c850fb8a0876f5b16af1a2748fe1d"
+          ]
         },
         {
           "page": 1,
@@ -2053,6 +2053,12 @@
             "prose"
           ],
           "edgeRepeat": [],
+          "binding": "63bb7999f5e1ba24da96c1c6172c0cca7e444137632dfa68fbe6f89b6c11ace4",
+          "blocks": [
+            4
+          ],
+          "sourceItemId": "bank-5",
+          "targetId": "q5",
           "passages": [
             {
               "refs": [
@@ -2079,13 +2085,7 @@
                 }
               ]
             }
-          ],
-          "targetId": "q5",
-          "sourceItemId": "bank-5",
-          "blocks": [
-            4
-          ],
-          "binding": "63bb7999f5e1ba24da96c1c6172c0cca7e444137632dfa68fbe6f89b6c11ace4"
+          ]
         },
         {
           "page": 1,
@@ -2145,6 +2145,12 @@
             "prose"
           ],
           "edgeRepeat": [],
+          "binding": "ccee7758529ff140a4799248bfdab594862d49c52bfae0e2efe868fb6d9991fa",
+          "blocks": [
+            3
+          ],
+          "sourceItemId": "bank-6",
+          "targetId": "q6",
           "passages": [
             {
               "refs": [
@@ -2171,13 +2177,7 @@
                 }
               ]
             }
-          ],
-          "targetId": "q6",
-          "sourceItemId": "bank-6",
-          "blocks": [
-            3
-          ],
-          "binding": "ccee7758529ff140a4799248bfdab594862d49c52bfae0e2efe868fb6d9991fa"
+          ]
         },
         {
           "page": 1,
@@ -2225,6 +2225,12 @@
             "footer"
           ],
           "edgeRepeat": [],
+          "binding": "d5ab084157d7dc665a885fdecd2bd269315bec3df0370829eaa6afc529b03b2b",
+          "blocks": [
+            4
+          ],
+          "sourceItemId": "bank-6",
+          "targetId": "q6",
           "passages": [
             {
               "refs": [
@@ -2251,17 +2257,11 @@
                 }
               ]
             }
-          ],
-          "targetId": "q6",
-          "sourceItemId": "bank-6",
-          "blocks": [
-            4
-          ],
-          "binding": "d5ab084157d7dc665a885fdecd2bd269315bec3df0370829eaa6afc529b03b2b"
+          ]
         }
       ],
       "boundaries": [],
-      "scanDigest": "451b13f4a9532f127d849b831e86ffc3f89f4c4e799aec5e13f608eb054b8c0d"
+      "scanDigest": "99eca65e8cd2174afd1886f81ba4e534486945a2b13b4255eb64c3b64ed3f882"
     }
   ]
 }

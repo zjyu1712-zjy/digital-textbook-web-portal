@@ -51,6 +51,8 @@ async function run(){
  await test('single-independent-retest-immutable-attempts-and-recovery',book,'quick/q-mean',async p=>{
   await p.waitForSelector('[data-field]');assert.equal(await p.locator('#qz-review,#qz-check,#practice,#answer-slot').count(),0);
   await p.fill('[data-field]','0');await saved(p);
+  assert.equal(await p.innerText('#qz-progress'),'已记录输入 1 / 1');
+  assert.match(await p.locator('#qz-nav option:checked').textContent(),/有记录/);
   const route=new URL(p.url()).hash;
   await go(p,'quick/q-mean');assert.equal(new URL(p.url()).hash,route);assert.equal(await p.inputValue('[data-field]'),'0');
   await submit(p);assert.equal((await results(p))[0].status,'incorrect');await go(p,'quick/q-mean');
@@ -120,6 +122,8 @@ async function run(){
   await p.evaluate(()=>{DTH.db.transaction=async()=>{throw new DOMException('没有剩余空间','QuotaExceededError')}});
   await p.fill('[data-field]','654');await p.waitForFunction(()=>DTHQuiz.dirty()&&!DTH.pending);
   assert.match(await p.innerText('#qz-status'),/保存失败/);
+  assert.equal(await p.innerText('#qz-progress'),'已记录输入 0 / 1');
+  assert.match(await p.locator('#qz-nav option:checked').textContent(),/未填/);
   assert.equal(await p.evaluate(()=>DTHQuiz.unsaved()[0].answers.mean),'654');
   await p.click('#qz-finish');await p.click('#qz-submit');
   await p.waitForFunction(()=>document.querySelector('#qz-status').textContent.includes('未保存'));

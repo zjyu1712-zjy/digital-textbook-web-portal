@@ -134,9 +134,11 @@ window.DTHMastery=(()=>{
    parts.every(p=>p.status==='correct')?'correct':parts.every(p=>p.status==='self')?'self':'uncertain';
   const wrong=pending.length>0;
   const ready=pending.map(p=>p.readyAt).filter(Number.isFinite);
-  const localOnly=detail.mode==='assisted'&&mapped.every(p=>p.lastMode==='independent');
+  const localOnly=['assisted','recent'].includes(detail.mode)&&mapped.every(p=>p.lastMode==='independent');
+  const recentOnly=detail.mode==='assisted'&&mapped.some(p=>p.lastMode==='recent')&&mapped.every(p=>['independent','recent'].includes(p.lastMode));
   return {...local,status,...(localOnly?{mode:'independent',support:'仅其他知识点用过分步辅助'}:{}),
-   partialPending:mixed&&wrong,unconfirmed:!mixed&&wrong,excluded:mapped.some(p=>p.excludedAt&&p.excludedAt>p.last),
+   ...(recentOnly?{mode:'recent',support:'开始前不久核对过这一知识点'}:{}),
+   justViewed:mapped.some(p=>p.recent),partialPending:mixed&&wrong,unconfirmed:!mixed&&wrong,excluded:mapped.some(p=>p.excludedAt&&p.excludedAt>p.last),
    awaiting:mapped.some(p=>p.awaiting),readyAt:ready.length?Math.min(...ready):null,
    retainedDays:Math.min(...mapped.map(p=>p.interval?.days||0)),
    dateCount:Math.min(...mapped.map(p=>p.interval?.dates||0))};
@@ -176,6 +178,8 @@ window.DTHMastery=(()=>{
   const transferKinds=Object.fromEntries(Object.keys(transferLabels).map(key=>[key,first.filter(v=>v.transferKind===key).length]));
   return {
    lastHinted:!!recall?.latest?.hinted,recallCount:recall?.count||0,lastRecall:recall?.latest.rating||'',hintedRecall:recall?.hinted||0,
+   recent:graded.filter(d=>d.mode==='recent'&&d.status==='correct').length,
+   justViewed:items.filter(d=>d.justViewed).length,
    independent:graded.filter(d=>d.mode==='independent'&&d.status==='correct').length,
    assisted:graded.filter(d=>d.mode==='assisted').length,unknown:graded.filter(d=>d.mode==='unknown').length,
    retained:items.filter(d=>d.retainedDays>=2).length,
@@ -226,14 +230,15 @@ window.DTHMastery=(()=>{
    if(a?.viewedAnswerBeforeSubmission)assistance.push('提交前已看解析');
    if(mode==='assisted'&&!assistance.length)assistance.push('作答期间在别处查看了解析或提示');
    const support=!a?'':tied?'同一时刻有多条作答，先后待核对':mode==='assisted'?assistance.join('、'):
-    mode==='independent'?'本次未用提示或解析':a.trainingTracking===1?'作答证据待核对':'旧记录未跟踪提示';
+    mode==='recent'?'开始前不久核对过本题':mode==='independent'?'本次未用提示或解析':a.trainingTracking===1?'作答证据待核对':'旧记录未跟踪提示';
    const mixed=q.grading?.kind==='mixed',cfg=course.active?.questions?.[id];
    const partEvidence=q.parts.map(p=>({id:p.id,point:cfg?.parts?.[p.id],...fact?.parts.get(p.id)}));
    const parts=partResults(q,a,status,cfg).map(p=>{
     const sub=fact?.parts.get(p.id);
     return {...p,pending:!!sub?.unconfirmed,retainedDays:sub?.interval?.days||0};
    });
-   map.set(id,{id,partEvidence,hours,mixed,mode,excluded:!!(fact?.excludedAt&&fact.excludedAt>fact.last),retainedDays:interval?.days||0,readyAt:fact?.readyAt,
+   const independentTests=[...(fact?.tests.values()||[])].filter(t=>t.mode==='independent'&&t.correct).length;
+   map.set(id,{id,partEvidence,justViewed:!!fact?.recent,independentTests,hours,mixed,mode,excluded:!!(fact?.excludedAt&&fact.excludedAt>fact.last),retainedDays:interval?.days||0,readyAt:fact?.readyAt,
     dateCount:interval?.dates||0,unconfirmed:!!fact?.unconfirmed,partialPending:!!fact?.partialPending,awaiting:!!fact?.awaiting,causes:[...(causes.get(id)?.values()||[])],number:q.number,title:q.title,attempts,history,status,support,parts,practice:[...(rows.get(id)?.values()||[])],time:time??null,
     rating:['掌握','部分掌握','需重学'].includes(rating)?rating:'',
     viewed:a?.viewedAnswerBeforeSubmission===true,ai:q.answer?.provenance==='ai'});
@@ -288,7 +293,11 @@ window.DTHMastery=(()=>{
   if(row.rated)parts.push(row.rated+' 道已自评。');
   if(row.self>row.rated)parts.push((row.self-row.rated)+' 道需自评。');
   if(row.uncertain)parts.push(row.uncertain+' 道判定待核对。');
-  if(row.unanswered)parts.push(row.unanswered+' 道未提交。');
+  if(row.unanswered){
+   parts.push(row.unanswered+' 道原题未单独提交。');
+   const tested=row.details.filter(d=>d.status==='unanswered').reduce((n,d)=>n+d.independentTests,0);
+   if(tested)parts.push('其中独立检测已答对 '+tested+' 次。');
+  }
   if(row.history)parts.push(row.history+' 次历史提交与当前题目或答案不符，另存于学习历史。');
   return parts.join('');
  }
@@ -299,6 +308,7 @@ window.DTHMastery=(()=>{
  function suggestion(row){
   const d=row.dimensions;
   if(d.partialPending)return ['客观小问待复测','错问要在不同日期独立答对两次，相隔至少 '+d.reviewHours+' 小时。主观部分仍由你自评。'];
+  if(d.justViewed&&d.awaiting)return ['刚看后答对','本次已记成绩，稍后遮住答案再独立试一次。'];
   if(d.awaiting)return ['辅助完成','下次遮住解析独立作答，再确认是否掌握。'];
   if(d.unconfirmed)return ['待独立复测','曾错题需在不同日期独立答对两次，至少间隔 '+d.reviewHours+' 小时。'];
   if(d.incorrectPending||d.incorrectVariants||d.lastRecall==='没想起来'||row.weak)
@@ -318,15 +328,15 @@ window.DTHMastery=(()=>{
    ['下一步',suggestion(row).join(' · ')],
    ['理解',labels[row.state]+'（我的自评）'],
    ['回忆',d.recallCount?'已自评 '+d.recallCount+' 轮，最近一次「'+d.lastRecall+'」'+(d.hintedRecall?'，其中 '+d.hintedRecall+' 轮用过提示':''):'尚未自评回忆'],
-   ['独立作答',d.independent+' 道独立答对，'+d.assisted+' 道使用辅助'+(d.unknown?'，'+d.unknown+' 道记录不全':'')],
+   ['独立作答',d.independent+' 道独立答对，'+d.assisted+' 道使用辅助'+(d.recent?'，'+d.recent+' 道刚看后答对':'')+(d.unknown?'，'+d.unknown+' 道记录不全':'')],
    ['变式应用',d.tested?'练过 '+d.tested+' 道，符合参考值 '+d.transfer+' 道，首次无提示答对 '+d.blindTransfer+' 道'+(d.variantSelf?'，另有 '+d.variantSelf+' 道自评题':'')+'（辅助训练）':'暂无变式作答记录'],
-   ['跨日保持',d.crossDates+' 道跨日独立答对，'+d.retained+' 道达到 '+d.reviewHours+' 小时间隔']
+   ['跨日保持',d.crossDates+' 道跨日答对，'+d.retained+' 道达到 '+d.reviewHours+' 小时间隔']
   ];
   const levels=Object.entries(d.transferKinds).filter(([,n])=>n).map(([k,n])=>transferLabels[k]+' '+n+' 道');
   if(levels.length)lines.push(['首次无提示答对',levels.join(' · ')+'。只统计有明确分类的变式，同型换数单独列出。']);
   if(d.causes.length)lines.push(['近期错因',causeLine(d.causes)]);
   return '<dl class="mastery-evidence">'+lines.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+esc(value)+'</dd></div>').join('')+'</dl>'+
-   '<p class="mastery-caption">独立作答只看每道可判题本版最后一次提交，有完整记录且未用提示、分步辅助或解析。间隔复测合并同版原题与独立检测，提前填答再交卷只算练习。遇到错误、辅助或不确定记录重新计算。AI 答案仅供非官方参考。</p>';
+   '<p class="mastery-caption">独立作答只看每道可判题本版最后一次提交，有完整记录且未用提示、分步辅助或解析。开始前不到 '+DTHQuiz.recentMinutes+' 分钟核对过同题，答对只算练习。间隔复测合并同版原题与独立检测，提前填答再交卷只算练习。遇到错误、辅助或不确定记录重新计算。AI 答案仅供非官方参考。</p>';
  }
  function card(row,{D,esc,link,canWrite}){
   const sid=row.sectionId,isPoint=sid!==row.id;
@@ -336,13 +346,14 @@ window.DTHMastery=(()=>{
   const next=row.details.find(d=>d.status==='unanswered')||review||row.details.at(-1);
   const descriptions={unanswered:'未提交',self:'需自评',uncertain:'待核对',incorrect:'答错',correct:'答对'};
   const links=row.details.map(d=>{
-   const meta=d.status==='self'&&d.rating?['自评 · '+d.rating]:[descriptions[d.status]];
+   const meta=d.status==='unanswered'&&d.independentTests?['原题未单独提交，独立检测答对 '+d.independentTests+' 次']:d.status==='self'&&d.rating?['自评 · '+d.rating]:[descriptions[d.status]];
    if(d.time!==null)meta.push(new Date(d.time).toLocaleDateString('zh-CN'),d.attempts+' 次提交');
    if(d.status==='correct'||d.status==='incorrect'){
     if(!d.recent)meta.push('较早作答');
     if(d.ai)meta.push('非官方参考判定');
    }
    if(d.support)meta.push(d.support);
+   if(d.justViewed)meta.push('刚看后答对，仅记练习');
    if(d.excluded)meta.push('已保留成绩，早填或时间待核对的作答未计入复测');
    if(d.partialPending||d.unconfirmed||d.awaiting)meta.push(d.readyAt>Date.now()?
     DTHQuiz.readyLabel(d.readyAt)+' 起可复测':'待独立复测');

@@ -168,7 +168,7 @@ def review(note,row,sources,repeated,left,op,right,body):
     return earlier.review(note,row,sources,repeated,left,op,right,body,readings,grouped)
 
 
-def _check_groups(spec,ledger,prompt,tokens,xs):
+def _check_groups(spec,ledger,prompt,tokens,xs,*,scaled=False):
     refs=ledger.get('groups')
     if not isinstance(refs,list) or len(refs)*2!=len(xs):
         raise ValueError('须提供全部权重和数值所属组别')
@@ -191,18 +191,27 @@ def _check_groups(spec,ledger,prompt,tokens,xs):
         w,v=tokens[item['weight']],tokens[item['value']]
         if not (a+len(item['name'])<=min(w.start(),v.start()) and max(w.end(),v.end())<=b):
             raise ValueError('加权取数跨越指定组别')
+        if scaled:
+            continue  # Unit normalization is handled by the 3.7 caller.
         if not units.same_unit(units.unit_after(prompt[v.end():]) or '1',ledger['unit']):
             raise ValueError('原题组均值与结果量纲或尺度不一致')
         count=units.unit_after(prompt[w.end():]) or '1'
         if count not in ('人','件','1'):
             raise ValueError('权重须标明同单位的组人数、件数或无量纲数')
         weight_units.append(count)
+    if scaled:
+        return
     if len(set(weight_units))!=1 or weight_units[0]!='1' and any(w.denominator!=1 for w in xs[::2]):
         raise ValueError('权重单位不统一或样本量并非整数')
 
 
-def trace(blocks,row,prefix,spec,ledger,prompt,tokens,xs,neighbors):
-    _check_groups(spec,ledger,prompt,tokens,xs)
+def trace(blocks,row,prefix,spec,ledger,prompt,tokens,xs,neighbors,*,scaled=False):
+    if not scaled:
+        _check_groups(spec,ledger,prompt,tokens,xs)
+    elif ledger.get('decimals') is not None:
+        # Read the exact expression to the left of the final rounded value.
+        # The adjacent-relation verifier still requires a separate rounding review.
+        prefix=re.sub(r'(?:≈|\\approx)\s*$','=',prefix)
     weights=xs[::2]
     pairs=Counter(tuple(sorted(p)) for p in zip(weights,xs[1::2]))
     total=mean(xs)*sum(weights)

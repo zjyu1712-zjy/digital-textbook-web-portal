@@ -43,8 +43,8 @@ def same_unit(left,right):
     return left==right or (left in UNITS and UNITS[left]==UNITS.get(right))
 
 
-def check_scales(base,rule):
-    if base not in UNITS:
+def check_scales(base,rule,*,registry=UNITS):
+    if base not in registry:
         raise ValueError('基准单位未验证，核实量纲和换算前请使用自评')
     if rule.get('allowPercent') and base!='1':
         raise ValueError('百分数只能作为无量纲比值输入，须核对单位')
@@ -53,11 +53,11 @@ def check_scales(base,rule):
         return
     if units.get(base)!=1:
         raise ValueError('判分表中的基准单位须按一倍处理')
-    dimension,scale=UNITS[base]
+    dimension,scale=registry[base]
     for name,multiplier in units.items():
-        if name not in UNITS:
+        if name not in registry:
             raise ValueError('未验证的换算单位 '+name+'，请改用自评')
-        kind,factor=UNITS[name]
+        kind,factor=registry[name]
         if kind!=dimension or Fraction(str(multiplier))!=Fraction(factor,scale):
             raise ValueError('单位 '+name+' 的量纲或换算倍率错误')
 
@@ -294,15 +294,15 @@ def inspect_course(course,report):
             report['stepReview'].append(row)
 
 
-def unit_probes(rule,base,expected):
+def unit_probes(rule,base,expected,*,registry=UNITS):
     """Build expected input pairs independently of the declared multipliers."""
     if not rule.get('units'):
         return []
     tolerance=Fraction(str(rule.get('tolerance',0)))
-    _,scale=UNITS[base]
+    _,scale=registry[base]
     probes=[]
     for name in rule['units']:
-        ratio=Fraction(UNITS[name][1],scale)
+        ratio=Fraction(registry[name][1],scale)
         for value,status in [(expected,'correct'),(expected+tolerance+1,'incorrect')]:
             x=value/ratio
             if x.denominator==1 and abs(x.numerator)<=9007199254740991:
@@ -318,5 +318,5 @@ def unit_probes(rule,base,expected):
                     continue
             probes.append([text+name,status])
     # Unknown or dimensionally incompatible input must never earn a score.
-    probes.append(['1'+('kg' if UNITS[base][0]!='mass' else 'mm'),'invalid-input'])
+    probes.append(['1'+('kg' if registry[base][0]!='mass' else 'mm'),'invalid-input'])
     return probes

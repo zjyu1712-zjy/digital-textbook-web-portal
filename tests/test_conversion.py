@@ -317,6 +317,39 @@ class ConversionTests(unittest.TestCase):
         bare=dict(one,evidence=one['evidence']['result'])
         self.assertTrue(_review_steps(expected,dict(stepReviews=[bare,two]),checks))
 
+    def test_v12_bad_unit_conversion_is_repaired_before_download(self):
+        attempts=[]
+        class Repair(FixtureModel):
+            def ask(self,stage,instructions,data,images=()):
+                reply=super().ask(stage,instructions,data,images)
+                if stage.startswith('unit:'):
+                    attempts.append(copy.deepcopy(data['repairErrors']))
+                    result='2元/人' if stage.endswith(':0') else '20000元/人'
+                    reply['sections'][0]['blocks'].append(dict(type='paragraph',text='2万元/人='+result+'。'))
+                return reply
+        result=self.run_conversion(Repair)
+        self.assertEqual(result['status'],'ready',result)
+        self.assertEqual(len(attempts),2)
+        self.assertFalse(attempts[0])
+        self.assertIn('单位换算',str(attempts[1]))
+        self.assertEqual(json.loads((self.root/'checks/u01-precheck-1.json').read_text()),{'errors':attempts[1]})
+        self.assertFalse((self.root/'checks/u01-attempt-1.json').exists())
+        body=(self.root/result['artifact']).read_text()
+        self.assertIn('2万元/人=20000元/人',body)
+        self.assertNotIn('2万元/人=2元/人',body)
+
+    def test_v12_bad_review_summary_blocks_download_even_with_valid_comparisons(self):
+        class Incorrect(FixtureModel):
+            def ask(self,stage,instructions,data,images=()):
+                reply=super().ask(stage,instructions,data,images)
+                if stage.startswith('independent-compare:'):
+                    reply['record']['evidence']+='逐项核算，3÷3=50%，与原件一致。'
+                return reply
+        result=self.run_conversion(Incorrect)
+        self.assertEqual(result['status'],'needs_attention',result)
+        self.assertIn('comparisons',result['message'])
+        self.assertFalse((self.root/'output/学习教材.html').exists())
+
     def test_v11_wrong_weight_denominator_is_repaired_before_binding(self):
         class Repair(FixtureModel):
             def ask(self,stage,instructions,data,images=()):

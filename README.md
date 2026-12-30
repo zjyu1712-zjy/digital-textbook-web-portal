@@ -2,15 +2,17 @@
 
 使用者打开网站，选择数字教材、比赛／考试备考或学习记录复盘，上传对应资料，下载可离线学习的 HTML。无需安装 Codex、配置模型密钥或启动本机服务器。
 
-**网页端 0.23.0，随包技能 3.6.0。** 通过本地 HTTP 上传和下载自编资料，检查生成的 HTML 及离线交互。验证使用模拟模型回复，详见[验收记录](ACCEPTANCE.md)。模拟回复只用于测试。
+**网页端 0.24.0，随包技能 3.7.0。** 通过本地 HTTP 上传和下载自编资料，检查生成的 HTML 及离线交互。验证使用模拟模型回复，详见[验收记录](ACCEPTANCE.md)。模拟回复只用于测试。
 
-本版接入 [数字教材 3.6.0](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v3.6.0)，[原始提交 a6a9b99](https://github.com/zjyu1712-zjy/digital-textbook-html/commit/a6a9b99665cae94c8f9ba82f57b7656179b8b5db) 与随包文件逐项对应。同一个 HTML 可以按章完整学习、一次专注读一节，或按章节、薄弱点、收藏快速复习。右上角可设置五种主题、字号、段落间距和公式大小。首页能回到上次位置，查看阅读进度和未提交练习。掌握程度由学习者标记，题目对错单独记录。
+本版接入 [数字教材 3.7.0](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/tag/v3.7.0)，[原始提交 5003377](https://github.com/zjyu1712-zjy/digital-textbook-html/commit/50033779102d94bd4e6141af0e13f630b47de03a) 与随包文件逐项对应。同一个 HTML 可以按章完整学习、一次专注读一节，或按章节、薄弱点、收藏快速复习。右上角可设置五种主题、字号、段落间距和公式大小。首页能回到上次位置，查看阅读进度和未提交练习。掌握程度由学习者标记，题目对错单独记录。
 
-新教材使用[第 11 版原页扫描](skill/references/sources36.md)。先核对原件中的图表、同句多次出现的位置、双栏和跨页续题，再按组别及父子问关联题干、作答区和解析。即使一页的题干以句号结束，下一页也可能接着给数据。标题、页眉或范围外的内容须记录排除理由。页首页尾反复出现的适用条件仍须保留。检查续页数据和证明任务，单独提取父问中的求解要求。题尾限定须对应到指定组别的小问，保留有效数字与小数位的区别。核对跨页读数及万人、百分点等单位。反复出现的固定条件或抽样规则仍需对照原文。按父问和子问区分“前者”“后者”和前置例外，逐个检查并列终值、误差和区间端点。
+新教材使用[第 12 版原页扫描](skill/references/sources37.md)。页眉中重复出现的抽样前提、单位和舍入要求可能约束整组题目。逐页核查后，再决定哪些段落可以排除。遇到跨页数据、复合表头、嵌套编号和选做题，先列出各题的共同条件和每个必答结果，再逐一核对输入框、计算过程、单位、精度和解析。选做题应保留所有备选问及其作答入口。
 
-制作过程中[对照原图和文字](skill/references/verification34.md)，检查图例归属、斜率、交点、曲线移动和表格中的对象、读数、单位换算及极值。按题意核对每个小问的结论、出处及验证、精度和方法等要求。[逐步复算](skill/references/grade36.md)覆盖正文、解答和补充讲解等位置。计算时对照原数、中间小计、大小关系、量纲和复核结论。先按表头、年份、季度、测次和对象定位，再比较读数与单位。计算加权平均时逐组核对取数、权重和分母，检查每个中间式。[独立抽检](skill/references/verification36.md)先读原件，每项观察另记实际引文、位置和对应依据。解答还需定位到所属小问。复核说明会与引文对照，检查否定词、取数和分母等差异。需要另行核实的关系须逐一记录原式、位置、核查方法和结果。缺少依据或复用空泛结论会触发重新核查。未解决的疑点会阻止完整成品下载。自动检查无法保证识别全部复杂版面或判断学科结论。
+[逐步复算和读图](skill/references/grade37.md)会追踪各组数据、权重、分母和中间步骤。遇到“千人”和“万人”混用，先统一为人数。按表头、对象、年月日、测次和单位核对读数。曲线、图例、交点和移动方向仍要结合原图判断。[独立复核](skill/references/verification37.md)先读原件，再把总说明与各项引文、算式、答案和适用条件对读。关键证据缺失或互相矛盾时暂停完整交付。自动校验无法覆盖所有学科判断。
 
-展开「换个条件」可以先预测，再核对推理和适用范围。带有「我卡在这里」的小节还可回看具体推理，换一个例子，练习其中一步。预测、订正和局部练习随完整备份保存，不增加独立答对次数。作答期间在同一浏览器的另一标签页展开同版解析，会影响[独立作答判断](skill/references/learning36.md)。继续旧草稿时按实际查看的答案版本和时间判断。交卷后才重看解析不会改写原成绩。旧备份中未记录的查看行为无法追溯。
+展开「换个条件」可以先预测，再核对推理和适用范围。带有「我卡在这里」的小节还可回看具体推理，换一个例子，练习其中一步。预测、订正和局部练习随完整备份保存，不增加独立答对次数。作答期间在同一浏览器的另一标签页展开同版解析，会影响[独立作答判断](skill/references/learning37.md)。继续旧草稿时按实际查看的答案版本和时间判断。交卷后才重看解析不会改写原成绩。旧备份中未记录的查看行为无法追溯。
+
+开始作答前不到 30 分钟核对过同版题目，随后答对会记作“刚看后答对”。保留成绩与订正历史，不增加延迟保持次数，也不会推迟既定的复测。交卷后先看出错输入框的自查方法，再按需展开完整解析和出处。整卷题目进入单题视图后仍可查阅共同材料和选做说明。
 
 在原有讲解中展开“这一步为什么成立？”，对照推理和自检。原题、交卷结果、作答历史和书内错题回看共用同版提示。查看解析时，命中核实过的典型错答才会出现针对本题的小问讲解。单独导出的错题页保留原解与自评。同一小问有多个输入框时，可逐项展开错答说明或自查提示。检测里一格未填，另一格的明确错误仍会让对应小问回到待复测。未填本身不判错。限时检测到期后未再编辑且时间可信时，延迟保存仍按锁卷时间排列学习证据。到期锁定后才查看解析，不影响此前的独立作答记录。先核对本题原解与数据，再按需跳转到另一组数据做实验。答错前就已填写的检测即使稍后交卷，也不能证明已经独立订正。复测按小问首次实质作答的时间判断，提前写好再延迟交卷不会算作到期后首次作答。首次无提示答对的变式按换数、条件、解法和综合应用区分。学习时可以从知识点跳到相关题目，长表可放大，历史记录可翻页。同一题关联多个知识点时，按实际小问区分学习证据。提前答对保留原定的正式复测机会。曾经答错的题，使用提示或先看解析后答对仍会留在待复测范围。曾错题需要在不同日期独立答对两次，且达到设定的间隔才算通过复测。默认间隔 12 小时，可在今日学习中调整。自评和缺少辅助信息的旧记录单独保留。学习计划支持周末及指定日期的时长，长题可先做一部分，下次继续草稿。
 
@@ -34,7 +36,7 @@
 
 保留问题导读、术语、分步推导、关系图和五类离线演示。学习者可以拖动向量观察行列式与面积、切换现购与赊购核对余额、逐段对照论据、调整投资观察均衡，或改变一个样本值比较均值和中位数。仅在原资料和模型条件合适时选用。主资料的条件、证明、例题与原解仍需完整保留。已有下载文件不会自动更新，请先备份学习记录。
 
-可以先下载自编示例试读，无需配置服务器或模型。[数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.6.0/demo-preparation.html)可拖动占比并试用独立检测，[五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.6.0/demo-subjects.html)可切换专注学习、试用五种演示和十二个小问，[记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.6.0/demo-general.html)可体验一题三问、单位换算和理由自评。
+可以先下载自编示例试读，无需配置服务器或模型。[数据计算](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.7.0/demo-preparation.html)可拖动占比并试用独立检测，[五门课，五个小实验](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.7.0/demo-subjects.html)可切换专注学习、试用五种演示和十二个小问，[记录与测量](https://github.com/zjyu1712-zjy/digital-textbook-html/releases/download/v3.7.0/demo-general.html)可体验一题三问、单位换算和理由自评。
 
 备考与学习记录复盘的题页提供吸附状态栏：滚动长题和解析时可随手标记理解状态、切换题目；题目在前台实际显示后自动记录“已看过”。已懂、仍不懂与作答对错分别保存。
 
@@ -42,12 +44,12 @@
 
 中国大陆、月预算 200 元以内的试用部署，先看 [国内上线步骤](docs/mainland-deployment.md)：阿里云账号、百炼北京模型 API、轻量服务器与域名备案。对应配置为 `.env.bailian.example`；无需使用者安装 Codex。
 
-[下载网页端 0.23.0 部署包](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/download/v0.23.0/digital-textbook-web-portal-0.23.0.zip) · [发布说明与校验值](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.23.0)
+[下载网页端 0.24.0 部署包](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/download/v0.24.0/digital-textbook-web-portal-0.24.0.zip) · [发布说明与校验值](https://github.com/zjyu1712-zjy/digital-textbook-web-portal/releases/tag/v0.24.0)
 
 解压后进入工程根目录，按所选模型服务复制配置示例为 `.env`。也可以使用 Git 获取同一版本。
 
 ```sh
-git clone --branch v0.23.0 https://github.com/zjyu1712-zjy/digital-textbook-web-portal.git
+git clone --branch v0.24.0 https://github.com/zjyu1712-zjy/digital-textbook-web-portal.git
 cd digital-textbook-web-portal
 cp .env.example .env
 ```
@@ -167,7 +169,7 @@ OpenAI API 实现依据：[Responses JSON 模式](https://developers.openai.com/
 先取得经过核对的固定上游版本，在门户目录执行：
 
 ```sh
-python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref 84781a568c140674c27efbacca6160e858500577
+python3 scripts/sync_skill.py --source /absolute/path/digital-textbook-html --upstream-ref 50033779102d94bd4e6141af0e13f630b47de03a
 python3 scripts/sync_skill.py
 python3 scripts/sync_skill.py --check-source /absolute/path/digital-textbook-html
 ```

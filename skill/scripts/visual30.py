@@ -82,9 +82,12 @@ def _claims33(line,hints):
     visual33.claims(line,hints)
 
 
-def hint(line, *, spatial=False, semantic=False, extended=False, precise=False, bound=False, compound=False):
+def hint(line, *, spatial=False, semantic=False, extended=False, precise=False, bound=False, compound=False, dated=False):
     """A small set of explicit caption claims, never a guess from a subject name."""
     hints={}
+    if dated:
+        import visual37
+        line=visual37.normalize(line)
     if compound:
         import visual36
         line=visual36.normalize(line,hints)
@@ -109,7 +112,7 @@ def hint(line, *, spatial=False, semantic=False, extended=False, precise=False, 
         visual34.claims(line,hints)
         if bound:
             import visual35
-            visual35.claims(line,hints,compound=compound)
+            visual35.claims(line,hints,compound=compound,dated=dated)
     return hints
 
 
@@ -275,7 +278,7 @@ def _spatial(spec,block,hints,semantic=False,extra=(),extended=False,precise=Fal
         _shift(lines[index(old)],lines[index(new)],direction)
 
 
-def _verify(ev,frag,by_page,targets,content,seen,spatial=False,semantic=False,extended=False,precise=False,bound=False,compound=False):
+def _verify(ev,frag,by_page,targets,content,seen,spatial=False,semantic=False,extended=False,precise=False,bound=False,compound=False, dated=False):
     iid=frag.get('sourceItemId')
     if iid not in by_page.get(frag['page'],set()):
         raise ValueError('图表缺少同页来源条目')
@@ -306,7 +309,7 @@ def _verify(ev,frag,by_page,targets,content,seen,spatial=False,semantic=False,ex
             _order(block,hints,precise)
         if extended:
             import visual33
-            caption=hint(block.get('caption',''),semantic=True,extended=True,precise=precise,bound=bound,compound=compound)
+            caption=hint(block.get('caption',''),semantic=True,extended=True,precise=precise,bound=bound,compound=compound,dated=dated)
             for claim in [hints,caption]:
                 visual33.table(block,claim)
                 if precise and not bound:
@@ -314,7 +317,7 @@ def _verify(ev,frag,by_page,targets,content,seen,spatial=False,semantic=False,ex
                     visual34.table(block,claim,v.get('relationReview'))
             if bound:
                 import visual35
-                visual35.table(block,[('source',hints),('caption',caption)],v.get('tableBindings',[]),compound=compound)
+                visual35.table(block,[('source',hints),('caption',caption)],v.get('tableBindings',[]),compound=compound,dated=dated)
     elif kind=='diagram':
         _diagram(spec,block,hints)
         if spatial:
@@ -356,8 +359,8 @@ def check(ev,by_page,targets,content,seen,result,issue):
         result['visuals']+=1
         try:
             profile=result.get("profile")
-            manual=_verify(ev,f,by_page,targets,content,seen,profile in ("3.1","3.2","3.3","3.4","3.5","3.6"),
-                           profile in ("3.2","3.3","3.4","3.5","3.6"),profile in ("3.3","3.4","3.5","3.6"),profile in ("3.4","3.5","3.6"),profile in ("3.5","3.6"),profile=="3.6")
+            manual=_verify(ev,f,by_page,targets,content,seen,profile in ("3.1","3.2","3.3","3.4","3.5","3.6","3.7"),
+                           profile in ("3.2","3.3","3.4","3.5","3.6","3.7"),profile in ("3.3","3.4","3.5","3.6","3.7"),profile in ("3.4","3.5","3.6","3.7"),profile in ("3.5","3.6","3.7"),profile in ("3.6","3.7"),profile=="3.7")
         except ValueError as e:
             issue(label+str(e),source=sid)
         except (TypeError,KeyError,AttributeError,IndexError,OverflowError):

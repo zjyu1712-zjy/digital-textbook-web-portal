@@ -256,6 +256,15 @@ async function main() {
     }
     for(const q of course.questions) {
       await go(page,'question/'+q.id);
+      const papers=(course.exams||[]).filter(e=>e.questionIds.includes(q.id));
+      const contexts=page.locator('#question-content .paper-context');
+      assert.equal(await contexts.count(),papers.length);
+      for(const [i,paper] of papers.entries()){
+        const section=contexts.nth(i);
+        assert.equal(await section.locator('a').first().getAttribute('href'),'#exam/'+paper.id);
+        for(const b of paper.instructions||[])if(b.type==='paragraph'&&b.text&&!b.runs)
+          assert.ok((await section.textContent()).includes(b.text),paper.id+' missing common material');
+      }
       assert.equal(await page.locator('#answer-form fieldset').count(),q.parts.length);
       for(const f of fields(q))assert.equal(await fieldLocator(page,f.id).count(),expectedCount(f),`${q.id}/${f.id}`);
       assert.equal(await page.locator('.answer-content').count(),0,'答案初始必须隐藏');

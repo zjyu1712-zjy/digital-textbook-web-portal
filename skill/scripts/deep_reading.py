@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+from unicodedata import normalize
 from decimal import Decimal,InvalidOperation
 from graphlib import TopologicalSorter, CycleError
 
@@ -120,6 +121,37 @@ def _why_match(sid,m,questions):
         return False
 
 
+def _sibling_disclosure(q, part, step):
+    """Reject direct assignments to sibling results. Paraphrases still need review."""
+    spec = _obj(q.get('grading'))
+    if spec.get('kind') == 'mixed':
+        spec = next((_obj(r) for r in _rows(spec.get('parts'))
+                     if _obj(r).get('partId') == part.get('id')), {})
+    if spec.get('kind') != 'numeric':
+        return False
+    fields = _rows(part.get('fields'))
+    if len(fields) < 2:
+        return False
+    def compact(text):
+        return re.sub(r'\s+', '', normalize('NFKC', str(text)).replace('−', '-'))
+    texts = [step.get('question', ''), *step['feedback'].values()]
+    labels = [re.sub(r'\([^()]*\)$', '', compact(_obj(f).get('label', ''))) for f in fields]
+    for f, label in zip(fields, labels):
+        key = _obj(f).get('id')
+        if not label or labels.count(label) > 1 or key == step['match'].get('fieldId'):
+            continue
+        expected = next((_obj(r).get('expected') for r in _rows(spec.get('rules'))
+                         if _obj(r).get('fieldId') == key), None)
+        if type(expected) not in (int, float):
+            continue
+        assignment = re.compile(re.escape(label) + r'(?:\([^()]*\))?(?:应为|等于|为|是|=)([+-]?\d+(?:\.\d+)?)(?![.\d+*/÷×-])')
+        for text in texts:
+            for value in assignment.findall(compact(text)):
+                if Decimal(value) == Decimal(str(expected)):
+                    return True
+    return False
+
+
 def _feedback(course, guide, step, questions):
     """Only a known-wrong objective input can open advice for its own part."""
     m = _obj(step.get('match'))
@@ -148,6 +180,9 @@ def _feedback(course, guide, step, questions):
     pid = feedback['partId']
     if len(parts) != 1 or parts[0].get('id') != pid:
         return False
+    if (_obj(course.get('sourceIntegrity')).get('profile') == '3.7' and
+            _sibling_disclosure(q, parts[0], step)):
+        return False
     answer = _obj(q.get('answer'))
     sol = _obj(_obj(_obj(course.get('partSolutions')).get(qid)).get(pid))
     ref = _obj(sol.get('conclusion'))
@@ -175,7 +210,7 @@ def validate(course):
     errors = []
     questions = {q['id']: q for q in _rows(course.get('questions')) if _text(_obj(q).get('id'))}
     dependencies = TopologicalSorter()
-    precise = _obj(course.get('sourceIntegrity')).get('profile') == '3.6'
+    precise = _obj(course.get('sourceIntegrity')).get('profile') in ('3.6','3.7')
     triggers, field_checks = set(), {}
     for sid, raw in guides.items():
         path = 'deepReading.'+str(sid)

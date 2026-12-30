@@ -17,7 +17,7 @@ class Integrity28(unittest.TestCase):
         # Recreate the exact v3 contract when the distributed demo is v4.
         # Additional synthetic exercises in the demo are not v2.8 source items.
         old_profile=self.book['sourceIntegrity']['profile']
-        if old_profile in ('2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6'):
+        if old_profile in ('2.9','3.0','3.1','3.2','3.3','3.4','3.5','3.6','3.7'):
             self.book['sourceIntegrity']['profile']='2.8'
             self.book['questions']=[q for q in self.book['questions'] if q['origin']!='ai_supplement']
             rows=self.book['partSolutions']
@@ -25,7 +25,7 @@ class Integrity28(unittest.TestCase):
             blocks={s['id']:s['blocks'] for c in self.book['chapters'] for s in c['sections']}
             blocks.update({q['id']:q['prompt']+q['answer']['blocks'] for q in self.book['questions']})
             for ev in self.inv['pageEvidence']:
-                self.assertEqual(ev['scanVersion'],{'2.9':4,'3.0':5,'3.1':6,'3.2':7,'3.3':8,'3.4':9,'3.5':10,'3.6':11}[old_profile])
+                self.assertEqual(ev['scanVersion'],{'2.9':4,'3.0':5,'3.1':6,'3.2':7,'3.3':8,'3.4':9,'3.5':10,'3.6':11,'3.7':12}[old_profile])
                 ev['scanVersion']=3
                 for p in ev['paragraphs']:
                     del p['sentences']

@@ -67,7 +67,7 @@ class SourceGuardTests(unittest.TestCase):
             src=dict(id='s',path='input.txt',title='实验',role='textbook',sha256=hashlib.sha256(raw).hexdigest())
             pages=[dict(id=str(i),sourceId='s',locator=str(i),text=line,image=None) for i,line in enumerate(texts)]
             scan,=scan_sources(pipeline,self.root,dict(learningTask='textbook',files=[src]),[src],pages)
-            self.assertEqual(scan['scanVersion'],11)
+            self.assertEqual(scan['scanVersion'],12)
             q,=scan['candidates']
             self.assertEqual((q['page'],q['lastPage'],len(requirements(q))),(3,5,2))
             p=scan['paragraphs'][0]
@@ -113,7 +113,7 @@ class SourceGuardTests(unittest.TestCase):
                 src=dict(id='s',path='input.txt',title='实验',role='textbook',sha256=hashlib.sha256(raw).hexdigest())
                 pages=[dict(id=str(i),sourceId='s',locator=str(i),text=line,image=None) for i in [1,2]]
                 scan,=scan_sources(pipeline,self.root,dict(learningTask='textbook',files=[src]),[src],pages)
-                self.assertEqual(scan['scanVersion'],11)
+                self.assertEqual(scan['scanVersion'],12)
                 p=scan['paragraphs'][0]
                 self.assertIn('teaching-claim',p['risks'])
                 p.update(classification='header',excludedReason='跨页重复出现')
@@ -188,7 +188,7 @@ class SourceGuardTests(unittest.TestCase):
         book = json.loads((self.root/'course.json').read_text())
         pipeline = load_pipeline(ROOT/'skill')
         audit = pipeline.report_integrity(book, inv)
-        self.assertEqual((audit['profile'], audit['sentences'], audit['locatedSentences']), ('3.6', 12, 12))
+        self.assertEqual((audit['profile'], audit['sentences'], audit['locatedSentences']), ('3.7', 12, 12))
         self.assertGreater(audit['reviewedParaphrases'], 0)
         html = (self.root/job['artifact']).read_text()
         for private in ('passageRequests','passageReviews','paragraphBindings','gradeProofs','pageEvidence'):
@@ -440,10 +440,10 @@ class SourceGuardTests(unittest.TestCase):
         result=self.convert(Bind)
         self.assertEqual(result['status'],'ready',result)
         book=json.loads((self.root/'course.json').read_text())
-        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='3.6'))
+        self.assertEqual(book['sourceIntegrity'],dict(required=True,profile='3.7'))
         inv=json.loads((self.root/'source-inventory.json').read_text())
         ev=inv['pageEvidence'][0]
-        self.assertEqual(ev['scanVersion'], 11)
+        self.assertEqual(ev['scanVersion'], 12)
         self.assertEqual([r['sourceItemId'] for r in ev['fragments']],[inv['items'][0]['id']]*2)
         self.assertEqual(len([item['conclusion'] for rows in book['partSolutions'].values() for item in rows.values()]),3)
         pipeline=load_pipeline(ROOT/'skill')
@@ -958,3 +958,100 @@ class PageAlignment31Tests(unittest.TestCase):
         self.assertIn('reason',str(errors))
         proofs['a'],proofs['b']=proofs['b'],proofs['a']
         self.assertEqual(checks.check_paragraphs(self.pipeline,unit,observed),[])
+
+
+class SourceGuard37Tests(unittest.TestCase):
+    """Drive the web scanner and author checks with actual section text, never pre-approved rows."""
+    @classmethod
+    def setUpClass(cls):
+        cls.pipeline=load_pipeline(ROOT/'skill')
+
+    def setUp(self):
+        tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root=Path(tmp.name)
+
+    def scan(self, *texts):
+        from portal.source_checks import scan_sources
+        raw='\f'.join(texts).encode()
+        (self.root/'input.txt').write_bytes(raw)
+        src=dict(id='s',path='input.txt',title='测量样例',role='textbook',sha256=hashlib.sha256(raw).hexdigest())
+        self.pages=[dict(id=str(i),sourceId='s',locator=str(i),text=line,image=None) for i,line in enumerate(texts)]
+        scan,=scan_sources(self.pipeline,self.root,dict(learningTask='textbook',files=[src]),[src],self.pages)
+        self.assertEqual(scan['scanVersion'],12)
+        return scan
+
+    def test_v12_repeated_units_and_precision_are_teaching_conditions(self):
+        from portal.source_checks import review_exclusions
+        for line in ('总体方差已知。','金额均以万元计。','以下计算保留两位小数。'):
+            with self.subTest(line=line):
+                scan=self.scan(line,line)
+                for p in scan['paragraphs']:
+                    self.assertIn('teaching-claim',p['risks'])
+                    p.update(classification='header',excludedReason='跨页重复出现')
+                model=FixtureModel(None,self.root,lambda:False)
+                with self.assertRaisesRegex(ValueError,'含教学条件'):
+                    review_exclusions(self.pipeline,[scan],self.pages,'全部',model,self.root)
+                self.assertFalse(model.calls)
+
+    def test_v12_cross_page_units_and_grouped_tail_remain_scoped(self):
+        from portal.source_checks import requirements
+        scan=self.scan('习题1 已记录以下数值。','3.14 千人和4.52 万人。',
+            '（1）(a)求均值；(b)求方差。（2）(a)求均值；(b)求方差。第（1）问的(a)和(b)均须注明单位，结果保留两位小数。')
+        q,=scan['candidates']
+        self.assertEqual((q['page'],q['lastPage']), (1,3))
+        self.assertEqual([b['to'][0] for b in scan['boundaries']], [2,3])
+        rows=requirements(q)
+        self.assertEqual([r['path'] for r in rows],[[1,1],[1,2],[2,1],[2,2]])
+        self.assertEqual([r['requirements'] for r in rows],[['precision','unit']]*2+[[],[]])
+        self.assertEqual([r.get('decimalPlaces') for r in rows],[2,2,None,None])
+        obs=scan['paragraphs'][1]['sentences'][0]
+        self.assertIn('unit',self.pipeline.source_integrity.coverage29.differences(obs,'3.14 万人和4.52 万人。'))
+
+    def check_question(self, rows, prompt, answers):
+        from portal.source_checks import check_paragraphs
+        ref=dict(sourceItemId='0',line=1,column=1)
+        observed=[dict(ref,sourceRequirements=rows,questionStart=True)]
+        parts=[dict(id=str(i),fields=[]) for i in range(len(answers))]
+        q=dict(id='q',parts=parts,prompt=[dict(type='paragraph',text=prompt)],
+               answer=dict(blocks=[dict(type='paragraph',text=t) for t in answers]))
+        proofs={}
+        for i,text in enumerate(answers):
+            quote=dict(block=i,quote=text)
+            proofs[str(i)]=dict(blocks=[i],conclusion=quote,requirements={'result':quote,**{n:quote for n in rows[i]['requirements']}})
+        unit=dict(sections=[],questions=[q],coverage=[dict(sourceItemId='0',status='covered',targets=['q'])],
+                  partSolutions=dict(q=proofs),paragraphBindings=[dict(ref,targetId='q',blocks=[0])])
+        return check_paragraphs(self.pipeline,unit,observed)
+
+    def test_v12_parallel_results_must_each_have_a_conclusion(self):
+        from portal.source_checks import requirements
+        prompt='练习1 求 x 与 y，保留两位小数。'
+        candidate,=self.scan(prompt)['candidates']
+        rows=requirements(candidate)
+        self.assertEqual(len(rows[0]['outputKeys']),2)
+        for answer in ('x=1.20','y=2.30','x=1.2及y=2.30','x=1.20及y=2.3'):
+            with self.subTest(answer=answer):
+                self.assertTrue(self.check_question(rows,prompt,[answer]))
+        self.assertFalse(self.check_question(rows,prompt,['x=1.20及y=2.30']))
+
+    def test_v12_selection_must_be_visible_and_keep_all_options(self):
+        from portal.source_checks import attach_pages, requirements
+        prompt='练习1 （1）求甲。（2）求乙。两问中任选一问作答。'
+        note='两问中选答一问，题干和两个小问及解答都已逐一核对保留。'
+        plan=dict(taskContract=dict(sourceUses=[dict(sourceId='s',usage='primary')]),
+                  chapters=[dict(units=[dict(id='u',itemIds=['0'])])])
+        def attach(parts):
+            scan=self.scan(prompt)
+            item=dict(id='0',kind='exercise',label='练习1',paragraphRefs=[dict(line=1,column=1)],
+                      expectedParts=parts,checkedReason=note)
+            inventory=dict(pageId='0',visualCount=0,items=[item])
+            attach_pages([scan],self.pages,[inventory],plan)
+            return requirements(scan['candidates'][0])
+        with self.assertRaises(ValueError):
+            attach(['a'])
+        rows=attach(['a','b'])
+        self.assertEqual(rows[0]['chooseCount'],1)
+        self.assertEqual(rows[0]['checkedReason'],note)
+        self.assertFalse(self.check_question(rows,prompt,['甲为三。','乙为四。']))
+        for changed in (prompt.split('两问')[0],prompt.replace('任选一问','任选两问')):
+            self.assertTrue(self.check_question(rows,changed,['甲为三。','乙为四。']))

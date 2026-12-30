@@ -12,7 +12,7 @@ SOURCE_INSTRUCTIONS = '''
 只为 packet.requestScope.sampleId 这一个样本返回 JSON：
 {observation:{sampleId,sourceId,locator,expectedPoints:[string],pointKinds:["content"或"origin"],evidence:string}}。
 expectedPoints 写实际原文中需保留的定义、适用条件、例外、题设小问、答案出处或参考用途。
-每项要点分别写清对象、条件和要求，保留否定词、分母、上下界与单位。区分每个子问的共同要求、指代和例外，不能重复。pointKinds 与要点等长，正文与解答填 content，至少一项。
+每项要点分别写清对象、条件和要求，保留否定词、分母、上下界、单位与倍率。逐一列明并列结果、各项精度和选做数量，核实表中年月日和测次。区分每个子问的共同要求、指代和例外，不能重复。pointKinds 与要点等长，正文与解答填 content，至少一项。
 只有单列的答案出处（如原书答案、未提供答案）可填 origin。全为 content 时可省略 pointKinds。
 evidence 给具体原文定位及核查依据，至少八个有效字符，各样本分别说明，不能共用措辞，不写泛泛的完整正确。不把清单当作正文，不替生成内容辩护。
 如果原页不清楚或缺少必要上下文，返回 {problem:string}，不能猜内容或伪造 observations。
@@ -42,6 +42,7 @@ path 按层级定位到可见字段，数组下标从 0 开始。如 ["target","
 quote 取 path 字段内含具体条件或结论的连续原文，4 至 320 字符，不能自行改写。sourceKey 为原件观察 expectedPoints[point] 的关键片段，
 quoteKey 为引文关键片段，各至少 2 个有效字符。why 同时原样引用这两个片段，以至少 8 个有效字符具体说明二者的联系，不重复套用。
 同段内多个小问必须逐问摘取相关片段，不能用包含多问结论的整段证明每问正确。对照观察、引文与说明中的否定、方向、数值、分母、单位及结论归属。证据矛盾或尚待核实必须记录问题，不能标为通过。
+将总说明 evidence 和各项 why 逐一与原件、引文、答案对照。逐式独立复算，先换算单位再比结果。分清原命题、假设、否定、反例和实际结论，不能在总说明中写入与逐项对照矛盾的结论。
 多个要点确需共用一句时，分别选取不同关键词，并另填 sharedReason 写明共用原因。重复引用本身不足以说明各要点对应。
 仅当原件观察明确标为 origin 时，用 {point,targetId,provenance}，值等于本题 answer.provenance。来源标记不能代替实质对读。
 原资料不清楚、冲突或信息不足记 pending，不编造修复。

@@ -103,3 +103,7 @@
 @media(max-width:560px){.case-compare dl>div{display:block}.case-compare{padding-inline:.7em}}
 .case-compare{scroll-margin-top:calc(var(--top,64px) + 72px)}
 .why-step .feedback-example{display:inline-block;padding:.38em .45em;line-height:1.55;text-decoration:underline;text-underline-offset:.18em}
+
+#main .why-guide .why-cue{padding:.6em .85em;margin:.45em 0;border-left:3px solid var(--accent);background:var(--rail);border-radius:0 .5em .5em 0;font-size:.95em;line-height:1.7}
+#quiz [data-full-solution]>summary{color:var(--accent);font-weight:600;line-height:1.65;cursor:pointer}
+#quiz [data-full-solution]{overflow-wrap:anywhere;min-width:0}

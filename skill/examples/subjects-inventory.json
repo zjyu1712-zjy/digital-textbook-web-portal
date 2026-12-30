@@ -91,7 +91,7 @@
   ],
   "pageEvidence": [
     {
-      "scanVersion": 11,
+      "scanVersion": 12,
       "fragments": [],
       "sourceId": "src",
       "sha256": "d90d6d54bce41c62609053c3638c9fc88f8f0a5cf2d482342d091c9a64f14b65",
@@ -178,8 +178,8 @@
             }
           ],
           "requirements": [],
-          "questionId": "q-math",
-          "sourceItemId": "item-q-math"
+          "sourceItemId": "item-q-math",
+          "questionId": "q-math"
         },
         {
           "label": "练习2",
@@ -224,8 +224,8 @@
             }
           ],
           "requirements": [],
-          "questionId": "q-accounting",
-          "sourceItemId": "item-q-accounting"
+          "sourceItemId": "item-q-accounting",
+          "questionId": "q-accounting"
         },
         {
           "label": "练习3",
@@ -270,8 +270,8 @@
             }
           ],
           "requirements": [],
-          "questionId": "q-theory",
-          "sourceItemId": "item-q-theory"
+          "sourceItemId": "item-q-theory",
+          "questionId": "q-theory"
         },
         {
           "label": "练习4",
@@ -331,8 +331,8 @@
             }
           ],
           "requirements": [],
-          "questionId": "q-models",
-          "sourceItemId": "item-q-models"
+          "sourceItemId": "item-q-models",
+          "questionId": "q-models"
         },
         {
           "label": "练习5",
@@ -359,7 +359,11 @@
               "page": 1,
               "line": 34,
               "column": 52,
-              "requirements": []
+              "requirements": [],
+              "outputKeys": [
+                "7111163972a20733a69c0dca230cfb369ebff649f8687163658094609115c433",
+                "1961784db559529c2858819b7abb7eee6958fdccb902af6a370b914da80726f9"
+              ]
             },
             {
               "group": 1,
@@ -373,12 +377,16 @@
               "page": 1,
               "line": 34,
               "column": 65,
-              "requirements": []
+              "requirements": [],
+              "outputKeys": [
+                "7111163972a20733a69c0dca230cfb369ebff649f8687163658094609115c433",
+                "1961784db559529c2858819b7abb7eee6958fdccb902af6a370b914da80726f9"
+              ]
             }
           ],
           "requirements": [],
-          "questionId": "q-statistics",
-          "sourceItemId": "item-q-statistics"
+          "sourceItemId": "item-q-statistics",
+          "questionId": "q-statistics"
         }
       ],
       "paragraphs": [
@@ -402,8 +410,8 @@
             "header"
           ],
           "edgeRepeat": [],
+          "exclusionDigest": "8e3063426da8882ddb5c2d112fe8a88484a84686c01bd1dec7aa4b71e431b2e3",
           "classification": "metadata",
-          "exclusionDigest": "f5cada1e5dc25a57e9bf148272bd14b700c25abea86edfe6f6685ccaaf902c34",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
           "exclusionReview": "自编示例总标题保留在封面，各实验独立成章。"
         },
@@ -428,8 +436,8 @@
             "number"
           ],
           "edgeRepeat": [],
+          "exclusionDigest": "7f2c7246415e6701393ee2c692c6dee68a895fddd6e317fdd48e40ddfeb9ec5f",
           "classification": "metadata",
-          "exclusionDigest": "2c4b3975fef86ab6cc06bc54a3362ff9f9ad4b789247819bf64139bf63a21bce",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
           "exclusionReview": "线性代数章名与第一实验对应，矩阵数据从下一行开始。"
         },
@@ -549,6 +557,20 @@
             "teaching-claim"
           ],
           "edgeRepeat": [],
+          "binding": "c9ea2984ca70bf295ebfcbd19e760a2c63ed85706809e3a3b806fdffbce29409",
+          "blocks": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10
+          ],
+          "sourceItemId": "item-s-math",
+          "targetId": "s-math",
           "passages": [
             {
               "refs": [
@@ -710,21 +732,7 @@
               },
               "audited": "abdeed5db023e7641a755b7c9519e7dfa8c600d7684e9d209a3ed1e96b5ffe30"
             }
-          ],
-          "targetId": "s-math",
-          "sourceItemId": "item-s-math",
-          "blocks": [
-            0,
-            1,
-            2,
-            4,
-            5,
-            6,
-            8,
-            9,
-            10
-          ],
-          "binding": "c9ea2984ca70bf295ebfcbd19e760a2c63ed85706809e3a3b806fdffbce29409"
+          ]
         },
         {
           "page": 1,
@@ -799,6 +807,13 @@
             "teaching-claim"
           ],
           "edgeRepeat": [],
+          "binding": "3a62b017829d78567b68b294eee97e261f386c05dc9e290944cb87f2183ab191",
+          "blocks": [
+            0,
+            1
+          ],
+          "sourceItemId": "item-q-math",
+          "targetId": "q-math",
           "passages": [
             {
               "refs": [
@@ -886,14 +901,7 @@
               "review": "矩阵按列排版，连续一句中的三个运算分别对应共线、负一时的行列式和面积，精确填写。",
               "audited": "414325cc3425014a9812c7e7ad87fa3532fe49b9c6e726d7346e35e9d804a010"
             }
-          ],
-          "targetId": "q-math",
-          "sourceItemId": "item-q-math",
-          "blocks": [
-            0,
-            1
-          ],
-          "binding": "3a62b017829d78567b68b294eee97e261f386c05dc9e290944cb87f2183ab191"
+          ]
         },
         {
           "page": 1,
@@ -954,6 +962,15 @@
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "98123afc15c782357590858ea00b813781c9d34ef745d45cdf6c8afb06bb5e86",
+          "blocks": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "sourceItemId": "item-q-math",
+          "targetId": "q-math",
           "passages": [
             {
               "refs": [
@@ -1027,16 +1044,7 @@
               },
               "audited": "fa4e4aed86be7fe4506b0e93ac8a7acf6aa002affa5fe13b69abaf575e5a7c66"
             }
-          ],
-          "targetId": "q-math",
-          "sourceItemId": "item-q-math",
-          "blocks": [
-            2,
-            3,
-            4,
-            5
-          ],
-          "binding": "98123afc15c782357590858ea00b813781c9d34ef745d45cdf6c8afb06bb5e86"
+          ]
         },
         {
           "page": 1,
@@ -1060,8 +1068,8 @@
             "teaching"
           ],
           "edgeRepeat": [],
+          "exclusionDigest": "cd97d713cabc9ee3d2f87b228564c41449a4eeb1ff4180fa95eba09d89af5af9",
           "classification": "metadata",
-          "exclusionDigest": "89a895781aae3874b263d7b7b266ececdd3df5c54128e38195495836618f75a4",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
           "exclusionReview": "会计章名已列入第二章入口，借贷示例另行核对。"
         },
@@ -1185,6 +1193,17 @@
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "fcbc7305e8290ef07a3499ecca9ed5c359ce9540a3e3cdcb5e2647c539b4825e",
+          "blocks": [
+            0,
+            2,
+            3,
+            5,
+            6,
+            7
+          ],
+          "sourceItemId": "item-s-accounting",
+          "targetId": "s-accounting",
           "passages": [
             {
               "refs": [
@@ -1338,18 +1357,7 @@
               },
               "audited": "cc3047cb333c61bfda41d73926b005cd3a956062da450c55a47fd249224ac140"
             }
-          ],
-          "targetId": "s-accounting",
-          "sourceItemId": "item-s-accounting",
-          "blocks": [
-            0,
-            2,
-            3,
-            5,
-            6,
-            7
-          ],
-          "binding": "fcbc7305e8290ef07a3499ecca9ed5c359ce9540a3e3cdcb5e2647c539b4825e"
+          ]
         },
         {
           "page": 1,
@@ -1427,6 +1435,13 @@
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "f5eba94434d302e5e4c34fdfb2ce9cba74c0b717cb4dafbc453b541aad5b950f",
+          "blocks": [
+            0,
+            1
+          ],
+          "sourceItemId": "item-q-accounting",
+          "targetId": "q-accounting",
           "passages": [
             {
               "refs": [
@@ -1501,14 +1516,7 @@
               "review": "标题列号，保留上月入账、期初借贷与650元还款条件，末句同时要求分录与余额。",
               "audited": "05d7a39010dc494cf5b296ae259b5987cce83f449f3dfafe2f57d0d1299418bd"
             }
-          ],
-          "targetId": "q-accounting",
-          "sourceItemId": "item-q-accounting",
-          "blocks": [
-            0,
-            1
-          ],
-          "binding": "f5eba94434d302e5e4c34fdfb2ce9cba74c0b717cb4dafbc453b541aad5b950f"
+          ]
         },
         {
           "page": 1,
@@ -1578,6 +1586,15 @@
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "2ec6bfee7304ecb66752b05a6c00affb12f9ba42b96f4b6c4451ce466e5f637f",
+          "blocks": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "sourceItemId": "item-q-accounting",
+          "targetId": "q-accounting",
           "passages": [
             {
               "refs": [
@@ -1636,16 +1653,7 @@
               "review": "AI标记另列。表中借应付贷存款各650，余额6350与1150，首段说明是偿还旧债。",
               "audited": "5fb09389cc9fbf0b6664040b7ad3d26fafda2887ff1c06850f8bd62db4b571f1"
             }
-          ],
-          "targetId": "q-accounting",
-          "sourceItemId": "item-q-accounting",
-          "blocks": [
-            2,
-            3,
-            4,
-            5
-          ],
-          "binding": "2ec6bfee7304ecb66752b05a6c00affb12f9ba42b96f4b6c4451ce466e5f637f"
+          ]
         },
         {
           "page": 1,
@@ -1668,8 +1676,8 @@
             "number"
           ],
           "edgeRepeat": [],
+          "exclusionDigest": "0115b7802400e3b66c29dfc47316d018839d4c6ba9cd7471d1d080cff4b2ff4b",
           "classification": "metadata",
-          "exclusionDigest": "d21e04f7ae594e37f9bc5b616ee066078acfc1082ef3d549171f3e78ee61c332",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
           "exclusionReview": "原理章名对应第三章，座位核查材料从下行开始。"
         },
@@ -1786,6 +1794,16 @@
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "e900dacbc2313628543baa167b14aa09322f77f303e12322f3ca248e224d7292",
+          "blocks": [
+            1,
+            2,
+            4,
+            5,
+            6
+          ],
+          "sourceItemId": "item-s-theory",
+          "targetId": "s-theory",
           "passages": [
             {
               "refs": [
@@ -1969,17 +1987,7 @@
               "review": "原理拆成来源、动力、目的、检验及其历史性。材料提示对应首句，三段按事实次序照录，区分人流干扰和候补需求，最后核对三种计数。",
               "audited": "79dc1217d0545ee330089dc947f76c5b6b24fed6d963ea706d166812c3292631"
             }
-          ],
-          "targetId": "s-theory",
-          "sourceItemId": "item-s-theory",
-          "blocks": [
-            1,
-            2,
-            4,
-            5,
-            6
-          ],
-          "binding": "e900dacbc2313628543baa167b14aa09322f77f303e12322f3ca248e224d7292"
+          ]
         },
         {
           "page": 1,
@@ -2036,6 +2044,13 @@
             "teaching"
           ],
           "edgeRepeat": [],
+          "binding": "91f1bde3db4fd39297147c933349de5c83f8cc5d2629226003a832b5a9f84e74",
+          "blocks": [
+            0,
+            1
+          ],
+          "sourceItemId": "item-q-theory",
+          "targetId": "q-theory",
           "passages": [
             {
               "refs": [
@@ -2120,14 +2135,7 @@
               "review": "保留窗口变化、全程未变、再试一周，两问在同一句分别要求分析试行和提出比较。",
               "audited": "cc4d41320aef24dafee7ee87996c2484dca549a6f19959f9ebfc5d36f4985d87"
             }
-          ],
-          "targetId": "q-theory",
-          "sourceItemId": "item-q-theory",
-          "blocks": [
-            0,
-            1
-          ],
-          "binding": "91f1bde3db4fd39297147c933349de5c83f8cc5d2629226003a832b5a9f84e74"
+          ]
         },
         {
           "page": 1,
@@ -2190,6 +2198,14 @@
             "teaching-claim"
           ],
           "edgeRepeat": [],
+          "binding": "aefcf376ab6a2168b685f099cbe041193ce6adc4c9622b3c28b6a5440ab27dc3",
+          "blocks": [
+            2,
+            3,
+            4
+          ],
+          "sourceItemId": "item-q-theory",
+          "targetId": "q-theory",
           "passages": [
             {
               "refs": [
@@ -2292,15 +2308,7 @@
               "review": "局部改善与全程未变分别论证，用客流、餐品、时段控制比较，验证两类用时，保留其他合理方案。",
               "audited": "c86e053257b7202ae3f5713bac0d08f2167670207708df75606561a8b1421aa9"
             }
-          ],
-          "targetId": "q-theory",
-          "sourceItemId": "item-q-theory",
-          "blocks": [
-            2,
-            3,
-            4
-          ],
-          "binding": "aefcf376ab6a2168b685f099cbe041193ce6adc4c9622b3c28b6a5440ab27dc3"
+          ]
         },
         {
           "page": 1,
@@ -2323,8 +2331,8 @@
             "number"
           ],
           "edgeRepeat": [],
+          "exclusionDigest": "85f385384cd6c8de88aa2d1358b5085c2eeb736d5ae5f838b64a14599c0815c6",
           "classification": "metadata",
-          "exclusionDigest": "aa1d7309a61cd6b8f8828207ce618a5d3c6b269b2b7ba270b5487684e2e2411b",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
           "exclusionReview": "宏观模型标题位于第四章，假设及乘数公式另行定位。"
         },
@@ -2462,9 +2470,26 @@
             "number",
             "prose",
             "teaching",
+            "teaching-claim",
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "77e84ffafbdd48d8427b7b21690c7883ba0982d04710f8b9f75f772bee5ddf84",
+          "blocks": [
+            0,
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "sourceItemId": "item-s-models",
+          "targetId": "s-models",
           "passages": [
             {
               "refs": [
@@ -2651,23 +2676,7 @@
               },
               "audited": "ea2a5d816923686ee41e13691bae6649828633b58e1a17bdf0e46224f2d77e75"
             }
-          ],
-          "targetId": "s-models",
-          "sourceItemId": "item-s-models",
-          "blocks": [
-            0,
-            2,
-            3,
-            4,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            12
-          ],
-          "binding": "77e84ffafbdd48d8427b7b21690c7883ba0982d04710f8b9f75f772bee5ddf84"
+          ]
         },
         {
           "page": 1,
@@ -2730,9 +2739,17 @@
             "prose",
             "question",
             "teaching",
+            "teaching-claim",
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "75245b7f9b5b4babac53fccd8fd794bdfd233bd02557cd4c5896affa62054fcc",
+          "blocks": [
+            0,
+            1
+          ],
+          "sourceItemId": "item-q-models",
+          "targetId": "q-models",
           "passages": [
             {
               "refs": [
@@ -2802,14 +2819,7 @@
               "review": "原假设及消费函数逐项核对，35降至23亿元，三问和亿元单位在末句。",
               "audited": "0869d9bbd6800781b1dc98afa40fcc1d9f4e56e072240b23023f87198a79c065"
             }
-          ],
-          "targetId": "q-models",
-          "sourceItemId": "item-q-models",
-          "blocks": [
-            0,
-            1
-          ],
-          "binding": "75245b7f9b5b4babac53fccd8fd794bdfd233bd02557cd4c5896affa62054fcc"
+          ]
         },
         {
           "page": 1,
@@ -2891,6 +2901,16 @@
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "ee500b739d70c7ce2b3bede1a40b4d7bab8e503401b2cafc40be369179d97e62",
+          "blocks": [
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "sourceItemId": "item-q-models",
+          "targetId": "q-models",
           "passages": [
             {
               "refs": [
@@ -2959,17 +2979,7 @@
               },
               "audited": "b47c91fed9c52d8d2b4375f8f842de6d0aea4a8ae265d24279bdd8a6081070e3"
             }
-          ],
-          "targetId": "q-models",
-          "sourceItemId": "item-q-models",
-          "blocks": [
-            2,
-            3,
-            4,
-            5,
-            6
-          ],
-          "binding": "ee500b739d70c7ce2b3bede1a40b4d7bab8e503401b2cafc40be369179d97e62"
+          ]
         },
         {
           "page": 1,
@@ -2992,8 +3002,8 @@
             "number"
           ],
           "edgeRepeat": [],
+          "exclusionDigest": "25d331d789b88b8bd811233ef2f63f6e274ef9701877d692a9d44dffad8cf7a3",
           "classification": "metadata",
-          "exclusionDigest": "a3c04603491ffa4a30c100ab3f6964b54da875695c233191ee492268830bb094",
           "excludedReason": "题名、目录层级或自编范围说明，来源、标题和答案身份分别登记。",
           "exclusionReview": "统计学标题已在第五章列出，样本读数另行收录。"
         },
@@ -3108,6 +3118,19 @@
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "884f7e743a2206392d53ce1636a5fe32bd081caff3f48868c5b9afa927df5cc0",
+          "blocks": [
+            0,
+            2,
+            3,
+            4,
+            6,
+            7,
+            8,
+            9
+          ],
+          "sourceItemId": "item-s-statistics",
+          "targetId": "s-statistics",
           "passages": [
             {
               "refs": [
@@ -3289,20 +3312,7 @@
               },
               "audited": "4998f03bf0a50a5c460f3f08052f5faa7750eaffafbac94311d23207ac7bfdfe"
             }
-          ],
-          "targetId": "s-statistics",
-          "sourceItemId": "item-s-statistics",
-          "blocks": [
-            0,
-            2,
-            3,
-            4,
-            6,
-            7,
-            8,
-            9
-          ],
-          "binding": "884f7e743a2206392d53ce1636a5fe32bd081caff3f48868c5b9afa927df5cc0"
+          ]
         },
         {
           "page": 1,
@@ -3363,9 +3373,16 @@
             "prose",
             "question",
             "teaching",
+            "teaching-claim",
             "unit"
           ],
           "edgeRepeat": [],
+          "binding": "43181b0d053f6ff2239b6c00137611beb7e7026253e373b3ac3ad738b3332c34",
+          "blocks": [
+            0
+          ],
+          "sourceItemId": "item-q-statistics",
+          "targetId": "q-statistics",
           "passages": [
             {
               "refs": [
@@ -3435,13 +3452,7 @@
               "review": "保留每人一次，18更正为8，末句同时要求更正前后均值、中位数与精确分钟值。",
               "audited": "fca4165392126fab137a034ab9531fc6ec7aa6cb79df722fe57e78f28a9f5220"
             }
-          ],
-          "targetId": "q-statistics",
-          "sourceItemId": "item-q-statistics",
-          "blocks": [
-            0
-          ],
-          "binding": "43181b0d053f6ff2239b6c00137611beb7e7026253e373b3ac3ad738b3332c34"
+          ]
         },
         {
           "page": 1,
@@ -3524,6 +3535,14 @@
             "footer"
           ],
           "edgeRepeat": [],
+          "binding": "071751cb3646f668df763be1edc13d4a5624dda3a265b8ad5e45df8dfaaa6723",
+          "blocks": [
+            1,
+            2,
+            3
+          ],
+          "sourceItemId": "item-q-statistics",
+          "targetId": "q-statistics",
           "passages": [
             {
               "refs": [
@@ -3585,19 +3604,11 @@
               },
               "audited": "a33da7497810c2ba311a1d6d6bd0c1d81150229e9497fe7b0d66d9d947e43292"
             }
-          ],
-          "targetId": "q-statistics",
-          "sourceItemId": "item-q-statistics",
-          "blocks": [
-            1,
-            2,
-            3
-          ],
-          "binding": "071751cb3646f668df763be1edc13d4a5624dda3a265b8ad5e45df8dfaaa6723"
+          ]
         }
       ],
       "boundaries": [],
-      "scanDigest": "c5897d0bbffab31100b8a40a544891f7d446e7da25262d8c870d62c3d2795ac0"
+      "scanDigest": "ace04a8f39bf20650eb211ae1b802dd616c2142945baa8579d1bd8258cfd1a70"
     }
   ]
 }

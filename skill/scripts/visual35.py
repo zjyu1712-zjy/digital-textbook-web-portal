@@ -26,7 +26,7 @@ def _selector(match):
     return ['unknown',0]
 
 
-def claims(text,h,*,compound=False):
+def claims(text,h,*,compound=False, dated=False):
     # Use offsets in a working copy. A clause marker applies until the next
     # one or the sentence boundary. Keep entity names next to their nouns.
     selectors=[]
@@ -34,7 +34,11 @@ def claims(text,h,*,compound=False):
     pos=offset=0
     if compound:
         import visual36
-    ranges=visual36.ranges(text) if compound else (
+    if dated:
+        import visual37
+        if visual37.uncertain(text) and (visual36._ASSERTION.search(text) or earlier._LIMIT.search(text)):
+            h["uncertainTableScope"]=True
+    ranges=visual37.ranges(text) if dated else visual36.ranges(text) if compound else (
         (m.start(),m.end(),[_selector(m)]) for m in _SELECTOR.finditer(text))
     for begin,end,scopes in ranges:
         prefix=text[pos:begin]
@@ -70,7 +74,7 @@ def claims(text,h,*,compound=False):
     extra={}
     earlier.claims(masked,extra)
     if compound:
-        timeline=visual36.locations(masked,selectors)
+        timeline=visual36.locations(masked,selectors,dated=dated)
     if compound and visual36.incomplete(masked,extra):
         h['uncertainTableScope']=True
     for kind,key,regex in _FIELDS:
@@ -135,14 +139,16 @@ def _binding_index(bindings):
     return out
 
 
-def table(block,claims_by_origin,bindings,*,compound=False):
+def table(block,claims_by_origin,bindings,*,compound=False, dated=False):
     if compound:
         import visual36
+    if dated:
+        import visual37
     refs=_binding_index(bindings)
     groups=list(_groups(block))
     for origin,h in claims_by_origin:
         if h.get('uncertainTableScope'):
-            raise ValueError('无法识别测次或年份列的归属，请分列核对')
+            raise ValueError('无法识别日期、测次或年份列的归属，请分列核对')
         for kind,key,_ in _FIELDS:
             rows=h.get(key,[])
             qualifiers=h.get('locations36' if compound else 'locations35',{}).get(kind,[None]*len(rows))
@@ -154,7 +160,10 @@ def table(block,claims_by_origin,bindings,*,compound=False):
                 for axis,pos,header,names,cells in groups:
                     if ref and (axis,pos,header)!=(ref['axis'],ref['position'],ref['header']):
                         continue
-                    if compound:
+                    if dated:
+                        if not visual37.compatible(header,qualifier or {},ref):
+                            continue
+                    elif compound:
                         if not visual36.compatible(header,qualifier,ref):
                             continue
                     elif qualifier is not None:
@@ -172,7 +181,7 @@ def table(block,claims_by_origin,bindings,*,compound=False):
                             if name==claim[0] and cells[n]:
                                 choices.append((cells,n))
                 if len(choices)!=1:
-                    raise ValueError(f'{origin}/{kind}/{i} 无法唯一定位原表的行列、测次或年份，须回查并绑定表头')
+                    raise ValueError(f'{origin}/{kind}/{i} 无法唯一定位原表的行列、测次或年份，须回查日期并绑定表头')
                 cells,n=choices[0]
                 if kind=='series':
                     if not all(c[int(u)]==x for c,(x,u) in zip(cells,values)):

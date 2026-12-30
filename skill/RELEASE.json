@@ -1,19 +1,19 @@
 {
   "name": "digital-textbook-html",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "contentSchemaVersion": 2,
   "backupFormatVersion": 1,
   "personalPreferencesVersion": 5,
   "privateCourseMaterialsIncluded": false,
   "changes": [
-    "第 11 版扫描核对重复条件、复合单位续题、指代和逐项精度。",
-    "复核权重、复合表头、引文的逐问归属及复核结论中的矛盾。",
-    "同一问内区分独立错值与留空，按可信锁卷时刻重放检测，原解析内提供逐项自查。"
+    "第 12 版扫描保护重复教学条件，识别跨页并列数据、共同指令及应答分量。",
+    "统一权重量级，核对图表时间与复核说明中的算式、结论和否定关系。",
+    "近期核对后的答对与延迟保持分别记录。保留同问未答项的思考机会及完整解析。"
   ],
   "supportedContentSchemaVersions": [
     1,
     2
   ],
-  "publishedVersion": "3.6.0",
-  "packageFile": "digital-textbook-html-3.6.0.zip"
+  "publishedVersion": "3.7.0",
+  "packageFile": "digital-textbook-html-3.7.0.zip"
 }

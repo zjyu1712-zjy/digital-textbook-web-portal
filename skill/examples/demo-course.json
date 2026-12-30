@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "id": "digital-textbook-public-demo",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "title": "记录与测量 · 交互教材示例",
   "edition": "项目自编演示节选",
   "scope": {
@@ -1803,7 +1803,7 @@
   },
   "sourceIntegrity": {
     "required": true,
-    "profile": "3.6"
+    "profile": "3.7"
   },
   "deepReading": {
     "k1": {
@@ -2171,7 +2171,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。 先把实物和登记表分开放。抄下各自代号，再按日期、观察者去找当天的原始笔记，查哪条记录能把两者连起来。 增补逐步讲解。把两件实物并排放在桌上。日期只能帮你缩小查找范围，同一天也可能有多批。还要结合代号、观察者和采集笔记逐件核对。 已核对变动范围。在核实编号的适用范围前，保留两条记录和各自来源。即使日期一致，也还要检查是否重复登记。",
       "binding": {
         "version": 1,
-        "fingerprint": "644227320de49128c75b497b512793aafac4525f00b2c907121009dfbbdee578"
+        "fingerprint": "7ba88ea097909b4abf36200ea45a28861acfecdad5f0b3853289782ee5884cae"
       }
     },
     {
@@ -2184,7 +2184,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "a0cef4e9ae104c006155cfe138a1d630a9f488a4dd4992b7795088d581ff5161"
+        "fingerprint": "62adedb62f2ea8d7b76fb6c09e88d966ad39cb8a05e55dba14cfef31b4705990"
       }
     },
     {
@@ -2197,7 +2197,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "10aa4c246dda1257c6e758af2ddfffafd6331c59a56fc1f06198b5b64c547583"
+        "fingerprint": "a6e51b4aacf38a76e29020b12c51884187878f55fc4db839ccc0a5977b5d5543"
       }
     },
     {
@@ -2210,7 +2210,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。 空白行没有有效读数。实测为零时，总和没有增加，有效次数却从 3 增至 4。新均值是原来的四分之三。 增补逐步讲解。先逐行配对。每个有效读数给分子贡献它的值，同时给分母贡献一次。空白行两边都不计，只有实测的零才会贡献一次。 已核对变动范围。确认仪器正常、确实测得零时，才把这次零值和另外三次一起平均。日志缺失时先标为待核。",
       "binding": {
         "version": 1,
-        "fingerprint": "e886f192d9f449e250994e32bdea58b7fa7f13a3e5bf936d97a394fb736cd082"
+        "fingerprint": "db207d4aa7ecc659064f2644b212a145f7ce21674a98ee5f366609d316017779"
       }
     },
     {
@@ -2223,7 +2223,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "ec469dd1eb822de860e05af218ecfe6aa62c37f722221020ede07420f25af3bf"
+        "fingerprint": "3205d7978da4035d31070478eadfbffdbf6d721df392947fa276588b597f5f9a"
       }
     },
     {
@@ -2236,7 +2236,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "ed1835642b80d5e1b84f274375b9008b62510021794ea6915bd96c3e9e201dd4"
+        "fingerprint": "30b2da260153535d3cd0e3da307495499a03909b75861e1a69a7a18de248af3a"
       }
     },
     {
@@ -2249,7 +2249,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "4d56cb9f59af5ad4731a692bfa2d2b75057b1f7754d79ab5543e90f942eaab3b"
+        "fingerprint": "5f07b64f487a710b49b4e67a5edaad368a321db8a9533a0a103ed708a0ba054d"
       }
     },
     {
@@ -2262,7 +2262,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "4d6bbaa6216c44efab0a883a5d5b440cb8a6fb3b2dc5455d4312338b7d8362cb"
+        "fingerprint": "076355c282b3ae0a7baca51094636b2897f92db385f36f13e6e63e3bf934b2e3"
       }
     },
     {
@@ -2275,7 +2275,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "13cc4c88244bc4ca53971724126af4b807e0424e03b8397cc0f146804bd587a3"
+        "fingerprint": "71177154ee59e7d2f2ee9d297cb43469f51f1a6c574013ae925af0c97e737916"
       }
     },
     {
@@ -2288,7 +2288,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "afc156d5fbdaed3abf47c04fbd550d62b3b730dcee4aee45701703599e86c24c"
+        "fingerprint": "602137249f7773ecc6a43c9f4fe9a0f62b46fda9965f0cdfe6b44503b8752324"
       }
     },
     {
@@ -2301,7 +2301,7 @@
       "evidence": "对读标本标签、课堂补充、旧模板和测量节选及其 6 题。流程保留批次、缺失与冲突核对，旧模板仅存档。三次有效测量合计 3000 毫米，均值 1000 毫米，增加有效零值的假设与缺失分开。复核公式、自评与答案来源。两句分别给出三项必要字段、缺日期时回查的理由，测量值与有效读数分母同口径。 对比推理核对。S01 与 S10 为假设冲突，保留两份证据，未替原记录下结论。对照空白与真实零，3000÷3 和 3000÷4 分别为 1000 和 750 毫米。 对照本项及关联内容。",
       "binding": {
         "version": 1,
-        "fingerprint": "1206045d051d3e7811bba0379df0451d7e90c2d05f84f821ea09daf457f3a82a"
+        "fingerprint": "093f27792548c0c9df2770e8fc1375893b57087bc05d30d0aca39c3d2333859d"
       }
     },
     {
@@ -2314,7 +2314,7 @@
       "evidence": "三项总和 3000 毫米，加入有效零值后由 1000 下降至 750 毫米。 第三次是新增的有效零值，第四次仍为1200，核实分母为4。",
       "binding": {
         "version": 1,
-        "fingerprint": "aa60379f0182aa42778e7c9bb3259e72f4359f24611ae36371f8dc96c99a56e1"
+        "fingerprint": "066947b94b5e235ee06d7245acdaeae378611703429460b2f2f9359cd055ead6"
       }
     }
   ],
@@ -2324,7 +2324,7 @@
     }
   },
   "calculationReviews": {
-    "c52f55c45c6f95f820a4bcb0fc86af7598177e49fccb62f5413856472c3ad993": {
+    "8bdf62793d4ed693b608d8bd169b18e0c262685cba0eeef1834f9596b8cd092c": {
       "status": "verified",
       "expression": "\\bar{x}=\\frac{x_1+x_2+\\cdots+x_n}{n}",
       "sourceId": "s4",
@@ -2334,7 +2334,7 @@
       "issues": [],
       "targetId": "k-mean"
     },
-    "df0a242a61bc7d531d7fccfe6e096a1edf22964350f5f43593eb436f4f29481f": {
+    "0523bad1033f575eb11a5578fda0b550b74f91e9b0c0c34b58b8821c3ab128cb": {
       "status": "verified",
       "expression": "n≥1",
       "sourceId": "s4",
@@ -2344,7 +2344,7 @@
       "issues": [],
       "targetId": "k-mean"
     },
-    "872657a1d80ea7f93037a21a945eb818e27a66c171990b53f46e5044462161f6": {
+    "7543425725ca30914a440f3299f9426164bbc720cd830a7b963789cfae92f811": {
       "status": "verified",
       "expression": "\\bar{x}=\\frac{800+1000+1200}{3}",
       "sourceId": "s4",
@@ -2354,7 +2354,7 @@
       "issues": [],
       "targetId": "k-mean"
     },
-    "99605559aff71339898ea2f88d4d4c1d6b4bff407bd4d1701f328cff2458d97f": {
+    "f08ae67ab66f5973d4c65f52f0e5ec7f4f0ae49ab4f2cb244b7572ece5622c17": {
       "status": "verified",
       "expression": "n=3",
       "sourceId": "s4",
@@ -2364,7 +2364,7 @@
       "issues": [],
       "targetId": "k-mean"
     },
-    "907e328fcb78f54cbf207005fe90e0d7cf59dcfa083ca7d576a287acc5a89d0b": {
+    "ab5dc85d3e9375ab1ac20acc11176f11ba7deb12daf0282c00c74ccaa50f3457": {
       "status": "verified",
       "expression": "\\bar{x}=\\frac{3000}{3}",
       "sourceId": "s4",
@@ -2374,7 +2374,7 @@
       "issues": [],
       "targetId": "k-mean"
     },
-    "ff568756215565fecb3e5e31abbdec018e8ea7693b013752ba3a532c9858271f": {
+    "c7963c15a06c9167ce3ac58541457b4623a82fb344b8b1371d6fafb3f0abf9ad": {
       "status": "verified",
       "expression": "\\bar x=\\frac{\\sum_{i=1}^n x_i}{n}",
       "sourceId": "s4",
@@ -2384,7 +2384,7 @@
       "issues": [],
       "targetId": "k-mean"
     },
-    "0c9660857498e49231855b1840245838ce0e4116b8f25bec9cb7802b3c659e18": {
+    "2cb3a9d2d21a2d693e39f48533543cce93d5e7b20b5bcab9af412f94009e0d94": {
       "status": "verified",
       "expression": "n≥1",
       "sourceId": "s4",
@@ -2394,7 +2394,7 @@
       "issues": [],
       "targetId": "k-mean"
     },
-    "aec6a28db5af27b0512fe3c86fe550e45870083b5035fc4a20f4f8894e4c3439": {
+    "af70840598b7a31460364ced0e937c25c2b2ffab6ab552f7c94e3f55825354c1": {
       "status": "verified",
       "expression": "\\bar x=\\frac{800+1000+1200}{1+1+1}",
       "sourceId": "s4",
@@ -2410,7 +2410,7 @@
     "plan": {
       "version": 1,
       "algorithm": "chapter-source-kind-v1",
-      "producerId": "author36",
+      "producerId": "author37",
       "minimumPerGroup": 1,
       "extraItemIds": [
         "i1",
@@ -2426,7 +2426,7 @@
         "i9"
       ],
       "candidateCount": 11,
-      "universeFingerprint": "8e32310c4f05b1e6f3cc9cb00637d3d9e49e935514701e5e6f8a3d87c7073dee",
+      "universeFingerprint": "0123cc3ef0f7c599c3d5c98dd1b684c60aaf58b9f89cb3c5509951e285fc5d54",
       "samples": [
         {
           "sampleId": "i1",
@@ -2445,7 +2445,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "9a201657484b68fd979e822d24b685ab763b5bf4748ff0ecbef1d71b780df901"
+          "sampleFingerprint": "302e54051c1146e6ce90ebf7b9ac074eaa928134a8d4020249f8d22d8cee132a"
         },
         {
           "sampleId": "i10",
@@ -2464,7 +2464,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "08d3cf5ebcbb4ee6a80a3d8ddb0b7dc7cffac57f9fb56f1bff535943f97e0670"
+          "sampleFingerprint": "182ad42cbd82a6e4ae9231f769b2a58dbbeb06dcdcbc88349db19604ffbbc5b7"
         },
         {
           "sampleId": "i11",
@@ -2483,7 +2483,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "d3e4d9dc3be471d5bc0cca8ed64b9bf93c286570eb4495510b800f3e944078b8"
+          "sampleFingerprint": "e92d98d3b1ff08ffc640d06ad44ae69db4591d8e206b7db6c5e40141bb93adfd"
         },
         {
           "sampleId": "i2",
@@ -2502,7 +2502,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "1ec8594361f14e5f8803e621963965b72b679d3f3a61dc413c033e0d3fa89e14"
+          "sampleFingerprint": "5f37a0dc43a25a65dac737fe27b98f069090304946dbc7ade1c21a45227ae715"
         },
         {
           "sampleId": "i3",
@@ -2521,7 +2521,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "e7ce0ce26e72f04221247be202d09f5c8bbe82a7e05042362a4f40ade37535f8"
+          "sampleFingerprint": "28ebb72fdb91d1ad732f292e9568c1c66219b9b86a930352dc6f8df90e28a590"
         },
         {
           "sampleId": "i4",
@@ -2540,7 +2540,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "f3ba80bb962cdc7e47a383900c070f5eb301e4e90276f9f1d307a2ca4dee345e"
+          "sampleFingerprint": "99643f34bee55b687858f2ccf30ce158ee331f48d8aa3c653e0f9465915bfcff"
         },
         {
           "sampleId": "i5",
@@ -2558,7 +2558,7 @@
           "kindGroup": "reference",
           "reviewMode": "reference",
           "unresolvedMapping": false,
-          "sampleFingerprint": "ceca2985096c503f65e67c78471c66e3ea05b383fb6e984aadc58e0b82fc291a"
+          "sampleFingerprint": "e50c0133e804cd536aa52ff4c6094bb38cd462222a15e1364c39f5bf61bb2155"
         },
         {
           "sampleId": "i6",
@@ -2577,7 +2577,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "b4ba792103d14199ac9d07a91325f2b5ab1b1480b919d145be53cbd74c53fc19"
+          "sampleFingerprint": "ab672396741a75cfa3e97de3f1bf5b7c88e428cf190a9312b0d31f4ec5feb91a"
         },
         {
           "sampleId": "i7",
@@ -2595,7 +2595,7 @@
           "kindGroup": "teaching",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "292832e43fc0684a9bc82c26920f86da5e2b0d163ab773da27733d14bdcddbc8"
+          "sampleFingerprint": "6148071ceb6e86fd00d24d533ff9ccc136ee1ebaa8c132a9169eec9f66361a4d"
         },
         {
           "sampleId": "i8",
@@ -2614,7 +2614,7 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "0e7fe1304567ac6d7ea086b28fee362a125bca77e564546f02bfed28d5bfe850"
+          "sampleFingerprint": "50b68fade5d61dc42cff0d7d5b745bef4d9d4725bde2b70952a2f28aa69af95d"
         },
         {
           "sampleId": "i9",
@@ -2633,15 +2633,15 @@
           "kindGroup": "question",
           "reviewMode": "integrated",
           "unresolvedMapping": false,
-          "sampleFingerprint": "daf211056a2b4ff319ca6d143b6c488af1797ba00a67cae39ec6745fd91321da"
+          "sampleFingerprint": "36da6b22f7dc2fc0fb13afababe53b8a3d1eb40c00da0eefe31d7bb17b537c25"
         }
       ],
-      "planFingerprint": "29957ba1caca24fd1432cfa184d2bdb9516190e6760ae7e7af795f0609202409"
+      "planFingerprint": "ad613e5bbdb6ea766cad452bbff070aaf25a5f0fe8fbb93be2925efea31201f3"
     },
     "sourceRead": {
       "reviewerId": "audit36",
       "contextMode": "fresh-source-first",
-      "packetFingerprint": "193610344fda3dd96478abaae5ea60acf586c4ef7ccf626063bb53641b110f38",
+      "packetFingerprint": "8196f605a2044deed791fce09a55617dff15a91e6e28c786cf3372e4274faba0",
       "observations": [
         {
           "sampleId": "i1",
@@ -2770,9 +2770,9 @@
         "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "29957ba1caca24fd1432cfa184d2bdb9516190e6760ae7e7af795f0609202409",
-        "sampleFingerprint": "9a201657484b68fd979e822d24b685ab763b5bf4748ff0ecbef1d71b780df901",
-        "sourceReadFingerprint": "800a729b86724a4fe7ea25476345912131095180970e25a54d6825733fa40e49",
+        "planFingerprint": "ad613e5bbdb6ea766cad452bbff070aaf25a5f0fe8fbb93be2925efea31201f3",
+        "sampleFingerprint": "302e54051c1146e6ce90ebf7b9ac074eaa928134a8d4020249f8d22d8cee132a",
+        "sourceReadFingerprint": "094e049b22f98549c49417f2eb1040f5e36c9988da182ad738f5e8eb0c2ae644",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2832,9 +2832,9 @@
         "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "29957ba1caca24fd1432cfa184d2bdb9516190e6760ae7e7af795f0609202409",
-        "sampleFingerprint": "08d3cf5ebcbb4ee6a80a3d8ddb0b7dc7cffac57f9fb56f1bff535943f97e0670",
-        "sourceReadFingerprint": "800a729b86724a4fe7ea25476345912131095180970e25a54d6825733fa40e49",
+        "planFingerprint": "ad613e5bbdb6ea766cad452bbff070aaf25a5f0fe8fbb93be2925efea31201f3",
+        "sampleFingerprint": "182ad42cbd82a6e4ae9231f769b2a58dbbeb06dcdcbc88349db19604ffbbc5b7",
+        "sourceReadFingerprint": "094e049b22f98549c49417f2eb1040f5e36c9988da182ad738f5e8eb0c2ae644",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2884,9 +2884,9 @@
         "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "29957ba1caca24fd1432cfa184d2bdb9516190e6760ae7e7af795f0609202409",
-        "sampleFingerprint": "d3e4d9dc3be471d5bc0cca8ed64b9bf93c286570eb4495510b800f3e944078b8",
-        "sourceReadFingerprint": "800a729b86724a4fe7ea25476345912131095180970e25a54d6825733fa40e49",
+        "planFingerprint": "ad613e5bbdb6ea766cad452bbff070aaf25a5f0fe8fbb93be2925efea31201f3",
+        "sampleFingerprint": "e92d98d3b1ff08ffc640d06ad44ae69db4591d8e206b7db6c5e40141bb93adfd",
+        "sourceReadFingerprint": "094e049b22f98549c49417f2eb1040f5e36c9988da182ad738f5e8eb0c2ae644",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2934,9 +2934,9 @@
         "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "29957ba1caca24fd1432cfa184d2bdb9516190e6760ae7e7af795f0609202409",
-        "sampleFingerprint": "1ec8594361f14e5f8803e621963965b72b679d3f3a61dc413c033e0d3fa89e14",
-        "sourceReadFingerprint": "800a729b86724a4fe7ea25476345912131095180970e25a54d6825733fa40e49",
+        "planFingerprint": "ad613e5bbdb6ea766cad452bbff070aaf25a5f0fe8fbb93be2925efea31201f3",
+        "sampleFingerprint": "5f37a0dc43a25a65dac737fe27b98f069090304946dbc7ade1c21a45227ae715",
+        "sourceReadFingerprint": "094e049b22f98549c49417f2eb1040f5e36c9988da182ad738f5e8eb0c2ae644",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -2984,9 +2984,9 @@
         "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "29957ba1caca24fd1432cfa184d2bdb9516190e6760ae7e7af795f0609202409",
-        "sampleFingerprint": "e7ce0ce26e72f04221247be202d09f5c8bbe82a7e05042362a4f40ade37535f8",
-        "sourceReadFingerprint": "800a729b86724a4fe7ea25476345912131095180970e25a54d6825733fa40e49",
+        "planFingerprint": "ad613e5bbdb6ea766cad452bbff070aaf25a5f0fe8fbb93be2925efea31201f3",
+        "sampleFingerprint": "28ebb72fdb91d1ad732f292e9568c1c66219b9b86a930352dc6f8df90e28a590",
+        "sourceReadFingerprint": "094e049b22f98549c49417f2eb1040f5e36c9988da182ad738f5e8eb0c2ae644",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3041,9 +3041,9 @@
         "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "29957ba1caca24fd1432cfa184d2bdb9516190e6760ae7e7af795f0609202409",
-        "sampleFingerprint": "f3ba80bb962cdc7e47a383900c070f5eb301e4e90276f9f1d307a2ca4dee345e",
-        "sourceReadFingerprint": "800a729b86724a4fe7ea25476345912131095180970e25a54d6825733fa40e49",
+        "planFingerprint": "ad613e5bbdb6ea766cad452bbff070aaf25a5f0fe8fbb93be2925efea31201f3",
+        "sampleFingerprint": "99643f34bee55b687858f2ccf30ce158ee331f48d8aa3c653e0f9465915bfcff",
+        "sourceReadFingerprint": "094e049b22f98549c49417f2eb1040f5e36c9988da182ad738f5e8eb0c2ae644",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3104,9 +3104,9 @@
         "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "29957ba1caca24fd1432cfa184d2bdb9516190e6760ae7e7af795f0609202409",
-        "sampleFingerprint": "ceca2985096c503f65e67c78471c66e3ea05b383fb6e984aadc58e0b82fc291a",
-        "sourceReadFingerprint": "800a729b86724a4fe7ea25476345912131095180970e25a54d6825733fa40e49",
+        "planFingerprint": "ad613e5bbdb6ea766cad452bbff070aaf25a5f0fe8fbb93be2925efea31201f3",
+        "sampleFingerprint": "e50c0133e804cd536aa52ff4c6094bb38cd462222a15e1364c39f5bf61bb2155",
+        "sourceReadFingerprint": "094e049b22f98549c49417f2eb1040f5e36c9988da182ad738f5e8eb0c2ae644",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3152,9 +3152,9 @@
         "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "29957ba1caca24fd1432cfa184d2bdb9516190e6760ae7e7af795f0609202409",
-        "sampleFingerprint": "b4ba792103d14199ac9d07a91325f2b5ab1b1480b919d145be53cbd74c53fc19",
-        "sourceReadFingerprint": "800a729b86724a4fe7ea25476345912131095180970e25a54d6825733fa40e49",
+        "planFingerprint": "ad613e5bbdb6ea766cad452bbff070aaf25a5f0fe8fbb93be2925efea31201f3",
+        "sampleFingerprint": "ab672396741a75cfa3e97de3f1bf5b7c88e428cf190a9312b0d31f4ec5feb91a",
+        "sourceReadFingerprint": "094e049b22f98549c49417f2eb1040f5e36c9988da182ad738f5e8eb0c2ae644",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3214,9 +3214,9 @@
         "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "29957ba1caca24fd1432cfa184d2bdb9516190e6760ae7e7af795f0609202409",
-        "sampleFingerprint": "292832e43fc0684a9bc82c26920f86da5e2b0d163ab773da27733d14bdcddbc8",
-        "sourceReadFingerprint": "800a729b86724a4fe7ea25476345912131095180970e25a54d6825733fa40e49",
+        "planFingerprint": "ad613e5bbdb6ea766cad452bbff070aaf25a5f0fe8fbb93be2925efea31201f3",
+        "sampleFingerprint": "6148071ceb6e86fd00d24d533ff9ccc136ee1ebaa8c132a9169eec9f66361a4d",
+        "sourceReadFingerprint": "094e049b22f98549c49417f2eb1040f5e36c9988da182ad738f5e8eb0c2ae644",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3264,9 +3264,9 @@
         "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "29957ba1caca24fd1432cfa184d2bdb9516190e6760ae7e7af795f0609202409",
-        "sampleFingerprint": "0e7fe1304567ac6d7ea086b28fee362a125bca77e564546f02bfed28d5bfe850",
-        "sourceReadFingerprint": "800a729b86724a4fe7ea25476345912131095180970e25a54d6825733fa40e49",
+        "planFingerprint": "ad613e5bbdb6ea766cad452bbff070aaf25a5f0fe8fbb93be2925efea31201f3",
+        "sampleFingerprint": "50b68fade5d61dc42cff0d7d5b745bef4d9d4725bde2b70952a2f28aa69af95d",
+        "sourceReadFingerprint": "094e049b22f98549c49417f2eb1040f5e36c9988da182ad738f5e8eb0c2ae644",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3314,9 +3314,9 @@
         "reviewerId": "audit36",
         "contextMode": "fresh-source-first",
         "sameModel": true,
-        "planFingerprint": "29957ba1caca24fd1432cfa184d2bdb9516190e6760ae7e7af795f0609202409",
-        "sampleFingerprint": "daf211056a2b4ff319ca6d143b6c488af1797ba00a67cae39ec6745fd91321da",
-        "sourceReadFingerprint": "800a729b86724a4fe7ea25476345912131095180970e25a54d6825733fa40e49",
+        "planFingerprint": "ad613e5bbdb6ea766cad452bbff070aaf25a5f0fe8fbb93be2925efea31201f3",
+        "sampleFingerprint": "36da6b22f7dc2fc0fb13afababe53b8a3d1eb40c00da0eefe31d7bb17b537c25",
+        "sourceReadFingerprint": "094e049b22f98549c49417f2eb1040f5e36c9988da182ad738f5e8eb0c2ae644",
         "checks": {
           "sourceFidelity": "pass",
           "explanation": "pass",
@@ -3372,8 +3372,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "3.6.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-30T00:36:37+08:00",
+      "evidence": "3.7.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-30T12:07:23+08:00",
       "targetIds": [
         "k1",
         "k-recap",
@@ -3387,11 +3387,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "a620cb74bd479c70139eedd8287f30eca1681ba4ab465ba96cf16f1093ba5a6d",
+      "artifactSHA256": "e375b6e6335aa431ddcc6ed49179d2aede38704c1ac9579e11fd8c15009ddb17",
       "binding": {
         "version": 1,
-        "fingerprint": "d1bd4754b6cb9278ea7762f87b736520d76fbba8897d1cb7d5a7aa8741a68fb5",
-        "rendererFingerprint": "7e71308f3b937baf921e15c07e94f927981af7557ad644836284dd49364d7c55"
+        "fingerprint": "f1011af2ec8e7aa433c9e9aa103660123f7c4dbecf4a22d1fad70e2ed7a161fb",
+        "rendererFingerprint": "40c480fbe3fc28e52c49a0dfa3dfce9f1a13f8c7337f31acf207131b0c0960b8"
       }
     },
     {
@@ -3400,8 +3400,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "3.6.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-30T00:36:37+08:00",
+      "evidence": "3.7.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-30T12:07:23+08:00",
       "targetIds": [
         "k1",
         "k-recap",
@@ -3414,11 +3414,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "a620cb74bd479c70139eedd8287f30eca1681ba4ab465ba96cf16f1093ba5a6d",
+      "artifactSHA256": "e375b6e6335aa431ddcc6ed49179d2aede38704c1ac9579e11fd8c15009ddb17",
       "binding": {
         "version": 1,
-        "fingerprint": "d1bd4754b6cb9278ea7762f87b736520d76fbba8897d1cb7d5a7aa8741a68fb5",
-        "rendererFingerprint": "7e71308f3b937baf921e15c07e94f927981af7557ad644836284dd49364d7c55"
+        "fingerprint": "f1011af2ec8e7aa433c9e9aa103660123f7c4dbecf4a22d1fad70e2ed7a161fb",
+        "rendererFingerprint": "40c480fbe3fc28e52c49a0dfa3dfce9f1a13f8c7337f31acf207131b0c0960b8"
       }
     },
     {
@@ -3427,8 +3427,8 @@
       "result": "pass",
       "reviewer": "Playwright 与 Edge",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐路由检查候选页。",
-      "evidence": "3.6.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
-      "checkedAt": "2026-12-30T00:36:37+08:00",
+      "evidence": "3.7.0 自编示例，验收记录写入前的渲染结果。无远程请求、脚本报错或横向溢出，检查了本章全部小节和题目的作答入口及答案显示。",
+      "checkedAt": "2026-12-30T12:07:23+08:00",
       "targetIds": [
         "k-mean",
         "k-mean-recap",
@@ -3444,11 +3444,11 @@
         "作答控件、答案隐藏与展开",
         "公式错误与页面横向溢出"
       ],
-      "artifactSHA256": "a620cb74bd479c70139eedd8287f30eca1681ba4ab465ba96cf16f1093ba5a6d",
+      "artifactSHA256": "e375b6e6335aa431ddcc6ed49179d2aede38704c1ac9579e11fd8c15009ddb17",
       "binding": {
         "version": 1,
-        "fingerprint": "d0695b5c9fb5c64efc5bf1de987fa0adad1b2e3b3872e0a8681b3266979c6675",
-        "rendererFingerprint": "7e71308f3b937baf921e15c07e94f927981af7557ad644836284dd49364d7c55"
+        "fingerprint": "beaae6743e35b700557c7192f24ede278aa6aac96d98033554c81a28ed6451ae",
+        "rendererFingerprint": "40c480fbe3fc28e52c49a0dfa3dfce9f1a13f8c7337f31acf207131b0c0960b8"
       }
     },
     {
@@ -3457,8 +3457,8 @@
       "result": "pass",
       "reviewer": "候选页截图复核（AI）",
       "method": "macOS Edge 159.0.4402.72，file:// 断网打开，1440 与 390 像素。逐页对照宽屏与窄屏的候选页截图。",
-      "evidence": "3.6.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
-      "checkedAt": "2026-12-30T00:36:37+08:00",
+      "evidence": "3.7.0 自编示例，验收记录写入前的渲染结果。已查看本章讲解、图解与展开解析，文字和控件可读。",
+      "checkedAt": "2026-12-30T12:07:23+08:00",
       "targetIds": [
         "k-mean",
         "k-mean-recap",
@@ -3473,11 +3473,11 @@
         "题干、输入区和展开解析",
         "数字换行、遮挡与截断"
       ],
-      "artifactSHA256": "a620cb74bd479c70139eedd8287f30eca1681ba4ab465ba96cf16f1093ba5a6d",
+      "artifactSHA256": "e375b6e6335aa431ddcc6ed49179d2aede38704c1ac9579e11fd8c15009ddb17",
       "binding": {
         "version": 1,
-        "fingerprint": "d0695b5c9fb5c64efc5bf1de987fa0adad1b2e3b3872e0a8681b3266979c6675",
-        "rendererFingerprint": "7e71308f3b937baf921e15c07e94f927981af7557ad644836284dd49364d7c55"
+        "fingerprint": "beaae6743e35b700557c7192f24ede278aa6aac96d98033554c81a28ed6451ae",
+        "rendererFingerprint": "40c480fbe3fc28e52c49a0dfa3dfce9f1a13f8c7337f31acf207131b0c0960b8"
       }
     }
   ]

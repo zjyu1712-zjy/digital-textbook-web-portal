@@ -87,13 +87,22 @@ async function learningEvidence(p,c){
  const helped=await evidence();
  assert.ok(helped.help&&helped.recovered&&helped.unconfirmed&&!helped.independentCorrection);
  assert.ok(helped.awaiting);assert.equal(helped.interval.days,0);
- for(const day of ['04','05']){
-  await at(day);
+ // A correct answer one minute after viewing the same question is a
+ // correction, not the first of the two delayed tests on following days.
+ for(const day of ['03','04','05']){
+  if(day==='03')await p.clock.setFixedTime(new Date('2026-04-03T03:01:00Z'));
+  else await at(day);
   await p.evaluate(id=>DTH.go('quiz/quick/'+id),q.id);
   await p.waitForSelector('#qz-fields');
   for(const [key,value] of Object.entries({t:'1.5',det:'-5',area:'5'}))await p.fill('#qz-fields [data-field="'+key+'"]',value);
   await p.click('#qz-finish');await p.click('#qz-submit');await p.waitForSelector('#qz-review');await ready(p);
   const f=await evidence();
+  if(day==='03'){
+   assert.ok(await p.isVisible('#qz-review [data-recent-view]'));
+   assert.ok(f.recovered&&f.unconfirmed&&f.recent&&!f.independentCorrection);
+   assert.equal(f.interval.days,0);
+   continue;
+  }
   assert.ok(f.independentCorrection);assert.equal(f.awaiting,false);
   assert.equal(f.interval.days,day==='04'?1:2);
   assert.equal(f.retained,day==='05');assert.equal(f.unconfirmed,day==='04');
@@ -110,6 +119,34 @@ async function learningEvidence(p,c){
   for(const r of a.partRecord.rows)assert.deepEqual(r.conclusion,c.partSolutions[q.id][r.part].conclusion);
  }
 }
+async function scopedFeedback(p,c){
+ // Find the remapped statistics question in the *downloaded* course.
+ const rows=c.questions.filter(q=>q.parts.some(part=>part.fields.some(f=>f.id==='after_mean')));
+ assert.equal(rows.length,1);
+ await p.clock.setFixedTime(new Date('2026-04-06T03:00:00Z'));
+ await p.evaluate(id=>DTH.go('quiz/quick/'+id),rows[0].id);
+ await p.waitForSelector('#qz-fields');
+ assert.equal(await p.innerText('#qz-progress'),'已记录输入 0 / 1');
+ for(const [key,value] of Object.entries({before_mean:'10',before_median:'9',after_mean:'10'})){
+  await p.fill('#qz-fields [data-field="'+key+'"]',value);
+ }
+ await p.waitForFunction(()=>!DTH.pending&&!DTHQuiz.dirty());
+ assert.equal(await p.innerText('#qz-progress'),'已记录输入 1 / 1');
+ assert.equal(await p.inputValue('#qz-fields [data-field="after_median"]'),'');
+ await p.click('#qz-finish');await p.click('#qz-submit');await p.waitForSelector('#qz-review');await ready(p);
+ const panel=p.locator('#qz-review'),full=panel.locator('[data-full-solution]');
+ assert.ok(await panel.locator('[data-first-check=after_mean]').isVisible());
+ assert.match(await panel.innerText(),/中位数.*未填/);
+ assert.doesNotMatch(await panel.innerText(),/中位数为\s*7|中间两项变成|7\.5|易错点/);
+ await panel.locator('[data-feedback-field=after_mean] > summary').click();
+ assert.ok(await panel.locator('[data-feedback-field=after_mean] .why-check').isVisible());
+ assert.doesNotMatch(await panel.innerText(),/中位数为\s*7|中间两项变成|7\.5|易错点/);
+ await checkSize(p);
+ await full.locator(':scope > summary').click();
+ assert.match(await full.innerText(),/中位数为\s*7/);
+ assert.match(await full.innerText(),/7\.5/);
+ await checkSize(p);
+}
 async function runOne(b,html,name,width){
  const ctx=await b.newContext({offline:true,viewport:{width,height:920}});
  try{
@@ -119,9 +156,9 @@ async function runOne(b,html,name,width){
   if(name==='subjects')await p.clock.setFixedTime(new Date('2026-04-01T03:00:00Z'));
   await p.goto(pathToFileURL(html).href);await ready(p);
   const c=await p.evaluate(()=>DTH.course);
-  assert.equal(c.generator.skillVersion,'3.6.0');
+  assert.equal(c.generator.skillVersion,'3.7.0');
   assert.equal(c.generator.name,'digital-textbook-web-portal');
-  assert.equal(c.validation.sourceIntegrity.profile,'3.6');
+  assert.equal(c.validation.sourceIntegrity.profile,'3.7');
   assert.equal(c.sourceIntegrity.required,true);
   const n=name==='subjects'?12:3;
   const integrity=c.validation.sourceIntegrity,review=name==='targeted-review',subjects=name==='subjects';
@@ -343,9 +380,9 @@ async function runOne(b,html,name,width){
   await checkSize(p);
   assert.equal(await p.evaluate(async()=>(await DTH.db.list('attempts')).length),0);
   assert.equal(jumps,name==='subjects'?12:2);
-  if(name==='subjects')await learningEvidence(p,c);
+  if(name==='subjects'){await learningEvidence(p,c);await scopedFeedback(p,c)}
   report.checks.push({name,width,deep,parts,multis,jumps,dates,mapped,excluded,requirements,coaches,whySteps,whyMatches,changeCases,supports,
-   ...(name==='subjects'?{pointNavigation:true,assistedThenIndependent:true,mathMinusPreserved:true,postSubmitSuggestion:true}:{}),status:'pass'});
+   ...(name==='subjects'?{pointNavigation:true,assistedThenIndependent:true,mathMinusPreserved:true,postSubmitSuggestion:true,recentCorrection:true,scopedFeedback:true}:{}),status:'pass'});
  }finally{await ctx.close()}
 }
 async function run(){
